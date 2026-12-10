@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); **Increment 5 (entitlement ledger) delivered on `feat/phase1-increment5-entitlements`, PR open for owner approval**.
-**Last updated:** 2026-12-10 (Increment 5 delivery, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); **Increment 5 (entitlement ledger) merged as `4608385` (PR #18)**. Increment 7 is next after a fresh cold start.
+**Last updated:** 2026-12-10 (Increment 5 merge close, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -69,7 +69,7 @@ Increment numbers are stable; the order is the ruling.
 | Phase 1 Increment 2 | Merged in PR #8 as `58d7b46`; branch `feat/phase1-increment2-contracts`; 18 paths, three gaps closed | 2026-12-10 |
 | Phase 1 Increment 3 | **Merged in PR #11 as `35fdcb9`** (squash, 2026-12-10T17:27:36Z); 14 tables + 1 view, 4 roles, 3 migrations, RLS on 7 tables | 2026-12-10 |
 | Phase 1 Increment 4 | **Merged as `f506570` via PR #15** (squash, 2026-12-10); 4 auth tables, 4 pre-auth seams, RLS on 9 tables, Argon2id pool, EdDSA+JWKS, device-bound refresh, GCRA limiter, outbox worker; 129 tests / 15 files; `docs/verification/INCREMENT-4.md` | 2026-12-10 |
-| Phase 1 Increment 5 | **Delivered on `feat/phase1-increment5-entitlements`, PR open** (2026-12-10); migration `0004` adds `seq` identity + `app.append_entitlement`; admin grant/revoke, derived reads, reconciliation CLI; 149 tests / 18 files; `docs/verification/INCREMENT-5.md` | 2026-12-10 |
+| Phase 1 Increment 5 | **Merged as `4608385` via PR #18** (squash, 2026-12-10T20:43:35Z); migration `0004` adds `seq` identity + `app.append_entitlement`; admin grant/revoke, derived reads, reconciliation CLI; 149 tests / 18 files; `docs/verification/INCREMENT-5.md` | 2026-12-10 |
 | Rate-limit ADR | ADR-0017 **merged as `2b4d5d5` via PR #14**; measured counters 19,824 ops/s vs 458 hashes/s; PostgreSQL only, revisit trigger recorded | 2026-12-10 |
 | Contract v1 | OpenAPI 3.1.0, 19 paths, 35 schemas; snapshot `99599e07…`; client `96b79f4b…`; 12 error codes | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
@@ -109,7 +109,7 @@ Increment numbers are stable; the order is the ruling.
 | 2 | Contracts | **Merged in PR #8 as `58d7b46`** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
 | 3 | Database, roles, migrations | **Merged in PR #11 as `35fdcb9`** | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
 | 4 | Auth (no birth date) | **Merged as `f506570` (PR #15)** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.0–0.5 ms after equalising the unknown-account path; `docs/verification/INCREMENT-4.md` |
-| 5 | Entitlement ledger | **Delivered on `feat/phase1-increment5-entitlements`; PR open** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
+| 5 | Entitlement ledger | **Merged as `4608385` (PR #18)** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | Planned; P-B approved | — |
 | 8 | Backups + restore drill | Planned | — |
@@ -119,9 +119,9 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. Owner reviews and approves the Increment 5 PR (`feat/phase1-increment5-entitlements`); on merge, record the squash SHA in this file and the handover.
-2. ADR-0015 amendment is in that PR; the four pre-auth seams are now ratified and documented — no separate decision remains open.
-3. After the Increment 5 merge, a fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare Tunnel and Access, no public port, no UFW change.
+1. Increment 5 is merged as `4608385` (PR #18); `main` checks are green on that SHA.
+2. ADR-0015 amendment and ADR-0018 are in that merge; no decision remains open.
+3. A fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare Tunnel and Access, no public port, no UFW change.
 4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 5. Keep production launch, public student ingress, and payment charging closed.
 6. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
@@ -131,7 +131,6 @@ Increment numbers are stable; the order is the ruling.
 
 | Item | Owner action | Gates |
 |---|---|---|
-| Increment 5 PR | Review and approve; it touches `docs/adr/`, `docs/security/`, `migrations/`, and `docs/STATE.md` | Increment 7 start |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |

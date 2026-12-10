@@ -1,8 +1,8 @@
 # Verification receipt — Increment 5 entitlement ledger
 
 **Date:** 2026-12-10 (Africa/Cairo).
-**Branch:** `feat/phase1-increment5-entitlements`, based on `main` `b4fd0b4`.
-**Status:** implementation complete, PR open for owner approval. No merge, no deployment.
+**Branch:** `feat/phase1-increment5-entitlements-r2`, based on `main` `b4fd0b4`.
+**Status:** merged as `4608385` via PR #18 (squash, 2026-12-10T20:43:35Z) under written owner approval. No deployment.
 **ADRs:** ADR-0018 (new), ADR-0015 (§Amendment, owner-ratified four pre-auth seams).
 **Spec:** 0004 rows 3, 14, W30 updated to Implemented.
 

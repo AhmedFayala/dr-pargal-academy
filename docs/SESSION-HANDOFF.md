@@ -1,17 +1,16 @@
-# Session Handover — Increment 5 delivered, PR open
+# Session Handover — Increment 5 merged, Increment 7 next
 
-**Date:** 2026-12-10, Increment 5 delivery (Africa/Cairo).
-**State of the board:** `main` is at `b4fd0b4` and green; Increment 5 sits on
-`feat/phase1-increment5-entitlements` with the PR open and **not merged**.
-**Next session starts with:** the cold start, then reads this file and the open PR before touching
-anything.
+**Date:** 2026-12-10, Increment 5 merge close (Africa/Cairo).
+**State of the board:** `main` carries Increment 5 as `4608385` (PR #18, squash), with ADR-0018 and
+the ADR-0015 amendment inside it. `main` checks are green on that SHA.
+**Next session starts with:** the cold start, then **Increment 7** — staging ingress.
 
 | Item | State |
 |---|---|
-| Branch | `feat/phase1-increment5-entitlements` from `main` `b4fd0b4` |
-| Pull request | **Open, awaiting owner approval**; touches `docs/adr/`, `docs/security/`, `migrations/`, `docs/STATE.md` |
-| `main` | `b4fd0b4`; `ci`, `security`, `codeql` green on that SHA |
-| Full gate | `pnpm check` exit 0; 149 tests / 18 files, 0 failed |
+| Merge | `4608385` (PR #18, squash-merged 2026-12-10T20:43:35Z under written owner approval) |
+| Branch | `feat/phase1-increment5-entitlements-r2`, merged; safe to delete |
+| `main` | `4608385`; `ci`, `security`, `codeql` green |
+| Full gate | `pnpm check` exit 0 on the PR head; 149 tests / 18 files, 0 failed |
 | ADRs | ADR-0018 added; ADR-0015 amended (owner-ratified four pre-auth seams) |
 
 ## 1. What Increment 5 delivers
@@ -59,7 +58,7 @@ anything.
 | Reconciliation | clean `ok:true`; tampered `ok:false`, `admin_event_without_audit: 1`, exit 1 |
 | Pagination | 10 / 10 / 5 pages, disjoint, cursor stable under a new head event |
 | Contract | OpenAPI `99599e07…`, client `96b79f4b…`, 19 paths / 35 schemas |
-| Security | gitleaks 46 commits / 4.10 MB, no leaks; semgrep `p/ci` 18 rules / 41 files, 0 findings |
+| Security | gitleaks 5 commits on the PR range, no leaks (CI full-fetch scan pass); semgrep `p/ci` 18 rules / 41 files, 0 findings |
 
 Full receipt: `docs/verification/INCREMENT-5.md`.
 
@@ -67,7 +66,6 @@ Full receipt: `docs/verification/INCREMENT-5.md`.
 
 | Item | Owner action | Gates |
 |---|---|---|
-| Increment 5 PR | Review and approve | Increment 7 start |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
@@ -78,10 +76,11 @@ Do not start the local LLM endpoint as part of a repository task.
 
 ## 4. Exact next action
 
-1. The owner reviews the Increment 5 PR.
-2. On merge, record the squash SHA in `docs/STATE.md` and this file.
-3. A fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare
-   Tunnel and Access, no public port, no UFW change.
+1. Increment 5 is merged as `4608385` (PR #18); nothing is awaiting approval.
+2. A fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare
+   Tunnel and Access, no public port, no UFW change; the service binds loopback and is reached
+   through the tunnel.
+3. No Increment 7 code starts before that cold start.
 
 No production launch, no public student ingress, no payment charging.
 
@@ -135,7 +134,7 @@ No production launch, no public student ingress, no payment charging.
 ## 7. Memory bank index
 
 Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This session retained
-four cards (status confirmed with `get_operation` before stopping):
+five cards (status confirmed with `get_operation` before stopping):
 
 | Card | operation_id |
 |---|---|
@@ -143,13 +142,14 @@ four cards (status confirmed with `get_operation` before stopping):
 | Concurrency proof numbers (50 same-key, 50 connections, 50 distinct) | `9dfc273f-3581-411d-b5da-281292ed2c0f` |
 | ADR-0015 amendment + ADR-0018 decision content | `5f4f1549-6386-486a-8ff7-f1cb4109799c` |
 | Money discipline and Increment 5 scope constraints | `f8d7626c-6c75-44e0-a750-2d5419cfa89a` |
+| Increment 5 merged as `4608385` via PR #18; Increment 7 next | `6f5cbaf3-ed40-4f79-8089-609cea6d5657` |
 
 ## 8. Cold-start checklist
 
 - [ ] Read AGENTS, STATE, this handover, ADR index.
 - [ ] `bash scripts/verify-state.sh` passes.
 - [ ] Bank recall returns the current project facts.
-- [ ] Confirm the Increment 5 PR state on GitHub.
+- [ ] Confirm `main` is at `4608385` and checks are green.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup,
       issues, next action, signing fingerprint, storage bucket.
 - [ ] No fact is accepted from conversation alone.
