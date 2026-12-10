@@ -171,6 +171,16 @@ idempotency-key length check, the `seq`-ordered view replacement, and `app.appen
 | semgrep 1.182.1, `p/ci` | `--timeout 120 --max-target-bytes 1000000`, paths: `services/api/src/entitlements`, `packages/db/src`, `packages/db/migrations`, `packages/core/src`, `packages/contracts/src` | 18 rules, 41 files, **0 findings** |
 | trivy 0.76.1 SBOM | CI `security` workflow on the PR | artifact, not run locally in this increment |
 
+## Change to an earlier test (disclosed)
+
+`services/api/src/auth/attack.test.ts` — the non-enumeration timing test measured 30
+unknown-account logins, then 30 known-account wrong-password logins. With the entitlement suite's
+50-connection test in the same parallel vitest invocation, CI on a 2-vCPU runner reported 15.3% and
+29.7% deltas across two attempts while the same tree measured 5.8% / 1.7% locally: a load change
+between the two blocks, not a code asymmetry. The two cases are now interleaved one-for-one inside a
+single loop so both sample the same load. **The 15% bound, the 30-sample count, and the claim are
+unchanged**; only the instrument moved. Post-change local run: delta median 0.2 ms (1.7%).
+
 ## Not verified
 
 - No staging or production deployment; no ingress, no TLS, no tunnel.

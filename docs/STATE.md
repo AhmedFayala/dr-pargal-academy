@@ -146,6 +146,7 @@ Increment numbers are stable; the order is the ruling.
 - `expiresAt` is always `null` in entitlement responses; no expiry feature exists.
 - Refund and chargeback are tested at the ledger level but have no HTTP surface until the payment phase.
 - The reconciliation CLI is manual; no schedule exists until Increment 9.
+- The non-enumeration timing test is load-sensitive by nature; its samples are now interleaved, but a heavily contended runner can still move the medians. It is an instrument, not a contract.
 - The 50-concurrent HTTP test runs in-process with a 6-connection app pool; the 50-way concurrency proof is the direct SQL test on a 50-connection pool.
 - `ALTER TABLE … ADD COLUMN … IDENTITY` on a populated ledger is untested; every database in Increment 5 started empty.
 - The generated client `@dr-pargal/contracts/client` is not yet consumed by admin or mobile.
