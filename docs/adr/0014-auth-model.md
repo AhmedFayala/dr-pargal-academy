@@ -1,6 +1,6 @@
 # ADR-0014: Auth model — asymmetric signing, JWKS rotation, and device-bound refresh
 
-**Status:** Proposed — adopted when the owner approves the Increment 3 pull request; implementation lands in Increment 4
+**Status:** Accepted — adopted by the owner-approved merge of PR #11 (2026-12-10); implementation lands in Increment 4
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Relates to:** ADR-0006 (identity, sessions, consent), ADR-0013 (non-enumeration and reset tokens), spec 0004

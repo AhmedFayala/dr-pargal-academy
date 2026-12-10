@@ -1,6 +1,6 @@
 # ADR-0015: Row-level security as defense in depth
 
-**Status:** Proposed — adopted when the owner approves the Increment 3 pull request; supersedes the "No RLS in v1" clause of ADR-0005 on adoption
+**Status:** Accepted — adopted by the owner-approved merge of PR #11 (2026-12-10); supersedes the "No RLS in v1" clause of ADR-0005
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Supersedes in part:** ADR-0005 (data model and entitlement ledger), only the clause "No RLS in v1; one API owns authorization"

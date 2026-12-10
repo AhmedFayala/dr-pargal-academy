@@ -17,9 +17,10 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0011 | No birth date in Phase 1 identity data | Accepted — supersedes the birth-date clause of 0006 and 0010 |
 | 0012 | Contract publication pipeline and error envelope | Accepted — adopted by the owner-approved merge of PR #8 |
 | 0013 | Non-enumerating auth responses and reset-token separation | Accepted — adopted by the owner-approved merge of PR #8 |
-| 0014 | Auth model: asymmetric signing, JWKS rotation, device-bound refresh | Proposed — adopted on owner approval of the Increment 3 PR |
-| 0015 | Row-level security as defense in depth | Proposed — adopted on owner approval of the Increment 3 PR; supersedes the RLS clause of 0005 |
-| 0016 | Database roles and the forward-only migration pipeline | Proposed — adopted on owner approval of the Increment 3 PR |
+| 0014 | Auth model: asymmetric signing, JWKS rotation, device-bound refresh | Accepted — adopted by the owner-approved merge of PR #11 |
+| 0015 | Row-level security as defense in depth | Accepted — adopted by the owner-approved merge of PR #11; supersedes the RLS clause of 0005 |
+| 0016 | Database roles and the forward-only migration pipeline | Accepted — adopted by the owner-approved merge of PR #11 |
+| 0017 | Rate limiting, store choice, and login-abuse resistance | Proposed — adopted on owner approval of this PR; implementation lands in Increment 4 |
 
 Template:
 
