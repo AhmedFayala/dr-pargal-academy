@@ -33,7 +33,10 @@ describe("unknown route", () => {
     const res = await mod!.createApp().request("/does-not-exist");
     expect(res.status).toBe(404);
     expect(res.headers.get("content-type")).toContain("application/json");
-    await expect(res.json()).resolves.toEqual({ error: "NOT_FOUND" });
+    await expect(res.json()).resolves.toEqual({
+      error: "NOT_FOUND",
+      messageKey: "error.NOT_FOUND",
+    });
   });
 });
 
@@ -52,7 +55,10 @@ describe("unhandled error", () => {
     expect(res.headers.get("content-type")).toContain("application/json");
 
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ error: "INTERNAL_ERROR" });
+    expect(JSON.parse(text)).toEqual({
+      error: "INTERNAL_ERROR",
+      messageKey: "error.INTERNAL_ERROR",
+    });
     expect(text).not.toContain("leaky stack detail");
     expect(text).not.toContain("Error:");
   });

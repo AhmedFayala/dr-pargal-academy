@@ -1,0 +1,23 @@
+{
+  "name": "@dr-pargal/contracts-gen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node src/build.ts generate",
+    "check": "node src/build.ts check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dr-pargal/contracts": "workspace:*",
+    "@dr-pargal/i18n": "workspace:*"
+  },
+  "devDependencies": {
+    "@asteasolutions/zod-to-openapi": "catalog:",
+    "@types/node": "catalog:",
+    "openapi-typescript": "catalog:",
+    "typescript": "5.9.3",
+    "vitest": "catalog:"
+  }
+}
