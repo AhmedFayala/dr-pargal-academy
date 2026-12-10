@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 3 (2026-12-10)
+### Added — Phase 1 Increment 3 (2026-12-10, PR #11)
 
 - PostgreSQL 18.7 schema: 14 tables (users, consent, guardian seam, entitlement ledger, orders, payment events, playback, outbox, audit, app config/releases, courses, consent policies) plus the `entitlement_access` derived view; no birth-date column.
 - Four least-privilege roles (`dpa_owner`, `dpa_migrator`, `dpa_app`, `dpa_readonly`), idempotent bootstrap, and explicit per-table grants.
