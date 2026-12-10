@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+**/node_modules
+**/dist
+**/.turbo
+.archify
+graphify-out
+docs
+e2e
+media
+receipts
+strix_runs
+var

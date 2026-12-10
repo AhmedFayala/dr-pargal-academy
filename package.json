@@ -9,6 +9,7 @@
   "scripts": {
     "naming:guard": "bash scripts/naming-guard.sh",
     "docs:check": "bash scripts/docs-check.sh",
+    "staging:guard": "bash scripts/staging-guard.sh",
     "evidence": "bash scripts/evidence.sh",
     "verify": "bash scripts/verify-state.sh",
     "contracts:generate": "pnpm --filter @dr-pargal/contracts build && pnpm --filter @dr-pargal/contracts-gen generate && pnpm --filter @dr-pargal/contracts build",
@@ -20,7 +21,7 @@
     "test": "turbo run test",
     "lint": "eslint apps services packages tools/guards/src tools/contracts-gen/src",
     "boundaries": "depcruise --config .dependency-cruiser.cjs apps services packages",
-    "check": "pnpm naming:guard && pnpm docs:check && pnpm contracts:check && pnpm build && pnpm boundaries && pnpm typecheck && pnpm lint && pnpm test",
+    "check": "pnpm naming:guard && pnpm docs:check && pnpm staging:guard && pnpm contracts:check && pnpm build && pnpm boundaries && pnpm typecheck && pnpm lint && pnpm test",
     "graph:build": "graphify extract . --code-only && graphify cluster-only . --no-label"
   },
   "devDependencies": {

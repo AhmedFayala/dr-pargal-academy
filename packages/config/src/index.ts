@@ -1,1 +1,6 @@
-export { loadApiConfig, type ApiConfig } from "./config.js";
+export {
+  loadApiConfig,
+  parseCorsOrigins,
+  parseTrustedProxyCidrs,
+  type ApiConfig,
+} from "./config.js";

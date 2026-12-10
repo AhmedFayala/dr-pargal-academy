@@ -1,0 +1,168 @@
+name: drpargal-stg
+
+# Staging stack: four services, loopback-only publication, internal networks.
+# Contract: ADR-0019. Resource caps: ADR-0003.
+# Secrets: /etc/dr-pargal/secrets/staging.env (0600) and mounted secret files.
+
+services:
+  postgres:
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dpa
+      POSTGRES_PASSWORD: ${DPA_STG_POSTGRES_PASSWORD:?staging password missing}
+      POSTGRES_DB: dpa_stg
+    volumes:
+      - dpa-stg-pgdata:/var/lib/postgresql
+      - ../postgres/bootstrap.sql:/docker-entrypoint-initdb.d/10-bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dpa -d dpa_stg"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    cpus: 1.5
+    mem_limit: 2g
+    networks:
+      - data
+
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    image: drpargal-api:${DPA_STAGING_TAG:?staging tag missing}
+    env_file:
+      - /etc/dr-pargal/secrets/staging.env
+    entrypoint: ["node", "packages/db/dist/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data
+
+  api:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    image: drpargal-api:${DPA_STAGING_TAG:?staging tag missing}
+    restart: unless-stopped
+    env_file:
+      - /etc/dr-pargal/secrets/staging.env
+    environment:
+      DPA_API_HOST: 0.0.0.0
+      DPA_API_PORT: "3000"
+      DPA_CONTAINER_BIND_ALLOWED: "1"
+      DPA_CORS_ORIGINS: https://staging.ahmedsaleh.pro
+      DPA_TRUSTED_PROXY_CIDRS: 172.28.0.0/24
+      DPA_BREACH_CHECK: "off"
+      DPA_ARGON2_WORKERS: "2"
+      DPA_DATABASE_POOL_MAX: "10"
+      DPA_ACCESS_TOKEN_PRIVATE_KEY_FILE: /run/secrets/access_token_private
+      DPA_ACCESS_TOKEN_PUBLIC_KEY_FILE: /run/secrets/access_token_public
+    secrets:
+      - access_token_private
+      - access_token_public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 1.0
+    mem_limit: 512m
+    networks:
+      - edge
+      - data
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: services/worker/Dockerfile
+    image: drpargal-worker:${DPA_STAGING_TAG:?staging tag missing}
+    restart: unless-stopped
+    env_file:
+      - /etc/dr-pargal/secrets/staging.env
+    environment:
+      DPA_WORKER_INTERVAL_MS: "5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 3.5
+    mem_limit: 4g
+    cpu_shares: 256
+    networks:
+      - data
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:18080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:18080/health/live >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 0.25
+    mem_limit: 64m
+    networks:
+      - edge
+
+secrets:
+  access_token_private:
+    file: /etc/dr-pargal/secrets/dpa-access-token.pem
+  access_token_public:
+    file: /etc/dr-pargal/secrets/dpa-access-token.pub.pem
+
+networks:
+  edge:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+  data:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+
+volumes:
+  dpa-stg-pgdata:
+  caddy-data:
+  caddy-config:

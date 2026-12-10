@@ -31,7 +31,7 @@ import {
   EntitlementReadResponseSchema,
 } from "./entitlements.js";
 import { ErrorResponseSchema, type ErrorCode } from "./errors.js";
-import { HealthResponseSchema } from "./health.js";
+import { HealthReadyResponseSchema, HealthResponseSchema } from "./health.js";
 
 export type OperationTag =
   | "system"
@@ -105,6 +105,22 @@ export const OPERATIONS: OperationDefinition[] = [
     security: "none",
     responses: {
       200: { description: "Process is alive.", schema: HealthResponseSchema },
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/health/ready",
+    operationId: "getHealthReady",
+    summary: "Readiness; fails when a required dependency is unavailable.",
+    tags: ["system"],
+    security: "none",
+    responses: {
+      200: { description: "Ready to serve authenticated traffic.", schema: HealthReadyResponseSchema },
+      503: {
+        description: "Not ready; the database dependency is unavailable or not configured.",
+        schema: HealthReadyResponseSchema,
+      },
       500: INTERNAL,
     },
   },

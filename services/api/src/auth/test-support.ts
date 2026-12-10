@@ -97,6 +97,7 @@ export async function createHarness(adminUrl: string): Promise<Harness> {
     limiter,
     breach,
     signing: runtime.signing,
+    trustedProxyCidrs: ["172.28.0.0/24"],
     close: async () => {
       await sql.end({ timeout: 5 });
     },

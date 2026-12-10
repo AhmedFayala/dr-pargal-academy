@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import {
   CONTRACT_VERSION,
   errorResponse,
+  type HealthReadyResponse,
   type HealthResponse,
 } from "@dr-pargal/contracts";
 import { createAuthRoutes } from "./auth/routes.js";
@@ -9,13 +10,62 @@ import { createEntitlementRoutes } from "./entitlements/routes.js";
 import type { TokenBucket } from "./auth/limiter.js";
 import type { Runtime } from "./auth/runtime.js";
 
+export type AppOptions = {
+  runtime?: Runtime;
+  buckets?: { auth: TokenBucket };
+  /** Exact origins allowed to call the API; empty disables CORS entirely. */
+  corsOrigins?: string[];
+  /** Readiness probe; absent means "no dependency check", answered as 503. */
+  readiness?: () => Promise<boolean>;
+};
+
+const SECURITY_HEADERS: Record<string, string> = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "no-referrer",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+};
+
 /**
  * Liveness only: the process is up. It must never depend on a downstream service.
  * Auth routes are mounted only when a runtime is supplied, so the health surface
  * stays deployable before a database is configured.
  */
-export function createApp(options: { runtime?: Runtime; buckets?: { auth: TokenBucket } } = {}): Hono {
+export function createApp(options: AppOptions = {}): Hono {
   const app = new Hono();
+  const corsOrigins = options.corsOrigins ?? [];
+
+  app.use("*", async (c, next) => {
+    await next();
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) c.header(name, value);
+  });
+
+  // Exact-origin CORS: an origin that is not on the list gets no CORS headers at
+  // all, so the browser refuses the response. Preflight is answered only for an
+  // allowed origin.
+  app.use("*", async (c, next) => {
+    const origin = c.req.header("origin");
+    const allowed = origin !== undefined && corsOrigins.includes(origin);
+    if (allowed) {
+      c.header("access-control-allow-origin", origin);
+      c.header("vary", "Origin");
+      c.header("access-control-allow-credentials", "true");
+      if (c.req.method === "OPTIONS") {
+        c.header("access-control-allow-methods", "GET,POST,PATCH,DELETE,OPTIONS");
+        c.header(
+          "access-control-allow-headers",
+          c.req.header("access-control-request-headers") ??
+            "content-type,authorization,idempotency-key,x-device-id,x-csrf-token,x-request-id",
+        );
+        c.header("access-control-max-age", "600");
+        return c.body(null, 204);
+      }
+    }
+    await next();
+  });
 
   app.get("/health/live", (c) => {
     const body: HealthResponse = {
@@ -24,6 +74,23 @@ export function createApp(options: { runtime?: Runtime; buckets?: { auth: TokenB
       contractVersion: CONTRACT_VERSION,
     };
     return c.json(body, 200);
+  });
+
+  app.get("/health/ready", async (c) => {
+    let ready = false;
+    if (options.readiness) {
+      try {
+        ready = await options.readiness();
+      } catch {
+        ready = false;
+      }
+    }
+    const body: HealthReadyResponse = {
+      status: ready ? "ready" : "unavailable",
+      service: "api",
+      contractVersion: CONTRACT_VERSION,
+    };
+    return c.json(body, ready ? 200 : 503);
   });
 
   if (options.runtime) {

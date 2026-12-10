@@ -156,6 +156,36 @@
         ],
         "additionalProperties": false
       },
+      "HealthReadyResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "api"
+            ]
+          },
+          "contractVersion": {
+            "type": "string",
+            "enum": [
+              "v1"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "contractVersion"
+        ],
+        "additionalProperties": false
+      },
       "AcceptedResponse": {
         "type": "object",
         "properties": {
@@ -979,6 +1009,49 @@
               }
             },
             "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getHealthReady",
+        "summary": "Readiness; fails when a required dependency is unavailable.",
+        "tags": [
+          "system"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Ready to serve authenticated traffic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthReadyResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          },
+          "503": {
+            "description": "Not ready; the database dependency is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthReadyResponse"
+                }
+              }
+            }
           }
         }
       }
