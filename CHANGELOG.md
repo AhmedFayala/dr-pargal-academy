@@ -4,6 +4,19 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 3 (2026-12-10)
+
+- PostgreSQL 18.7 schema: 14 tables (users, consent, guardian seam, entitlement ledger, orders, payment events, playback, outbox, audit, app config/releases, courses, consent policies) plus the `entitlement_access` derived view; no birth-date column.
+- Four least-privilege roles (`dpa_owner`, `dpa_migrator`, `dpa_app`, `dpa_readonly`), idempotent bootstrap, and explicit per-table grants.
+- Row-level security with default deny on every user-subject table; per-operation policies; denial matrix proving user A cannot read, insert as, update, or delete user B.
+- Append-only entitlement ledger enforced by grants and a trigger; app role INSERT/SELECT only.
+- Forward-only Drizzle migrations (drizzle-kit 0.31.11) applied by a separate job; apply-from-zero and idempotent re-run proven.
+- Transactional outbox table and `claim_outbox` (`FOR UPDATE SKIP LOCKED`), dead-letter runbook with owner and replay procedure.
+- Five hot queries verified with `EXPLAIN (ANALYZE, BUFFERS)` and index usage.
+- CI: database bootstrap, migrations, re-run, integration tests; Trivy CycloneDX SBOM artifact with sha256 digest.
+- ADR-0014 (auth model: EdDSA, `kid`, JWKS rotation, roles outside the token, device-bound refresh, 60-second skew, admin cookie flags), ADR-0015 (RLS defense in depth), ADR-0016 (roles and migration pipeline).
+- Full-history secret scan (gitleaks 8.30.1, 27 commits, no leaks) and filename audit.
+
 ### Added — Phase 1 Increment 2 (2026-12-10)
 
 - `packages/contracts`: Zod schemas and operation descriptors for auth, consent, app config/version gate, entitlement reads, admin auth, and health; strict unknown-field rejection; closed error envelope with `messageKey` and validation issue codes.

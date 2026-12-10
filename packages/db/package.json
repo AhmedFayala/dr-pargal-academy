@@ -14,7 +14,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node dist/migrate.js",
+    "db:explain": "node dist/explain.js"
   },
   "dependencies": {
     "drizzle-orm": "catalog:",
@@ -22,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "drizzle-kit": "0.31.11",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

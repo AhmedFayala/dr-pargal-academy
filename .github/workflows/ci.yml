@@ -80,6 +80,21 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Bootstrap database roles
+        env:
+          DPA_TEST_ADMIN_URL: postgres://dpa@127.0.0.1:55432/dpa_smoke
+        run: psql "$DPA_TEST_ADMIN_URL" -v ON_ERROR_STOP=1 -f infra/postgres/bootstrap.sql
+
+      - name: Apply migrations from zero
+        env:
+          DPA_MIGRATION_DATABASE_URL: postgres://dpa_migrator@127.0.0.1:55432/dpa_smoke
+        run: pnpm --filter @dr-pargal/db db:migrate
+
+      - name: Re-run migrations (idempotency)
+        env:
+          DPA_MIGRATION_DATABASE_URL: postgres://dpa_migrator@127.0.0.1:55432/dpa_smoke
+        run: pnpm --filter @dr-pargal/db db:migrate
+
       - name: Contract snapshot
         run: pnpm contracts:check
 
@@ -94,5 +109,5 @@ jobs:
 
       - name: Test
         env:
-          DPA_SMOKE_DATABASE_URL: postgres://dpa@127.0.0.1:55432/dpa_smoke
+          DPA_TEST_ADMIN_URL: postgres://dpa@127.0.0.1:55432/postgres
         run: pnpm test

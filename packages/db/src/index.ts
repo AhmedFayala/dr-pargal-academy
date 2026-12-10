@@ -1,2 +1,2 @@
-export { createDb, type DbHandle } from "./client.js";
-export { smokeItems } from "./schema.js";
+export { createDb, setUserContext, type DbHandle } from "./client.js";
+export * from "./schema.js";

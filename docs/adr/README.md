@@ -8,15 +8,18 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0002 | Monorepo, runtime, and toolchain | Accepted |
 | 0003 | Deployment topology on `myai` | Accepted |
 | 0004 | Storage and playback protection | Accepted |
-| 0005 | Data model and entitlement ledger | Accepted |
+| 0005 | Data model and entitlement ledger | Accepted — the "No RLS in v1" clause is superseded by ADR-0015 on its adoption |
 | 0006 | Identity, sessions, and consent | Accepted |
 | 0007 | Content pipeline and delivery ladder | Accepted |
 | 0008 | Android distribution, signing, and updates | Accepted |
 | 0009 | Observability, backups, and disk floor | Accepted |
 | 0010 | Rights, privacy, and legal posture | Accepted |
 | 0011 | No birth date in Phase 1 identity data | Accepted — supersedes the birth-date clause of 0006 and 0010 |
-| 0012 | Contract publication pipeline and error envelope | Proposed — adopted on owner approval of the Increment 2 PR |
-| 0013 | Non-enumerating auth responses and reset-token separation | Proposed — adopted on owner approval of the Increment 2 PR |
+| 0012 | Contract publication pipeline and error envelope | Accepted — adopted by the owner-approved merge of PR #8 |
+| 0013 | Non-enumerating auth responses and reset-token separation | Accepted — adopted by the owner-approved merge of PR #8 |
+| 0014 | Auth model: asymmetric signing, JWKS rotation, device-bound refresh | Proposed — adopted on owner approval of the Increment 3 PR |
+| 0015 | Row-level security as defense in depth | Proposed — adopted on owner approval of the Increment 3 PR; supersedes the RLS clause of 0005 |
+| 0016 | Database roles and the forward-only migration pipeline | Proposed — adopted on owner approval of the Increment 3 PR |
 
 Template:
 

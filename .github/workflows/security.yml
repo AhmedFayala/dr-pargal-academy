@@ -35,3 +35,34 @@ jobs:
           (cd /tmp && grep ' gitleaks_8.30.1_linux_x64.tar.gz$' gitleaks_checksums.txt | sha256sum -c -)
           tar -xzf /tmp/gitleaks_8.30.1_linux_x64.tar.gz -C /tmp gitleaks
           /tmp/gitleaks detect --source . --redact --verbose --exit-code 1
+
+      - name: Trivy 0.76.1
+        run: |
+          set -euo pipefail
+          curl -sSfL -o /tmp/trivy_0.76.1_Linux-64bit.tar.gz \
+            https://github.com/aquasecurity/trivy/releases/download/v0.76.1/trivy_0.76.1_Linux-64bit.tar.gz
+          curl -sSfL -o /tmp/trivy_0.76.1_checksums.txt \
+            https://github.com/aquasecurity/trivy/releases/download/v0.76.1/trivy_0.76.1_checksums.txt
+          (cd /tmp && grep ' trivy_0.76.1_Linux-64bit.tar.gz$' trivy_0.76.1_checksums.txt | sha256sum -c -)
+          tar -xzf /tmp/trivy_0.76.1_Linux-64bit.tar.gz -C /tmp trivy
+          /tmp/trivy --version
+
+      - name: CycloneDX SBOM
+        run: |
+          set -euo pipefail
+          /tmp/trivy fs --format cyclonedx --output dpa-sbom.cdx.json \
+            --skip-dirs node_modules --skip-dirs .git --skip-dirs graphify-out \
+            --skip-dirs .turbo --skip-dirs dist \
+            --include-dev-deps --scanners vuln,license --skip-version-check .
+          sha256sum dpa-sbom.cdx.json | tee dpa-sbom.cdx.json.sha256
+          echo "SBOM sha256: $(cut -d' ' -f1 dpa-sbom.cdx.json.sha256)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dpa-sbom
+          path: |
+            dpa-sbom.cdx.json
+            dpa-sbom.cdx.json.sha256
+          retention-days: 30
+          if-no-files-found: error

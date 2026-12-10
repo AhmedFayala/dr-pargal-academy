@@ -1,0 +1,24 @@
+name: drpargal-dev
+
+# Development Postgres only. Production topology is ADR-0003; staging and
+# production compose files land with their increments.
+services:
+  postgres:
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_USER: dpa
+      POSTGRES_DB: dpa_dev
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dpa -d dpa_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - dpa-dev-pgdata:/var/lib/postgresql
+      - ../postgres/bootstrap.sql:/docker-entrypoint-initdb.d/10-bootstrap.sql:ro
+
+volumes:
+  dpa-dev-pgdata:
