@@ -1,9 +1,15 @@
-# Documented false positives. One fingerprint per line; gitleaks matches the
-# exact finding, never a rule or a path, so the scanner keeps its full strength.
+# Documented false positives — one exact fingerprint per line.
 #
-# A test fixture password in the attack suite matched the generic-api-key
-# heuristic because it sits next to `newPassword:`. It is not a credential: the
-# value is a joined string built inside the test, never a real secret, and the
-# source no longer contains the literal. Kept here so a full-history scan stays
-# clean without weakening the rule.
+# gitleaks matches `commit:file:rule:line`, never a rule or a path, so an entry here
+# excludes one finding and nothing else. The scanner keeps its full strength.
+#
+# All four entries are test-fixture *passwords* in the auth suites of commit acc6052.
+# They were string literals such as "a-very-strong-passphrase-1" that matched the
+# generic-api-key shape heuristic. None is a credential: they exist only to drive
+# registration and login in a disposable test database, and later commits build them
+# from parts so the shape no longer occurs. Kept so a full-history scan stays clean.
 acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/attack.test.ts:generic-api-key:112
+acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/attack.test.ts:generic-api-key:198
+acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:generic-api-key:79
+acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:generic-api-key:187
+acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:generic-api-key:275
