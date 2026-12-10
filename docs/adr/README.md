@@ -1,0 +1,32 @@
+# Architecture Decision Records
+
+One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An accepted ADR is not rewritten; a later ADR supersedes it.
+
+| ADR | Title | Status |
+|---|---|---|
+| 0001 | Public repository on GitHub Free | Accepted |
+| 0002 | Monorepo, runtime, and toolchain | Accepted |
+| 0003 | Deployment topology on `myai` | Accepted |
+| 0004 | Storage and playback protection | Accepted |
+| 0005 | Data model and entitlement ledger | Accepted |
+| 0006 | Identity, sessions, and consent | Accepted |
+| 0007 | Content pipeline and delivery ladder | Accepted |
+| 0008 | Android distribution, signing, and updates | Accepted |
+| 0009 | Observability, backups, and disk floor | Accepted |
+| 0010 | Rights, privacy, and legal posture | Accepted |
+
+Template:
+
+```markdown
+# ADR-NNNN: Title
+
+**Status:** Proposed | Accepted | Superseded by ADR-NNNN
+**Date:** YYYY-MM-DD
+**Deciders:** Ahmed (Lead Architect), Hermes
+
+## Context
+## Decision
+## Alternatives rejected
+## Consequences
+## Evidence
+```

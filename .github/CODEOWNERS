@@ -1,0 +1,11 @@
+# Notification and ownership map. Code-owner review is not a required rule in Phase 0.
+* @AhmedFayala
+
+/AGENTS.md @AhmedFayala
+/SECURITY.md @AhmedFayala
+/.github/ @AhmedFayala
+/docs/adr/ @AhmedFayala
+/docs/security/ @AhmedFayala
+/docs/legal/ @AhmedFayala
+/infra/ @AhmedFayala
+/scripts/ @AhmedFayala

@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Naming guard
+        run: bash scripts/naming-guard.sh
+
+      - name: Docs check
+        run: bash scripts/docs-check.sh
+
+      - name: Shell syntax
+        run: |
+          set -euo pipefail
+          for f in scripts/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: No license file
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)(LICENSE|LICENSE\.md|COPYING)$'; then
+            echo "No license file is permitted by owner ruling ADR-0001."
+            exit 1
+          fi

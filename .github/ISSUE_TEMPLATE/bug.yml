@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a defect with reproducible evidence.
+title: "bug: "
+labels: ["type:fix"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include secrets, student data, or course content."
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: What happened, with the exact command/response.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: input
+    id: sha
+    attributes:
+      label: Git SHA / version
+    validations:
+      required: true

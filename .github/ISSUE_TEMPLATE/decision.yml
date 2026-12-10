@@ -1,0 +1,27 @@
+name: Decision record
+description: Propose an ADR-worthy decision.
+title: "decision: "
+labels: ["type:decision"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options and rejected alternatives
+    validations:
+      required: true
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequences and rollback
+    validations:
+      required: true
+  - type: input
+    id: adr
+    attributes:
+      label: ADR number (if known)
