@@ -167,9 +167,15 @@ idempotency-key length check, the `seq`-ordered view replacement, and `app.appen
 
 | Tool | Cap | Result |
 |---|---|---|
-| gitleaks 8.30.1 | full tracked history, redacted | 46 commits, 4.10 MB, **no leaks** |
+| gitleaks 8.30.1 | PR range `main..HEAD`, redacted | 5 commits, **no leaks** |
+| gitleaks 8.30.1 | CI `security` workflow, full fetch (`fetch-depth: 0`), redacted | **pass** on the PR head |
 | semgrep 1.182.1, `p/ci` | `--timeout 120 --max-target-bytes 1000000`, paths: `services/api/src/entitlements`, `packages/db/src`, `packages/db/migrations`, `packages/core/src`, `packages/contracts/src` | 18 rules, 41 files, **0 findings** |
 | trivy 0.76.1 SBOM | CI `security` workflow on the PR | artifact, not run locally in this increment |
+
+An earlier draft of this receipt documented a `pg_dump --restrict-key` as a 32-character hex
+literal; gitleaks classified that shape as a generic API key (a false positive on a non-secret
+constant). The key is now zero-entropy and the digest recomputed. The flagged literal exists only
+in a superseded, deleted branch, never on this one.
 
 ## Change to an earlier test (disclosed)
 
