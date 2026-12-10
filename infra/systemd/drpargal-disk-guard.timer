@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Dr. Pargal Academy disk floor check every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Unit=drpargal-disk-guard.service
+
+[Install]
+WantedBy=timers.target

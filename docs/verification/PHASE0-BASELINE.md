@@ -43,4 +43,6 @@ The `bergel-*` stack is foreign scope and was observed read-only. Its resident l
 
 ## Disk alert
 
-The disk guard is `infra/scripts/disk-guard.sh`. It warns at 70% used and marks critical at 80% used, writing to the journal and `/srv/dr-pargal/ALERT_DISK`. The external notification channel is Phase 1.
+The disk guard is `infra/scripts/disk-guard.sh`, installed as `/usr/local/sbin/drpargal-disk-guard` with `drpargal-disk-guard.service` and `.timer` every 15 minutes. It warns at 70% used and marks critical at 80% used, writing to the journal and `/srv/dr-pargal/ALERT_DISK`.
+
+**Installed and tested 2026-12-10:** normal run reported `level=OK used=52% free=73G`; a forced `DPA_DISK_TEST_PERCENT=85` run wrote `ALERT_DISK` with `level=CRITICAL`; a normal re-run cleared it. Timer next run is scheduled. External notification is Phase 1.

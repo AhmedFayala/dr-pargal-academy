@@ -1,0 +1,9 @@
+[Unit]
+Description=Dr. Pargal Academy disk floor check
+Documentation=https://github.com/AhmedFayala/dr-pargal-academy
+After=local-fs.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/dr-pargal/secrets/ops.env
+ExecStart=/usr/local/sbin/drpargal-disk-guard
