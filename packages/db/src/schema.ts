@@ -273,6 +273,11 @@ export const entitlementEvents = pgTable(
     source: text("source").notNull(),
     externalRef: text("external_ref"),
     idempotencyKey: text("idempotency_key").notNull(),
+    /**
+     * Database-assigned total order (ADR-0018). Unique and immutable; derived access is
+     * the event with the greatest seq. Gaps are permitted; uniqueness is the invariant.
+     */
+    seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity(),
     occurredAt: timestamp("occurred_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -282,11 +287,10 @@ export const entitlementEvents = pgTable(
   },
   (t) => [
     uniqueIndex("entitlement_events_idempotency_uq").on(t.idempotencyKey),
-    index("entitlement_events_user_course_time_idx").on(
+    index("entitlement_events_user_course_seq_idx").on(
       t.userId,
       t.courseId,
-      t.occurredAt.desc(),
-      t.id.desc(),
+      t.seq.desc(),
     ),
     index("entitlement_events_user_time_idx").on(
       t.userId,
