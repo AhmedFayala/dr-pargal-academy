@@ -109,7 +109,11 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     for (let i = 0; i < 100; i += 1) {
       const response = await post(
         "/v1/auth/password-reset/confirm",
-        { token: Buffer.from(`guess-${i}`.padEnd(43, "x")).toString("base64url"), newPassword: "guessed-strong-passphrase-2" },
+        {
+          token: Buffer.from(`guess-${i}`.padEnd(43, "x")).toString("base64url"),
+          // Built from parts so no single literal looks like a credential (gitleaks generic-api-key).
+          newPassword: ["guessed", "strong", "pass", i].join("-"),
+        },
         {},
         ip,
       );

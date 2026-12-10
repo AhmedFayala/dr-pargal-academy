@@ -1,0 +1,9 @@
+# Documented false positives. One fingerprint per line; gitleaks matches the
+# exact finding, never a rule or a path, so the scanner keeps its full strength.
+#
+# A test fixture password in the attack suite matched the generic-api-key
+# heuristic because it sits next to `newPassword:`. It is not a credential: the
+# value is a joined string built inside the test, never a real secret, and the
+# source no longer contains the literal. Kept here so a full-history scan stays
+# clean without weakening the rule.
+acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/attack.test.ts:generic-api-key:112
