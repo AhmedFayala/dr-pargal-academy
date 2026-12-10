@@ -14,6 +14,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0008 | Android distribution, signing, and updates | Accepted |
 | 0009 | Observability, backups, and disk floor | Accepted |
 | 0010 | Rights, privacy, and legal posture | Accepted |
+| 0011 | No birth date in Phase 1 identity data | Accepted — supersedes the birth-date clause of 0006 and 0010 |
 
 Template:
 

@@ -3,6 +3,7 @@
 **Status:** Accepted — owner ruling, 2026-12-10
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
+**Superseded in part:** the birth-date clause by ADR-0011 (2026-12-10). Every other clause stands.
 
 ## Context
 
@@ -17,7 +18,7 @@ Registration is open to any age by owner ruling. The guardian-consent seam is bu
 - Admin: password + TOTP mandatory; `__Host-` session cookie; CSRF double-submit; step-up TOTP for refunds, grants, and key rotation.
 - Registration records consent: policy version, timestamp, IP, user agent, and the exact text hash. Guardian consent table exists but the feature flag `minors_enabled` is false.
 - Data rights: access, correction, deletion, and export are designed in; v1 may fulfil them through an audited admin workflow before self-service endpoints.
-- Minimal data: email, password hash, birth date (for age handling), device metadata, IP (security retention), progress, payment references. No analytics SDK in the student app.
+- Minimal data: email, password hash, ~~birth date (for age handling)~~ *(superseded by ADR-0011: no birth date)*, device metadata, IP (security retention), progress, payment references. No analytics SDK in the student app.
 
 ## Alternatives rejected
 

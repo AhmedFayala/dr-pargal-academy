@@ -3,6 +3,7 @@
 **Status:** Accepted — owner ruling, 2026-12-10
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
+**Superseded in part:** the birth-date clause by ADR-0011 (2026-12-10). Every other clause stands.
 
 ## Context
 
@@ -17,7 +18,7 @@ The product must meet professional-app standards for rights, privacy, terms, ref
   - **Refund policy:** written policy, manual lane and card lane, chargeback handling.
 - **Consent at registration:** explicit checkbox, versioned text, timestamp, IP, user agent, and text hash stored in `consent_records`. Guardian consent table exists but `minors_enabled` is false.
 - **Data rights:** access, correction, deletion, and export are designed in; v1 may fulfil through an audited admin workflow before self-service endpoints.
-- **Minimal data:** email, password hash, birth date, device metadata, IP, progress, payment references. No third-party analytics SDK in the student app.
+- **Minimal data:** email, password hash, ~~birth date~~ *(superseded by ADR-0011: no birth date)*, device metadata, IP, progress, payment references. No third-party analytics SDK in the student app.
 - **No license file** in the repository. All rights reserved.
 - Counsel questions are tracked in `docs/legal/counsel-questions.md`; legal drafts are not legal advice.
 
