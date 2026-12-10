@@ -8,7 +8,7 @@ touching anything.
 | Item | State |
 |---|---|
 | PR #14 — ADR-0017 rate limiting and login-abuse design | **Open**, docs-only, awaiting owner approval |
-| Increment 4 — auth (`feat/phase1-increment4-auth`) | **Open**, awaiting owner approval. `pnpm check` exit 0 at `129 tests / 15 files` |
+| Increment 4 — auth, PR #15 (`feat/phase1-increment4-auth`) | **Open**, awaiting owner approval. `pnpm check` exit 0 at `129 tests / 15 files` |
 | Increment 3 | Merged as `35fdcb9` via PR #11 |
 | `main` | `51a8c42`; CI green; untouched by this session |
 
