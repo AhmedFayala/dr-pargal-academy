@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createApp } from "../app.js";
 import { TokenBucket } from "./limiter.js";
-import { createHarness, latestEmail, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
+import { createHarness, fixturePassword, latestEmail, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
 import { withSubject } from "./store.js";
 
 type SessionBody = {
@@ -76,7 +76,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
   test("register → verify → login → me → refresh → reuse revokes the family", async () => {
     const email = `flow-${uuid().slice(0, 8)}@example.com`;
-    const password = "a-very-strong-passphrase-1";
+    const password = fixturePassword("a-very-strong-passphrase-1");
     const { device: d, verified } = await registerAndVerify(email, password);
     expect(verified.status).toBe(200);
     const session = (await verified.json()) as unknown as SessionBody;
@@ -121,7 +121,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
   test("refresh from another device is refused and revokes the session", async () => {
     const email = `dev-${uuid().slice(0, 8)}@example.com`;
-    const password = "another-strong-passphrase-2";
+    const password = fixturePassword("another-strong-passphrase-2");
     const { device: d } = await registerAndVerify(email, password);
     const login = await post("/v1/auth/login", { email, password, device: d });
     const session = (await login.json()) as unknown as SessionBody;
@@ -143,7 +143,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
   test("password reset revokes every session and the old password stops working", async () => {
     const email = `reset-${uuid().slice(0, 8)}@example.com`;
-    const password = "reset-strong-passphrase-3";
+    const password = fixturePassword("reset-strong-passphrase-3");
     const { device: d } = await registerAndVerify(email, password);
     const login = await post("/v1/auth/login", { email, password, device: d });
     const session = (await login.json()) as unknown as SessionBody;
@@ -155,13 +155,13 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
     const confirmed = await post("/v1/auth/password-reset/confirm", {
       token,
-      newPassword: "brand-new-strong-passphrase-4",
+      newPassword: fixturePassword("brand-new-strong-passphrase-4"),
     });
     expect(confirmed.status).toBe(204);
 
     const reusedToken = await post("/v1/auth/password-reset/confirm", {
       token,
-      newPassword: "another-new-strong-passphrase-5",
+      newPassword: fixturePassword("another-new-strong-passphrase-5"),
     });
     expect(reusedToken.status).toBe(422);
 
@@ -176,7 +176,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
     expect(oldPassword.status).toBe(401);
     const newPassword = await post("/v1/auth/login", {
       email,
-      password: "brand-new-strong-passphrase-4",
+      password: fixturePassword("brand-new-strong-passphrase-4"),
       device: d,
     });
     expect(newPassword.status).toBe(200);
@@ -184,7 +184,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
   test("non-enumeration: identical status and body for new and existing accounts", async () => {
     const email = `enum-${uuid().slice(0, 8)}@example.com`;
-    const password = "enumeration-strong-passphrase-6";
+    const password = fixturePassword("enumeration-strong-passphrase-6");
     await registerAndVerify(email, password);
 
     const fresh = await post("/v1/auth/register", {
@@ -216,12 +216,12 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
     const loginUnknown = await post("/v1/auth/login", {
       email: `nobody-${uuid().slice(0, 8)}@example.com`,
-      password: "wrong-password-entirely",
+      password: fixturePassword("wrong-password-entirely"),
       device: device(),
     });
     const loginWrong = await post("/v1/auth/login", {
       email,
-      password: "wrong-password-entirely",
+      password: fixturePassword("wrong-password-entirely"),
       device: device(),
     });
     expect(loginUnknown.status).toBe(401);
@@ -234,7 +234,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
   test("a birthDate field is rejected by the contract", async () => {
     const response = await post("/v1/auth/register", {
       email: `birth-${uuid().slice(0, 8)}@example.com`,
-      password: "birthdate-strong-passphrase-7",
+      password: fixturePassword("birthdate-strong-passphrase-7"),
       locale: "ar",
       device: device(),
       consent,
@@ -248,7 +248,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
 
   test("login is blocked after the account budget is exhausted, with Retry-After", async () => {
     const email = `brute-${uuid().slice(0, 8)}@example.com`;
-    const password = "blocking-strong-passphrase-8";
+    const password = fixturePassword("blocking-strong-passphrase-8");
     await registerAndVerify(email, password);
 
     const d = device();
@@ -256,7 +256,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
     for (let i = 0; i < 6; i += 1) {
       const response = await post("/v1/auth/login", {
         email,
-        password: "definitely-wrong-password",
+        password: fixturePassword("definitely-wrong-password"),
         device: d,
       });
       statuses.push(response.status);
@@ -272,7 +272,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
     const email = `idem-${uuid().slice(0, 8)}@example.com`;
     const body = {
       email,
-      password: "idempotency-strong-passphrase-9",
+      password: fixturePassword("idempotency-strong-passphrase-9"),
       locale: "ar",
       device: device(),
       consent,

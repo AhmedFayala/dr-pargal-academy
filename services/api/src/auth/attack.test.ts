@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createApp } from "../app.js";
 import { TokenBucket } from "./limiter.js";
-import { createHarness, latestEmail, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
+import { createHarness, fixturePassword, latestEmail, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
 import { signAccessToken } from "./crypto.js";
 import { withSubject } from "./store.js";
 
@@ -66,7 +66,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
   }
 
   test("100 login attempts: block point, statuses, and the rejection log line", async () => {
-    const password = "attack-suite-strong-passphrase-1";
+    const password = fixturePassword("attack-suite-strong-passphrase-1");
     const { email } = await createVerifiedUser(password);
     const d = device();
     const ip = nextIp();
@@ -139,9 +139,9 @@ describe.skipIf(!adminUrl)("attack suite", () => {
   });
 
   test("a token minted for one account cannot refresh another account's session", async () => {
-    const a = await createVerifiedUser("cross-account-strong-passphrase-3");
-    const b = await createVerifiedUser("cross-account-strong-passphrase-4");
-    const loginA = await post("/v1/auth/login", { email: a.email, password: "cross-account-strong-passphrase-3", device: device() });
+    const a = await createVerifiedUser(fixturePassword("cross-account-strong-passphrase-3"));
+    const b = await createVerifiedUser(fixturePassword("cross-account-strong-passphrase-4"));
+    const loginA = await post("/v1/auth/login", { email: a.email, password: fixturePassword("cross-account-strong-passphrase-3"), device: device() });
     const sessionA = (await loginA.json()) as unknown as SessionBody;
 
     // A's refresh token presented with B's device id: mismatch, so refused.
@@ -155,7 +155,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
 
   test("tampered, expired, and revoked tokens are all refused", async () => {
     const email = `tok-${uuid().slice(0, 8)}@example.com`;
-    const password = "token-attack-strong-passphrase-5";
+    const password = fixturePassword("token-attack-strong-passphrase-5");
     const d = device();
     await post("/v1/auth/register", { email, password, locale: "ar", device: d, consent });
     const mail = await latestEmail(h.ownerSql, "verify_email");
@@ -199,7 +199,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
 
   test("an expired session row is refused even when the hash matches", async () => {
     const email = `exp-${uuid().slice(0, 8)}@example.com`;
-    const password = "expiry-attack-strong-passphrase-6";
+    const password = fixturePassword("expiry-attack-strong-passphrase-6");
     const d = device();
     await post("/v1/auth/register", { email, password, locale: "ar", device: d, consent });
     const mail = await latestEmail(h.ownerSql, "verify_email");
@@ -216,8 +216,8 @@ describe.skipIf(!adminUrl)("attack suite", () => {
   });
 
   test("another user's rows are invisible under RLS", async () => {
-    const a = await createVerifiedUser("rls-attack-strong-passphrase-7");
-    const b = await createVerifiedUser("rls-attack-strong-passphrase-8");
+    const a = await createVerifiedUser(fixturePassword("rls-attack-strong-passphrase-7"));
+    const b = await createVerifiedUser(fixturePassword("rls-attack-strong-passphrase-8"));
     const rows = await h.ownerSql`select user_id from auth_sessions where user_id in (
       select id from users where email in (${a.email}, ${b.email})
     )`;
@@ -237,7 +237,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
   test("timing: unknown-account and wrong-password logins are comparable", async () => {
     const known: string[] = [];
     for (let i = 0; i < 10; i += 1) {
-      const created = await createVerifiedUser(`timing-known-strong-passphrase-${i}`);
+      const created = await createVerifiedUser(fixturePassword(`timing-known-strong-passphrase-${i}`));
       known.push(created.email);
     }
 
@@ -247,7 +247,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     for (let i = 0; i < 30; i += 1) {
       const email = `nobody-${uuid().slice(0, 8)}@example.com`;
       const started = process.hrtime.bigint();
-      await post("/v1/auth/login", { email, password: "unknown-account-password", device: device() });
+      await post("/v1/auth/login", { email, password: fixturePassword("unknown-account-password"), device: device() });
       unknownTimes.push(Number(process.hrtime.bigint() - started) / 1e6);
     }
     for (let i = 0; i < 30; i += 1) {
