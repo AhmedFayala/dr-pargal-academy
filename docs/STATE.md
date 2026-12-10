@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 2 amended in PR #8 (three contract gaps), owner-approved merge pending.
-**Last updated:** 2026-12-10 (Increment 2 amendment, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 2 merged as `58d7b46` (PR #8); Increment 3 is next.
+**Last updated:** 2026-12-10 (Increment 2 merge close, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -66,7 +66,7 @@ Increment numbers are stable; the order is the ruling.
 | Dependabot | Alerts + security updates enabled; Actions ecosystem only | 2026-12-10 |
 | Review workflow | PR-only; docs/CI-only may be admin-merged with reason recorded; protected paths need owner approval | 2026-12-10 |
 | Phase 1 Increment 1 | Delivered in PR #7; branch `feat/phase1-foundation`; code commit `04e3f4d` | 2026-12-10 |
-| Phase 1 Increment 2 | Amended in PR #8; branch `feat/phase1-increment2-contracts`; owner-approved merge pending | 2026-12-10 |
+| Phase 1 Increment 2 | Merged in PR #8 as `58d7b46`; branch `feat/phase1-increment2-contracts`; 18 paths, three gaps closed | 2026-12-10 |
 | Contract v1 | OpenAPI 3.1.0, 18 paths, 31 schemas; snapshot `cdf0dbfb…`; client `4fe931c1…`; 12 error codes | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
@@ -95,7 +95,7 @@ Increment numbers are stable; the order is the ruling.
 | # | Increment | Status | Evidence |
 |---|---|---|---|
 | 1 | Monorepo skeleton + pinned-toolchain smoke | **Delivered in PR #7** | 32 tests; `docs/verification/INCREMENT-1-SECURITY.md`; archify + graphify receipts |
-| 2 | Contracts | **Amended in PR #8; owner-approved merge pending** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
+| 2 | Contracts | **Merged in PR #8 as `58d7b46`** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
 | 3 | Database, roles, migrations | Planned — first backend increment | — |
 | 4 | Auth (no birth date) | Planned; ADR-0011, ADR-0013 | — |
 | 5 | Entitlement ledger | Planned | — |
@@ -108,7 +108,7 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. Merge PR #8 under owner approval (recorded in the PR); the merge commit is the Increment 2 baseline.
+1. PR #8 is merged as `58d7b46`; the merge commit is the Increment 2 baseline.
 2. A fresh session performs the cold start, then Increment 3 (database, roles, migrations) — the first backend increment.
 3. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 4. Keep production launch, public student ingress, and payment charging closed.

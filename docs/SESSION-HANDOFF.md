@@ -1,9 +1,9 @@
-# Session Handover — Increment 2 amended, owner-approved merge
+# Session Handover — Increment 2 merged, Increment 3 next
 
-**Date:** 2026-12-10, Increment 2 amendment (Africa/Cairo).
+**Date:** 2026-12-10, Increment 2 merge close (Africa/Cairo).
 **Next session starts with:** the cold-start situation report, then Increment 3 — the first backend increment.
-**Increment 2 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/8 (branch `feat/phase1-increment2-contracts`; original code commit `dbf5696`; docs commit `3eeb399`; close-out `8ea0d07`; amendment commit on the same branch).
-**Merge status:** owner approved the merge in the 2026-12-10 instruction; the agent merges PR #8 under that approval and records the merge commit on the PR.
+**Increment 2 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/8 (merged 2026-12-10T16:08:25Z as `58d7b4651b62db24536a865b6ab782edaafb2311`; branch `feat/phase1-increment2-contracts`; merge method squash).
+**Merge approval:** owner written approval of 2026-12-10, recorded in the PR comment; ruleset bypass used and recorded.
 **Increment 1:** merged to `main` as `1c7cbba` via PR #7.
 
 ## 1. What Increment 2 delivers
@@ -76,7 +76,7 @@
 
 | Item | Owner action | Gates |
 |---|---|---|
-| PR #8 merge | Approved in the 2026-12-10 instruction; the agent merges and records the commit | Increment 3 start |
+| PR #8 | **Merged** 2026-12-10 as `58d7b46` under the owner's written approval | Increment 3 start unblocked |
 | Timing equalisation (dummy hash for unknown accounts) | None; implementation in Increment 4 | Auth increment acceptance |
 | Idempotency storage/replay, body-limit middleware | None; implementation in Increment 4 | Auth increment acceptance |
 | Pagination enforcement | None; implementation in Increment 5 | Entitlement increment acceptance |
@@ -128,7 +128,7 @@ No application code before the cold-start report. No production launch, no publi
 
 ## 8. Memory bank index
 
-Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This round adds: the Increment 2 amendment, the three gap decisions, ADR-0013, the backend requirements statuses, the sequencing ruling, the new artifact digests, and the 80-test count. The merge commit is retained after the merge.
+Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This round adds: the Increment 2 amendment, the three gap decisions, ADR-0013, the backend requirements statuses, the sequencing ruling, the new artifact digests, the 80-test count, and the merge commit `58d7b46`.
 
 ## 9. Cold-start checklist
 
