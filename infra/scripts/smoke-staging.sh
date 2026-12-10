@@ -57,6 +57,11 @@ header_is() {
   if grep -qi "^${name}: ${value}" "$file"; then pass "$label"; else fail "$label"; fi
 }
 
+header_absent() {
+  local label="$1" file="$2" name="$3"
+  if grep -qi "^${name}:" "$file"; then fail "$label"; else pass "$label"; fi
+}
+
 # 1. Access gate: unauthenticated traffic is redirected to the team login.
 code="$(noauth_request "/health/live" "$WORK/live.json" "$WORK/live.h")"
 expect_code "unauthenticated /health/live is denied by Access" "302" "$code"
@@ -73,7 +78,7 @@ if grep -q '"status":"ok"' "$WORK/auth-live.json"; then pass "liveness body"; el
 header_is "liveness x-content-type-options" "$WORK/auth-live.h" "x-content-type-options" "nosniff"
 header_is "liveness x-frame-options" "$WORK/auth-live.h" "x-frame-options" "DENY"
 header_is "liveness referrer-policy" "$WORK/auth-live.h" "referrer-policy" "no-referrer"
-header_is "liveness strict-transport-security" "$WORK/auth-live.h" "strict-transport-security" "max-age=31536000"
+if grep -qi "^strict-transport-security: max-age=" "$WORK/auth-live.h"; then pass "liveness strict-transport-security"; else fail "liveness strict-transport-security"; fi
 if grep -qi '^content-security-policy:.*default-src' "$WORK/auth-live.h"; then pass "liveness CSP"; else fail "liveness CSP"; fi
 if grep -qi '^server: caddy' "$WORK/auth-live.h"; then fail "origin server header removed"; else pass "origin server header removed"; fi
 

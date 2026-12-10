@@ -177,6 +177,28 @@ ingress:
         if owner_email and owner_email not in allowed:
             raise SystemExit("existing Access application does not allow the owner; refusing to modify it")
 
+    # Browser preflights carry no Access credentials; let them reach the origin so
+    # the API's exact-origin CORS answer is the gate. Authentication still applies
+    # to every non-preflight request.
+    if not app.get("options_preflight_bypass"):
+        app = api(
+            token,
+            "PUT",
+            f"/accounts/{account}/access/apps/{app['id']}",
+            {
+                "name": app["name"],
+                "domain": app["domain"],
+                "type": app["type"],
+                "session_duration": app.get("session_duration", "24h"),
+                "allowed_idps": app.get("allowed_idps", []),
+                "auto_redirect_to_identity": app.get("auto_redirect_to_identity", False),
+                "http_only_cookie_attribute": app.get("http_only_cookie_attribute", True),
+                "skip_interstitial": app.get("skip_interstitial", False),
+                "options_preflight_bypass": True,
+                "policies": app.get("policies", []),
+            },
+        )
+
     # 4. DNS record, only after the gate exists.
     records = api(token, "GET", f"/zones/{ZONE_ID}/dns_records?name={HOSTNAME}&per_page=100")
     record = next((item for item in records if item.get("name") == HOSTNAME), None)
