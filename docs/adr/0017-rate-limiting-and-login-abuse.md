@@ -1,6 +1,6 @@
 # ADR-0017: Rate limiting, store choice, and login-abuse resistance
 
-**Status:** Proposed — adopted when the owner approves this pull request; implementation lands in Increment 4
+**Status:** Accepted — adopted by the owner-approved merge of PR #14 (`2b4d5d5`); implementation landed in Increment 4, merged as `f506570` (PR #15)
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Relates to:** ADR-0003 (deployment topology), ADR-0013 (non-enumerating auth responses),

@@ -20,7 +20,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0014 | Auth model: asymmetric signing, JWKS rotation, device-bound refresh | Accepted — adopted by the owner-approved merge of PR #11 |
 | 0015 | Row-level security as defense in depth | Accepted — adopted by the owner-approved merge of PR #11; supersedes the RLS clause of 0005 |
 | 0016 | Database roles and the forward-only migration pipeline | Accepted — adopted by the owner-approved merge of PR #11 |
-| 0017 | Rate limiting, store choice, and login-abuse resistance | Proposed — adopted on owner approval of this PR; implementation lands in Increment 4 |
+| 0017 | Rate limiting, store choice, and login-abuse resistance | Accepted — adopted by the owner-approved merge of PR #14 (`2b4d5d5`); implemented in `f506570` |
 
 Template:
 

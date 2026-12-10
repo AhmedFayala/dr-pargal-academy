@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` via PR #11; **Increment 4 (auth) delivered as PR #15, awaiting owner approval**; ADR-0017 open as PR #14.
-**Last updated:** 2026-12-10 (Increment 4 delivery, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); **Increment 4 (auth) merged as `f506570` (PR #15)**; Increment 5 is next.
+**Last updated:** 2026-12-10 (Increment 4 merge close, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -68,8 +68,8 @@ Increment numbers are stable; the order is the ruling.
 | Phase 1 Increment 1 | Delivered in PR #7; branch `feat/phase1-foundation`; code commit `04e3f4d` | 2026-12-10 |
 | Phase 1 Increment 2 | Merged in PR #8 as `58d7b46`; branch `feat/phase1-increment2-contracts`; 18 paths, three gaps closed | 2026-12-10 |
 | Phase 1 Increment 3 | **Merged in PR #11 as `35fdcb9`** (squash, 2026-12-10T17:27:36Z); 14 tables + 1 view, 4 roles, 3 migrations, RLS on 7 tables | 2026-12-10 |
-| Phase 1 Increment 4 | **Delivered as PR #15** (open, awaiting approval); 4 auth tables, 4 pre-auth seams, RLS on 9 tables, Argon2id pool, EdDSA+JWKS, device-bound refresh, GCRA limiter, outbox worker; 129 tests / 15 files; `docs/verification/INCREMENT-4.md` | 2026-12-10 |
-| Rate-limit ADR | ADR-0017 open as PR #14; measured counters 19,824 ops/s vs 458 hashes/s; PostgreSQL only, revisit trigger recorded | 2026-12-10 |
+| Phase 1 Increment 4 | **Merged as `f506570` via PR #15** (squash, 2026-12-10); 4 auth tables, 4 pre-auth seams, RLS on 9 tables, Argon2id pool, EdDSA+JWKS, device-bound refresh, GCRA limiter, outbox worker; 129 tests / 15 files; `docs/verification/INCREMENT-4.md` | 2026-12-10 |
+| Rate-limit ADR | ADR-0017 **merged as `2b4d5d5` via PR #14**; measured counters 19,824 ops/s vs 458 hashes/s; PostgreSQL only, revisit trigger recorded | 2026-12-10 |
 | Contract v1 | OpenAPI 3.1.0, 18 paths, 31 schemas; snapshot `cdf0dbfb…`; client `4fe931c1…`; 12 error codes | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
@@ -107,7 +107,7 @@ Increment numbers are stable; the order is the ruling.
 | 1 | Monorepo skeleton + pinned-toolchain smoke | **Delivered in PR #7** | 32 tests; `docs/verification/INCREMENT-1-SECURITY.md`; archify + graphify receipts |
 | 2 | Contracts | **Merged in PR #8 as `58d7b46`** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
 | 3 | Database, roles, migrations | **Merged in PR #11 as `35fdcb9`** | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
-| 4 | Auth (no birth date) | **Delivered as PR #15, awaiting approval** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.6 ms; `docs/verification/INCREMENT-4.md` |
+| 4 | Auth (no birth date) | **Merged as `f506570` (PR #15)** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.0–0.5 ms after equalising the unknown-account path; `docs/verification/INCREMENT-4.md` |
 | 5 | Entitlement ledger | Planned | — |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | Planned; P-B approved | — |
@@ -118,9 +118,9 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. **Owner review:** PR #14 (ADR-0017) and the Increment 4 PR. Both are open; neither is merged.
-2. Merge order: ADR-0017 first, then Increment 4 (the ADR gates the code).
-3. After both merges, Increment 5 (entitlement ledger and the 50-concurrent-request test) starts on a branch from `main`.
+1. Both merge commits are on `main`: ADR-0017 `2b4d5d5`, Increment 4 `f506570`; main checks are green.
+2. A fresh session performs the cold start, then starts **Increment 5** — entitlement ledger, paginated reads, and the 50-concurrent-request test — on a branch from `main`.
+3. The one open owner decision carried forward: ratify or reject the four pre-auth seams deviation recorded in `docs/verification/INCREMENT-4.md` (code stands either way; an ADR-0015 amendment is the clean close).
 3. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 4. Keep production launch, public student ingress, and payment charging closed.
 5. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
