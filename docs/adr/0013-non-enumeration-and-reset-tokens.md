@@ -1,6 +1,6 @@
 # ADR-0013: Non-enumerating auth responses and reset-token separation
 
-**Status:** Proposed — adopted when the owner approves the amended Increment 2 pull request
+**Status:** Accepted — adopted by the owner-approved merge of PR #8 (2026-12-10)
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Relates to:** ADR-0006 (identity, sessions, consent), ADR-0011 (no birth date), ADR-0012 (contract pipeline), spec 0003

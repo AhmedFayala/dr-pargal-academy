@@ -1,6 +1,6 @@
 # ADR-0016: Database roles and the forward-only migration pipeline
 
-**Status:** Proposed — adopted when the owner approves the Increment 3 pull request
+**Status:** Accepted — adopted by the owner-approved merge of PR #11 (2026-12-10)
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Relates to:** ADR-0005, ADR-0015, spec 0005

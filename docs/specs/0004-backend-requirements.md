@@ -22,7 +22,7 @@
 | 3 | Bounded pagination on list operations | **Implemented** in the contract (`limit` 1–100, default 20, opaque cursor, `nextCursor`); enforcement **Scheduled** Increment 5 | `GET /v1/entitlements` |
 | 4 | Per-operation request body size limits | **Implemented** in the contract (`x-max-body-bytes`); middleware **Scheduled** Increment 4 | 4/8/16 KiB classes per operation |
 | 5 | Password reset distinct from email verification | **Implemented** in the contract and spec (ADR-0013); token storage **Scheduled** Increment 4 | Long hashed single-use reset token vs 6-digit code |
-| 6 | Rate-limiting design decided before the auth increment, including whether a shared store beyond PostgreSQL is needed | **Scheduled**: ADR before Increment 4 | Decision record required before auth code; candidates: PostgreSQL fixed/sliding window on the single API node vs external store |
+| 6 | Rate-limiting design decided before the auth increment, including whether a shared store beyond PostgreSQL is needed | **Decided** in ADR-0017 (2026-12-10); implementation **Scheduled** Increment 4 | `docs/adr/0017-rate-limiting-and-login-abuse.md`; PostgreSQL counters measured at 19,824 ops/s against a 458/s hash ceiling; no store beyond PostgreSQL |
 | 7 | Caching rules adopted, but no cache layer until measured | **Deferred**; rules adopted now | No cache layer; PostgreSQL is the source of truth; auth and entitlement responses are `no-store`. Trigger: staging p95 read > 200 ms or DB CPU > 70% for 7 consecutive days |
 | 8 | No Redis now | **Rejected** for Phase 1 | Reason: single API node, PostgreSQL present; a second store adds failure modes and operators. Revisit if measurement shows rate-limit or queue throughput beyond PostgreSQL |
 | 9 | No replicas now | **Deferred** | Trigger: staging read saturation or an availability target the single primary cannot meet |
@@ -70,6 +70,52 @@ or not applicable with a reason.
 | V24 | Flutter icon tooling | **Not applicable** | The client is Expo/React Native; no Flutter toolchain exists or is planned |
 | V25 | Graphify impact before code; bounded static scanning with caps recorded | **Implemented** Increment 3 | `docs/architecture/graphify/increment-3-impact.md`; graphify budget 2000 tokens |
 | V26 | One increment, PR only, green checks, migrations protected, context close | **Implemented** Increment 3 | PR and verification receipt; AGENTS.md protected paths updated |
+
+## Brief v3 applicability matrix (2026-12-10)
+
+The folded third engineering brief is applied item by item, with the same rule as the v2 matrix:
+every item is implemented, scheduled with a named increment, deferred with a trigger, rejected with
+a reason, or not applicable with a reason. Items already covered by a v2 row are restated here only
+where v3 adds a new obligation.
+
+| # | Brief v3 item | Status | Where / reason |
+|---|---|---|---|
+| W1 | Counters per account, per client, and per IP | **Decided** ADR-0017; implementation **Scheduled** Increment 4 | Key derivation is non-enumerating: the account key is the hash of the presented email, evaluated whether or not the account exists |
+| W2 | Atomic counter operations (no read-then-write) | **Decided** ADR-0017; **Scheduled** Increment 4 | GCRA in one `insert … on conflict do update … returning` statement on `rate_limit_buckets` |
+| W3 | `429` with `Retry-After` | **Decided** ADR-0017; contract change **Scheduled** Increment 4 | `RATE_LIMITED` error code; `Retry-After` 1–3600 s derived from the database clock |
+| W4 | Global cap | **Decided** ADR-0017; **Scheduled** Increment 4 | Two layers: in-process token bucket (50 auth/s, 400 general/s) over the bounded verification pool |
+| W5 | Decision on a shared store beyond PostgreSQL, with measured reasoning at our scale | **Implemented** ADR-0017 | Measured: counter 19,824 ops/s vs 458/s hash ceiling (43×). No second store. Revisit trigger recorded |
+| W6 | Cheap signals before expensive hashing | **Scheduled** Increment 4 | ADR-0017 item 6: body limit → validation → IP → client → account → state → Argon2id |
+| W7 | Dummy Argon2id verification so unknown accounts match known-account timing | **Scheduled** Increment 4 | ADR-0017 item 7; dummy hash generated at boot with the same parameters |
+| W8 | Breached-password rejection at signup and password change (k-anonymity range check) | **Scheduled** Increment 4 | ADR-0017 item 11; 5-character SHA-1 prefix only, fail-open with alert, 1.5 s timeout and circuit breaker |
+| W9 | Password verification bounded to a fixed worker pool that rejects fast when saturated | **Scheduled** Increment 4 | ADR-0017 item 8; `DPA_ARGON2_WORKERS` default 4, 250 ms bounded wait then `429` |
+| W10 | Rejection logging with reason codes | **Scheduled** Increment 4 | ADR-0017 item 13; eleven reason codes, hashed subject, no credentials or addresses |
+| W11 | Alerting on rejection rate | **Rule defined now; transport Scheduled** Increment 9 | Thresholds in ADR-0017 item 14; counters are emitted in Increment 4, delivery uses the approved email alerting |
+| W12 | Argon2id with recorded parameters | **Working point decided** ADR-0017; final parameters **Scheduled** Increment 4 | 19 MiB / t=2 / p=1 measured at 8.7 ms median; recorded with each hash |
+| W13 | Email verification: 6-digit code hashed, 15-minute TTL, five attempts | Contract **Implemented** (ADR-0013); storage **Scheduled** Increment 4 | `^\d{6}$`, SHA-256 at rest, single use |
+| W14 | Password reset: long single-use hashed token, expiring, revoking all sessions | Contract **Implemented** (ADR-0013); implementation **Scheduled** Increment 4 | 32 random bytes base64url, SHA-256 at rest, 30-minute expiry, all sessions revoked on confirm |
+| W15 | EdDSA access tokens 10–15 minutes with `kid` and JWKS rotation overlap | **Decided** ADR-0014; **Scheduled** Increment 4 | 15-minute lifetime, 24-hour key overlap, JWKS cached 5 minutes |
+| W16 | Opaque rotating refresh bound to device; reuse revokes the family | **Decided** ADR-0014; **Scheduled** Increment 4 | `device_id` match required; reuse detection revokes the session family |
+| W17 | Roles read from the database, not the token | **Decided** ADR-0014; **Scheduled** Increment 4 | Token carries identity and session only; a role change applies on the next request |
+| W18 | 60-second clock skew bound | **Decided** ADR-0014; **Scheduled** Increment 4 | `CLOCK_SKEW_SECONDS = 60` on `iat`, `nbf`, `exp` |
+| W19 | Admin TOTP | **Scheduled in two parts** | Secret storage and the verifier **Increment 4**; enrolment and enforcement **Increment 6** (no admin surface before D1) |
+| W20 | `__Host-` cookie flags for the admin session | **Decided** ADR-0014; **Scheduled** Increment 6 | `__Host-dpa_admin`: Secure, HttpOnly, SameSite=Strict, Path=/, no Domain |
+| W21 | CSRF protection | **Decided** ADR-0014; **Scheduled** Increment 6 | Double-submit token bound to the session; the student API is Bearer-only and carries no cookie |
+| W22 | Step-up re-authentication for sensitive actions | **Scheduled** Increment 6 | Definition recorded: password + TOTP within 5 minutes before grant, refund, or role change |
+| W23 | Consent record with version, time, IP, user agent, and text hash | Schema **Implemented** Increment 3; write path **Scheduled** Increment 4 | `consent_records` carries `policy_version`, `accepted_at`, `ip`, `user_agent`, `text_hash` |
+| W24 | Guardian seam present and flagged off | Schema **Implemented** Increment 3; disabled seam **Scheduled** Increment 4 | `guardian_consents` exists; the seam is compiled but disabled by configuration, per the owner ruling |
+| W25 | No birth date; a payload carrying `birthDate` is rejected | **Implemented** | No column exists (ADR-0011); strict object schemas reject unknown keys; an Increment 4 test asserts the rejection |
+| W26 | No user enumeration anywhere, identical body/status and comparable timing, proven with numbers | Contract **Implemented**; timing **Scheduled** Increment 4 | ADR-0013 plus ADR-0017 ordering; the receipt records the measured timing delta |
+| W27 | Attack the own code: 100 attempts vs login and reset, replay, expiry, cross-account token, tampered signature, expired token, revoked session, foreign object | **Scheduled** Increment 4 | Full suite with outputs in `docs/verification/INCREMENT-4.md`, including the block point and log line |
+| W28 | Email via transactional outbox and queue, retries, backoff with jitter, dead-letter; request returns immediately | Table and claim **Implemented** Increment 3; worker **Scheduled** Increment 4 | `email_outbox`, `claim_outbox`; the retry formula is in `docs/runbooks/outbox-dead-letter.md` |
+| W29 | SPF, DKIM, and DMARC recorded for the sending domain | **Scheduled** Increment 7 | Needs the real sending domain and Cloudflare DNS; development sends to a local sink, so no record exists to verify before then |
+| W30 | Concurrency rule with a 50-concurrent-request test | **Scheduled** Increment 5 (entitlement increment) | Owner-assigned; emitted as a load test with recorded latency and error rate |
+| W31 | Payments spec | **Scheduled** payment phase | Payment charging is a closed surface in Phase 1; the spec cannot precede the owner opening that phase |
+| W32 | Platform decision recorded with a revisit trigger | **Implemented** | Node 26 + Hono + PostgreSQL on one node (ADR-0002, ADR-0003); revisit trigger: measured saturation of the single node or a second API node |
+| W33 | Passkeys | **Deferred** | Trigger: Phase 3 mobile complete, or an explicit owner decision; no client integration exists before then |
+| W34 | Graphify impact before code | **Implemented** per increment | Increment 3 receipt; Increment 4 repeats the impact query before any auth code |
+| W35 | Bounded static scanning with caps recorded | **Implemented** | Semgrep, Trivy, and gitleaks caps recorded in each verification receipt |
+| W36 | Auth may span two sessions; close at a PR boundary when context approaches the limit | **Process rule, followed** | Close-out updates STATE, handover, and the bank before stopping |
 
 ## Standing constraints
 
