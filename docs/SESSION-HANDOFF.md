@@ -3,7 +3,7 @@
 **Date:** 2026-12-10, session close (Africa/Cairo).
 **Next session starts with:** the cold-start situation report, then Phase 1 foundation.
 **Phase 0 evidence commit:** `7ec6f41` (previous `main`).
-**Close-out PR:** `PR_LINK_PENDING`.
+**Close-out PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/1.
 
 ## 1. What was decided this session
 
