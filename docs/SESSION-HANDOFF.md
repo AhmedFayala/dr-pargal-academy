@@ -119,10 +119,16 @@ No production launch, no public student ingress, no payment charging.
 
 ## 7. Memory bank index
 
-Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. **This session's
-retains were not completed** — the bank still reflects the Increment 3 close. The next session must
-retain, one fact per call: the Increment 4 table and seam model, the measured timing and brute-force
-numbers, the 129-test count, ADR-0017 and its measurement table, and the two open PR numbers.
+Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This session
+retained four cards and confirmed each with `get_operation` (status `completed`, 0 extraction
+errors):
+
+| Card | operation_id | Units |
+|---|---|---|
+| Increment 4 delivered as PR #15; tables, seams, 129 tests | `8c5d7813-94cd-4e2b-b914-178e243c3fa9` | 6 |
+| Measured abuse resistance: block points and timing delta | `3f9b1567-9f78-4211-8bd8-891e2f691c85` | 5 |
+| ADR-0017 store decision and its measurement table | `d9fb9755-9d3c-450f-bd75-d30c1cab44c0` | 9 |
+| Four pre-auth seams deviation needing ADR-0015 amendment | `3e6db01e-6e1c-4dd6-9831-1d9d9b88382f` | 3 |
 
 ## 8. Cold-start checklist
 
