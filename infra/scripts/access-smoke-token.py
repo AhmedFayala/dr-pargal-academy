@@ -72,6 +72,7 @@ def put_app(token: str, account: str, app: dict, policies: list[dict]) -> dict:
         "auto_redirect_to_identity": app.get("auto_redirect_to_identity", False),
         "http_only_cookie_attribute": app.get("http_only_cookie_attribute", True),
         "skip_interstitial": app.get("skip_interstitial", False),
+        "options_preflight_bypass": app.get("options_preflight_bypass", False),
         "policies": policies,
     }
     return api(token, "PUT", f"/accounts/{account}/access/apps/{app['id']}", body)

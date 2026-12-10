@@ -75,6 +75,8 @@ check "rollback records previous tag" grep -q 'DPA_DEPLOY_PREVIOUS' infra/script
 access_line="$(grep -n 'access/apps' infra/scripts/provision-staging-ingress.py | head -1 | cut -d: -f1)"
 dns_line="$(grep -n 'dns_records' infra/scripts/provision-staging-ingress.py | head -1 | cut -d: -f1)"
 check "Access application is created before DNS" test "${access_line:-0}" -lt "${dns_line:-0}"
+check "preflight bypass is set at the edge" grep -q 'options_preflight_bypass.: True' infra/scripts/provision-staging-ingress.py
+check "preflight bypass survives token revoke" grep -q 'options_preflight_bypass' infra/scripts/access-smoke-token.py
 
 # No .env or secret file in git.
 check "no tracked env file" bash -c "! git ls-files | grep -qE '(^|/)\\.env$'"
