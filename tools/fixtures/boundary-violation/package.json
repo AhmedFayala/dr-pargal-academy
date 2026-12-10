@@ -1,0 +1,9 @@
+{
+  "name": "@dr-pargal/boundary-violation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@dr-pargal/db": "workspace:*"
+  }
+}

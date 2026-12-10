@@ -46,8 +46,9 @@ python3 - <<'PY'
 import pathlib, re, sys
 root = pathlib.Path(".")
 bad = []
+SKIP_PARTS = {".git", "node_modules", "dist", "coverage", ".turbo", "graphify-out", ".archify"}
 for p in root.rglob("*.md"):
-    if ".git" in p.parts:
+    if SKIP_PARTS.intersection(p.parts):
         continue
     text = p.read_text(encoding="utf-8", errors="replace")
     for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", text):

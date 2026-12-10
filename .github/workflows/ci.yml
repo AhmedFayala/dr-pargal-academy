@@ -17,6 +17,20 @@ jobs:
   verify:
     name: verify
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: dpa
+          POSTGRES_DB: dpa_smoke
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U dpa -d dpa_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,3 +57,31 @@ jobs:
             echo "No license file is permitted by owner ruling ADR-0001."
             exit 1
           fi
+
+      - name: Setup Node.js 26.12.0
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "26.12.0"
+
+      - name: Install pnpm 12.15.0
+        run: npm install --global pnpm@12.15.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Dependency boundaries
+        run: pnpm boundaries
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        env:
+          DPA_SMOKE_DATABASE_URL: postgres://dpa@127.0.0.1:55432/dpa_smoke
+        run: pnpm test
