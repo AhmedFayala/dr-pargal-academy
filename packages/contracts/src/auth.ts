@@ -32,6 +32,57 @@ export const RegisterRequestSchema = strictObject({
 
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 
+/**
+ * Registration is non-enumerating: new and existing accounts receive the same
+ * 202 body. A session is issued only after email verification.
+ */
+export const AcceptedResponseSchema = strictObject({
+  status: z.literal("accepted"),
+}).meta({ id: "AcceptedResponse" });
+
+export type AcceptedResponse = z.infer<typeof AcceptedResponseSchema>;
+
+/** Email verification uses a short numeric code; it is never a reset token. */
+export const EmailVerificationCodeSchema = z.string().regex(/^\d{6}$/);
+
+export const EmailVerificationRequestSchema = strictObject({
+  email: EmailSchema,
+  code: EmailVerificationCodeSchema,
+}).meta({ id: "EmailVerificationRequest" });
+
+export type EmailVerificationRequest = z.infer<
+  typeof EmailVerificationRequestSchema
+>;
+
+export const EmailResendRequestSchema = strictObject({
+  email: EmailSchema,
+}).meta({ id: "EmailResendRequest" });
+
+export type EmailResendRequest = z.infer<typeof EmailResendRequestSchema>;
+
+export const PasswordResetRequestSchema = strictObject({
+  email: EmailSchema,
+}).meta({ id: "PasswordResetRequest" });
+
+export type PasswordResetRequest = z.infer<typeof PasswordResetRequestSchema>;
+
+/**
+ * Password reset uses a long single-use token (32 random bytes, base64url),
+ * stored hashed. It is deliberately incompatible with the 6-digit email code.
+ */
+export const PasswordResetTokenSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{43,128}$/);
+
+export const PasswordResetConfirmRequestSchema = strictObject({
+  token: PasswordResetTokenSchema,
+  newPassword: PasswordSchema,
+}).meta({ id: "PasswordResetConfirmRequest" });
+
+export type PasswordResetConfirmRequest = z.infer<
+  typeof PasswordResetConfirmRequestSchema
+>;
+
 export const LoginRequestSchema = strictObject({
   email: EmailSchema,
   // Login accepts any presented secret and answers INVALID_CREDENTIALS; the

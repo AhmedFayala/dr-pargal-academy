@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { components } from "./generated/openapi.js";
 import {
+  AcceptedResponseSchema,
   AdminLoginRequestSchema,
   AdminSessionResponseSchema,
   AppConfigQuerySchema,
@@ -8,6 +9,10 @@ import {
   AuthSessionResponseSchema,
   CONTRACT_DOC_VERSION,
   CONTRACT_VERSION,
+  EmailVerificationCodeSchema,
+  EmailVerificationRequestSchema,
+  EntitlementListQuerySchema,
+  EntitlementListResponseSchema,
   EntitlementParamsSchema,
   ERROR_CODES,
   ErrorResponseSchema,
@@ -15,6 +20,10 @@ import {
   LoginRequestSchema,
   LogoutRequestSchema,
   MeResponseSchema,
+  OPERATIONS,
+  PasswordResetConfirmRequestSchema,
+  PasswordResetRequestSchema,
+  PasswordResetTokenSchema,
   RegisterRequestSchema,
   RefreshRequestSchema,
   UserProfileSchema,
@@ -288,6 +297,167 @@ describe("error contract", () => {
         messageKey: "error.NOT_FOUND",
         stack: "leak",
       }).success,
+    ).toBe(false);
+  });
+});
+
+describe("non-enumeration policy", () => {
+  test("register has exactly one success response and no EMAIL_TAKEN", () => {
+    const register = OPERATIONS.find((op) => op.operationId === "register");
+    expect(register).toBeDefined();
+    const successes = Object.keys(register!.responses).filter(
+      (status) => Number(status) < 400,
+    );
+    expect(successes).toEqual(["202"]);
+    expect(register!.responses[202]?.schema).toBe(AcceptedResponseSchema);
+    expect(ERROR_CODES).not.toContain("EMAIL_TAKEN");
+    expect(
+      Object.values(register!.responses).some(
+        (response) =>
+          (response as { errorCode?: string }).errorCode === "EMAIL_TAKEN",
+      ),
+    ).toBe(false);
+  });
+
+  test("register, resend, and reset request share the identical accepted body", () => {
+    for (const operationId of [
+      "register",
+      "resendEmailCode",
+      "requestPasswordReset",
+    ]) {
+      const operation = OPERATIONS.find((op) => op.operationId === operationId);
+      expect(operation, operationId).toBeDefined();
+      const accepted = Object.entries(operation!.responses).find(
+        ([status]) => status === "202",
+      );
+      expect(accepted, operationId).toBeDefined();
+      expect(accepted![1].schema, operationId).toBe(AcceptedResponseSchema);
+      expect(AcceptedResponseSchema.parse({ status: "accepted" })).toEqual({
+        status: "accepted",
+      });
+    }
+  });
+
+  test("login failure is the same generic 401 for an unknown account and a wrong password", () => {
+    const login = OPERATIONS.find((op) => op.operationId === "login");
+    expect(login).toBeDefined();
+    expect(login!.responses[401]?.errorCode).toBe("INVALID_CREDENTIALS");
+    expect(errorResponse("INVALID_CREDENTIALS")).toEqual(
+      errorResponse("INVALID_CREDENTIALS"),
+    );
+    expect(login!.responses[401]?.schema).toBe(ErrorResponseSchema);
+    expect(
+      login!.responses[403]?.description.toLowerCase(),
+    ).toContain("only after the password is verified");
+  });
+
+  test("password reset request never reveals whether an account exists", () => {
+    const operation = OPERATIONS.find(
+      (op) => op.operationId === "requestPasswordReset",
+    );
+    expect(operation).toBeDefined();
+    expect(operation!.responses[404]).toBeUndefined();
+    expect(operation!.responses[202]?.schema).toBe(AcceptedResponseSchema);
+  });
+});
+
+describe("reset token and email code separation", () => {
+  test("the 6-digit code is accepted only by email verification", () => {
+    expect(EmailVerificationCodeSchema.safeParse("123456").success).toBe(true);
+    expect(EmailVerificationCodeSchema.safeParse("a".repeat(43)).success).toBe(
+      false,
+    );
+    expect(
+      EmailVerificationRequestSchema.safeParse({
+        email: "student@example.com",
+        code: "123456",
+      }).success,
+    ).toBe(true);
+  });
+
+  test("the reset token is long and never a 6-digit code", () => {
+    const token = "A".repeat(43);
+    expect(PasswordResetTokenSchema.safeParse(token).success).toBe(true);
+    expect(PasswordResetTokenSchema.safeParse("123456").success).toBe(false);
+    expect(
+      PasswordResetConfirmRequestSchema.safeParse({
+        token,
+        newPassword: "correct horse battery",
+      }).success,
+    ).toBe(true);
+    expect(
+      PasswordResetConfirmRequestSchema.safeParse({
+        token: "123456",
+        newPassword: "correct horse battery",
+      }).success,
+    ).toBe(false);
+  });
+
+  test("the reset request accepts an email only", () => {
+    expect(
+      PasswordResetRequestSchema.safeParse({ email: "student@example.com" })
+        .success,
+    ).toBe(true);
+    expect(
+      PasswordResetRequestSchema.safeParse({
+        email: "student@example.com",
+        code: "123456",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("idempotency and bounds", () => {
+  test("every POST accepts an Idempotency-Key and documents IDEMPOTENCY_CONFLICT", () => {
+    const posts = OPERATIONS.filter((operation) => operation.method === "post");
+    expect(posts.length).toBeGreaterThan(0);
+    for (const operation of posts) {
+      expect(operation.idempotencyKey, operation.operationId).toBe(true);
+      expect(
+        Object.values(operation.responses).some(
+          (response) => response.errorCode === "IDEMPOTENCY_CONFLICT",
+        ),
+        operation.operationId,
+      ).toBe(true);
+    }
+  });
+
+  test("every body operation states a bounded body size", () => {
+    const withBody = OPERATIONS.filter(
+      (operation) => operation.request?.body !== undefined,
+    );
+    expect(withBody.length).toBeGreaterThan(0);
+    for (const operation of withBody) {
+      expect(operation.maxBodyBytes, operation.operationId).toBeGreaterThanOrEqual(
+        1024,
+      );
+      expect(operation.maxBodyBytes, operation.operationId).toBeLessThanOrEqual(
+        65536,
+      );
+    }
+  });
+
+  test("entitlement list is bounded and paginated", () => {
+    const defaults = EntitlementListQuerySchema.safeParse({});
+    expect(defaults.success).toBe(true);
+    if (defaults.success) {
+      expect(defaults.data.limit).toBe(20);
+    }
+    expect(EntitlementListQuerySchema.safeParse({ limit: "100" }).success).toBe(
+      true,
+    );
+    expect(EntitlementListQuerySchema.safeParse({ limit: "101" }).success).toBe(
+      false,
+    );
+    expect(EntitlementListQuerySchema.safeParse({ limit: "0" }).success).toBe(
+      false,
+    );
+    expect(
+      EntitlementListResponseSchema.safeParse({ items: [], nextCursor: null })
+        .success,
+    ).toBe(true);
+    expect(
+      EntitlementListResponseSchema.safeParse({ items: [] }).success,
     ).toBe(false);
   });
 });

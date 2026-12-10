@@ -30,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a student account and record registration consent. */
+        /** Request account creation; always 202 with a generic body. */
         post: operations["register"];
         delete?: never;
         options?: never;
@@ -106,6 +106,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify an email with the 6-digit code and issue a session. */
+        post: operations["verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request another verification code; always 202 with a generic body. */
+        post: operations["resendEmailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password-reset/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a reset token; always 202 with a generic body. */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password with a long single-use reset token. */
+        post: operations["confirmPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/consent/requirements": {
         parameters: {
             query?: never;
@@ -113,7 +181,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current consent text versions and hashes. */
+        /** Current consent text versions and hashes (bounded set, max 10). */
         get: operations["getConsentRequirements"];
         put?: never;
         post?: never;
@@ -164,7 +232,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the authenticated student's active entitlements. */
+        /** List the authenticated student's active entitlements, paginated. */
         get: operations["listEntitlements"];
         put?: never;
         post?: never;
@@ -256,7 +324,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "EMAIL_TAKEN" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR";
             messageKey: string;
             details?: components["schemas"]["ValidationIssue"][];
             requestId?: string;
@@ -265,6 +333,37 @@ export interface components {
             path: string;
             /** @enum {string} */
             code: "invalid_type" | "invalid_value" | "too_small" | "too_big" | "invalid_format" | "unrecognized_keys" | "unknown";
+        };
+        AcceptedResponse: {
+            /** @enum {string} */
+            status: "accepted";
+        };
+        RegisterRequest: {
+            /** Format: email */
+            email: string;
+            password: string;
+            name?: string;
+            /** @enum {string} */
+            locale: "ar" | "en";
+            device: components["schemas"]["DeviceInfo"];
+            consent: components["schemas"]["ConsentAcceptance"];
+        };
+        DeviceInfo: {
+            /** Format: uuid */
+            deviceId: string;
+            /** @enum {string} */
+            platform: "android";
+            appVersion: string;
+            osVersion?: string;
+            /** @enum {string} */
+            locale: "ar" | "en";
+        };
+        ConsentAcceptance: {
+            /** @enum {string} */
+            type: "terms_privacy";
+            textVersion: string;
+            /** @enum {boolean} */
+            accepted: true;
         };
         AuthSessionResponse: {
             user: components["schemas"]["UserProfile"];
@@ -299,33 +398,6 @@ export interface components {
             /** Format: date-time */
             acceptedAt: string;
         };
-        RegisterRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-            name?: string;
-            /** @enum {string} */
-            locale: "ar" | "en";
-            device: components["schemas"]["DeviceInfo"];
-            consent: components["schemas"]["ConsentAcceptance"];
-        };
-        DeviceInfo: {
-            /** Format: uuid */
-            deviceId: string;
-            /** @enum {string} */
-            platform: "android";
-            appVersion: string;
-            osVersion?: string;
-            /** @enum {string} */
-            locale: "ar" | "en";
-        };
-        ConsentAcceptance: {
-            /** @enum {string} */
-            type: "terms_privacy";
-            textVersion: string;
-            /** @enum {boolean} */
-            accepted: true;
-        };
         LoginRequest: {
             /** Format: email */
             email: string;
@@ -340,6 +412,23 @@ export interface components {
         };
         MeResponse: {
             user: components["schemas"]["UserProfile"];
+        };
+        EmailVerificationRequest: {
+            /** Format: email */
+            email: string;
+            code: string;
+        };
+        EmailResendRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PasswordResetRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PasswordResetConfirmRequest: {
+            token: string;
+            newPassword: string;
         };
         ConsentRequirementsResponse: {
             items: components["schemas"]["ConsentRequirement"][];
@@ -384,6 +473,7 @@ export interface components {
         };
         EntitlementListResponse: {
             items: components["schemas"]["EntitlementSummary"][];
+            nextCursor: string | null;
         };
         EntitlementSummary: {
             /** Format: uuid */
@@ -460,7 +550,10 @@ export interface operations {
     register: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -470,13 +563,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Account created; session issued; consent recorded. */
-            201: {
+            /** @description Accepted. The identical body is returned whether the email is new or already registered; a verification email is sent only when appropriate. */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthSessionResponse"];
+                    "application/json": components["schemas"]["AcceptedResponse"];
                 };
             };
             /** @description Request failed schema validation. */
@@ -488,7 +581,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The email address is already registered. */
+            /** @description The same Idempotency-Key was reused with a different request body. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -520,7 +613,10 @@ export interface operations {
     login: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -557,8 +653,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The email address is not verified. */
+            /** @description Returned only after the password is verified; it never reveals account existence to a caller without the correct password. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -589,7 +694,10 @@ export interface operations {
     refreshSession: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -626,6 +734,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Unexpected server error. */
             500: {
                 headers: {
@@ -640,7 +757,10 @@ export interface operations {
     logout: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -659,6 +779,15 @@ export interface operations {
             };
             /** @description Request failed schema validation. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -715,6 +844,274 @@ export interface operations {
             };
         };
     };
+    verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Email verified; session issued. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The verification code is invalid, expired, or has exhausted its attempts. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resendEmailCode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailResendRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted. The identical body is returned whether or not the email belongs to an account. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted. The identical body is returned whether or not the email belongs to an account. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Password changed; all sessions revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The reset token is invalid, expired, or already used. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     getConsentRequirements: {
         parameters: {
             query?: never;
@@ -747,7 +1144,10 @@ export interface operations {
     acceptConsent: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -777,6 +1177,15 @@ export interface operations {
             };
             /** @description Access token missing, invalid, or expired. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -838,20 +1247,32 @@ export interface operations {
     };
     listEntitlements: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Active entitlements. */
+            /** @description One bounded page of active entitlements. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EntitlementListResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Access token missing, invalid, or expired. */
@@ -926,7 +1347,10 @@ export interface operations {
     adminLogin: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -963,6 +1387,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Too many attempts; retry after the indicated delay. */
             429: {
                 headers: {
@@ -989,6 +1422,8 @@ export interface operations {
             header: {
                 /** @description Double-submit CSRF token from the admin session. */
                 "X-CSRF-Token": string;
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1002,7 +1437,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Admin session missing or expired. */
+            /** @description Access token missing, invalid, or expired. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1013,6 +1448,15 @@ export interface operations {
             };
             /** @description CSRF token missing or invalid. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1049,7 +1493,7 @@ export interface operations {
                     "application/json": components["schemas"]["AdminSessionResponse"];
                 };
             };
-            /** @description Admin session missing or expired. */
+            /** @description Access token missing, invalid, or expired. */
             401: {
                 headers: {
                     [name: string]: unknown;

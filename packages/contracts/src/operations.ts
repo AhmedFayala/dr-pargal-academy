@@ -5,10 +5,15 @@ import {
   AppConfigResponseSchema,
 } from "./app-config.js";
 import {
+  AcceptedResponseSchema,
   AuthSessionResponseSchema,
+  EmailResendRequestSchema,
+  EmailVerificationRequestSchema,
   LoginRequestSchema,
   LogoutRequestSchema,
   MeResponseSchema,
+  PasswordResetConfirmRequestSchema,
+  PasswordResetRequestSchema,
   RefreshRequestSchema,
   RegisterRequestSchema,
 } from "./auth.js";
@@ -18,6 +23,7 @@ import {
   ConsentRequirementsResponseSchema,
 } from "./consent.js";
 import {
+  EntitlementListQuerySchema,
   EntitlementListResponseSchema,
   EntitlementParamsSchema,
   EntitlementReadResponseSchema,
@@ -54,10 +60,19 @@ export type OperationDefinition = {
     query?: z.ZodObject;
     params?: z.ZodObject;
   };
+  /** Optional Idempotency-Key header; replay semantics are part of the contract. */
+  idempotencyKey?: boolean;
+  /** Maximum accepted request body size in bytes; emitted as x-max-body-bytes. */
+  maxBodyBytes?: number;
   /** Admin state-changing operations require the X-CSRF-Token header. */
   requiresCsrf?: boolean;
   responses: Record<number, ResponseDefinition>;
 };
+
+const KiB = 1024;
+const BODY_SMALL = 4 * KiB;
+const BODY_MEDIUM = 8 * KiB;
+const BODY_LARGE = 16 * KiB;
 
 function error(code: ErrorCode, description: string): ResponseDefinition {
   return { description, schema: ErrorResponseSchema, errorCode: code };
@@ -65,6 +80,18 @@ function error(code: ErrorCode, description: string): ResponseDefinition {
 
 const INTERNAL = error("INTERNAL_ERROR", "Unexpected server error.");
 const VALIDATION = error("VALIDATION_ERROR", "Request failed schema validation.");
+const IDEMPOTENCY = error(
+  "IDEMPOTENCY_CONFLICT",
+  "The same Idempotency-Key was reused with a different request body.",
+);
+const RATE_LIMITED = error(
+  "RATE_LIMITED",
+  "Too many attempts; retry after the indicated delay.",
+);
+const UNAUTHORIZED = error(
+  "UNAUTHORIZED",
+  "Access token missing, invalid, or expired.",
+);
 
 export const OPERATIONS: OperationDefinition[] = [
   {
@@ -83,18 +110,21 @@ export const OPERATIONS: OperationDefinition[] = [
     method: "post",
     path: "/v1/auth/register",
     operationId: "register",
-    summary: "Create a student account and record registration consent.",
+    summary: "Request account creation; always 202 with a generic body.",
     tags: ["auth"],
     security: "none",
     request: { body: RegisterRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_LARGE,
     responses: {
-      201: {
-        description: "Account created; session issued; consent recorded.",
-        schema: AuthSessionResponseSchema,
+      202: {
+        description:
+          "Accepted. The identical body is returned whether the email is new or already registered; a verification email is sent only when appropriate.",
+        schema: AcceptedResponseSchema,
       },
       400: VALIDATION,
-      409: error("EMAIL_TAKEN", "The email address is already registered."),
-      429: error("RATE_LIMITED", "Too many attempts; retry after the indicated delay."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },
@@ -106,12 +136,18 @@ export const OPERATIONS: OperationDefinition[] = [
     tags: ["auth"],
     security: "none",
     request: { body: LoginRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_MEDIUM,
     responses: {
       200: { description: "Authenticated session.", schema: AuthSessionResponseSchema },
       400: VALIDATION,
       401: error("INVALID_CREDENTIALS", "Email or password is incorrect."),
-      403: error("EMAIL_NOT_VERIFIED", "The email address is not verified."),
-      429: error("RATE_LIMITED", "Too many attempts; retry after the indicated delay."),
+      403: error(
+        "EMAIL_NOT_VERIFIED",
+        "Returned only after the password is verified; it never reveals account existence to a caller without the correct password.",
+      ),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },
@@ -123,10 +159,13 @@ export const OPERATIONS: OperationDefinition[] = [
     tags: ["auth"],
     security: "none",
     request: { body: RefreshRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
     responses: {
       200: { description: "Rotated session.", schema: AuthSessionResponseSchema },
       400: VALIDATION,
       401: error("INVALID_REFRESH_TOKEN", "Refresh token is invalid or already used."),
+      409: IDEMPOTENCY,
       500: INTERNAL,
     },
   },
@@ -138,9 +177,12 @@ export const OPERATIONS: OperationDefinition[] = [
     tags: ["auth"],
     security: "none",
     request: { body: LogoutRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
     responses: {
       204: { description: "Session revoked or already absent." },
       400: VALIDATION,
+      409: IDEMPOTENCY,
       500: INTERNAL,
     },
   },
@@ -153,7 +195,95 @@ export const OPERATIONS: OperationDefinition[] = [
     security: "bearer",
     responses: {
       200: { description: "Current profile.", schema: MeResponseSchema },
-      401: error("UNAUTHORIZED", "Access token missing, invalid, or expired."),
+      401: UNAUTHORIZED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/auth/email/verify",
+    operationId: "verifyEmail",
+    summary: "Verify an email with the 6-digit code and issue a session.",
+    tags: ["auth"],
+    security: "none",
+    request: { body: EmailVerificationRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    responses: {
+      200: { description: "Email verified; session issued.", schema: AuthSessionResponseSchema },
+      400: VALIDATION,
+      422: error(
+        "INVALID_VERIFICATION_CODE",
+        "The verification code is invalid, expired, or has exhausted its attempts.",
+      ),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/auth/email/resend",
+    operationId: "resendEmailCode",
+    summary: "Request another verification code; always 202 with a generic body.",
+    tags: ["auth"],
+    security: "none",
+    request: { body: EmailResendRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    responses: {
+      202: {
+        description:
+          "Accepted. The identical body is returned whether or not the email belongs to an account.",
+        schema: AcceptedResponseSchema,
+      },
+      400: VALIDATION,
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/auth/password-reset/request",
+    operationId: "requestPasswordReset",
+    summary: "Request a reset token; always 202 with a generic body.",
+    tags: ["auth"],
+    security: "none",
+    request: { body: PasswordResetRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    responses: {
+      202: {
+        description:
+          "Accepted. The identical body is returned whether or not the email belongs to an account.",
+        schema: AcceptedResponseSchema,
+      },
+      400: VALIDATION,
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/auth/password-reset/confirm",
+    operationId: "confirmPasswordReset",
+    summary: "Set a new password with a long single-use reset token.",
+    tags: ["auth"],
+    security: "none",
+    request: { body: PasswordResetConfirmRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_MEDIUM,
+    responses: {
+      204: { description: "Password changed; all sessions revoked." },
+      400: VALIDATION,
+      409: IDEMPOTENCY,
+      422: error(
+        "INVALID_RESET_TOKEN",
+        "The reset token is invalid, expired, or already used.",
+      ),
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },
@@ -161,7 +291,7 @@ export const OPERATIONS: OperationDefinition[] = [
     method: "get",
     path: "/v1/consent/requirements",
     operationId: "getConsentRequirements",
-    summary: "Current consent text versions and hashes.",
+    summary: "Current consent text versions and hashes (bounded set, max 10).",
     tags: ["consent"],
     security: "none",
     responses: {
@@ -180,13 +310,16 @@ export const OPERATIONS: OperationDefinition[] = [
     tags: ["consent"],
     security: "bearer",
     request: { body: ConsentAcceptRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_MEDIUM,
     responses: {
       201: {
         description: "Consent recorded.",
         schema: ConsentAcceptResponseSchema,
       },
       400: VALIDATION,
-      401: error("UNAUTHORIZED", "Access token missing, invalid, or expired."),
+      401: UNAUTHORIZED,
+      409: IDEMPOTENCY,
       500: INTERNAL,
     },
   },
@@ -208,15 +341,17 @@ export const OPERATIONS: OperationDefinition[] = [
     method: "get",
     path: "/v1/entitlements",
     operationId: "listEntitlements",
-    summary: "List the authenticated student's active entitlements.",
+    summary: "List the authenticated student's active entitlements, paginated.",
     tags: ["entitlements"],
     security: "bearer",
+    request: { query: EntitlementListQuerySchema },
     responses: {
       200: {
-        description: "Active entitlements.",
+        description: "One bounded page of active entitlements.",
         schema: EntitlementListResponseSchema,
       },
-      401: error("UNAUTHORIZED", "Access token missing, invalid, or expired."),
+      400: VALIDATION,
+      401: UNAUTHORIZED,
       500: INTERNAL,
     },
   },
@@ -233,7 +368,7 @@ export const OPERATIONS: OperationDefinition[] = [
         description: "Derived access for the course.",
         schema: EntitlementReadResponseSchema,
       },
-      401: error("UNAUTHORIZED", "Access token missing, invalid, or expired."),
+      401: UNAUTHORIZED,
       404: error("NOT_FOUND", "Course not found."),
       500: INTERNAL,
     },
@@ -246,6 +381,8 @@ export const OPERATIONS: OperationDefinition[] = [
     tags: ["admin"],
     security: "none",
     request: { body: AdminLoginRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
     responses: {
       200: {
         description: "Admin session established; cookie set; CSRF token returned.",
@@ -253,7 +390,8 @@ export const OPERATIONS: OperationDefinition[] = [
       },
       400: VALIDATION,
       401: error("INVALID_CREDENTIALS", "Email, password, or TOTP is incorrect."),
-      429: error("RATE_LIMITED", "Too many attempts; retry after the indicated delay."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },
@@ -264,11 +402,13 @@ export const OPERATIONS: OperationDefinition[] = [
     summary: "End the admin session and clear the cookie.",
     tags: ["admin"],
     security: "admin",
+    idempotencyKey: true,
     requiresCsrf: true,
     responses: {
       204: { description: "Admin session ended." },
-      401: error("UNAUTHORIZED", "Admin session missing or expired."),
+      401: UNAUTHORIZED,
       403: error("FORBIDDEN", "CSRF token missing or invalid."),
+      409: IDEMPOTENCY,
       500: INTERNAL,
     },
   },
@@ -281,7 +421,7 @@ export const OPERATIONS: OperationDefinition[] = [
     security: "admin",
     responses: {
       200: { description: "Current admin session.", schema: AdminSessionResponseSchema },
-      401: error("UNAUTHORIZED", "Admin session missing or expired."),
+      401: UNAUTHORIZED,
       500: INTERNAL,
     },
   },

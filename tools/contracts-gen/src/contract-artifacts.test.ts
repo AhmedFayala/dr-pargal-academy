@@ -197,6 +197,111 @@ describe("OpenAPI snapshot", () => {
       ),
     ).toBe(true);
   });
+  test("every POST operation documents an optional Idempotency-Key", () => {
+    const doc = loadDocument() as OpenApi & {
+      paths: Record<
+        string,
+        Record<
+          string,
+          {
+            parameters?: Array<{
+              name?: string;
+              in?: string;
+              required?: boolean;
+              schema?: { pattern?: string };
+            }>;
+            "x-max-body-bytes"?: number;
+            requestBody?: unknown;
+          }
+        >
+      >;
+    };
+    const posts = OPERATIONS.filter((operation) => operation.method === "post");
+    expect(posts.length).toBeGreaterThan(0);
+    for (const operation of posts) {
+      const item = doc.paths[operation.path]?.post;
+      expect(item, operation.operationId).toBeDefined();
+      const header = item?.parameters?.find(
+        (parameter) => parameter.name === "Idempotency-Key",
+      );
+      expect(header, operation.operationId).toBeDefined();
+      expect(header?.in, operation.operationId).toBe("header");
+      expect(header?.required, operation.operationId).toBe(false);
+      expect(header?.schema?.pattern, operation.operationId).toBe(
+        "^[A-Za-z0-9._~-]{16,128}$",
+      );
+      if (item?.requestBody) {
+        expect(item["x-max-body-bytes"], operation.operationId).toBeGreaterThan(
+          0,
+        );
+      }
+    }
+  });
+
+  test("register is non-enumerating in the document", () => {
+    const doc = loadDocument() as OpenApi & {
+      paths: Record<
+        string,
+        Record<
+          string,
+          {
+            responses: Record<string, { "x-error-code"?: string }>;
+          }
+        >
+      >;
+    };
+    const register = doc.paths["/v1/auth/register"]?.post;
+    expect(register).toBeDefined();
+    expect(register?.responses["201"]).toBeUndefined();
+    expect(register?.responses["202"]).toBeDefined();
+    expect(register?.responses["409"]?.["x-error-code"]).toBe(
+      "IDEMPOTENCY_CONFLICT",
+    );
+    const text = read(OPENAPI_PATH);
+    expect(text).not.toContain("EMAIL_TAKEN");
+  });
+
+  test("entitlement list is paginated with a bounded page size", () => {
+    const doc = loadDocument() as OpenApi & {
+      paths: Record<
+        string,
+        Record<
+          string,
+          {
+            parameters?: Array<{
+              name?: string;
+              schema?: { default?: number; maximum?: number };
+            }>;
+          }
+        >
+      >;
+    };
+    const parameters = doc.paths["/v1/entitlements"]?.get?.parameters ?? [];
+    const limit = parameters.find((parameter) => parameter.name === "limit");
+    expect(limit?.schema?.default).toBe(20);
+    expect(limit?.schema?.maximum).toBe(100);
+    expect(
+      parameters.some((parameter) => parameter.name === "cursor"),
+    ).toBe(true);
+  });
+
+  test("the reset token is long and the verification code is six digits", () => {
+    const doc = loadDocument() as OpenApi & {
+      components: {
+        schemas: Record<
+          string,
+          { properties?: Record<string, { pattern?: string }> }
+        >;
+      };
+    };
+    expect(
+      doc.components.schemas.EmailVerificationRequest?.properties?.code?.pattern,
+    ).toBe("^\\d{6}$");
+    expect(
+      doc.components.schemas.PasswordResetConfirmRequest?.properties?.token
+        ?.pattern,
+    ).toBe("^[A-Za-z0-9_-]{43,128}$");
+  });
 });
 
 describe("generated client", () => {

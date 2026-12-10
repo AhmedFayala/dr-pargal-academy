@@ -15,8 +15,17 @@ export const EntitlementSummarySchema = strictObject({
 
 export type EntitlementSummary = z.infer<typeof EntitlementSummarySchema>;
 
+/** Bounded pagination: page size is capped at 100 and the cursor is opaque. */
+export const EntitlementListQuerySchema = strictObject({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.string().min(1).max(256).optional(),
+});
+
+export type EntitlementListQuery = z.infer<typeof EntitlementListQuerySchema>;
+
 export const EntitlementListResponseSchema = strictObject({
   items: z.array(EntitlementSummarySchema),
+  nextCursor: z.string().min(1).max(256).nullable(),
 }).meta({ id: "EntitlementListResponse" });
 
 export type EntitlementListResponse = z.infer<

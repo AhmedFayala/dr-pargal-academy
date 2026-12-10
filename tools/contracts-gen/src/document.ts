@@ -81,6 +81,32 @@ function requestFor(operation: OperationDefinition): Record<string, unknown> | u
   return request;
 }
 
+function parametersFor(
+  operation: OperationDefinition,
+): NonNullable<RouteConfig["parameters"]> {
+  const parameters: NonNullable<RouteConfig["parameters"]> = [];
+  if (operation.requiresCsrf) {
+    parameters.push({
+      in: "header",
+      name: "X-CSRF-Token",
+      required: true,
+      schema: { type: "string", minLength: 32 },
+      description: "Double-submit CSRF token from the admin session.",
+    });
+  }
+  if (operation.idempotencyKey) {
+    parameters.push({
+      in: "header",
+      name: "Idempotency-Key",
+      required: false,
+      schema: { type: "string", pattern: "^[A-Za-z0-9._~-]{16,128}$" },
+      description:
+        "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT.",
+    });
+  }
+  return parameters;
+}
+
 export function buildDocument(): Record<string, unknown> {
   const registry = new OpenAPIRegistry();
 
@@ -97,6 +123,7 @@ export function buildDocument(): Record<string, unknown> {
 
   for (const operation of OPERATIONS) {
     const request = requestFor(operation);
+    const parameters = parametersFor(operation);
     registry.registerPath({
       method: operation.method,
       path: operation.path,
@@ -105,19 +132,7 @@ export function buildDocument(): Record<string, unknown> {
       tags: operation.tags,
       security: securityFor(operation),
       ...(request ? { request } : {}),
-      ...(operation.requiresCsrf
-        ? {
-            parameters: [
-              {
-                in: "header",
-                name: "X-CSRF-Token",
-                required: true,
-                schema: { type: "string", minLength: 32 },
-                description: "Double-submit CSRF token from the admin session.",
-              },
-            ],
-          }
-        : {}),
+      ...(parameters.length > 0 ? { parameters } : {}),
       responses: responsesFor(operation),
     });
   }
@@ -152,7 +167,10 @@ export function buildDocument(): Record<string, unknown> {
       operation.path
     ] as Record<string, unknown> | undefined;
     const method = pathItem?.[operation.method] as
-      | { responses?: Record<string, Record<string, unknown>> }
+      | {
+          responses?: Record<string, Record<string, unknown>>;
+          [key: string]: unknown;
+        }
       | undefined;
     if (!method?.responses) {
       continue;
@@ -161,6 +179,9 @@ export function buildDocument(): Record<string, unknown> {
       if (definition.errorCode && method.responses[status]) {
         method.responses[status]["x-error-code"] = definition.errorCode;
       }
+    }
+    if (operation.maxBodyBytes) {
+      method["x-max-body-bytes"] = operation.maxBodyBytes;
     }
   }
 
