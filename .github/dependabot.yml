@@ -1,5 +1,7 @@
 version: 2
 updates:
+  # Phase 0: only the ecosystem that exists. npm and docker entries return in Phase 1
+  # when package manifests and Dockerfiles land.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -7,16 +9,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: "docker"
-    directory: "/infra"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
     open-pull-requests-limit: 5
