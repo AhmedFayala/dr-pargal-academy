@@ -803,6 +803,87 @@
         ],
         "additionalProperties": false
       },
+      "EntitlementEvent": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/EntitlementEventType"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "eventId",
+          "userId",
+          "courseId",
+          "eventType",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      },
+      "EntitlementEventType": {
+        "type": "string",
+        "enum": [
+          "grant",
+          "revoke",
+          "refund",
+          "chargeback"
+        ]
+      },
+      "AdminEntitlementAppendRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/AdminEntitlementEventType"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "externalRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "userId",
+          "courseId",
+          "eventType",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEntitlementEventType": {
+        "type": "string",
+        "enum": [
+          "grant",
+          "revoke"
+        ]
+      },
       "AdminSessionResponse": {
         "type": "object",
         "properties": {
@@ -2035,6 +2116,153 @@
             "x-error-code": "INTERNAL_ERROR"
           }
         }
+      }
+    },
+    "/v1/admin/entitlements": {
+      "post": {
+        "operationId": "appendEntitlement",
+        "summary": "Grant or revoke a student's entitlement; the append-only ledger decides, and the Idempotency-Key decides duplicates.",
+        "tags": [
+          "admin",
+          "entitlements"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminEntitlementAppendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementEvent"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The event was created; one event and one audit row exist for this key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "The caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "FORBIDDEN"
+          },
+          "404": {
+            "description": "The user or the course does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
       }
     },
     "/v1/admin/auth/login": {

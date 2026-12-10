@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grant or revoke a student's entitlement; the append-only ledger decides, and the Idempotency-Key decides duplicates. */
+        post: operations["appendEntitlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/auth/login": {
         parameters: {
             query?: never;
@@ -493,6 +510,30 @@ export interface components {
             /** Format: date-time */
             expiresAt: string | null;
         };
+        EntitlementEvent: {
+            /** Format: uuid */
+            eventId: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: uuid */
+            courseId: string;
+            eventType: components["schemas"]["EntitlementEventType"];
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        /** @enum {string} */
+        EntitlementEventType: "grant" | "revoke" | "refund" | "chargeback";
+        AdminEntitlementAppendRequest: {
+            /** Format: uuid */
+            userId: string;
+            /** Format: uuid */
+            courseId: string;
+            eventType: components["schemas"]["AdminEntitlementEventType"];
+            reason: string;
+            externalRef?: string;
+        };
+        /** @enum {string} */
+        AdminEntitlementEventType: "grant" | "revoke";
         AdminSessionResponse: {
             admin: components["schemas"]["AdminProfile"];
             csrfToken: string;
@@ -1335,6 +1376,107 @@ export interface operations {
             };
             /** @description Course not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    appendEntitlement: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Double-submit CSRF token from the admin session. */
+                "X-CSRF-Token": string;
+                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminEntitlementAppendRequest"];
+            };
+        };
+        responses: {
+            /** @description The Idempotency-Key already produced this event; the original event is returned and nothing is written. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementEvent"];
+                };
+            };
+            /** @description The event was created; one event and one audit row exist for this key. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementEvent"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The user or the course does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The same Idempotency-Key was reused with a different request body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
