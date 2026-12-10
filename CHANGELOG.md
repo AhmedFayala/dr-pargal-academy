@@ -4,6 +4,17 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 5 (2026-12-10, PR open for owner approval)
+
+- Migration `0004`: `entitlement_events.seq` as `bigint GENERATED ALWAYS AS IDENTITY` (database-assigned total order), a `(user_id, course_id, seq desc)` index, an idempotency-key length check, and the `entitlement_access` view rebuilt on `seq desc`.
+- `app.append_entitlement(...)`: the only cross-subject ledger write path; `SECURITY DEFINER`, path-pinned, granted to `dpa_app` only; the admin gate is the `WHERE` clause of the inserting statement, and the audit row is written in the same transaction.
+- Admin grant/revoke over HTTP (`POST /v1/admin/entitlements`) with admin bearer role re-read from the database, session-bound CSRF, a required `Idempotency-Key`, `201` on creation and `200` on replay; contract regenerated (OpenAPI sha256 `99599e07…`, client `96b79f4b…`).
+- Student entitlement reads (`GET /v1/entitlements`, `GET /v1/entitlements/{courseId}`) with RLS-scoped derived access and opaque keyset pagination.
+- `packages/core` reference derivation (`deriveEntitlement`) and `packages/db` reconciliation CLI (`db:reconcile`) with six named checks over raw events versus the view.
+- Evidence: 50 same-key requests → one creation, 49 replays, one event, one audit row; 50-connection direct race → one insert; 50 distinct keys → 50 unique `seq`; 149 tests / 18 files.
+- ADR-0018 (entitlement derivation, ledger ordering, audited admin append path); ADR-0015 amended under owner ratification to record the four pre-auth seams honestly.
+- Money discipline recorded in spec 0004: integer piastres, server-computed amounts, payment spec remains scheduled.
+
 ### Added — Phase 1 Increment 4 (2026-12-10, merged as `f506570` via PR #15)
 
 - Auth tables in migration `0003`: `auth_sessions` (device-bound, rotation, reuse detection), `auth_tokens` (verification codes and reset tokens, hashed), `idempotency_records`, `rate_limit_buckets` (GCRA state); RLS on both user-subject tables; four narrow `SECURITY DEFINER` pre-auth seams.

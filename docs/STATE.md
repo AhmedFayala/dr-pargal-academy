@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); **Increment 4 (auth) merged as `f506570` (PR #15)**; Increment 5 is next.
-**Last updated:** 2026-12-10 (Increment 4 merge close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); **Increment 5 (entitlement ledger) delivered on `feat/phase1-increment5-entitlements`, PR open for owner approval**.
+**Last updated:** 2026-12-10 (Increment 5 delivery, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -69,19 +69,20 @@ Increment numbers are stable; the order is the ruling.
 | Phase 1 Increment 2 | Merged in PR #8 as `58d7b46`; branch `feat/phase1-increment2-contracts`; 18 paths, three gaps closed | 2026-12-10 |
 | Phase 1 Increment 3 | **Merged in PR #11 as `35fdcb9`** (squash, 2026-12-10T17:27:36Z); 14 tables + 1 view, 4 roles, 3 migrations, RLS on 7 tables | 2026-12-10 |
 | Phase 1 Increment 4 | **Merged as `f506570` via PR #15** (squash, 2026-12-10); 4 auth tables, 4 pre-auth seams, RLS on 9 tables, Argon2id pool, EdDSA+JWKS, device-bound refresh, GCRA limiter, outbox worker; 129 tests / 15 files; `docs/verification/INCREMENT-4.md` | 2026-12-10 |
+| Phase 1 Increment 5 | **Delivered on `feat/phase1-increment5-entitlements`, PR open** (2026-12-10); migration `0004` adds `seq` identity + `app.append_entitlement`; admin grant/revoke, derived reads, reconciliation CLI; 149 tests / 18 files; `docs/verification/INCREMENT-5.md` | 2026-12-10 |
 | Rate-limit ADR | ADR-0017 **merged as `2b4d5d5` via PR #14**; measured counters 19,824 ops/s vs 458 hashes/s; PostgreSQL only, revisit trigger recorded | 2026-12-10 |
-| Contract v1 | OpenAPI 3.1.0, 18 paths, 31 schemas; snapshot `cdf0dbfb…`; client `4fe931c1…`; 12 error codes | 2026-12-10 |
+| Contract v1 | OpenAPI 3.1.0, 19 paths, 35 schemas; snapshot `99599e07…`; client `96b79f4b…`; 12 error codes | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
 | Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, drizzle-kit 0.31.11, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
-| Test suite | **129 tests / 15 files** (api 36, db 21, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 4, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-10 |
-| Database | 18 tables + `entitlement_access` view; 4 forward-only migrations (`0003` adds auth tables); schema `a94f12af…`; migration `0003` `67569ddc…` | 2026-12-10 |
+| Test suite | **149 tests / 18 files** (api 49, db 23, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 9, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-10 |
+| Database | 18 tables + `entitlement_access` view; 5 forward-only migrations (`0004` adds the ledger sequence and the append function); schema `1ed89bc2…` (`pg_dump 18.7`, `--restrict-key=0123456789abcdef0123456789abcdef`); migration `0004` `ca92f5d3…` | 2026-12-10 |
 | Database roles | `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN; none superuser/BYPASSRLS | 2026-12-10 |
 | RLS | Enabled on **9** user-subject tables (7 + `auth_sessions`, `auth_tokens`); 24 policies; audit `unprotected_user_data_tables=0`; denial matrix 21 DB tests | 2026-12-10 |
-| Entitlement ledger | Append-only; app `INSERT`/`SELECT` only; trigger blocks UPDATE/DELETE for owner (`23001`) | 2026-12-10 |
+| Entitlement ledger | Append-only; `seq` is a database-assigned identity total order; app `INSERT`/`SELECT` only; trigger blocks UPDATE/DELETE for owner (`23001`); cross-subject writes only through `app.append_entitlement` | 2026-12-10 |
 | EXPLAIN | Five hot queries, five Index Scan plans; `docs/verification/explain-increment-3.txt` | 2026-12-10 |
 | SBOM | Trivy 0.76.1 CycloneDX, 330 components, CI artifact + sha256; local digest `20e62757…` | 2026-12-10 |
-| Secret history | gitleaks 8.30.1, 27 commits, no leaks; only `.env.example` secret-named file ever added | 2026-12-10 |
+| Secret history | gitleaks 8.30.1, 46 commits, no leaks; only `.env.example` secret-named file ever added | 2026-12-10 |
 | Theme foundation | `packages/design-tokens`: light + dark semantic tokens, WCAG AA body contrast | 2026-12-10 |
 | Language foundation | `packages/i18n`: `ar` + `en` key-identical catalogs, Intl number/date/plural | 2026-12-10 |
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
@@ -108,7 +109,7 @@ Increment numbers are stable; the order is the ruling.
 | 2 | Contracts | **Merged in PR #8 as `58d7b46`** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
 | 3 | Database, roles, migrations | **Merged in PR #11 as `35fdcb9`** | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
 | 4 | Auth (no birth date) | **Merged as `f506570` (PR #15)** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.0–0.5 ms after equalising the unknown-account path; `docs/verification/INCREMENT-4.md` |
-| 5 | Entitlement ledger | Planned | — |
+| 5 | Entitlement ledger | **Delivered on `feat/phase1-increment5-entitlements`; PR open** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | Planned; P-B approved | — |
 | 8 | Backups + restore drill | Planned | — |
@@ -118,19 +119,19 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. Both merge commits are on `main`: ADR-0017 `2b4d5d5`, Increment 4 `f506570`; main checks are green.
-2. A fresh session performs the cold start, then starts **Increment 5** — entitlement ledger, paginated reads, and the 50-concurrent-request test — on a branch from `main`.
-3. The one open owner decision carried forward: ratify or reject the four pre-auth seams deviation recorded in `docs/verification/INCREMENT-4.md` (code stands either way; an ADR-0015 amendment is the clean close).
-3. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
-4. Keep production launch, public student ingress, and payment charging closed.
-5. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
-6. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
+1. Owner reviews and approves the Increment 5 PR (`feat/phase1-increment5-entitlements`); on merge, record the squash SHA in this file and the handover.
+2. ADR-0015 amendment is in that PR; the four pre-auth seams are now ratified and documented — no separate decision remains open.
+3. After the Increment 5 merge, a fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare Tunnel and Access, no public port, no UFW change.
+4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
+5. Keep production launch, public student ingress, and payment charging closed.
+6. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
+7. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
 
 ## Blocked / owner actions
 
 | Item | Owner action | Gates |
 |---|---|---|
-| PR #11 (Increment 3) | **Merged** 2026-12-10 as `35fdcb9` under the owner's written approval | Increment 4 start unblocked |
+| Increment 5 PR | Review and approve; it touches `docs/adr/`, `docs/security/`, `migrations/`, and `docs/STATE.md` | Increment 7 start |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
@@ -140,10 +141,16 @@ Increment numbers are stable; the order is the ruling.
 ## Known issues
 
 - Strix static review is **blocked** on the downed local endpoint and **owed at the Phase 1 exit gate**; deterministic scans (semgrep, trivy, gitleaks, pnpm audit) are clean except one accepted semgrep MEDIUM on the 7-day release-age recommendation (24h enforced; rationale in `docs/verification/INCREMENT-2.md`).
-- Auth endpoints are implemented and exercised against a real database; `/health/live` remains liveness-only by design. Entitlements, consent-accept, and app-config runtime paths are still unimplemented.
+- Entitlement reads, admin grant/revoke, and consent accept are implemented and exercised against a real database; the app-config runtime path remains unimplemented. `/health/live` remains liveness-only by design.
+- Admin step-up re-authentication before a grant is Increment 6 (W22); today a grant requires an admin access token, the database role check, and the session-bound CSRF token.
+- `expiresAt` is always `null` in entitlement responses; no expiry feature exists.
+- Refund and chargeback are tested at the ledger level but have no HTTP surface until the payment phase.
+- The reconciliation CLI is manual; no schedule exists until Increment 9.
+- The 50-concurrent HTTP test runs in-process with a 6-connection app pool; the 50-way concurrency proof is the direct SQL test on a 50-connection pool.
+- `ALTER TABLE … ADD COLUMN … IDENTITY` on a populated ledger is untested; every database in Increment 5 started empty.
 - The generated client `@dr-pargal/contracts/client` is not yet consumed by admin or mobile.
 - `tools/contracts-gen` pins TypeScript 5.9.3 locally for the `openapi-typescript` `^5` peer; the workspace compiler remains 6.0.3.
-- A real schema and migrations now exist; the API still does not import `db` — persistence wiring is Increment 4/5.
+- Runtime SQL is hand-written `postgres.js` in the service store modules; `@dr-pargal/db` is imported for the reconciliation helper (tests and operator CLI), not as a runtime ORM layer.
 - The email worker retry loop and dead-letter transition are implemented with the log transport; the Brevo transport and SPF/DKIM/DMARC are Increment 7.
 - No physical Android device is attached (`adb devices` empty) and the phone reverse bridge is down (`127.0.0.1:2222` absent).
 - The Egyptian-network leg of K1 cannot be run from Amsterdam; it needs an Egyptian vantage.
