@@ -19,13 +19,15 @@
 
 The endpoint is a local service outside this task's scope. It was not started: opening a new listener requires authorization (SOUL S-04). The attempt failed closed and consumed no scan budget.
 
+**Obligation:** the Strix static review remains **owed at the Phase 1 exit gate**, with the same caps (`--max-budget 1.00 --max-turns 8`, quick mode, diff scope). It stays blocked until the local endpoint is running; starting it is an owner action, not a repository task.
+
 ## Deterministic static checks run instead
 
 | Check | Command | Result |
 |---|---|---|
-| Semgrep | `semgrep scan --config p/typescript --config p/nodejs --metrics off --severity ERROR --error apps services packages tools` | 24 rules, 20 files, **0 findings**, exit 0 |
+| Semgrep | `semgrep scan --config p/typescript --config p/nodejs --metrics off --severity ERROR --error apps services packages tools/guards/src` | 24 rules, 30 files, **0 findings**, exit 0 |
 | Trivy vulnerabilities | `trivy fs --scanners vuln --include-dev-deps --severity HIGH,CRITICAL pnpm-lock.yaml` | **0** HIGH/CRITICAL, exit 0 |
-| Gitleaks | `gitleaks detect --source . --redact --exit-code 1` | 13 commits, **0 leaks**, exit 0 |
+| Gitleaks | `gitleaks detect --source . --redact --exit-code 1` | 15 commits, **0 leaks**, exit 0 |
 | pnpm audit | `pnpm audit --audit-level high` | **0** known vulnerabilities, exit 0 |
 
 ## Limits

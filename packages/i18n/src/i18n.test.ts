@@ -1,0 +1,90 @@
+import { describe, expect, test } from "vitest";
+
+type I18nModule = typeof import("./index.js");
+
+async function loadI18n(): Promise<I18nModule | null> {
+  try {
+    return await import("./index.js");
+  } catch {
+    return null;
+  }
+}
+
+describe("i18n catalogs", () => {
+  test("Arabic and English define the same keys", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    const en = Object.keys(mod!.messages.en).sort();
+    const ar = Object.keys(mod!.messages.ar).sort();
+    expect(ar).toEqual(en);
+  });
+
+  test("no catalog value is empty and Arabic values are Arabic", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    for (const locale of mod!.LOCALES) {
+      for (const [key, value] of Object.entries(mod!.messages[locale])) {
+        expect(value.trim().length, `${locale}.${key}`).toBeGreaterThan(0);
+      }
+    }
+    for (const [key, value] of Object.entries(mod!.messages.ar)) {
+      expect(value, `ar.${key}`).toMatch(/[\u0600-\u06FF]/);
+    }
+  });
+
+  test("t interpolates named values in both locales", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    expect(mod!.t("en", "greeting", { name: "Ahmed" })).toContain("Ahmed");
+    expect(mod!.t("ar", "greeting", { name: "Ahmed" })).toContain("Ahmed");
+  });
+});
+
+describe("locale-aware formatting", () => {
+  test("numbers are formatted per locale", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    expect(mod!.formatNumber("en", 1234.5)).toBe("1,234.5");
+
+    // ICU formats bare "ar" numbers with Latin digits; the currency symbol proves
+    // the helper delegates to the locale rather than to one hard-coded format.
+    const currency = { style: "currency", currency: "EGP" } as const;
+    const ar = mod!.formatNumber("ar", 1234.5, currency);
+    const en = mod!.formatNumber("en", 1234.5, currency);
+    expect(ar).toContain("ج.م.");
+    expect(en).toContain("EGP");
+    expect(ar).not.toBe(en);
+  });
+
+  test("dates are formatted per locale", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    const date = new Date("2026-12-10T12:00:00Z");
+    expect(mod!.formatDate("en", date)).not.toBe(mod!.formatDate("ar", date));
+  });
+
+  test("Arabic plural categories select the right form", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    const forms = {
+      zero: "zero",
+      one: "one",
+      two: "two",
+      few: "few",
+      many: "many",
+      other: "other",
+    };
+    expect(mod!.plural("ar", 0, forms)).toBe("zero");
+    expect(mod!.plural("ar", 1, forms)).toBe("one");
+    expect(mod!.plural("ar", 2, forms)).toBe("two");
+    expect(mod!.plural("ar", 3, forms)).toBe("few");
+    expect(mod!.plural("ar", 11, forms)).toBe("many");
+    expect(mod!.plural("ar", 100, forms)).toBe("other");
+  });
+});

@@ -14,21 +14,21 @@ module.exports = {
       comment:
         "contracts may depend on zod only; never on db, core, services, or apps. The boundary-violation fixture is the canary that proves this rule bites.",
       from: { path: "^(packages/contracts|tools/fixtures/boundary-violation)/" },
-      to: { path: "^(packages/(db|core)|services/|apps/)" },
+      to: { path: "^(packages/(db|core|design-tokens|i18n)|services/|apps/)" },
     },
     {
       name: "core-purity",
       severity: "error",
       comment: "core is pure domain: no db, services, or apps.",
       from: { path: "^packages/core/" },
-      to: { path: "^(packages/db|services/|apps/)" },
+      to: { path: "^(packages/(db|design-tokens|i18n)|services/|apps/)" },
     },
     {
       name: "db-boundary",
       severity: "error",
       comment: "db may depend on contracts and core types, never on services or apps.",
       from: { path: "^packages/db/" },
-      to: { path: "^(services/|apps/)" },
+      to: { path: "^(packages/(design-tokens|i18n)|services/|apps/)" },
     },
     {
       name: "api-boundary",
@@ -45,9 +45,17 @@ module.exports = {
       to: { path: "^(apps/|services/api/)" },
     },
     {
+      name: "services-not-ui",
+      severity: "error",
+      comment: "design-tokens and i18n are UI foundations for apps only.",
+      from: { path: "^services/" },
+      to: { path: "^packages/(design-tokens|i18n)/" },
+    },
+    {
       name: "apps-contracts-only",
       severity: "error",
-      comment: "apps consume contracts only; never db, core, or services.",
+      comment:
+        "apps consume contracts, design-tokens, and i18n; never db, core, or services.",
       from: { path: "^apps/" },
       to: { path: "^(packages/(db|core)|services/)" },
     },

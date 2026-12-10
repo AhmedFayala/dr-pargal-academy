@@ -22,6 +22,7 @@ Project law for every agent working in this repository. Read this file first, th
 6. **Signing key generated once in Phase 0.** RSA 4096, encrypted, two offline copies, fingerprint recorded. Never sign releases in CI. Android developer registration is deferred until after launch; a later package/key change and full reinstall is accepted.
 7. **In-app rights and privacy at professional-app grade.** Content ownership/rights page, full privacy policy in clear language, terms of use, refund policy, explicit recorded consent at registration with version and timestamp, and user data rights (access, correction, deletion, export).
 8. **In-app update system.** On open the app checks the server. A normal update shows Update/Later; Later dismisses and continues. An essential update shows a must-update message and the app does not work until updated. The server controls which versions may run.
+9. **Light and dark mode, Arabic and English, from the foundation.** Both themes and both languages are supported capabilities, not later additions. Design tokens are theme-aware with both modes defined; every user-facing string goes through an i18n layer with Arabic and English catalogs; layout is RTL/LTR correct by construction; numbers, dates, and pluralization use locale-aware formatting. No hard-coded colors, no hard-coded user-facing strings, no direction-specific layout hacks. Implementation and visual tests land in the admin and mobile increments; the contract and token foundations must not make either a retrofit.
 
 ## Phase 1 approval (2026-12-10)
 
@@ -38,8 +39,15 @@ Phase 1 foundation is approved with conditions:
 9. **Projects board is optional.** `docs/PROJECT-BOARD.md` is the documented fallback.
 10. **Session context limit:** end sessions between **350k and 450k context**. See §Session lifecycle.
 
+## Approved Phase 1 decisions (2026-12-10)
+
+- **P-A — birth date:** approved. ADR-0011 supersedes the birth-date clause in ADR-0006, ADR-0010, and spec 0002.
+- **P-B — staging ingress:** approved. `staging.ahmedsaleh.pro` with a project-scoped Cloudflare Tunnel and Access, for Increment 7. No public port; no UFW change.
+- **P-C — alerting:** approved. Email alerting for Increment 9. The destination is held privately outside this repository; local alerts remain the backup.
+
 ## Defaults adopted with the rulings
 
+- Light and dark themes; Arabic and English from the foundation.
 - One course product with per-course entitlement.
 - Manual verified transfer first, then Paymob.
 - Arabic-first UI with English toggle and full RTL.
@@ -112,4 +120,4 @@ A work item is done only when: the acceptance criterion is written; a failing te
 
 ## Current phase
 
-**Phase 1 approved — not started.** Phase 0 closed on 2026-12-10. Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging. Begin with the cold-start situation report.
+**Phase 1 in progress.** Increment 1 (monorepo skeleton and pinned-toolchain smoke) is delivered in PR #7. Increment 2 (contracts) starts only after the owner approves Increment 1. Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging.

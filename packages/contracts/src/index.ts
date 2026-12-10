@@ -8,3 +8,10 @@ export type HealthResponse = {
   service: "api";
   contractVersion: ContractVersion;
 };
+
+/** UPPER_SNAKE error codes, per docs/architecture/repo-structure.md. */
+export type ErrorCode = "NOT_FOUND" | "INTERNAL_ERROR";
+
+export type ErrorResponse = {
+  error: ErrorCode;
+};

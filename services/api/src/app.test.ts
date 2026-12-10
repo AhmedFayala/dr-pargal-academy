@@ -33,6 +33,27 @@ describe("unknown route", () => {
     const res = await mod!.createApp().request("/does-not-exist");
     expect(res.status).toBe(404);
     expect(res.headers.get("content-type")).toContain("application/json");
-    await expect(res.json()).resolves.toEqual({ error: "not_found" });
+    await expect(res.json()).resolves.toEqual({ error: "NOT_FOUND" });
+  });
+});
+
+describe("unhandled error", () => {
+  test("returns the JSON error contract with no stack detail", async () => {
+    const mod = await loadApp();
+    expect(mod).not.toBeNull();
+
+    const app = mod!.createApp();
+    app.get("/boom", () => {
+      throw new Error("leaky stack detail");
+    });
+
+    const res = await app.request("/boom");
+    expect(res.status).toBe(500);
+    expect(res.headers.get("content-type")).toContain("application/json");
+
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ error: "INTERNAL_ERROR" });
+    expect(text).not.toContain("leaky stack detail");
+    expect(text).not.toContain("Error:");
   });
 });

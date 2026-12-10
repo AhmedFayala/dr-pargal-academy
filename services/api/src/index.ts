@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { loadApiConfig } from "@dr-pargal/config";
 import { createApp } from "./app.js";
+import { createShutdownHandler } from "./shutdown.js";
 
 const config = loadApiConfig();
 const app = createApp();
@@ -19,10 +20,7 @@ const server = serve(
   },
 );
 
-function shutdown(signal: string): void {
-  console.log(JSON.stringify({ level: "info", msg: "shutting down", signal }));
-  server.close(() => process.exit(0));
-}
+const shutdown = createShutdownHandler(server, { timeoutMs: 10_000 });
 
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
