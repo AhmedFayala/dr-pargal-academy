@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 2 delivered in PR #8, awaiting owner approval.
-**Last updated:** 2026-12-10 (Increment 2 close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 2 amended in PR #8 (three contract gaps), owner-approved merge pending.
+**Last updated:** 2026-12-10 (Increment 2 amendment, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -30,6 +30,24 @@
 | 9 | Projects board is optional; the documented fallback (`docs/PROJECT-BOARD.md`) is enough. |
 | 10 | Sessions end at **350k–450k context**. The close procedure is project law. |
 
+## Sequencing ruling (owner, 2026-12-10)
+
+Backend first, completely: all backend increments finish before any frontend or design work. The admin dashboard follows the backend and a separate design phase **D1**, where the owner approves brand, style, and design system. `packages/design-tokens` and `packages/i18n` remain foundation only until D1.
+
+| Order | Increment |
+|---|---|
+| 1 | Increment 3 — database, roles, migrations |
+| 2 | Increment 4 — auth (no birth date; non-enumeration timing, reset tokens, idempotency) |
+| 3 | Increment 5 — entitlement ledger and paginated reads |
+| 4 | Increment 7 — staging ingress |
+| 5 | Increment 8 — backups and restore drill |
+| 6 | Increment 9 — monitoring and email alerting |
+| 7 | Increment 10 — Phase 1 exit gate |
+| 8 | **D1 — owner design phase** (brand, style, design system) |
+| 9 | Increment 6 — admin dashboard |
+
+Increment numbers are stable; the order is the ruling.
+
 ## Current facts
 
 | Fact | Value | Verified |
@@ -48,11 +66,12 @@
 | Dependabot | Alerts + security updates enabled; Actions ecosystem only | 2026-12-10 |
 | Review workflow | PR-only; docs/CI-only may be admin-merged with reason recorded; protected paths need owner approval | 2026-12-10 |
 | Phase 1 Increment 1 | Delivered in PR #7; branch `feat/phase1-foundation`; code commit `04e3f4d` | 2026-12-10 |
-| Phase 1 Increment 2 | Delivered in PR #8; branch `feat/phase1-increment2-contracts`; awaiting owner approval | 2026-12-10 |
-| Contract v1 | OpenAPI 3.1.0, 14 paths, 26 schemas; snapshot `2e63a4e7…`; client `5529dacb…` | 2026-12-10 |
+| Phase 1 Increment 2 | Amended in PR #8; branch `feat/phase1-increment2-contracts`; owner-approved merge pending | 2026-12-10 |
+| Contract v1 | OpenAPI 3.1.0, 18 paths, 31 schemas; snapshot `cdf0dbfb…`; client `4fe931c1…`; 12 error codes | 2026-12-10 |
+| Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
 | Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
-| Test suite | **66 tests / 13 files** (65 pass + 1 DB smoke skip locally; CI runs the DB leg) | 2026-12-10 |
+| Test suite | **80 tests / 13 files** (79 pass + 1 DB smoke skip locally; CI runs the DB leg) | 2026-12-10 |
 | Theme foundation | `packages/design-tokens`: light + dark semantic tokens, WCAG AA body contrast | 2026-12-10 |
 | Language foundation | `packages/i18n`: `ar` + `en` key-identical catalogs, Intl number/date/plural | 2026-12-10 |
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
@@ -76,21 +95,22 @@
 | # | Increment | Status | Evidence |
 |---|---|---|---|
 | 1 | Monorepo skeleton + pinned-toolchain smoke | **Delivered in PR #7** | 32 tests; `docs/verification/INCREMENT-1-SECURITY.md`; archify + graphify receipts |
-| 2 | Contracts | **Delivered in PR #8; awaiting owner approval** | 66 tests; `docs/verification/INCREMENT-2.md`; ADR-0012; spec 0003; graphify receipt |
-| 3 | Database, roles, migrations | Planned | — |
-| 4 | Auth (no birth date) | Planned; ADR-0011 done | — |
+| 2 | Contracts | **Amended in PR #8; owner-approved merge pending** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
+| 3 | Database, roles, migrations | Planned — first backend increment | — |
+| 4 | Auth (no birth date) | Planned; ADR-0011, ADR-0013 | — |
 | 5 | Entitlement ledger | Planned | — |
-| 6 | Admin skeleton (theme + ar/en) | Planned | — |
+| 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | Planned; P-B approved | — |
 | 8 | Backups + restore drill | Planned | — |
 | 9 | Monitoring + email alerting | Planned; P-C approved | — |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
+| D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
 
 ## Phase 1 — next actions
 
-1. Owner reviews and merges PR #8 (Increment 2).
-2. A fresh session performs the cold start, then Increment 3 (database, roles, migrations) only after PR #8 is merged.
-3. Increments 4–10 proceed in dependency order; one increment per session.
+1. Merge PR #8 under owner approval (recorded in the PR); the merge commit is the Increment 2 baseline.
+2. A fresh session performs the cold start, then Increment 3 (database, roles, migrations) — the first backend increment.
+3. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 4. Keep production launch, public student ingress, and payment charging closed.
 5. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
 6. Owner: copy the signing key + passphrase record to two offline media before any APK signing.

@@ -10,22 +10,23 @@
 | Gate | Artifact | Status |
 |---|---|---|
 | Topology | `docs/architecture/graphify/increment-2-impact.md` | Done — query run before code; 667-node graph, 217 nodes found, 52 shown at budget 1400 |
-| Decision record | `docs/adr/0012-contract-publication-pipeline.md` | Done — Proposed; adopted on owner approval of this PR |
-| Spec | `docs/specs/0003-increment-2-contracts.md` | Done — Proposed with this PR |
+| Decision record | `docs/adr/0012-contract-publication-pipeline.md`, `docs/adr/0013-non-enumeration-and-reset-tokens.md` | Done — both Proposed; adopted on owner approval of this PR |
+| Spec | `docs/specs/0003-increment-2-contracts.md`, `docs/specs/0004-backend-requirements.md` | Done — Proposed with this PR; the backend requirements carry the owner brief statuses |
 | Architecture diagram | `docs/architecture/diagrams/increment-2-contract-pipeline.md` | Done — Mermaid source; not rendered in a browser |
 | Security | this document, scan section | Done, with one accepted MEDIUM |
+| Sequencing | `AGENTS.md` §Sequencing ruling, `docs/STATE.md`, `docs/PROJECT-BOARD.md` | Done — backend-first order; admin dashboard after D1 |
 | Release checklist | — | N/A: no deploy, no migration, no service start |
 
 ## Artifacts
 
 | Artifact | Path | SHA-256 |
 |---|---|---|
-| OpenAPI 3.1.0 snapshot | `packages/contracts/openapi.v1.json` | `2e63a4e7036c967981a4f3ab4aa20eec6bd8d53f4f5b991bc6c3df5fd751e4ae` |
-| Generated client | `packages/contracts/src/generated/openapi.ts` | `5529dacb65b93c5df5df969d35da8c34683bbb023173f8a3ed0d005043ea35d0` |
+| OpenAPI 3.1.0 snapshot | `packages/contracts/openapi.v1.json` | `cdf0dbfb2c3a39b08accaccccd6a17249f20f97394ae81178f975c75145d7aca` |
+| Generated client | `packages/contracts/src/generated/openapi.ts` | `4fe931c13723ded6b5b28c262187218a7e575fd12b9b80cd9074ad09086f7497` |
 
 Both digests were produced after the final `pnpm contracts:generate` and re-verified by `pnpm contracts:check`.
 
-Document facts: `openapi: 3.1.0`, `info.version: 1.0.0`, `x-contract-version: v1`, 14 paths, 26 component schemas, 2 security schemes (`bearerAuth`, `adminSession` cookie `__Host-dpa_admin`).
+Document facts: `openapi: 3.1.0`, `info.version: 1.0.0`, `x-contract-version: v1`, **18 paths**, **31 component schemas**, 2 security schemes (`bearerAuth`, `adminSession` cookie `__Host-dpa_admin`), `Idempotency-Key` on every POST, and `x-max-body-bytes` on every body-bearing operation.
 
 ## Tests
 
@@ -33,8 +34,8 @@ Command: `pnpm check` → exit 0 (naming, docs, contract snapshot, build, bounda
 
 | Suite | Tests |
 |---|---|
-| contracts (new) | 19 |
-| contracts-gen (new) | 13 |
+| contracts (new) | 29 |
+| contracts-gen (new) | 17 |
 | guards (2 new birth-date tests + 5 existing) | 7 |
 | api (2 updated for `messageKey`) | 7 |
 | i18n | 6 |
@@ -42,7 +43,7 @@ Command: `pnpm check` → exit 0 (naming, docs, contract snapshot, build, bounda
 | core | 4 |
 | design-tokens | 4 |
 | db smoke | 1 (skipped locally: `DPA_SMOKE_DATABASE_URL` unset; runs in CI's PostgreSQL service) |
-| **Total** | **66 tests / 13 files; 65 passed, 1 skipped locally** |
+| **Total** | **80 tests / 13 files; 79 passed, 1 skipped locally** |
 
 Notable assertions:
 
@@ -51,6 +52,16 @@ Notable assertions:
 - Every `ERROR_CODE` maps to `error.<CODE>` and resolves in both `ar` and `en`; every `VALIDATION_ISSUE_CODE` resolves as `validation.<code>`; stale catalog keys fail the test.
 - The committed OpenAPI document and generated client equal fresh generator output byte-for-byte.
 - The generated client accepts a valid `RegisterRequest` payload at compile time.
+
+## Contract gaps closed (amendment)
+
+| Gap | Contract result | Tests |
+|---|---|---|
+| No user enumeration | Register, email resend, and reset request always return `202 { "status": "accepted" }`; `EMAIL_TAKEN` removed; login 401 is `INVALID_CREDENTIALS`; `EMAIL_NOT_VERIFIED` is documented as post-password only | `contract.test.ts` non-enumeration tests; artifact test asserts no `201` and no `EMAIL_TAKEN` |
+| Reset vs verification | `POST /v1/auth/email/verify` takes a 6-digit code; `POST /v1/auth/password-reset/confirm` takes a 43–128-character token; each schema rejects the other | `contract.test.ts` reset/code separation tests; artifact pattern test |
+| Idempotency and bounds | Every POST documents optional `Idempotency-Key` and `409 IDEMPOTENCY_CONFLICT`; every body operation states `x-max-body-bytes`; `GET /v1/entitlements` has `limit` 1–100 (default 20), `cursor`, and required `nextCursor` | `contract.test.ts` idempotency/bounds tests; artifact tests |
+
+Timing equalisation, idempotency storage/replay, pagination enforcement, and body-limit middleware are Increment 4/5 implementation requirements recorded in ADR-0013 and spec 0004; they are not claimed as implemented here.
 
 ## No-birth-date grep assertion
 
@@ -90,6 +101,8 @@ The other three initial findings were fixed in this increment: Dependabot 7-day 
 - CI on the PR head SHA (runs after push; local `pnpm check` is green).
 - The database smoke leg in CI (`postgres:18.7` service) — skipped locally.
 - Any auth, consent, app-config, entitlement, or admin endpoint against a live server; they are not implemented.
+- Timing equalisation for unknown-account logins; this is an Increment 4 implementation requirement, not a contract artifact.
+- Idempotency storage/replay, pagination enforcement, and per-operation body-limit middleware; contract only.
 - Consumption of `@dr-pargal/contracts/client` by the admin or mobile apps; neither app imports it yet.
 - Arabic legal/consent copy and its review.
 - Strix static review (endpoint down, owed at the Phase 1 exit gate).
