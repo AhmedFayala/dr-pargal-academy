@@ -1,6 +1,6 @@
 # ADR-0005: Data model and entitlement ledger
 
-**Status:** Accepted — owner ruling, 2026-12-10
+**Status:** Accepted — owner ruling, 2026-12-10; the clause "No RLS in v1; one API owns authorization" is superseded by ADR-0015 on its adoption
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 

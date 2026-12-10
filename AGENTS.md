@@ -106,7 +106,7 @@ Tools enter by phase, at the moment their proof gate is needed. Each is pinned a
 
 - Branch from `main`; never commit to `main`.
 - Every PR runs `verify`, `security`, and `analyze`. Merge only when the checks are green on the PR head SHA.
-- **Owner approval required:** `infra/`, `migrations/`, `.github/workflows/`, `docs/adr/`, `docs/security/`.
+- **Owner approval required:** `infra/`, `migrations/`, `packages/db/migrations/`, `.github/workflows/`, `docs/adr/`, `docs/security/`.
 - **Agent admin-merge allowed:** docs-only and CI-only PRs, with the reason recorded in the PR (e.g. “docs-only close-out; no runtime, migration, workflow, ADR, or security change”).
 - The owner account is the only reviewer; the agent may not self-approve. Admin merge uses the ruleset bypass and is recorded.
 
@@ -116,7 +116,7 @@ A work item is done only when: the acceptance criterion is written; a failing te
 
 ## Protected paths
 
-`.github/`, `AGENTS.md`, `SECURITY.md`, `docs/adr/`, `docs/security/`, `docs/legal/`, `infra/`, `scripts/`, `docs/STATE.md`, `docs/SESSION-HANDOFF.md`. A change here requires an ADR or a written owner ruling.
+`.github/`, `AGENTS.md`, `SECURITY.md`, `docs/adr/`, `docs/security/`, `docs/legal/`, `infra/`, `packages/db/migrations/`, `packages/db/src/schema.ts`, `scripts/`, `docs/STATE.md`, `docs/SESSION-HANDOFF.md`. A change here requires an ADR or a written owner ruling.
 
 ## Commit and branch conventions
 
@@ -127,4 +127,4 @@ A work item is done only when: the acceptance criterion is written; a failing te
 
 ## Current phase
 
-**Phase 1 in progress.** Increment 1 (monorepo skeleton and pinned-toolchain smoke) is delivered in PR #7. Increment 2 (contracts) is merged as `58d7b46` via PR #8 with the non-enumeration, reset-token separation, idempotency, pagination, and body-limit amendments. Increment 3 (database, roles, migrations) is next. Backend increments run first; the admin dashboard waits for the D1 design phase (§Sequencing ruling). Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging.
+**Phase 1 in progress.** Increment 1 (monorepo skeleton and pinned-toolchain smoke) is delivered in PR #7. Increment 2 (contracts) is merged as `58d7b46` via PR #8. Increment 3 (database, roles, migrations, RLS) is delivered in PR #11 and awaits owner approval. Increment 4 (auth) starts only after that merge. Backend increments run first; the admin dashboard waits for the D1 design phase (§Sequencing ruling). Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging.

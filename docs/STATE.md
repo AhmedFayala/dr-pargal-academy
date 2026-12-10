@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 2 merged as `58d7b46` (PR #8); Increment 3 is next.
-**Last updated:** 2026-12-10 (Increment 2 merge close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 delivered in PR #11 (owner approval pending); Increment 2 merged as `58d7b46`.
+**Last updated:** 2026-12-10 (Increment 3 delivery, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -67,11 +67,19 @@ Increment numbers are stable; the order is the ruling.
 | Review workflow | PR-only; docs/CI-only may be admin-merged with reason recorded; protected paths need owner approval | 2026-12-10 |
 | Phase 1 Increment 1 | Delivered in PR #7; branch `feat/phase1-foundation`; code commit `04e3f4d` | 2026-12-10 |
 | Phase 1 Increment 2 | Merged in PR #8 as `58d7b46`; branch `feat/phase1-increment2-contracts`; 18 paths, three gaps closed | 2026-12-10 |
+| Phase 1 Increment 3 | **Delivered in PR #11**, code commit `e829522`; 14 tables + 1 view, 4 roles, 3 migrations, RLS on 7 tables; awaiting owner approval | 2026-12-10 |
 | Contract v1 | OpenAPI 3.1.0, 18 paths, 31 schemas; snapshot `cdf0dbfb…`; client `4fe931c1…`; 12 error codes | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
-| Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
-| Test suite | **80 tests / 13 files** (79 pass + 1 DB smoke skip locally; CI runs the DB leg) | 2026-12-10 |
+| Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, drizzle-kit 0.31.11, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
+| Test suite | **100 tests / 13 files** (79 non-DB + 21 DB integration; DB leg runs in CI and locally with `DPA_TEST_ADMIN_URL`) | 2026-12-10 |
+| Database | 14 tables + `entitlement_access` view; 3 forward-only migrations; schema digest `4f22b157…`; 44 indexes | 2026-12-10 |
+| Database roles | `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN; none superuser/BYPASSRLS | 2026-12-10 |
+| RLS | Enabled on 7 user-subject tables; 18 policies; audit `unprotected_user_data_tables=0`; denial matrix 21 DB tests | 2026-12-10 |
+| Entitlement ledger | Append-only; app `INSERT`/`SELECT` only; trigger blocks UPDATE/DELETE for owner (`23001`) | 2026-12-10 |
+| EXPLAIN | Five hot queries, five Index Scan plans; `docs/verification/explain-increment-3.txt` | 2026-12-10 |
+| SBOM | Trivy 0.76.1 CycloneDX, 330 components, CI artifact + sha256; local digest `20e62757…` | 2026-12-10 |
+| Secret history | gitleaks 8.30.1, 27 commits, no leaks; only `.env.example` secret-named file ever added | 2026-12-10 |
 | Theme foundation | `packages/design-tokens`: light + dark semantic tokens, WCAG AA body contrast | 2026-12-10 |
 | Language foundation | `packages/i18n`: `ar` + `en` key-identical catalogs, Intl number/date/plural | 2026-12-10 |
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
@@ -96,7 +104,7 @@ Increment numbers are stable; the order is the ruling.
 |---|---|---|---|
 | 1 | Monorepo skeleton + pinned-toolchain smoke | **Delivered in PR #7** | 32 tests; `docs/verification/INCREMENT-1-SECURITY.md`; archify + graphify receipts |
 | 2 | Contracts | **Merged in PR #8 as `58d7b46`** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
-| 3 | Database, roles, migrations | Planned — first backend increment | — |
+| 3 | Database, roles, migrations | **Delivered in PR #11** — owner approval pending | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
 | 4 | Auth (no birth date) | Planned; ADR-0011, ADR-0013 | — |
 | 5 | Entitlement ledger | Planned | — |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
@@ -108,8 +116,8 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. PR #8 is merged as `58d7b46`; the merge commit is the Increment 2 baseline.
-2. A fresh session performs the cold start, then Increment 3 (database, roles, migrations) — the first backend increment.
+1. PR #11 is open with Increment 3; the owner reviews and merges it. Increment 4 starts only after that approval.
+2. A fresh session performs the cold start, then Increment 4 (auth) on a branch from `main`.
 3. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 4. Keep production launch, public student ingress, and payment charging closed.
 5. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
@@ -119,6 +127,7 @@ Increment numbers are stable; the order is the ruling.
 
 | Item | Owner action | Gates |
 |---|---|---|
+| PR #11 (Increment 3) | Review and approve; the PR touches migrations, infra, workflows, ADRs, and security | Increment 4 start |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
@@ -131,8 +140,8 @@ Increment numbers are stable; the order is the ruling.
 - No endpoint beyond `/health/live` is implemented; the v1 contract is not exercised against a runtime.
 - The generated client `@dr-pargal/contracts/client` is not yet consumed by admin or mobile.
 - `tools/contracts-gen` pins TypeScript 5.9.3 locally for the `openapi-typescript` `^5` peer; the workspace compiler remains 6.0.3.
-- No real database schema or migration exists; the PostgreSQL smoke creates and drops its own table inside the test.
-- The API does not import `db` yet; persistence wiring is Increment 3/5.
+- A real schema and migrations now exist; the API still does not import `db` — persistence wiring is Increment 4/5.
+- The email worker retry loop and dead-letter transition are Increment 4; the table and claim function are present.
 - No physical Android device is attached (`adb devices` empty) and the phone reverse bridge is down (`127.0.0.1:2222` absent).
 - The Egyptian-network leg of K1 cannot be run from Amsterdam; it needs an Egyptian vantage.
 - Android developer registration is deferred by owner ruling; the 2027 verification wave remains a known post-launch risk.

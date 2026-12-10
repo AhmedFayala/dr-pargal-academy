@@ -13,6 +13,8 @@
     "verify": "bash scripts/verify-state.sh",
     "contracts:generate": "pnpm --filter @dr-pargal/contracts build && pnpm --filter @dr-pargal/contracts-gen generate && pnpm --filter @dr-pargal/contracts build",
     "contracts:check": "pnpm --filter @dr-pargal/contracts build && pnpm --filter @dr-pargal/contracts-gen check",
+    "db:generate": "pnpm --filter @dr-pargal/db db:generate",
+    "db:migrate": "pnpm --filter @dr-pargal/db build && pnpm --filter @dr-pargal/db db:migrate",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

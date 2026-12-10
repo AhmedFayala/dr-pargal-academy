@@ -9,7 +9,9 @@ packages:
 minimumReleaseAge: 1440
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
-
+# esbuild is the only dependency whose install script is approved: drizzle-kit
+# requires it, the version is lockfile-pinned, and the script only selects the
+# platform binary. Every other install script stays blocked (ADR-0016).
 catalog:
   typescript: 6.0.3
   vitest: 5.1.2
@@ -22,3 +24,5 @@ catalog:
   "@asteasolutions/zod-to-openapi": 9.1.0
   openapi-typescript: 7.13.0
 
+allowBuilds:
+  esbuild: true

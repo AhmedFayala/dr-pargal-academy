@@ -1,0 +1,18 @@
+# Secret-history scan — Increment 3
+Generated: 2026-12-10 16:38:47 UTC
+Tool: gitleaks 8.30.1
+
+## gitleaks detect (full history)
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+[90m6:35PM[0m [32mINF[0m [1m27 commits scanned.[0m
+[90m6:35PM[0m [32mINF[0m [1mscanned ~2839017 bytes (2.84 MB) in 583ms[0m
+[90m6:35PM[0m [32mINF[0m [1mno leaks found[0m
+
+## Files ever added with a secret-bearing name
+.env.example

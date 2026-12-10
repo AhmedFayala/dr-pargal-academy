@@ -1,0 +1,71 @@
+# Database audit — Increment 3
+Generated: 2026-12-10 16:38:43 UTC
+Database: dpa_explain (PostgreSQL 18.7, apply-from-zero via migrations)
+
+## Roles
+   rolname    | rolcanlogin | rolsuper | rolbypassrls | rolcreatedb | rolcreaterole 
+--------------+-------------+----------+--------------+-------------+---------------
+ dpa_app      | t           | f        | f            | f           | f
+ dpa_migrator | t           | f        | f            | f           | f
+ dpa_owner    | f           | f        | f            | f           | f
+ dpa_readonly | t           | f        | f            | f           | f
+(4 rows)
+
+
+## Table and index count
+tables=14
+indexes=44
+
+## RLS audit (user-subject tables)
+      relname       | rls | force_rls | policies 
+--------------------+-----+-----------+----------
+ consent_records    | t   | f         |        2
+ entitlement_events | t   | f         |        3
+ guardian_consents  | t   | f         |        3
+ orders             | t   | f         |        2
+ playback_events    | t   | f         |        2
+ playback_sessions  | t   | f         |        3
+ users              | t   | f         |        3
+(7 rows)
+
+unprotected_user_data_tables=0
+
+## dpa_app table grants
+     table_name     |     privs     
+--------------------+---------------
+ app_config         | SELECT
+ app_releases       | SELECT
+ audit_log          | INSERT
+ consent_policies   | SELECT
+ consent_records    | INSERT,SELECT
+ courses            | SELECT
+ email_outbox       | INSERT,SELECT
+ entitlement_access | SELECT
+ entitlement_events | INSERT,SELECT
+ guardian_consents  | INSERT,SELECT
+ orders             | INSERT,SELECT
+ payment_events     | INSERT,SELECT
+ playback_events    | INSERT,SELECT
+ playback_sessions  | INSERT,SELECT
+ users              | SELECT
+(15 rows)
+
+
+## dpa_app UPDATE column grants
+    table_name     |                                       columns                                       
+-------------------+-------------------------------------------------------------------------------------
+ email_outbox      | attempts,last_error,locked_at,locked_by,next_attempt_at,sent_at,status,updated_at
+ guardian_consents | granted_at,revoked_at,status,updated_at
+ playback_sessions | ended_at,last_position_seconds
+ users             | display_name,email_verified_at,last_login_at,locale,password_hash,status,updated_at
+(4 rows)
+
+
+## Applied migrations
+ id |                               hash                               |  created_at   
+----+------------------------------------------------------------------+---------------
+  1 | 924c5fa73b7418044162980174e15c7b37d06e62946351341f1914c3935687ba | 1796920286817
+  2 | 2b0a74e99a0615f735a33d78dadb78d404ec5929930c82c9a1800fb2fdc7177b | 1796920298570
+  3 | afc3b06ca04265e208d9d0edb9b6f1c79779466d325d4a170d04750e18731625 | 1796920299124
+(3 rows)
+

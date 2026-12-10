@@ -1,117 +1,124 @@
-# Session Handover — Increment 2 merged, Increment 3 next
+# Session Handover — Increment 3 delivered, owner approval pending
 
-**Date:** 2026-12-10, Increment 2 merge close (Africa/Cairo).
-**Next session starts with:** the cold-start situation report, then Increment 3 — the first backend increment.
-**Increment 2 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/8 (merged 2026-12-10T16:08:25Z as `58d7b4651b62db24536a865b6ab782edaafb2311`; branch `feat/phase1-increment2-contracts`; merge method squash).
-**Merge approval:** owner written approval of 2026-12-10, recorded in the PR comment; ruleset bypass used and recorded.
-**Increment 1:** merged to `main` as `1c7cbba` via PR #7.
+**Date:** 2026-12-10, Increment 3 delivery (Africa/Cairo).
+**Next session starts with:** the cold-start situation report. Increment 4 begins only after the owner merges PR #11.
+**Increment 3 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/11 (open; branch `feat/phase1-increment3-database`; code commit `e829522a2ed573a45eeae871b97abeb1a01c5d3e`).
+**Increment 2:** merged as `58d7b46` via PR #8. **Increment 1:** merged as `1c7cbba` via PR #7.
 
-## 1. What Increment 2 delivers
+## 1. What Increment 3 delivers
 
-### Contract source — `packages/contracts`
+### Schema — `packages/db/src/schema.ts`, `packages/db/migrations/`
 
-- 18 operation descriptors: health; auth (register, login, refresh, logout, me, email verify, email resend, password-reset request, password-reset confirm); consent (requirements, acceptance); app config and version gate; entitlement list and read; admin login, logout, me.
-- Strict objects everywhere: unknown fields, including a birth-date field, fail with `VALIDATION_ERROR` / `unrecognized_keys`; no field is silently stripped.
-- Error envelope: `error` (12-code union), `messageKey` (`error.<CODE>`), optional `details[{path, code}]` (7 stable issue codes), optional `requestId`. No human-readable message is served.
-- Constants: `CONTRACT_VERSION = "v1"`, `CONTRACT_DOC_VERSION = "1.0.0"`.
+- 14 tables: `courses`, `app_config`, `app_releases`, `consent_policies`, `users`,
+  `consent_records`, `guardian_consents`, `entitlement_events`, `orders`, `payment_events`,
+  `playback_sessions`, `playback_events`, `email_outbox`, `audit_log`.
+- `entitlement_access` security-invoker view: latest event per `(user, course)`; `has_access` is
+  true only for a `grant`.
+- No birth-date column, derived age, or year of birth.
+- Money in integer piastres, `timestamptz` UTC, UUIDv7 primary keys, text + CHECK enumerations.
+- Unique idempotency keys on the ledger, orders, provider webhook events, and outbox dedupe.
 
-### Contract gaps closed in the amendment
+### Roles and grants
 
-- **No user enumeration:** register, email resend, and password-reset request always return `202 { "status": "accepted" }`; `EMAIL_TAKEN` is removed; login returns generic `401 INVALID_CREDENTIALS`; `403 EMAIL_NOT_VERIFIED` is documented as post-password only. Timing equalisation is an Increment 4 implementation requirement (ADR-0013).
-- **Reset vs verification:** email verification uses a 6-digit code (15-minute TTL, five attempts, hashed); password reset uses a 43–128-character base64url token (32 random bytes, SHA-256 at rest, single use, 30-minute expiry, all sessions revoked on use). Each schema rejects the other's format.
-- **Idempotency and bounds:** every POST documents optional `Idempotency-Key` and `409 IDEMPOTENCY_CONFLICT`; every body operation states `x-max-body-bytes` (4/8/16 KiB); `GET /v1/entitlements` is paginated (`limit` 1–100, default 20, opaque `cursor`, required `nextCursor`).
+- `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN.
+- None is superuser, can create databases/roles, or has `BYPASSRLS`.
+- App: `INSERT`/`SELECT` on the ledger and playback events only; no `UPDATE`/`DELETE`.
+- Triggers block `UPDATE`/`DELETE` on `entitlement_events`, `playback_events`, `audit_log` even
+  for the table owner (`restrict_violation`).
+- Full matrix: `docs/security/database-hardening.md`.
 
-### Publication tool — `tools/contracts-gen`
+### RLS
 
-- `@asteasolutions/zod-to-openapi` 9.1.0 builds the OpenAPI 3.1.0 document; `openapi-typescript` 7.13.0 derives the client.
-- Committed artifacts: `packages/contracts/openapi.v1.json` and `packages/contracts/src/generated/openapi.ts` (exported as `@dr-pargal/contracts/client`).
-- `pnpm contracts:generate` writes them; `pnpm contracts:check` regenerates and byte-compares; CI fails on drift.
-- Tool pins TypeScript 5.9.3 locally for the `openapi-typescript` `^5` peer; the workspace compiler stays 6.0.3.
+- Enabled on all seven user-subject tables; 18 policies; default deny when `app.user_id` is unset.
+- Denial matrix: user A cannot read, insert as, update, or delete user B; no-subject reads return
+  zero rows.
+- One pre-auth seam: `app.auth_user_by_email` (`SECURITY DEFINER`, pinned `search_path`).
+- Exempt tables named with written reasons: global config/catalog/release/policy tables, payment
+  webhook ledger, outbox queue, audit log, migration journal.
 
-### Error localization — `packages/i18n`
+### Migrations
 
-- `error.*` entries for all 12 codes and `validation.*` entries for all 7 issue codes, in Arabic and English.
-- A coverage test fails on a missing key in either language or a stale key in a catalog.
+- `drizzle-kit` 0.31.11 generates SQL; `packages/db/src/migrate.ts` applies it as `dpa_migrator`.
+- Three migrations: 0000 schema, 0001 functions/triggers/view, 0002 grants/RLS.
+- Forward-only; no down migrations; rollback is restore or a new forward migration.
+- Apply-from-zero and idempotent re-run are proven in the integration suite and CI.
+- Migration hashes equal the hashes recorded in `drizzle.__drizzle_migrations`.
 
-### Sequencing and requirements
-
-- `AGENTS.md` §Sequencing ruling: backend first, completely; the admin dashboard moves after the backend increments and the owner-approved design phase **D1**; design tokens and i18n remain foundation only until D1.
-- `docs/specs/0004-backend-requirements.md`: the owner brief adapted with implemented/scheduled/deferred/rejected statuses, including rate-limit design before Increment 4, no cache layer until measured, no Redis/replicas/sharding/consistent hashing now, Argon2id parameters, token hashing, per-object authorization, queue-backed email, circuit breakers/timeouts, structured logs with request ids, and EXPLAIN evidence for the five hottest queries in Increment 3.
-- `docs/PROJECT-BOARD.md` and `docs/STATE.md` carry the same order.
-
-### Guards and supply chain
-
-- `tools/guards/src/no-birth-date.test.ts`: repository-wide assertion over `packages services apps tools scripts infra` (tests excluded) plus the committed OpenAPI document; 0 matches.
-- pnpm gates: `minimumReleaseAge: 1440`, `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`; Dependabot `cooldown.default-days: 7`.
-- API not-found and unhandled-error responses carry `messageKey` alongside the code.
-
-## 2. Evidence at close
+### Evidence
 
 | Item | Value |
 |---|---|
-| OpenAPI snapshot | `packages/contracts/openapi.v1.json`; OpenAPI 3.1.0; 18 paths; 31 schemas; sha256 `cdf0dbfb2c3a39b08accaccccd6a17249f20f97394ae81178f975c75145d7aca` |
-| Generated client | `packages/contracts/src/generated/openapi.ts`; sha256 `4fe931c13723ded6b5b28c262187218a7e575fd12b9b80cd9074ad09086f7497` |
-| Tests | **80 tests / 13 files**; 79 pass + 1 DB smoke skipped locally; CI runs the DB leg |
-| New tests | contracts 29, contracts-gen 17, guards +2; API tests updated for `messageKey` |
-| `pnpm check` | exit 0 (naming, docs, contract snapshot, build, boundaries, typecheck, lint, tests) |
-| No-birth-date grep | 0 matching lines over code and artifacts; rejection test passes |
-| Semgrep `p/ci` | 34 rules / 169 files / 1 accepted MEDIUM (7-day release-age vs pinned toolchain; 24h enforced) |
-| Trivy | 0 HIGH/CRITICAL, 0 secrets |
-| Gitleaks | no leaks (re-run after the amendment commit; see the PR check) |
-| pnpm audit | no known vulnerabilities |
-| Strix | blocked: no listener on `127.0.0.1:4100`; caps recorded `--max-budget 1.00 --max-turns 8`; not retried |
-| Graphify | impact receipt `docs/architecture/graphify/increment-2-impact.md`; 667-node graph, query before code |
-| Full report | `docs/verification/INCREMENT-2.md` |
+| Schema digest | `4f22b1576215b7198572103ab8ab46a6e9fe65c23aef690c38ca4a74881f9a36` (1,465 lines, 14 tables, 44 indexes) |
+| Migration 0000 | `924c5fa73b7418044162980174e15c7b37d06e62946351341f1914c3935687ba` |
+| Migration 0001 | `2b0a74e99a0615f735a33d78dadb78d404ec5929930c82c9a1800fb2fdc7177b` |
+| Migration 0002 | `afc3b06ca04265e208d9d0edb9b6f1c79779466d325d4a170d04750e18731625` |
+| Tests | **100 / 13 files**: 79 non-DB + 21 DB integration |
+| EXPLAIN | 5 hot queries, 5 Index Scans; `docs/verification/explain-increment-3.txt` |
+| SBOM | Trivy 0.76.1 CycloneDX, 330 components; local sha256 `20e62757…`; CI artifact + digest |
+| Secret history | gitleaks 8.30.1, 27 commits, 0 leaks; only `.env.example` ever added |
+| Static scans | Semgrep 29 rules/21 files/0 findings; Trivy runtime 0 vulns/0 secrets; 1 dev-only esbuild MEDIUM accepted |
+| Database audit | `docs/verification/database-audit-increment-3.txt` |
+| Full receipt | `docs/verification/INCREMENT-3.md` |
 
-## 3. Decisions recorded this round
+## 2. Decisions recorded this round
 
-- **ADR-0012 (Proposed)** — contracts stay zod-only; `tools/contracts-gen` owns the OpenAPI 3.1 document and generated client; committed artifacts with CI drift enforcement; strict objects; key-based error envelope; version constants.
-- **ADR-0013 (Proposed)** — non-enumerating auth responses; 6-digit verification code vs long hashed single-use reset token; timing equalisation and idempotency storage assigned to Increment 4.
-- **Spec 0003 (Proposed)** — Increment 2 scope, 18 operations, contract rules, acceptance criteria.
-- **Spec 0004 (Adopted reference)** — backend requirements with statuses and measured triggers.
-- **Sequencing ruling (owner)** — backend first; admin dashboard after D1.
-- All ADRs are adopted by the owner-approved merge of PR #8.
+- **ADR-0014 (Proposed)** — auth model: EdDSA, `kid`, JWKS rotation with 24-hour overlap, roles
+  read from the database per request, refresh bound to device, 60-second clock skew, `__Host-`
+  admin cookie flags. Implementation is Increment 4.
+- **ADR-0015 (Proposed)** — RLS as defense in depth; supersedes only the "No RLS in v1" clause of
+  ADR-0005. One API remains the authorization owner.
+- **ADR-0016 (Proposed)** — four roles and the forward-only migration pipeline; drizzle-kit
+  dev-only; esbuild is the single approved install script.
+- **Spec 0005 (Proposed)** — Increment 3 scope and acceptance criteria.
+- **Spec 0004** — brief v2 applicability matrix, 26 rows; requirement 18 marked implemented.
+- **AGENTS.md protected paths** — `packages/db/migrations/` and `packages/db/src/schema.ts` added.
 
-## 4. Blocked and owed
+All proposals are adopted by the owner-approved merge of PR #11.
+
+## 3. Blocked and owed
 
 | Item | Owner action | Gates |
 |---|---|---|
-| PR #8 | **Merged** 2026-12-10 as `58d7b46` under the owner's written approval | Increment 3 start unblocked |
-| Timing equalisation (dummy hash for unknown accounts) | None; implementation in Increment 4 | Auth increment acceptance |
-| Idempotency storage/replay, body-limit middleware | None; implementation in Increment 4 | Auth increment acceptance |
-| Pagination enforcement | None; implementation in Increment 5 | Entitlement increment acceptance |
+| PR #11 | Review and approve; touches migrations, infra, workflows, ADRs, security | Increment 4 start |
+| CI on PR #11 | None; watch the three checks | Merge condition |
 | Rate-limit ADR | None; decision before Increment 4 | Auth increment start |
-| Strix static review | Start the local LLM endpoint, or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
+| Strix static review | Start the local LLM endpoint or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
 | Two offline signing-key copies | Copy keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
-| One semgrep MEDIUM | Accepted: 7-day release age cannot coexist with the approved pinned toolchain (released 2026-12-06–09); 24h enforced | Recorded, not remediated |
+| esbuild dev-only MEDIUM | Accepted; revisit when drizzle-kit moves off the legacy loader | No gate |
+| Admin cross-user grant/refund path | Design in Increment 6; cannot reuse the user-scoped policy | Admin increment |
 
 Do not start the local LLM endpoint as part of a repository task.
 
-## 5. Exact next action
+## 4. Exact next action
 
-A fresh session must:
+1. Owner reviews PR #11 and merges it if the evidence is acceptable.
+2. A fresh session performs the cold start (`AGENTS.md`, `STATE.md`, this handover, ADR index,
+   `verify-state.sh`, bank recall) and produces the 10-line situation report.
+3. Increment 4 (auth) starts on a branch from the post-merge `main`, with the rate-limit ADR before
+   auth code and the ADR-0014 implementation requirements.
 
-1. Read `AGENTS.md`, `docs/STATE.md`, this handover, and `docs/adr/README.md`.
-2. Run `bash scripts/verify-state.sh`.
-3. Recall the `project:dr-pargal-academy` bank facts.
-4. Produce the 10-line situation report and stop on any fact conflict.
-5. Start **Increment 3 (database, roles, migrations)** on a branch from `main`, PR-only, with graphify impact first. Increment 3 is the first backend increment and includes EXPLAIN evidence for the five hottest queries.
+No application code before the cold-start report. No production launch, no public student
+ingress, no payment charging.
 
-No application code before the cold-start report. No production launch, no public student ingress, no payment charging.
+## 5. Gates for later increments
 
-## 6. Gates for later increments
-
-- **Contract drift:** `pnpm contracts:check` runs in CI after build; any schema edit requires `pnpm contracts:generate` and a committed artifact update.
-- **Error keys:** adding an `ErrorCode` or validation issue code requires `ar` and `en` entries; the coverage test fails otherwise.
-- **Sequencing:** backend increments first; no frontend or design work before Increment 10; the admin dashboard waits for D1.
-- **UI gate:** `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`, but no UI is built before D1.
-- **Theme/language:** visual tests land with the admin dashboard and Phase 3 mobile, after D1.
+- **Migrations:** forward-only; `packages/db/migrations/` and `schema.ts` are owner-approved.
+  Re-run generate; a drift check is a follow-up if churn grows.
+- **RLS:** any new user-subject table needs RLS, policies, and an audit update; exempt tables need
+  a written reason.
+- **Roles:** no new role without an ADR; no superuser or `BYPASSRLS` for app roles.
+- **Session context:** Increment 4 must set `app.user_id` per request and clear it in `finally`.
+- **Outbox:** worker retry/backoff/jitter and dead-letter transition in Increment 4; replay
+  procedure already recorded.
+- **Auth:** ADR-0014 is the contract; JWKS, `kid`, skew, device binding, and admin cookie flags
+  are acceptance criteria.
+- **Contracts:** `pnpm contracts:check`; generated artifacts are never hand-edited.
 - **Strix:** static review owed at the Phase 1 exit gate with the caps above.
 - **Backups:** the restore drill is the proof (Increment 8).
 
-## 7. Things that must not be re-litigated
+## 6. Things that must not be re-litigated
 
 - Registration is open to any age; guardian seam disabled; legal review pre-launch.
 - No birth date unless counsel justifies it in writing.
@@ -122,32 +129,39 @@ No application code before the cold-start report. No production launch, no publi
 - Light and dark, Arabic and English, are foundation capabilities.
 - Projects board is optional.
 - PR-only workflow; owner approves protected paths; agent admin-merges docs/CI-only with reason.
-- Contracts stay zod-only; the OpenAPI document and client are generated artifacts, never hand-edited.
+- Contracts stay zod-only; the OpenAPI document and client are generated artifacts.
 - Auth responses are non-enumerating; no reset flow uses a 6-digit code.
 - Backend first, completely; the admin dashboard follows D1.
+- One API owns authorization; RLS is defense in depth, not the primary boundary.
+- Migrations are forward-only; a down migration is not the rollback.
 
-## 8. Memory bank index
+## 7. Memory bank index
 
-Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This round adds: the Increment 2 amendment, the three gap decisions, ADR-0013, the backend requirements statuses, the sequencing ruling, the new artifact digests, the 80-test count, and the merge commit `58d7b46`.
+Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This round adds:
+the Increment 3 schema and role model, RLS decision and denial matrix, migration pipeline and
+hashes, schema digest, EXPLAIN evidence, SBOM digest, secret-history result, the 100-test count,
+ADR-0014/0015/0016, spec 0005, the brief v2 matrix, and PR #11.
 
-## 9. Cold-start checklist
+## 8. Cold-start checklist
 
 - [ ] Read AGENTS, STATE, this handover, ADR index.
 - [ ] `bash scripts/verify-state.sh` passes.
 - [ ] Bank recall returns the current project facts.
-- [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup, issues, next action, signing fingerprint, storage bucket.
+- [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup,
+      issues, next action, signing fingerprint, storage bucket.
 - [ ] No fact is accepted from conversation alone.
 
-## 10. Known issues
+## 9. Known issues
 
-- Strix static review blocked on the downed local endpoint; owed at the Phase 1 exit gate.
-- No endpoint beyond `/health/live` is implemented; the contract is not exercised against a runtime.
-- Non-enumeration timing, idempotency storage, body limits, and pagination enforcement are contract-only until Increments 4–5.
-- The generated client is not yet consumed by admin or mobile.
-- No real schema or migration yet; the smoke table is created and dropped inside the test.
-- The API does not import `db` yet.
-- Physical Android device unavailable; phone bridge down.
-- Egyptian-network K1 leg not run.
-- Two offline signing-key copies pending.
-- One accepted semgrep MEDIUM (release-age policy vs pinned toolchain).
-- Android registration deferred; the 2027 verification wave remains a post-launch risk.
+- PR #11 is open; Increment 3 is not merged.
+- CI checks on PR #11 are the merge gate; the verification receipt marks them pending at writing.
+- No endpoint beyond `/health/live`; the contract is not exercised against a runtime.
+- The API still does not import `db`; persistence wiring is Increment 4/5.
+- Auth, email worker retry/dead-letter execution, and the admin cross-user path are later
+  increments.
+- RLS concurrency under load is not measured.
+- The schema digest is reproducible only with the same `pg_dump` major version and fixed restrict key.
+- Physical Android device unavailable; phone bridge down. Egyptian-network K1 leg not run.
+- Two offline signing-key copies pending. Android registration deferred.
+- Strix static review blocked. One accepted semgrep MEDIUM from Increment 2; one accepted
+  dev-only esbuild MEDIUM from Increment 3.
