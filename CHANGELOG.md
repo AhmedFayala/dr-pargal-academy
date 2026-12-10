@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 4 (2026-12-10, branch `feat/phase1-increment4-auth`)
+### Added — Phase 1 Increment 4 (2026-12-10, merged as `f506570` via PR #15)
 
 - Auth tables in migration `0003`: `auth_sessions` (device-bound, rotation, reuse detection), `auth_tokens` (verification codes and reset tokens, hashed), `idempotency_records`, `rate_limit_buckets` (GCRA state); RLS on both user-subject tables; four narrow `SECURITY DEFINER` pre-auth seams.
 - Argon2id passwords at m=19 MiB / t=2 / p=1 over a bounded worker pool that rejects with `429` when saturated; every hash records its parameters.

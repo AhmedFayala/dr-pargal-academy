@@ -1,16 +1,16 @@
-# Session Handover — Increment 4 delivered, awaiting approval
+# Session Handover — Increment 4 merged, Increment 5 next
 
-**Date:** 2026-12-10, Increment 4 delivery close (Africa/Cairo).
-**State of the board:** two pull requests are open and **neither is merged**.
+**Date:** 2026-12-10, Increment 4 merge close (Africa/Cairo).
+**State of the board:** both pull requests are merged and `main` is green.
 **Next session starts with:** the cold start, then reads this file and the two open PRs before
 touching anything.
 
 | Item | State |
 |---|---|
-| PR #14 — ADR-0017 rate limiting and login-abuse design | **Open**, docs-only, awaiting owner approval |
-| Increment 4 — auth, PR #15 (`feat/phase1-increment4-auth`) | **Open**, awaiting owner approval. `pnpm check` exit 0 at `129 tests / 15 files` |
+| PR #14 — ADR-0017 rate limiting and login-abuse design | **Merged as `2b4d5d5`** under owner approval |
+| PR #15 — Increment 4 auth (`feat/phase1-increment4-auth`) | **Merged as `f506570`**; `pnpm check` exit 0 at `129 tests / 15 files` |
 | Increment 3 | Merged as `35fdcb9` via PR #11 |
-| `main` | `51a8c42`; CI green; untouched by this session |
+| `main` | `f506570`; `ci`, `security`, `codeql` green; tree clean |
 
 ## 1. What Increment 4 delivers
 
@@ -62,9 +62,7 @@ backoff with jitter, the dead-letter transition, and the disposable-state sweep.
 
 | Item | Owner action | Gates |
 |---|---|---|
-| PR #14 (ADR-0017) | Review and merge | Increment 4 merge order |
-| Increment 4 PR | Review and merge | Increment 5 start |
-| ADR-0015 amendment (four seams) | Ratify or reject the deviation recorded in the receipt | Nothing blocks; the code stands either way |
+| ADR-0015 amendment (four seams) | Ratify or reject | Nothing blocks; the code stands either way |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
@@ -75,9 +73,9 @@ Do not start the local LLM endpoint as part of a repository task.
 
 ## 4. Exact next action
 
-1. Owner reviews **PR #14**, then the **Increment 4 PR**. Merge in that order — the ADR gates the code.
-2. A fresh session runs the cold start and confirms both merges on `main`.
-3. Increment 5 (entitlement ledger, paginated reads, the 50-concurrent-request test) starts on a
+1. Both merges are on `main`: ADR-0017 `2b4d5d5`, Increment 4 `f506570`.
+2. A fresh session runs the cold start and confirms them.
+3. **Increment 5** (entitlement ledger, paginated reads, the 50-concurrent-request test) starts on a
    branch from `main`.
 
 No production launch, no public student ingress, no payment charging.
