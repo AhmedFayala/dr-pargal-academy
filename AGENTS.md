@@ -4,7 +4,7 @@ Project law for every agent working in this repository. Read this file first, th
 
 ## Identity
 
-- Brand: **Dr. Pargal Academy** (English) / **د. بارجال أكاديمي** (Arabic working form; final Arabic copy is a legal/brand review item).
+- Brand: **Dr. Pargal Academy** (English). The Arabic brand form is **UNKNOWN** until the owner confirms it; final Arabic copy is a legal/brand review item.
 - Repository: `dr-pargal-academy`.
 - Android application ID: `pro.ahmedsaleh.drpargal`.
 - Hostnames: `app.ahmedsaleh.pro` (API and admin), `academy.ahmedsaleh.pro` (site and iPhone waitlist), `media.ahmedsaleh.pro` (encrypted media), `get.ahmedsaleh.pro` (APK downloads).

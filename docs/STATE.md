@@ -32,8 +32,8 @@
 - [x] Ruleset on `main` with required checks and review.
 - [x] Secret scanning, push protection, code scanning, Dependabot verified.
 - [x] AGENTS.md, ADRs 0001–0010, specs, verification templates.
-- [ ] K1 storage test: local leg passed; Egyptian-network leg blocked pending a phone/owner vantage.
-- [ ] K2 transcode benchmark: 1080p ladder running.
+- [x] K1 storage test: local PUT/GET/CORS/expiry/multipart pass; Egyptian-network leg blocked pending a phone/owner vantage.
+- [ ] K2 transcode benchmark: 1080p ladder + VMAF pass; 4K fixture/transcode running.
 - [ ] K3 player proof (emulator + physical devices).
 - [x] K4 reduced to key generation + fingerprint; ADV registration deferred.
 - [x] Baseline load/disk floor and disk alert installed and tested.
