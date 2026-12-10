@@ -17,6 +17,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node dist/migrate.js",
+    "db:reconcile": "node dist/reconcile-cli.js",
     "db:explain": "node dist/explain.js"
   },
   "dependencies": {

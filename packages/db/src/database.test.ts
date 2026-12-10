@@ -111,7 +111,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     }
   }, 60_000);
 
-  test("apply-from-zero creates every table, the view, and four migrations", async () => {
+  test("apply-from-zero creates every table, the view, and five migrations", async () => {
     const tables = await adminDb<{ count: number }[]>`
       select count(*)::int as count
       from pg_class c
@@ -132,7 +132,50 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     const applied = await adminDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(4);
+    expect(applied[0]?.count).toBe(5);
+  });
+
+  test("the ledger order is database-assigned and the derived view exposes it", async () => {
+    const seq = await adminDb<Array<{ attidentity: string; attnotnull: boolean }>>`
+      select attidentity, attnotnull
+        from pg_attribute
+       where attrelid = 'public.entitlement_events'::regclass and attname = 'seq'
+    `;
+    expect(seq[0]?.attidentity).toBe("a"); // GENERATED ALWAYS AS IDENTITY
+    expect(seq[0]?.attnotnull).toBe(true);
+
+    const columns = await adminDb<Array<{ column_name: string }>>`
+      select column_name
+        from information_schema.columns
+       where table_schema = 'public' and table_name = 'entitlement_access'
+       order by ordinal_position
+    `;
+    expect(columns.map((column) => column.column_name)).toEqual([
+      "user_id",
+      "course_id",
+      "event_type",
+      "occurred_at",
+      "has_access",
+      "seq",
+    ]);
+  });
+
+  test("the append function is SECURITY DEFINER, path-pinned, and granted to the app role only", async () => {
+    const rows = await adminDb<
+      Array<{ prosecdef: boolean; proconfig: string[] | null; app_exec: boolean; readonly_exec: boolean }>
+    >`
+      select p.prosecdef, p.proconfig,
+             has_function_privilege('dpa_app', p.oid, 'EXECUTE') as app_exec,
+             has_function_privilege('dpa_readonly', p.oid, 'EXECUTE') as readonly_exec
+        from pg_proc as p
+        join pg_namespace as n on n.oid = p.pronamespace
+       where n.nspname = 'app' and p.proname = 'append_entitlement'
+    `;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.prosecdef).toBe(true);
+    expect(rows[0]?.proconfig?.join(",")).toContain("search_path=public, pg_temp");
+    expect(rows[0]?.app_exec).toBe(true);
+    expect(rows[0]?.readonly_exec).toBe(false);
   });
 
   test("re-running the migration job is a no-op", async () => {
