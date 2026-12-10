@@ -27,7 +27,8 @@ import * as store from "./store.js";
 
 type AuthenticatedVars = { userId: string; sid: string };
 
-function requestId(c: Context): string {
+/** Exported for the entitlement routes: one request-id source for every module. */
+export function requestId(c: Context): string {
   return c.req.header("x-request-id")?.slice(0, 64) ?? crypto.randomUUID();
 }
 
@@ -56,7 +57,7 @@ function clientIp(c: Context): string | null {
   return socketAddress;
 }
 
-function context(c: Context): RequestContext {
+export function context(c: Context): RequestContext {
   return {
     ip: clientIp(c),
     userAgent: c.req.header("user-agent")?.slice(0, 512) ?? null,
@@ -64,7 +65,7 @@ function context(c: Context): RequestContext {
   };
 }
 
-function failure(c: Context, error: AuthFailure): Response {
+export function failure(c: Context, error: AuthFailure): Response {
   if (error.options.retryAfterSeconds !== undefined) {
     c.header("Retry-After", String(error.options.retryAfterSeconds));
   }
@@ -77,7 +78,7 @@ function failure(c: Context, error: AuthFailure): Response {
   );
 }
 
-async function parseBody<T>(c: Context, schema: ZodType<T>): Promise<T> {
+export async function parseBody<T>(c: Context, schema: ZodType<T>): Promise<T> {
   let raw: unknown;
   try {
     raw = await c.req.json();
@@ -99,7 +100,7 @@ function stripSession(session: SessionResult): Omit<SessionResult, "sessionId"> 
   return body;
 }
 
-function bearer(c: Context): string {
+export function bearer(c: Context): string {
   const header = c.req.header("authorization") ?? "";
   const [scheme, token] = header.split(" ");
   if (scheme !== "Bearer" || !token) {
