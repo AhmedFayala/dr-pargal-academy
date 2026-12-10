@@ -45,8 +45,10 @@ check "worker shares" grep -q 'cpu_shares: 256' "$COMPOSE"
 check "postgres caps" grep -q 'cpus: 1.5' "$COMPOSE"
 check "postgres memory" grep -q 'mem_limit: 2g' "$COMPOSE"
 
-# Internal networks only.
-check "two internal networks" bash -c "test \"\$(grep -c 'internal: true' '$COMPOSE')\" -eq 2"
+# Data network is internal; edge carries the single loopback-published port.
+check "one internal network" bash -c "test \"\$(grep -c 'internal: true' '$COMPOSE')\" -eq 1"
+check "data network internal" bash -c "awk '/^  [a-z]/{found=(\$0 ~ /^  data:/)} found && /internal: true/{ok=1} END{exit ok?0:1}' '$COMPOSE'"
+check "edge network not internal" bash -c "awk '/^  [a-z]/{found=(\$0 ~ /^  edge:/)} found && /internal: true/{ok=1} END{exit ok?1:0}' '$COMPOSE'"
 
 # Edge hardening.
 check "caddy admin off" grep -q 'admin off' "$CADDY"

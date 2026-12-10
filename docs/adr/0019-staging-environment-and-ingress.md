@@ -10,7 +10,7 @@ P-B approved `staging.ahmedsaleh.pro` with a project-scoped Cloudflare Tunnel an
 
 ## Decision
 
-- **One Compose project, four runtime services.** `drpargal-stg` runs `caddy`, `api`, `worker`, and `postgres`; a `migrate` service exists only under the `tools` profile. Caddy publishes `127.0.0.1:18080`; the API, worker, and Postgres publish nothing. Two internal networks (`172.28.0.0/24`, `172.29.0.0/24`) carry edge and data traffic. No public port is opened and UFW is unchanged.
+- **One Compose project, four runtime services.** `drpargal-stg` runs `caddy`, `api`, `worker`, and `postgres`; a `migrate` service exists only under the `tools` profile. Caddy publishes `127.0.0.1:18080`; the API, worker, and Postgres publish nothing. An edge network (`172.28.0.0/24`) carries Caddy and the API, and an internal data network (`172.29.0.0/24`) carries Postgres and the worker; no public port is opened and UFW is unchanged. The edge network is deliberately not internal: Docker does not bind a published port through an internal-only network, and the only published port is Caddy on `127.0.0.1:18080`.
 - **Resource caps follow ADR-0003.** Caddy 0.25 CPU / 64 MB; API 1.0 / 512 MB; worker 3.5 / 4 GB with `cpu_shares: 256`; Postgres 1.5 / 2 GB.
 - **Container bind is an explicit, narrow exception.** `DPA_API_HOST=0.0.0.0` is accepted only with `DPA_CONTAINER_BIND_ALLOWED=1`; the default still refuses every non-loopback bind. The exception is valid only because no API port is published; the guard test proves the default refusal remains.
 - **Trusted proxy networks are configured, not assumed.** The API trusts `CF-Connecting-IP` only from loopback or from `DPA_TRUSTED_PROXY_CIDRS` (the edge subnet), so rate-limit keys remain per-client behind Caddy.

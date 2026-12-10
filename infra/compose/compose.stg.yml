@@ -140,11 +140,13 @@ services:
       - edge
 
 networks:
+  # A published port cannot bind through an internal-only network; edge carries
+  # only Caddy and API, and nothing on it is published except Caddy on loopback.
   edge:
-    internal: true
     ipam:
       config:
         - subnet: 172.28.0.0/24
+  # Data traffic (Postgres, worker) never leaves the host.
   data:
     internal: true
     ipam:
