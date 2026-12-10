@@ -1,6 +1,6 @@
 # AGENTS.md — Dr. Pargal Academy
 
-Project law for every agent working in this repository. Read this file first, then `docs/STATE.md`, then the ADR index.
+Project law for every agent working in this repository. Read this file first, then `docs/STATE.md`, then `docs/SESSION-HANDOFF.md`, then the ADR index.
 
 ## Identity
 
@@ -10,6 +10,7 @@ Project law for every agent working in this repository. Read this file first, th
 - Hostnames: `app.ahmedsaleh.pro` (API and admin), `academy.ahmedsaleh.pro` (site and iPhone waitlist), `media.ahmedsaleh.pro` (encrypted media), `get.ahmedsaleh.pro` (APK downloads).
 - Buckets: `dpa-sources`, `dpa-media`, `dpa-artifacts`, `dpa-backup`.
 - Env prefix: `DPA_`.
+- Memory scope: `project:dr-pargal-academy` in the `hermes-myai` bank.
 
 ## Owner rulings (2026-12-10)
 
@@ -18,9 +19,24 @@ Project law for every agent working in this repository. Read this file first, th
 3. **GitHub stays Free; repository is public.** Public visibility buys branch protection, rulesets, secret scanning, and code scanning. No secrets, keys, or credentials ever; no student data; no course content. Security by design, not obscurity. No license file.
 4. **Cloudflare R2 first, free tier.** Start inside 10 GB. Paid R2 or other storage is a later owner decision.
 5. **Domain `ahmedsaleh.pro`.** Subdomains as above. Cloudflare control is delegated.
-6. **Signing key generated once in Phase 0.** RSA 4096, encrypted, two offline copies, fingerprint recorded here. Never sign releases in CI. Android developer registration is deferred until after launch; a later package/key change and full reinstall is accepted.
+6. **Signing key generated once in Phase 0.** RSA 4096, encrypted, two offline copies, fingerprint recorded. Never sign releases in CI. Android developer registration is deferred until after launch; a later package/key change and full reinstall is accepted.
 7. **In-app rights and privacy at professional-app grade.** Content ownership/rights page, full privacy policy in clear language, terms of use, refund policy, explicit recorded consent at registration with version and timestamp, and user data rights (access, correction, deletion, export).
 8. **In-app update system.** On open the app checks the server. A normal update shows Update/Later; Later dismisses and continues. An essential update shows a must-update message and the app does not work until updated. The server controls which versions may run.
+
+## Phase 1 approval (2026-12-10)
+
+Phase 1 foundation is approved with conditions:
+
+1. **Scope:** monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract.
+2. **Closed surfaces:** no production launch, no public student ingress, no payment charging.
+3. **K1 Egyptian-network leg gates Phase 2 acceptance.** The local storage leg passed; the Egyptian leg is still blocked.
+4. **K3 physical-device leg gates Phase 3 acceptance.** The emulator proof passed; physical devices are still blocked.
+5. **Two offline signing-key copies** are the owner's action before code depends on the key.
+6. **No direct commits to `main`.** Every change goes through a pull request with green checks. The owner approves PRs touching `infra/`, `migrations/`, `.github/workflows/`, `docs/adr/`, and `docs/security/`; the agent may admin-merge docs/CI-only PRs with the reason recorded in the PR.
+7. **No birth date at registration** unless counsel justifies it. Do not collect personal data that serves no decision.
+8. **4K capacity gate accepted for launch.** 4K remains an overnight/dedicated-worker path.
+9. **Projects board is optional.** `docs/PROJECT-BOARD.md` is the documented fallback.
+10. **Session context limit:** end sessions between **350k and 450k context**. See §Session lifecycle.
 
 ## Defaults adopted with the rulings
 
@@ -41,6 +57,7 @@ Project law for every agent working in this repository. Read this file first, th
 - **No production work without a rollback.** A migration, deploy, or ingress change names its rollback before the first write.
 - **No auto-updates.** Base images and tools are pinned; Dependabot PRs are reviewed; no Watchtower.
 - **No touching other projects.** `bergel-*`, `redz-*`, `et-bot`, `engram-*`, and other units/volumes are foreign scope.
+- **No direct commit to `main`.** Branch, PR, green checks, merge. The only exception is an owner-authorized emergency recovery, recorded.
 
 ## Tool adoption
 
@@ -57,11 +74,26 @@ Tools enter by phase, at the moment their proof gate is needed. Each is pinned a
 
 ## Cold start (every session)
 
-1. Read `AGENTS.md`, `docs/STATE.md`, `docs/adr/README.md`.
+1. Read `AGENTS.md`, `docs/STATE.md`, `docs/SESSION-HANDOFF.md`, and `docs/adr/README.md`.
 2. Run `bash scripts/verify-state.sh`.
-3. Read the latest facts from the `hermes-myai` memory bank tagged `project:dr-pargal-academy`.
+3. Read the project-tagged facts from the `hermes-myai` bank (`project:dr-pargal-academy`).
 4. Produce a 10-line situation report: phase, deployed SHA, health, migration count, open decisions, last backup, known issues, next action, signing fingerprint, storage bucket.
 5. Do not act on a fact that fails verification; report the conflict.
+
+## Session lifecycle
+
+- **End sessions at 350k–450k context.** Do not let a session run to the provider limit. The Phase 0 close session reached ~516k; that is the last exception, not a precedent.
+- Before closing, update `docs/STATE.md` and `docs/SESSION-HANDOFF.md`; retain the durable facts in the bank (one per call, pointer-grade, with evidence paths); run the naming, docs, and state checks; land the close-out through a PR.
+- A fresh session must recover the full picture from `AGENTS.md` + `STATE.md` + `SESSION-HANDOFF.md` + ADRs + the bank, not from conversation history.
+- If a fact is only in conversation at close, it is a defect. Put it in a file or the bank before stopping.
+
+## Pull request rule
+
+- Branch from `main`; never commit to `main`.
+- Every PR runs `verify`, `security`, and `analyze`. Merge only when the checks are green on the PR head SHA.
+- **Owner approval required:** `infra/`, `migrations/`, `.github/workflows/`, `docs/adr/`, `docs/security/`.
+- **Agent admin-merge allowed:** docs-only and CI-only PRs, with the reason recorded in the PR (e.g. “docs-only close-out; no runtime, migration, workflow, ADR, or security change”).
+- The owner account is the only reviewer; the agent may not self-approve. Admin merge uses the ruleset bypass and is recorded.
 
 ## Definition of done
 
@@ -69,15 +101,15 @@ A work item is done only when: the acceptance criterion is written; a failing te
 
 ## Protected paths
 
-`.github/`, `AGENTS.md`, `SECURITY.md`, `docs/adr/`, `docs/security/`, `docs/legal/`, `infra/`, `scripts/`, `docs/STATE.md`. A change here requires an ADR or a written owner ruling.
+`.github/`, `AGENTS.md`, `SECURITY.md`, `docs/adr/`, `docs/security/`, `docs/legal/`, `infra/`, `scripts/`, `docs/STATE.md`, `docs/SESSION-HANDOFF.md`. A change here requires an ADR or a written owner ruling.
 
 ## Commit and branch conventions
 
 - Branches: `feat/`, `fix/`, `docs/`, `chore/`, `infra/`.
 - Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
-- No direct push to `main` once the ruleset is active; use a PR. The owner account may bypass for emergency recovery, recorded in the PR.
+- No direct push to `main`; use a PR.
 - Author identity: `Hermes <hermes@myai.local>`; the pushing account is the owner's. State this in release notes when it matters.
 
 ## Current phase
 
-Phase 0 only. No application code, no production deployment, no public ingress for students, no payment charging, no touching other projects. Stop at the Phase 0 gate.
+**Phase 1 approved — not started.** Phase 0 closed on 2026-12-10. Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging. Begin with the cold-start situation report.
