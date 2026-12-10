@@ -324,7 +324,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "INTERNAL_ERROR";
             messageKey: string;
             details?: components["schemas"]["ValidationIssue"][];
             requestId?: string;
@@ -583,6 +583,15 @@ export interface operations {
             };
             /** @description The same Idempotency-Key was reused with a different request body. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The password appears in a public breach corpus and cannot be used. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1083,7 +1092,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The reset token is invalid, expired, or already used. */
+            /** @description The reset token is invalid, expired, or already used. A rejected new password (PASSWORD_BREACHED) also answers 422. */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -4,6 +4,18 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 4 (2026-12-10, branch `feat/phase1-increment4-auth`)
+
+- Auth tables in migration `0003`: `auth_sessions` (device-bound, rotation, reuse detection), `auth_tokens` (verification codes and reset tokens, hashed), `idempotency_records`, `rate_limit_buckets` (GCRA state); RLS on both user-subject tables; four narrow `SECURITY DEFINER` pre-auth seams.
+- Argon2id passwords at m=19 MiB / t=2 / p=1 over a bounded worker pool that rejects with `429` when saturated; every hash records its parameters.
+- EdDSA access tokens with `kid`, a JWKS endpoint, a 24-hour rotation overlap, and a 60-second skew bound; refresh tokens are opaque, device-bound, single-use, and reuse revokes the family.
+- Non-enumerating register/verify/resend/reset with a dummy Argon2id verification for unknown accounts; measured timing delta 0.6 ms median / 0.9 ms p95 over 30 samples per case.
+- GCRA rate limiting on PostgreSQL with three dimensions (account, client, IP), `429` + `Retry-After`, two-layer global caps, and eleven rejection reason codes in structured logs.
+- Breached-password rejection by k-anonymity range check at register and reset, failing open with an alert when the range API is unavailable.
+- Transactional email: the request path only enqueues; the worker drains with exponential backoff plus jitter and a dead-letter transition.
+- Admin login with mandatory TOTP, `__Host-dpa_admin` cookie flags, and a double-submit CSRF token bound to the session.
+- ADR-0017 (rate limiting, store choice, login-abuse resistance) with measured PostgreSQL counter throughput versus the Argon2id pool ceiling.
+
 ### Added — Phase 1 Increment 3 (2026-12-10, merged as `35fdcb9` via PR #11)
 
 - PostgreSQL 18.7 schema: 14 tables (users, consent, guardian seam, entitlement ledger, orders, payment events, playback, outbox, audit, app config/releases, courses, consent policies) plus the `entitlement_access` derived view; no birth-date column.

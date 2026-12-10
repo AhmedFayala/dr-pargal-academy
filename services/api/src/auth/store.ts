@@ -1,0 +1,551 @@
+import type postgres from "postgres";
+
+/**
+ * SQL for the auth flows. Every statement runs as the `dpa_app` role, so RLS
+ * applies. Two narrow SECURITY DEFINER functions are the only pre-auth reads:
+ * `app.auth_user_by_email` (login) and `app.auth_session_by_refresh` (rotation).
+ */
+
+export type UserRow = {
+  id: string;
+  email: string;
+  password_hash: string;
+  status: string;
+  email_verified_at: Date | null;
+  display_name: string | null;
+  locale: string;
+  role: string;
+  totp_secret: string | null;
+  totp_enabled_at: Date | null;
+};
+
+/** Contract shape for a public profile (camelCase, matching UserProfile). */
+export type PublicUser = {
+  id: string;
+  email: string;
+  name?: string;
+  locale: string;
+  emailVerified: boolean;
+  createdAt: string;
+};
+
+/**
+ * Sets the RLS subject for the duration of one transaction. `set_config(..., true)`
+ * is transaction-local, so a pooled connection can never carry a previous subject
+ * into the next request — the acceptance criterion recorded in Increment 3.
+ */
+export async function withSubject<T>(
+  sql: postgres.Sql,
+  userId: string | null,
+  work: (tx: postgres.TransactionSql) => Promise<T>,
+): Promise<T> {
+  const run = sql.begin(async (tx) => {
+    await tx`select set_config('app.user_id', ${userId ?? ""}, true)`;
+    return work(tx);
+  });
+  return (await run) as T;
+}
+
+/** postgres.js types JSON values narrowly; these helpers keep the casts in one place. */
+function jsonParam(sql: postgres.Sql, value: unknown): ReturnType<typeof sql.json> {
+  return sql.json(value as never);
+}
+
+export async function findUserByEmail(
+  sql: postgres.Sql,
+  email: string,
+): Promise<UserRow | null> {
+  const rows = await sql<UserRow[]>`
+    select id, email, password_hash, status, email_verified_at, display_name,
+           locale, role, totp_secret, totp_enabled_at
+    from app.auth_user_by_email(${email})
+  `;
+  return rows[0] ?? null;
+}
+
+export async function findUserById(sql: postgres.Sql, id: string): Promise<UserRow | null> {
+  const rows = await withSubject(sql, id, (tx) => tx<UserRow[]>`
+    select id, email, password_hash, status, email_verified_at, display_name,
+           locale, role, totp_secret, totp_enabled_at
+    from users
+    where id = ${id}
+  `);
+  return rows[0] ?? null;
+}
+
+export async function createUser(
+  sql: postgres.Sql,
+  input: {
+    email: string;
+    passwordHash: string;
+    name?: string | undefined;
+    locale: string;
+  },
+): Promise<string | null> {
+  // Registration has no subject yet, so the insert runs through the one narrow
+  // definer write seam. Non-enumerating: a duplicate email returns no row.
+  const rows = await sql<{ id: string | null }[]>`
+    select app.create_pending_user(${input.email}, ${input.passwordHash},
+                                   ${input.name ?? null}, ${input.locale}) as id
+  `;
+  return rows[0]?.id ?? null;
+}
+
+export async function markEmailVerified(
+  sql: postgres.Sql,
+  userId: string,
+  at: Date,
+): Promise<void> {
+  await withSubject(sql, userId, (tx) => tx`
+    update users
+       set status = 'active', email_verified_at = ${at}, updated_at = ${at}
+     where id = ${userId} and email_verified_at is null
+  `);
+}
+
+export async function setPasswordHash(
+  sql: postgres.Sql,
+  userId: string,
+  passwordHash: string,
+  at: Date,
+): Promise<void> {
+  await withSubject(sql, userId, (tx) => tx`
+    update users
+       set password_hash = ${passwordHash},
+           password_changed_at = ${at},
+           updated_at = ${at}
+     where id = ${userId}
+  `);
+}
+
+export async function touchLastLogin(sql: postgres.Sql, userId: string): Promise<void> {
+  await withSubject(sql, userId, (tx) => tx`
+    update users set last_login_at = now() where id = ${userId}
+  `);
+}
+
+export async function readProfile(sql: postgres.Sql, userId: string): Promise<PublicUser | null> {
+  const rows = await withSubject(sql, userId, (tx) => tx<
+    Array<{
+      id: string;
+      email: string;
+      display_name: string | null;
+      locale: string;
+      email_verified_at: Date | null;
+      created_at: Date;
+    }>
+  >`
+    select id, email, display_name, locale, email_verified_at, created_at
+      from users where id = ${userId}
+  `);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    email: row.email,
+    ...(row.display_name ? { name: row.display_name } : {}),
+    locale: row.locale,
+    emailVerified: row.email_verified_at !== null,
+    createdAt: row.created_at.toISOString(),
+  };
+}
+
+export type TokenRow = {
+  id: string;
+  user_id: string;
+  kind: string;
+  token_hash: string;
+  expires_at: Date;
+  attempts_used: number;
+  max_attempts: number;
+  consumed_at: Date | null;
+};
+
+export async function insertToken(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    kind: "email_verification" | "password_reset";
+    tokenHash: string;
+    expiresAt: Date;
+    maxAttempts: number;
+  },
+): Promise<void> {
+  await withSubject(sql, input.userId, async (tx) => {
+    // A new token supersedes any outstanding one of the same kind.
+    await tx`
+      update auth_tokens
+         set consumed_at = now()
+       where user_id = ${input.userId} and kind = ${input.kind} and consumed_at is null
+    `;
+    await tx`
+      insert into auth_tokens (user_id, kind, token_hash, expires_at, max_attempts)
+      values (${input.userId}, ${input.kind}, ${input.tokenHash},
+              ${input.expiresAt}, ${input.maxAttempts})
+    `;
+  });
+}
+
+export async function findActiveToken(
+  sql: postgres.Sql,
+  input: { userId: string; kind: "email_verification" | "password_reset" },
+): Promise<TokenRow | null> {
+  const rows = await withSubject(sql, input.userId, (tx) => tx<TokenRow[]>`
+    select id, user_id, kind, token_hash, expires_at, attempts_used, max_attempts, consumed_at
+      from auth_tokens
+     where user_id = ${input.userId} and kind = ${input.kind}
+       and consumed_at is null
+     order by created_at desc
+     limit 1
+  `);
+  return rows[0] ?? null;
+}
+
+export async function claimTokenAttempt(
+  sql: postgres.Sql,
+  input: { userId: string; tokenId: string },
+): Promise<number> {
+  const rows = await withSubject(sql, input.userId, (tx) => tx<{ attempts_used: number }[]>`
+    update auth_tokens
+       set attempts_used = attempts_used + 1
+     where id = ${input.tokenId}
+    returning attempts_used
+  `);
+  return rows[0]?.attempts_used ?? Number.MAX_SAFE_INTEGER;
+}
+
+export async function consumeToken(
+  sql: postgres.Sql,
+  input: { userId: string; tokenId: string },
+): Promise<void> {
+  await withSubject(sql, input.userId, (tx) => tx`
+    update auth_tokens set consumed_at = now() where id = ${input.tokenId}
+  `);
+}
+
+export async function invalidateTokens(
+  sql: postgres.Sql,
+  input: { userId: string; kind?: "email_verification" | "password_reset" },
+): Promise<void> {
+  await withSubject(sql, input.userId, (tx) =>
+    input.kind
+      ? tx`update auth_tokens set consumed_at = now()
+             where user_id = ${input.userId} and kind = ${input.kind} and consumed_at is null`
+      : tx`update auth_tokens set consumed_at = now()
+             where user_id = ${input.userId} and consumed_at is null`,
+  );
+}
+
+export type SessionRow = {
+  id: string;
+  user_id: string;
+  family_id: string;
+  device_id: string;
+  device_platform: string;
+  refresh_hash: string;
+  previous_refresh_hash: string | null;
+  expires_at: Date;
+  revoked_at: Date | null;
+  user_status: string;
+};
+
+export async function findSessionByRefresh(
+  sql: postgres.Sql,
+  refreshHash: string,
+): Promise<SessionRow | null> {
+  const rows = await sql<SessionRow[]>`
+    select * from app.auth_session_by_refresh(${refreshHash})
+  `;
+  return rows[0] ?? null;
+}
+
+export async function findSessionById(
+  sql: postgres.Sql,
+  userId: string,
+  sessionId: string,
+): Promise<SessionRow | null> {
+  const rows = await withSubject(sql, userId, (tx) => tx<Array<{
+    id: string; user_id: string; family_id: string; device_id: string;
+    device_platform: string; refresh_hash: string; previous_refresh_hash: string | null;
+    expires_at: Date; revoked_at: Date | null;
+  }>>`
+    select id, user_id, family_id, device_id, device_platform, refresh_hash,
+           previous_refresh_hash, expires_at, revoked_at
+      from auth_sessions
+     where id = ${sessionId}
+  `);
+  const row = rows[0];
+  return row ? { ...row, user_status: "active" } : null;
+}
+
+export async function listConsentPolicies(
+  sql: postgres.Sql,
+): Promise<Array<{ version: string; text_hash: string; effective_at: Date }>> {
+  return sql`
+    select distinct on (version) version, text_hash, effective_at
+      from consent_policies
+     where kind = 'terms' and effective_at <= now()
+     order by version, effective_at desc
+     limit 10
+  `;
+}
+
+export async function createSession(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    familyId: string;
+    deviceId: string;
+    platform: string;
+    refreshHash: string;
+    expiresAt: Date;
+    ip: string | null;
+    userAgent: string | null;
+  },
+): Promise<string> {
+  const rows = await withSubject(sql, input.userId, (tx) => tx<{ id: string }[]>`
+    insert into auth_sessions
+      (user_id, family_id, device_id, device_platform, refresh_hash, expires_at, ip, user_agent)
+    values (${input.userId}, ${input.familyId}, ${input.deviceId}, ${input.platform},
+            ${input.refreshHash}, ${input.expiresAt}, ${input.ip}, ${input.userAgent})
+    returning id
+  `);
+  return rows[0]!.id;
+}
+
+export async function rotateSession(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    sessionId: string;
+    newRefreshHash: string;
+    previousRefreshHash: string;
+  },
+): Promise<void> {
+  await withSubject(sql, input.userId, (tx) => tx`
+    update auth_sessions
+       set refresh_hash = ${input.newRefreshHash},
+           previous_refresh_hash = ${input.previousRefreshHash},
+           last_used_at = now(),
+           updated_at = now()
+     where id = ${input.sessionId}
+  `);
+}
+
+export async function flagReuse(sql: postgres.Sql, session: SessionRow): Promise<void> {
+  await withSubject(sql, session.user_id, (tx) => tx`
+    update auth_sessions
+       set reuse_detected_at = now(), revoked_at = now(), updated_at = now()
+     where family_id = ${session.family_id}
+  `);
+}
+
+export async function revokeSession(sql: postgres.Sql, session: SessionRow): Promise<void> {
+  await withSubject(sql, session.user_id, (tx) => tx`
+    update auth_sessions
+       set revoked_at = coalesce(revoked_at, now()), updated_at = now()
+     where id = ${session.id}
+  `);
+}
+
+export async function revokeAllSessions(sql: postgres.Sql, userId: string): Promise<void> {
+  await withSubject(sql, userId, (tx) => tx`
+    update auth_sessions
+       set revoked_at = coalesce(revoked_at, now()), updated_at = now()
+     where user_id = ${userId} and revoked_at is null
+  `);
+}
+
+export async function findTokenByHash(
+  sql: postgres.Sql,
+  kind: "email_verification" | "password_reset",
+  hash: string,
+): Promise<TokenRow | null> {
+  const rows = await sql<Array<Omit<TokenRow, "kind" | "token_hash">>>`
+    select id, user_id, expires_at, attempts_used, max_attempts, consumed_at
+      from app.auth_token_by_hash(${kind}, ${hash})
+  `;
+  const row = rows[0];
+  return row ? ({ ...row, kind, token_hash: hash } as TokenRow) : null;
+}
+
+export async function revokeSessionById(
+  sql: postgres.Sql,
+  userId: string,
+  sessionId: string,
+): Promise<void> {
+  await withSubject(sql, userId, (tx) => tx`
+    update auth_sessions
+       set revoked_at = coalesce(revoked_at, now()), updated_at = now()
+     where id = ${sessionId} and user_id = ${userId}
+  `);
+}
+
+export async function countActiveSessions(sql: postgres.Sql, userId: string): Promise<number> {
+  const rows = await withSubject(sql, userId, (tx) => tx<{ count: string }[]>`
+    select count(*)::text as count from auth_sessions
+     where user_id = ${userId} and revoked_at is null and expires_at > now()
+  `);
+  return Number(rows[0]?.count ?? "0");
+}
+
+export async function enqueueEmail(
+  sql: postgres.Sql,
+  input: {
+    kind: string;
+    to: string;
+    template: string;
+    params: Record<string, unknown>;
+    dedupeKey?: string;
+  },
+): Promise<void> {
+  await sql`
+    insert into email_outbox (kind, to_email, template, params, dedupe_key)
+    values (${input.kind}, ${input.to}, ${input.template},
+            ${jsonParam(sql, input.params)}, ${input.dedupeKey ?? null})
+    on conflict (dedupe_key) do nothing
+  `;
+}
+
+export async function consumeClaimedOutbox(
+  sql: postgres.Sql,
+  input: { worker: string; limit?: number },
+): Promise<Array<{ id: string; to_email: string; template: string; params: unknown; attempts: number; max_attempts: number }>> {
+  return sql`
+    select id, to_email, template, params, attempts, max_attempts
+      from app.claim_outbox(${input.limit ?? 20}, ${input.worker})
+  `;
+}
+
+export async function markOutboxSent(sql: postgres.Sql, id: string): Promise<void> {
+  await sql`
+    update email_outbox
+       set status = 'sent', sent_at = now(), locked_at = null, locked_by = null
+     where id = ${id}
+  `;
+}
+
+export async function markOutboxRetry(
+  sql: postgres.Sql,
+  id: string,
+  error: string,
+  nextAttemptAt: Date,
+): Promise<void> {
+  await sql`
+    update email_outbox
+       set status = 'pending', last_error = ${error}, next_attempt_at = ${nextAttemptAt},
+           locked_at = null, locked_by = null
+     where id = ${id}
+  `;
+}
+
+export async function markOutboxDead(sql: postgres.Sql, id: string, error: string): Promise<void> {
+  await sql`
+    update email_outbox
+       set status = 'dead', last_error = ${error}, locked_at = null, locked_by = null
+     where id = ${id}
+  `;
+}
+
+export type IdempotencyRow = {
+  scope: string;
+  key: string;
+  request_hash: string;
+  status_code: number | null;
+  body_json: unknown;
+  session_ref: string | null;
+  expires_at: Date;
+};
+
+export async function findIdempotency(
+  sql: postgres.Sql,
+  scope: string,
+  key: string,
+): Promise<IdempotencyRow | null> {
+  const rows = await sql<IdempotencyRow[]>`
+    select scope, key, request_hash, status_code, body_json, session_ref, expires_at
+      from idempotency_records
+     where scope = ${scope} and key = ${key} and expires_at > now()
+  `;
+  return rows[0] ?? null;
+}
+
+export async function putIdempotency(
+  sql: postgres.Sql,
+  input: {
+    scope: string;
+    key: string;
+    requestHash: string;
+    statusCode: number | null;
+    body: unknown;
+    sessionRef: string | null;
+    expiresAt: Date;
+  },
+): Promise<void> {
+  await sql`
+    insert into idempotency_records
+      (scope, key, request_hash, status_code, body_json, session_ref, expires_at)
+    values (${input.scope}, ${input.key}, ${input.requestHash}, ${input.statusCode},
+            ${input.body === null ? null : jsonParam(sql, input.body)},
+            ${input.sessionRef}, ${input.expiresAt})
+    on conflict (scope, key) do nothing
+  `;
+}
+
+export async function writeAudit(
+  sql: postgres.Sql,
+  input: {
+    actorType: "user" | "admin" | "system";
+    actorId: string | null;
+    action: string;
+    targetType?: string;
+    targetId?: string;
+    requestId?: string;
+    ip?: string | null;
+    userAgent?: string | null;
+    details?: Record<string, unknown>;
+  },
+): Promise<void> {
+  await sql`
+    insert into audit_log (actor_type, actor_id, action, target_type, target_id,
+                           request_id, ip, user_agent, details)
+    values (${input.actorType}, ${input.actorId}, ${input.action},
+            ${input.targetType ?? null}, ${input.targetId ?? null},
+            ${input.requestId ?? null}, ${input.ip ?? null}, ${input.userAgent ?? null},
+            ${input.details ? jsonParam(sql, input.details) : null})
+  `;
+}
+
+export async function findConsentPolicies(
+  sql: postgres.Sql,
+  input: { version: string; kinds: string[] },
+): Promise<Array<{ id: string; kind: string; version: string; text_hash: string }>> {
+  return sql`
+    select id, kind, version, text_hash
+      from consent_policies
+     where version = ${input.version}
+       and kind = any(${input.kinds})
+       and effective_at <= now()
+  `;
+}
+
+export async function recordConsent(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    policyId: string;
+    kind: string;
+    version: string;
+    textHash: string;
+    ip: string | null;
+    userAgent: string | null;
+  },
+): Promise<void> {
+  await withSubject(sql, input.userId, (tx) => tx`
+    insert into consent_records
+      (user_id, policy_id, policy_kind, policy_version, text_hash, ip, user_agent)
+    values (${input.userId}, ${input.policyId}, ${input.kind}, ${input.version},
+            ${input.textHash}, ${input.ip}, ${input.userAgent})
+    on conflict (user_id, policy_id) do nothing
+  `);
+}

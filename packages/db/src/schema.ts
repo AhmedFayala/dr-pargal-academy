@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -147,6 +148,19 @@ export const users = pgTable(
     }),
     displayName: text("display_name"),
     locale: text("locale").notNull().default("ar"),
+    /** Authorization role. Read from the database per request, never from a token (ADR-0014). */
+    role: text("role").notNull().default("student"),
+    /** Base32 TOTP secret for admin accounts; null until enrolment (ADR-0014, Increment 4 seam). */
+    totpSecret: text("totp_secret"),
+    totpEnabledAt: timestamp("totp_enabled_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    /** Set on every password change; a reset revokes sessions issued before it. */
+    passwordChangedAt: timestamp("password_changed_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -168,6 +182,7 @@ export const users = pgTable(
     ),
     check("users_status_ck", sql`${t.status} in ('pending','active','disabled')`),
     check("users_locale_ck", sql`${t.locale} in ('ar','en')`),
+    check("users_role_ck", sql`${t.role} in ('student','admin','support')`),
   ],
 );
 
@@ -522,5 +537,158 @@ export const auditLog = pgTable(
       sql`${t.actorType} in ('user','admin','system')`,
     ),
     check("audit_log_action_ck", sql`length(${t.action}) between 1 and 120`),
+  ],
+);
+
+/**
+ * Refresh sessions. One row per device session; rotation replaces `refresh_hash`
+ * and keeps `previous_refresh_hash` so presenting a rotated token is detectable and
+ * revokes the whole family (ADR-0014 item 6).
+ */
+export const authSessions = pgTable(
+  "auth_sessions",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Session family: every rotation of one device login shares this id. */
+    familyId: uuid("family_id").notNull(),
+    /** App-generated device id from DeviceInfo; a refresh must present the same value. */
+    deviceId: uuid("device_id").notNull(),
+    devicePlatform: text("device_platform").notNull().default("android"),
+    refreshHash: text("refresh_hash").notNull(),
+    previousRefreshHash: text("previous_refresh_hash"),
+    reuseDetectedAt: timestamp("reuse_detected_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    issuedAt: timestamp("issued_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true, mode: "date" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" })
+      .notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+    ip: inet("ip"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("auth_sessions_refresh_uq").on(t.refreshHash),
+    index("auth_sessions_user_idx").on(t.userId, t.issuedAt.desc()),
+    index("auth_sessions_family_idx").on(t.familyId),
+    check(
+      "auth_sessions_hash_ck",
+      sql`${t.refreshHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "auth_sessions_prev_hash_ck",
+      sql`${t.previousRefreshHash} is null or ${t.previousRefreshHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
+);
+
+/**
+ * Short-lived auth tokens: the 6-digit email-verification code and the long
+ * single-use password-reset token. Both are stored only as SHA-256 hashes; the
+ * verification code is salted with the user id so a 10^6 preimage space cannot be
+ * enumerated offline.
+ */
+export const authTokens = pgTable(
+  "auth_tokens",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" })
+      .notNull(),
+    attemptsUsed: integer("attempts_used").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    consumedAt: timestamp("consumed_at", { withTimezone: true, mode: "date" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("auth_tokens_user_kind_idx").on(t.userId, t.kind),
+    uniqueIndex("auth_tokens_hash_uq").on(t.kind, t.tokenHash),
+    check(
+      "auth_tokens_kind_ck",
+      sql`${t.kind} in ('email_verification','password_reset')`,
+    ),
+    check("auth_tokens_hash_ck", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      "auth_tokens_attempts_ck",
+      sql`${t.attemptsUsed} >= 0 and ${t.maxAttempts} between 1 and 20`,
+    ),
+  ],
+);
+
+/**
+ * Idempotency records (ADR-0013 item 8). Keyed by operation scope plus the client
+ * key, so two clients reusing the same string never collide. A session-issuing
+ * operation stores only a session reference, never a token: replay rotates the
+ * refresh token instead of replaying a stored secret.
+ */
+export const idempotencyRecords = pgTable(
+  "idempotency_records",
+  {
+    scope: text("scope").notNull(),
+    key: text("key").notNull(),
+    requestHash: text("request_hash").notNull(),
+    statusCode: integer("status_code"),
+    bodyJson: jsonb("body_json"),
+    sessionRef: uuid("session_ref"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" })
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "idempotency_records_pk", columns: [t.scope, t.key] }),
+    index("idempotency_records_expiry_idx").on(t.expiresAt),
+    check("idempotency_records_key_ck", sql`length(${t.key}) between 16 and 128`),
+    check(
+      "idempotency_records_hash_ck",
+      sql`${t.requestHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
+);
+
+/**
+ * Rate-limit buckets (ADR-0017). GCRA state: `tat` is the theoretical arrival time.
+ * No user subject — keys are hashes of an identifier, a device id, or an address,
+ * and rows are disposable.
+ */
+export const rateLimitBuckets = pgTable(
+  "rate_limit_buckets",
+  {
+    scope: text("scope").notNull(),
+    subjectHash: text("subject_hash").notNull(),
+    tat: timestamp("tat", { withTimezone: true, mode: "date" }).notNull(),
+    /** Consecutive penalties on this key; drives the lockout escalation (ADR-0017 item 12). */
+    strikes: integer("strikes").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "rate_limit_buckets_pk", columns: [t.scope, t.subjectHash] }),
+    index("rate_limit_buckets_updated_idx").on(t.updatedAt),
+    check("rate_limit_buckets_scope_ck", sql`length(${t.scope}) between 1 and 64`),
+    check(
+      "rate_limit_buckets_hash_ck",
+      sql`${t.subjectHash} ~ '^[0-9a-f]{64}$'`,
+    ),
   ],
 );

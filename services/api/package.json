@@ -14,8 +14,13 @@
     "@dr-pargal/config": "workspace:*",
     "@dr-pargal/contracts": "workspace:*",
     "@dr-pargal/core": "workspace:*",
+    "@dr-pargal/db": "workspace:*",
     "@hono/node-server": "catalog:",
-    "hono": "catalog:"
+    "@node-rs/argon2": "2.2.2",
+    "hono": "catalog:",
+    "postgres": "catalog:",
+    "zod": "catalog:",
+    "drizzle-orm": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

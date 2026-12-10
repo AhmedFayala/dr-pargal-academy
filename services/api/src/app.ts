@@ -4,9 +4,16 @@ import {
   errorResponse,
   type HealthResponse,
 } from "@dr-pargal/contracts";
+import { createAuthRoutes } from "./auth/routes.js";
+import type { TokenBucket } from "./auth/limiter.js";
+import type { Runtime } from "./auth/runtime.js";
 
-/** Liveness only: the process is up. It must never depend on a downstream service. */
-export function createApp(): Hono {
+/**
+ * Liveness only: the process is up. It must never depend on a downstream service.
+ * Auth routes are mounted only when a runtime is supplied, so the health surface
+ * stays deployable before a database is configured.
+ */
+export function createApp(options: { runtime?: Runtime; buckets?: { auth: TokenBucket } } = {}): Hono {
   const app = new Hono();
 
   app.get("/health/live", (c) => {
@@ -17,6 +24,10 @@ export function createApp(): Hono {
     };
     return c.json(body, 200);
   });
+
+  if (options.runtime) {
+    app.route("/", createAuthRoutes(options.runtime, options.buckets));
+  }
 
   app.notFound((c) => c.json(errorResponse("NOT_FOUND"), 404));
 
