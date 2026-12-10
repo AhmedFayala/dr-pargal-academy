@@ -1,15 +1,31 @@
 {
   "name": "dr-pargal-academy",
   "private": true,
-  "version": "0.0.0-phase0",
+  "version": "0.1.0-phase1",
   "packageManager": "pnpm@12.15.0",
   "engines": {
-    "node": ">=26.12.0"
+    "node": ">=26.12.0 <27"
   },
   "scripts": {
     "naming:guard": "bash scripts/naming-guard.sh",
     "docs:check": "bash scripts/docs-check.sh",
     "evidence": "bash scripts/evidence.sh",
-    "verify": "bash scripts/verify-state.sh"
+    "verify": "bash scripts/verify-state.sh",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "eslint apps services packages tools/guards/src",
+    "boundaries": "depcruise --config .dependency-cruiser.cjs apps services packages",
+    "check": "pnpm naming:guard && pnpm docs:check && pnpm build && pnpm boundaries && pnpm typecheck && pnpm lint && pnpm test",
+    "graph:build": "graphify extract . --code-only && graphify cluster-only . --no-label"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.16.0",
+    "turbo": "2.11.14",
+    "typescript": "catalog:",
+    "typescript-eslint": "8.75.0",
+    "vitest": "catalog:"
   }
 }
