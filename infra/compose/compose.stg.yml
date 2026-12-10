@@ -57,11 +57,6 @@ services:
       DPA_BREACH_CHECK: "off"
       DPA_ARGON2_WORKERS: "2"
       DPA_DATABASE_POOL_MAX: "10"
-      DPA_ACCESS_TOKEN_PRIVATE_KEY_FILE: /run/secrets/access_token_private
-      DPA_ACCESS_TOKEN_PUBLIC_KEY_FILE: /run/secrets/access_token_public
-    secrets:
-      - access_token_private
-      - access_token_public
     depends_on:
       postgres:
         condition: service_healthy
@@ -143,12 +138,6 @@ services:
     mem_limit: 64m
     networks:
       - edge
-
-secrets:
-  access_token_private:
-    file: /etc/dr-pargal/secrets/dpa-access-token.pem
-  access_token_public:
-    file: /etc/dr-pargal/secrets/dpa-access-token.pub.pem
 
 networks:
   edge:
