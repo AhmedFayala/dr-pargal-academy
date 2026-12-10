@@ -30,7 +30,7 @@ Document facts: `openapi: 3.1.0`, `info.version: 1.0.0`, `x-contract-version: v1
 
 ## Tests
 
-Command: `pnpm check` → exit 0 (naming, docs, contract snapshot, build, boundaries, typecheck, lint, test).
+Command: `pnpm check` → exit 0 (naming, docs, contract snapshot, build, boundaries, typecheck, lint, test). CI on PR head `5607670`: `verify`, `security`, `analyze (actions)`, and `CodeQL` all SUCCESS; merged as `58d7b46`.
 
 | Suite | Tests |
 |---|---|
@@ -98,8 +98,6 @@ The other three initial findings were fixed in this increment: Dependabot 7-day 
 
 ## Not verified
 
-- CI on the PR head SHA (runs after push; local `pnpm check` is green).
-- The database smoke leg in CI (`postgres:18.7` service) — skipped locally.
 - Any auth, consent, app-config, entitlement, or admin endpoint against a live server; they are not implemented.
 - Timing equalisation for unknown-account logins; this is an Increment 4 implementation requirement, not a contract artifact.
 - Idempotency storage/replay, pagination enforcement, and per-operation body-limit middleware; contract only.

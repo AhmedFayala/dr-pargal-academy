@@ -35,5 +35,5 @@ GitHub Projects v2 creation is blocked by the authenticated token's missing `pro
 | 8 | D1 — owner design phase | Planned |
 | 9 | Increment 6 — admin dashboard | Planned |
 | — | Increment 1 — monorepo skeleton | Delivered, PR #7 |
-| — | Increment 2 — contracts (amended) | PR #8, owner-approved merge pending |
+| — | Increment 2 — contracts (amended) | Merged, `58d7b46` (PR #8) |
 | — | Project board creation | Blocked on `project` scope |
