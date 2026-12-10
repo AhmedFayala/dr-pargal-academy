@@ -25,7 +25,7 @@ GitHub Projects v2 creation is blocked by the authenticated token's missing `pro
 
 | Order | Item | Status |
 |---|---|---|
-| 1 | Increment 3 — database, roles, migrations | Delivered in PR #11, owner approval pending |
+| 1 | Increment 3 — database, roles, migrations | Merged as `35fdcb9` (PR #11) |
 | 2 | Increment 4 — auth | Planned |
 | 3 | Increment 5 — entitlement ledger | Planned |
 | 4 | Increment 7 — staging ingress | Planned |

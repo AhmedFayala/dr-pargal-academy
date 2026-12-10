@@ -1,8 +1,8 @@
-# Session Handover — Increment 3 delivered, owner approval pending
+# Session Handover — Increment 3 merged, Increment 4 next
 
-**Date:** 2026-12-10, Increment 3 delivery (Africa/Cairo).
-**Next session starts with:** the cold-start situation report. Increment 4 begins only after the owner merges PR #11.
-**Increment 3 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/11 (open; branch `feat/phase1-increment3-database`; code commit `e829522a2ed573a45eeae871b97abeb1a01c5d3e`).
+**Date:** 2026-12-10, Increment 3 merge close (Africa/Cairo).
+**Next session starts with:** the cold-start situation report, then the rate-limit ADR, then Increment 4 (auth) on a branch from `main`.
+**Increment 3 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/11 — **merged 2026-12-10T17:27:36Z as `35fdcb9cb8d9a70638c4b9d8ffd1c7033b0ee5b9`** (squash; branch `feat/phase1-increment3-database`; owner written approval recorded in the PR).
 **Increment 2:** merged as `58d7b46` via PR #8. **Increment 1:** merged as `1c7cbba` via PR #7.
 
 ## 1. What Increment 3 delivers
@@ -79,9 +79,8 @@ All proposals are adopted by the owner-approved merge of PR #11.
 
 | Item | Owner action | Gates |
 |---|---|---|
-| PR #11 | Review and approve; touches migrations, infra, workflows, ADRs, security | Increment 4 start |
-| CI on PR #11 | None; watch the three checks | Merge condition |
-| Rate-limit ADR | None; decision before Increment 4 | Auth increment start |
+| PR #11 | **Merged** 2026-12-10 as `35fdcb9` under written owner approval; squash | Increment 4 start unblocked |
+| Rate-limit ADR | None; written before Increment 4 code | Auth increment start |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
@@ -93,11 +92,12 @@ Do not start the local LLM endpoint as part of a repository task.
 
 ## 4. Exact next action
 
-1. Owner reviews PR #11 and merges it if the evidence is acceptable.
-2. A fresh session performs the cold start (`AGENTS.md`, `STATE.md`, this handover, ADR index,
+1. A fresh session performs the cold start (`AGENTS.md`, `STATE.md`, this handover, ADR index,
    `verify-state.sh`, bank recall) and produces the 10-line situation report.
-3. Increment 4 (auth) starts on a branch from the post-merge `main`, with the rate-limit ADR before
-   auth code and the ADR-0014 implementation requirements.
+2. The session writes the rate-limit ADR before any auth code (spec 0004 requirement 6).
+3. Increment 4 (auth) starts on a branch from `main`, implementing ADR-0014 and ADR-0013:
+   timing equalisation, idempotency storage, body limits, JWKS/`kid`, device-bound refresh,
+   clock skew, and the admin cookie flags.
 
 No application code before the cold-start report. No production launch, no public student
 ingress, no payment charging.
@@ -140,7 +140,7 @@ ingress, no payment charging.
 Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This round adds:
 the Increment 3 schema and role model, RLS decision and denial matrix, migration pipeline and
 hashes, schema digest, EXPLAIN evidence, SBOM digest, secret-history result, the 100-test count,
-ADR-0014/0015/0016, spec 0005, the brief v2 matrix, and PR #11.
+ADR-0014/0015/0016, spec 0005, the brief v2 matrix, and the merge commit `35fdcb9` (PR #11).
 
 ## 8. Cold-start checklist
 
@@ -153,8 +153,10 @@ ADR-0014/0015/0016, spec 0005, the brief v2 matrix, and PR #11.
 
 ## 9. Known issues
 
-- PR #11 is open; Increment 3 is not merged.
-- CI checks on PR #11 are the merge gate; the verification receipt marks them pending at writing.
+- Increment 3 is merged; CI on `main` (`35fdcb9`) is green for `ci`, `security`, and `codeql`.
+- A Dependabot `npm_and_yarn` update job for esbuild errored on the new base; it is not a required
+  check and Dependabot retries on its schedule. Re-check the open Dependabot PR when reviewing
+  dependencies.
 - No endpoint beyond `/health/live`; the contract is not exercised against a runtime.
 - The API still does not import `db`; persistence wiring is Increment 4/5.
 - Auth, email worker retry/dead-letter execution, and the admin cross-user path are later

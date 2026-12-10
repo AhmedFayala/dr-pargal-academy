@@ -6,6 +6,7 @@
 **Host:** MyAi (Ubuntu 26.04.1 LTS, kernel 7.0.0-43, 8 vCPU, 15,430 MiB)
 **Git branch / code commit:** `feat/phase1-increment3-database` / `e829522a2ed573a45eeae871b97abeb1a01c5d3e`
 **Pull request:** https://github.com/AhmedFayala/dr-pargal-academy/pull/11
+**Merge commit:** `35fdcb9cb8d9a70638c4b9d8ffd1c7033b0ee5b9` (squash, 2026-12-10T17:27:36Z; owner-written approval recorded in PR #11)
 **Environment:** local disposable PostgreSQL 18.7 container on `127.0.0.1:55432`; no staging or production deployment exists
 
 ## Claim ledger

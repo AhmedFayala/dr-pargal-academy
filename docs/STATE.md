@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 delivered in PR #11 (owner approval pending); Increment 2 merged as `58d7b46`.
-**Last updated:** 2026-12-10 (Increment 3 delivery, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` via PR #11; Increment 4 is next after a fresh cold start and the rate-limit ADR.
+**Last updated:** 2026-12-10 (Increment 3 merge close, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -67,7 +67,7 @@ Increment numbers are stable; the order is the ruling.
 | Review workflow | PR-only; docs/CI-only may be admin-merged with reason recorded; protected paths need owner approval | 2026-12-10 |
 | Phase 1 Increment 1 | Delivered in PR #7; branch `feat/phase1-foundation`; code commit `04e3f4d` | 2026-12-10 |
 | Phase 1 Increment 2 | Merged in PR #8 as `58d7b46`; branch `feat/phase1-increment2-contracts`; 18 paths, three gaps closed | 2026-12-10 |
-| Phase 1 Increment 3 | **Delivered in PR #11**, code commit `e829522`; 14 tables + 1 view, 4 roles, 3 migrations, RLS on 7 tables; awaiting owner approval | 2026-12-10 |
+| Phase 1 Increment 3 | **Merged in PR #11 as `35fdcb9`** (squash, 2026-12-10T17:27:36Z); 14 tables + 1 view, 4 roles, 3 migrations, RLS on 7 tables | 2026-12-10 |
 | Contract v1 | OpenAPI 3.1.0, 18 paths, 31 schemas; snapshot `cdf0dbfb…`; client `4fe931c1…`; 12 error codes | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
@@ -104,7 +104,7 @@ Increment numbers are stable; the order is the ruling.
 |---|---|---|---|
 | 1 | Monorepo skeleton + pinned-toolchain smoke | **Delivered in PR #7** | 32 tests; `docs/verification/INCREMENT-1-SECURITY.md`; archify + graphify receipts |
 | 2 | Contracts | **Merged in PR #8 as `58d7b46`** | 18 paths; non-enumeration, reset tokens, idempotency, pagination, body limits; `docs/verification/INCREMENT-2.md`; ADR-0012, ADR-0013, specs 0003/0004 |
-| 3 | Database, roles, migrations | **Delivered in PR #11** — owner approval pending | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
+| 3 | Database, roles, migrations | **Merged in PR #11 as `35fdcb9`** | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
 | 4 | Auth (no birth date) | Planned; ADR-0011, ADR-0013 | — |
 | 5 | Entitlement ledger | Planned | — |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
@@ -116,8 +116,8 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. PR #11 is open with Increment 3; the owner reviews and merges it. Increment 4 starts only after that approval.
-2. A fresh session performs the cold start, then Increment 4 (auth) on a branch from `main`.
+1. Increment 3 is merged as `35fdcb9`; main checks are green.
+2. A fresh session performs the cold start, writes the rate-limit ADR first, then starts Increment 4 (auth) on a branch from `main`.
 3. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 4. Keep production launch, public student ingress, and payment charging closed.
 5. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
@@ -127,7 +127,7 @@ Increment numbers are stable; the order is the ruling.
 
 | Item | Owner action | Gates |
 |---|---|---|
-| PR #11 (Increment 3) | Review and approve; the PR touches migrations, infra, workflows, ADRs, and security | Increment 4 start |
+| PR #11 (Increment 3) | **Merged** 2026-12-10 as `35fdcb9` under the owner's written approval | Increment 4 start unblocked |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
