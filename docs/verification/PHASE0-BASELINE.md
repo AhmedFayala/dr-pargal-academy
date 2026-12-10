@@ -41,6 +41,23 @@ The `bergel-*` stack is foreign scope and was observed read-only. Its resident l
 | bergel-postgres | supabase/postgres:17.11.0.019 | Up (healthy) |
 | bergel-meta | supabase/postgres-meta:v0.100.0 | Up (healthy) |
 
+## Post-test idle baseline
+
+Measured 2026-12-10 15:57 EET after stopping the emulator, Metro, and Gradle, with the frozen stack running:
+
+| Metric | Value |
+|---|---|
+| Load average | 1.21 / 4.12 / 5.43 |
+| RAM used / available | 1,976 MiB / 13,454 MiB |
+| Swap used | 1,364 MiB |
+| Root disk | 77 GiB used, 74 GiB free (52%) |
+| systemd services | 31 |
+| Docker containers | 7 |
+| TCP listeners | 28 = 26 loopback + 2 SSH |
+| Frozen-stack memory | ~133 MB across 7 containers |
+
+The swap use is build/test residue, not application behavior; watch it in Phase 1.
+
 ## Disk alert
 
 The disk guard is `infra/scripts/disk-guard.sh`, installed as `/usr/local/sbin/drpargal-disk-guard` with `drpargal-disk-guard.service` and `.timer` every 15 minutes. It warns at 70% used and marks critical at 80% used, writing to the journal and `/srv/dr-pargal/ALERT_DISK`.

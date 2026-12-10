@@ -13,11 +13,11 @@ GitHub Projects v2 creation is blocked by the authenticated token's missing `pro
 | Dependabot alerts + updates | Done | config + settings |
 | AGENTS.md, STATE, ADRs 0001–0010 | Done | repository |
 | K1 storage | Partial | local pass; Egyptian leg blocked |
-| K2 transcode | In progress | `docs/verification/K2.md` |
-| K3 player | In progress | `docs/verification/K3.md` |
+| K2 transcode | Done (4K capacity-gated) | `docs/verification/K2.md` |
+| K3 player | Emulator PASS; physical blocked | `docs/verification/K3.md` |
 | K4 signing key | Done (registration deferred) | `docs/verification/K4.md` |
-| Baseline load/disk + disk guard | In progress | `docs/verification/PHASE0-BASELINE.md` |
-| Phase 0 gate report | Pending | `docs/verification/PHASE0-GATE.md` |
+| Baseline load/disk + disk guard | Done | `docs/verification/PHASE0-BASELINE.md` |
+| Phase 0 gate report | Written; awaiting owner decisions | `docs/verification/PHASE0-GATE.md` |
 
 ## Phase 1 (not started)
 

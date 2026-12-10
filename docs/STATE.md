@@ -1,8 +1,8 @@
 # Project State
 
-**Phase:** 0 — proof, inventory, and paper.
+**Phase:** 0 — proof, inventory, and paper. **Gate report written; awaiting owner decisions.**
 
-**Last updated:** 2026-12-10 (Africa/Cairo).
+**Last updated:** 2026-12-10 15:57 EET.
 
 **Deployed application:** none. No production service exists.
 
@@ -33,19 +33,20 @@
 - [x] Secret scanning, push protection, code scanning, Dependabot verified.
 - [x] AGENTS.md, ADRs 0001–0010, specs, verification templates.
 - [x] K1 storage test: local PUT/GET/CORS/expiry/multipart pass; Egyptian-network leg blocked pending a phone/owner vantage.
-- [ ] K2 transcode benchmark: 1080p ladder + VMAF pass; 4K fixture/transcode running.
-- [ ] K3 player proof (emulator + physical devices).
+- [x] K2 transcode benchmark: 1080p ladder + VMAF pass; 4K capacity-gated (2160p 19:31, 1440p 10:29).
+- [x] K3 player proof: emulator PASS (AES-128, position advancing, pause/resume/seek, watermark, FLAG_SECURE); physical/4G blocked.
 - [x] K4 reduced to key generation + fingerprint; ADV registration deferred.
 - [x] Baseline load/disk floor and disk alert installed and tested.
-- [ ] Phase 0 gate report.
+- [x] Phase 0 gate report (`docs/verification/PHASE0-GATE.md`); awaiting D1–D7.
 
 ## Next actions
 
-1. Finish repository settings and push the Phase 0 skeleton.
-2. Generate the signing key and record the fingerprint.
-3. Run K2 and K3; record pass/fail against the pre-written criteria.
-4. Install and test the disk guard; record the baseline.
-5. Write the Phase 0 gate report and stop.
+1. Owner decisions D1–D7 in `docs/verification/PHASE0-GATE.md`.
+2. If D1 is approved: start Phase 1 foundation (no production ingress, no student data, no charging).
+3. Close K1 Egyptian-network leg (D2) before Phase 2 content acceptance.
+4. Close K3 physical-device leg (D3) before Phase 3 player acceptance.
+5. Create the live Projects v2 board after D4 scope refresh.
+6. Copy the encrypted signing key and passphrase record to two offline media (D5).
 
 ## Known issues
 
