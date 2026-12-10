@@ -58,7 +58,7 @@
 | Required checks | `verify`, `security`, `analyze`; strict up-to-date policy | VERIFIED-OBS |
 | Bypass | RepositoryRole admin, always (owner account) | VERIFIED-OBS |
 
-**Latest CI evidence:** the `ci`, `security`, and `codeql` runs for commit `bd8581c2` all completed successfully. `ci` runs the naming guard, docs check, shell syntax, and no-license check. `security` runs Gitleaks 8.30.1 with a verified checksum. `codeql` scans the 3 GitHub Actions workflow files and uploads results.
+**Latest CI evidence:** the `ci`, `security`, and `codeql` runs for the Phase 0 evidence commit `aef87af6` all completed successfully. A docs-only follow-up updates this line. `ci` runs the naming guard, docs check, shell syntax, and no-license check. `security` runs Gitleaks 8.30.1 with a verified checksum. `codeql` scans the 3 GitHub Actions workflow files and uploads results.
 
 **Review limitation.** The owner account is the only reviewer and the agent uses that account. The ruleset requires one approval; the agent cannot self-approve. `gh pr merge --admin` is available through the admin bypass. Phase 1 must choose the review workflow (D6).
 
