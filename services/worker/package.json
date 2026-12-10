@@ -12,5 +12,9 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "typescript": "catalog:"
+  },
+  "dependencies": {
+    "postgres": "catalog:",
+    "@dr-pargal/contracts": "workspace:*"
   }
 }

@@ -19,6 +19,8 @@ const en = {
   "error.INVALID_RESET_TOKEN": "The reset link is invalid or has expired.",
   "error.IDEMPOTENCY_CONFLICT": "This request conflicts with an earlier retry.",
   "error.RATE_LIMITED": "Too many attempts. Please try again shortly.",
+  "error.PASSWORD_BREACHED":
+    "This password appears in a public breach and cannot be used. Please choose a different one.",
   "error.INTERNAL_ERROR": "Something went wrong. Please try again.",
   "validation.invalid_type": "Unexpected value type.",
   "validation.invalid_value": "Value not allowed.",
@@ -52,6 +54,8 @@ const ar: Record<MessageKey, string> = {
   "error.INVALID_RESET_TOKEN": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية.",
   "error.IDEMPOTENCY_CONFLICT": "يتعارض هذا الطلب مع محاولة سابقة.",
   "error.RATE_LIMITED": "تمت محاولات كثيرة. يرجى المحاولة بعد قليل.",
+  "error.PASSWORD_BREACHED":
+    "كلمة المرور هذه ظهرت في تسريب عام ولا يمكن استخدامها. يرجى اختيار كلمة مرور أخرى.",
   "error.INTERNAL_ERROR": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   "validation.invalid_type": "قيمة من نوع غير متوقع.",
   "validation.invalid_value": "قيمة غير مسموح بها.",

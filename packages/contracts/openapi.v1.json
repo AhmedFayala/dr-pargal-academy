@@ -101,6 +101,7 @@
               "INVALID_RESET_TOKEN",
               "IDEMPOTENCY_CONFLICT",
               "RATE_LIMITED",
+              "PASSWORD_BREACHED",
               "INTERNAL_ERROR"
             ]
           },
@@ -964,6 +965,17 @@
             },
             "x-error-code": "IDEMPOTENCY_CONFLICT"
           },
+          "422": {
+            "description": "The password appears in a public breach corpus and cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "PASSWORD_BREACHED"
+          },
           "429": {
             "description": "Too many attempts; retry after the indicated delay.",
             "content": {
@@ -1644,7 +1656,7 @@
             "x-error-code": "IDEMPOTENCY_CONFLICT"
           },
           "422": {
-            "description": "The reset token is invalid, expired, or already used.",
+            "description": "The reset token is invalid, expired, or already used. A rejected new password (PASSWORD_BREACHED) also answers 422.",
             "content": {
               "application/json": {
                 "schema": {

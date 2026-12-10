@@ -133,3 +133,41 @@ order by privilege_type;
 
 Both queries are executed by `packages/db/src/database.test.ts`; the receipt is in
 `docs/verification/INCREMENT-3.md`.
+
+## Increment 4 additions — auth tables and pre-auth seams
+
+Migration `0003_curious_sumo.sql` adds four tables and three pre-auth functions. The role model is
+unchanged; no new role, no superuser, no `BYPASSRLS`.
+
+| Table | `dpa_app` grants | RLS | Reason |
+|---|---|---|---|
+| `auth_sessions` | `SELECT`, `INSERT`; `UPDATE` on refresh_hash/previous_refresh_hash/reuse_detected_at/last_used_at/revoked_at/updated_at | **Enabled** — select/insert/update own (`user_id = app.current_user_id()`) | User-subject session records; a refresh token outliving a bug is a credential leak |
+| `auth_tokens` | `SELECT`, `INSERT`; `UPDATE` on attempts_used/consumed_at | **Enabled** — select/insert/update own | User-subject verification and reset tokens |
+| `idempotency_records` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Exempt | Keyed by `(scope, client key)`, no user subject; holds a status plus a small body or a session reference, never a token. 24-hour TTL, swept by the worker |
+| `rate_limit_buckets` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Exempt | Limiter state: hashes of an identifier, a device id, or an address; disposable, 24-hour sweep |
+
+`users` gains `UPDATE` on `password_changed_at`, `totp_secret`, and `totp_enabled_at`. **`role` is
+deliberately absent from every app grant**: the API can read a role but can never change one, so a
+role change is a migrator or audited admin action.
+
+### Pre-auth seams
+
+`app.auth_user_by_email`, `app.auth_session_by_refresh`, `app.auth_token_by_hash`, and
+`app.create_pending_user` are `SECURITY DEFINER`, owned by the migrator (not the app role), with a
+pinned `search_path`, granted only to `dpa_app`, revoked from `PUBLIC`. Each returns the minimum
+columns its caller needs and nothing else.
+
+ADR-0015 item 5 said "one controlled pre-auth seam". Increment 4 needs four, and each is narrower
+than a table grant:
+
+| Seam | Why a subject cannot exist yet | What it returns |
+|---|---|---|
+| `auth_user_by_email` | login resolves an email before any session | 10 identity columns for one row |
+| `auth_session_by_refresh` | refresh presents only an opaque token | 10 session columns plus user status, one row |
+| `auth_token_by_hash` | reset confirm presents only an opaque token | 6 token columns, one row |
+| `create_pending_user` | registration creates the first row of a new subject | the new user id, or no row on duplicate email; no read, no update, no delete |
+
+**Owner ratification requested:** ADR-0015's "one seam" clause is now materially four. The
+alternative — disabling RLS on `auth_sessions` and `auth_tokens` because pre-auth reads cannot set a
+subject — would remove the second layer from the two tables that hold credentials. The seams keep
+default-deny intact.

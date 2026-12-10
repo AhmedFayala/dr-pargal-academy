@@ -1,0 +1,805 @@
+import { createHmac, randomUUID } from "node:crypto";
+import type postgres from "postgres";
+import type { ErrorCode, ValidationIssue } from "@dr-pargal/contracts";
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  LIMITS,
+  RESET_MAX_ATTEMPTS,
+  RESET_TTL_SECONDS,
+  VERIFICATION_MAX_ATTEMPTS,
+  VERIFICATION_TTL_SECONDS,
+  REFRESH_TTL_SECONDS,
+  type RejectionReason,
+} from "./params.js";
+import {
+  opaqueTokenHash,
+  randomNumericCode,
+  randomToken,
+  rateSubject,
+  safeEqual,
+  signAccessToken,
+  TokenError,
+  verifyAccessToken,
+  verifyTotp,
+  verificationCodeHash,
+  type AccessTokenClaims,
+  type Hasher,
+  type SigningKey,
+} from "./crypto.js";
+import type { BreachCheck, Limiter } from "./limiter.js";
+import * as store from "./store.js";
+
+export class AuthFailure extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ErrorCode,
+    readonly options: {
+      retryAfterSeconds?: number;
+      reason?: RejectionReason;
+      details?: ValidationIssue[];
+    } = {},
+  ) {
+    super(code);
+    this.name = "AuthFailure";
+  }
+}
+
+export type RequestContext = {
+  ip: string | null;
+  userAgent: string | null;
+  requestId: string;
+};
+
+export type AuthRuntime = {
+  sql: postgres.Sql;
+  hasher: Hasher;
+  limiter: Limiter;
+  breach: BreachCheck;
+  signing: SigningKey;
+  previous?: SigningKey;
+  issuer: string;
+  audience: string;
+  pepper: string;
+  now?: () => number;
+  log?: (line: Record<string, unknown>) => void;
+};
+
+export type SessionTokens = {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: "Bearer";
+  expiresIn: number;
+  refreshExpiresIn: number;
+};
+
+export type SessionResult = {
+  /** Internal only; routes strip it before serialising against the contract. */
+  sessionId: string;
+  user: {
+    id: string;
+    email: string;
+    name?: string;
+    locale: string;
+    emailVerified: boolean;
+    createdAt: string;
+  };
+  tokens: SessionTokens;
+};
+
+const STUDENT_AUDIENCE = "dr-pargal-app";
+const ADMIN_AUDIENCE = "dr-pargal-admin";
+
+/** Derives the double-submit CSRF token from the session id and a server secret. */
+export function csrfTokenFor(secret: Buffer, sessionId: string): string {
+  return createHmac("sha256", secret).update(`csrf:${sessionId}`).digest("base64url");
+}
+
+export class AuthService {
+  constructor(private readonly rt: AuthRuntime) {}
+
+  private now(): number {
+    return this.rt.now ? this.rt.now() : Date.now();
+  }
+
+  private log(line: Record<string, unknown>): void {
+    this.rt.log?.(line);
+  }
+
+  private subject(value: string): string {
+    return rateSubject(this.rt.pepper, value.toLowerCase());
+  }
+
+  private async enforce(
+    checks: Array<{ policy: (typeof LIMITS)[keyof typeof LIMITS]; value: string; reason: RejectionReason }>,
+  ): Promise<void> {
+    for (const check of checks) {
+      const decision = await this.rt.limiter.consume(check.policy, this.subject(check.value));
+      if (!decision.allowed) {
+        this.log({
+          level: "warn",
+          msg: "auth_rejected",
+          reason: check.reason,
+          dimension: check.policy.scope,
+          subject_hash: this.subject(check.value).slice(0, 8),
+          retry_after_seconds: decision.retryAfterSeconds,
+        });
+        throw new AuthFailure(429, "RATE_LIMITED", {
+          retryAfterSeconds: decision.retryAfterSeconds,
+          reason: check.reason,
+        });
+      }
+    }
+  }
+
+  private reject(status: number, code: ErrorCode, reason: RejectionReason, extra: { retryAfterSeconds?: number } = {}): never {
+    this.log({
+      level: "warn",
+      msg: "auth_rejected",
+      reason,
+      ...extra,
+    });
+    throw new AuthFailure(status, code, { reason, ...extra });
+  }
+
+  /** Runs the breach check and refuses a known-compromised password. */
+  private async checkBreach(password: string): Promise<void> {
+    const result = await this.rt.breach.isBreached(password);
+    if (result.unavailable) {
+      this.log({ level: "warn", msg: "auth_rejected", reason: "breach_check_unavailable" });
+      return;
+    }
+    if (result.breached) {
+      this.reject(422, "PASSWORD_BREACHED", "password_breached");
+    }
+  }
+
+  private async hashPassword(password: string): Promise<string> {
+    try {
+      return await this.rt.hasher.hash(password);
+    } catch {
+      this.log({ level: "warn", msg: "auth_rejected", reason: "pool_saturated" });
+      throw new AuthFailure(429, "RATE_LIMITED", { retryAfterSeconds: 1, reason: "pool_saturated" });
+    }
+  }
+
+  private async issueSession(
+    user: { id: string; email: string; locale: string },
+    device: { deviceId: string; platform: string },
+    ctx: RequestContext,
+    audience: string,
+    ttlSeconds: number = REFRESH_TTL_SECONDS,
+  ): Promise<SessionResult & { sessionId: string }> {
+    const sessionId = randomUUID();
+    const refreshToken = randomToken(32);
+    const refreshHash = opaqueTokenHash(refreshToken);
+    const expiresAt = new Date(this.now() + ttlSeconds * 1000);
+
+    await store.createSession(this.rt.sql, {
+      userId: user.id,
+      familyId: sessionId,
+      deviceId: device.deviceId,
+      platform: device.platform,
+      refreshHash,
+      expiresAt,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+
+    const accessToken = signAccessToken(
+      {
+        iss: this.rt.issuer,
+        aud: audience,
+        sub: user.id,
+        sid: sessionId,
+        now: Math.floor(this.now() / 1000),
+      },
+      this.rt.signing,
+    );
+
+    return {
+      sessionId,
+      user: {
+        id: user.id,
+        email: user.email,
+        locale: user.locale,
+        emailVerified: true,
+        createdAt: new Date(this.now()).toISOString(),
+      },
+      tokens: {
+        accessToken,
+        refreshToken,
+        tokenType: "Bearer",
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        refreshExpiresIn: ttlSeconds,
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------- register
+
+  async register(
+    input: {
+      email: string;
+      password: string;
+      name?: string;
+      locale: string;
+      device: { deviceId: string; platform: string };
+      consent?: { type: string; textVersion: string };
+    },
+    ctx: RequestContext,
+  ): Promise<void> {
+    const email = input.email.toLowerCase();
+
+    await this.enforce([
+      { policy: LIMITS.registerIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.registerClient, value: input.device.deviceId, reason: "rate_limited_client" },
+    ]);
+
+    await this.checkBreach(input.password);
+    const passwordHash = await this.hashPassword(input.password);
+    const userId = await store.createUser(this.rt.sql, {
+      email,
+      passwordHash,
+      name: input.name,
+      locale: input.locale,
+    });
+
+    // A duplicate email is indistinguishable from a new one: no branches in the
+    // response, no work difference the caller can time (ADR-0013 item 1).
+    if (!userId) return;
+
+    const code = randomNumericCode();
+    await store.insertToken(this.rt.sql, {
+      userId,
+      kind: "email_verification",
+      tokenHash: verificationCodeHash(userId, code),
+      expiresAt: new Date(this.now() + VERIFICATION_TTL_SECONDS * 1000),
+      maxAttempts: VERIFICATION_MAX_ATTEMPTS,
+    });
+
+    await store.enqueueEmail(this.rt.sql, {
+      kind: "auth",
+      to: email,
+      template: "verify_email",
+      params: { code, expiresInMinutes: VERIFICATION_TTL_SECONDS / 60 },
+      dedupeKey: `verify:${userId}:${code}`,
+    });
+
+    if (input.consent) {
+      const policies = await store.findConsentPolicies(this.rt.sql, {
+        version: input.consent.textVersion,
+        kinds: ["terms", "privacy"],
+      });
+      for (const policy of policies) {
+        await store.recordConsent(this.rt.sql, {
+          userId,
+          policyId: policy.id,
+          kind: policy.kind,
+          version: policy.version,
+          textHash: policy.text_hash,
+          ip: ctx.ip,
+          userAgent: ctx.userAgent,
+        });
+      }
+    }
+
+    await store.writeAudit(this.rt.sql, {
+      actorType: "user",
+      actorId: userId,
+      action: "auth.register",
+      targetType: "user",
+      targetId: userId,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+  }
+
+  // ------------------------------------------------------------ verify email
+
+  async verifyEmail(
+    input: { email: string; code: string; device: { deviceId: string; platform: string } },
+    ctx: RequestContext,
+  ): Promise<SessionResult> {
+    const email = input.email.toLowerCase();
+    await this.enforce([
+      { policy: LIMITS.verifyIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.verifyAccount, value: email, reason: "rate_limited_account" },
+    ]);
+
+    const user = await store.findUserByEmail(this.rt.sql, email);
+    if (!user) this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+
+    const token = await store.findActiveToken(this.rt.sql, {
+      userId: user.id,
+      kind: "email_verification",
+    });
+    if (!token) this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+    if (token.expires_at.getTime() <= this.now()) {
+      this.reject(422, "INVALID_VERIFICATION_CODE", "token_expired");
+    }
+    if (token.attempts_used >= token.max_attempts) {
+      this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+    }
+
+    const presented = verificationCodeHash(user.id, input.code);
+    const matches = safeEqual(presented, token.token_hash);
+    if (!matches) {
+      const attempts = await store.claimTokenAttempt(this.rt.sql, { userId: user.id, tokenId: token.id });
+      this.log({
+        level: "warn",
+        msg: "auth_rejected",
+        reason: "token_invalid",
+        attempts,
+        subject_hash: this.subject(email).slice(0, 8),
+      });
+      throw new AuthFailure(422, "INVALID_VERIFICATION_CODE", { reason: "token_invalid" });
+    }
+
+    await store.consumeToken(this.rt.sql, { userId: user.id, tokenId: token.id });
+    await store.markEmailVerified(this.rt.sql, user.id, new Date(this.now()));
+    await store.touchLastLogin(this.rt.sql, user.id);
+
+    const session = await this.issueSession(user, input.device, ctx, STUDENT_AUDIENCE);
+    await store.writeAudit(this.rt.sql, {
+      actorType: "user",
+      actorId: user.id,
+      action: "auth.email_verified",
+      targetType: "user",
+      targetId: user.id,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+
+    return session;
+  }
+
+  // ------------------------------------------------------------------- resend
+
+  async resend(input: { email: string }, ctx: RequestContext): Promise<void> {
+    const email = input.email.toLowerCase();
+    await this.enforce([
+      { policy: LIMITS.resendIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.resendAccount, value: email, reason: "rate_limited_account" },
+    ]);
+
+    const user = await store.findUserByEmail(this.rt.sql, email);
+    if (!user || user.email_verified_at !== null) return;
+
+    const code = randomNumericCode();
+    await store.insertToken(this.rt.sql, {
+      userId: user.id,
+      kind: "email_verification",
+      tokenHash: verificationCodeHash(user.id, code),
+      expiresAt: new Date(this.now() + VERIFICATION_TTL_SECONDS * 1000),
+      maxAttempts: VERIFICATION_MAX_ATTEMPTS,
+    });
+    await store.enqueueEmail(this.rt.sql, {
+      kind: "auth",
+      to: email,
+      template: "verify_email",
+      params: { code, expiresInMinutes: VERIFICATION_TTL_SECONDS / 60 },
+      dedupeKey: `verify:${user.id}:${code}`,
+    });
+  }
+
+  // -------------------------------------------------------------------- login
+
+  async login(
+    input: { email: string; password: string; device: { deviceId: string; platform: string } },
+    ctx: RequestContext,
+  ): Promise<SessionResult> {
+    const email = input.email.toLowerCase();
+
+    // Cheap signals first: three counters, no hashing (ADR-0017 item 6).
+    await this.enforce([
+      { policy: LIMITS.loginIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.loginClient, value: input.device.deviceId, reason: "rate_limited_client" },
+      { policy: LIMITS.loginAccount, value: email, reason: "rate_limited_account" },
+    ]);
+
+    const user = await store.findUserByEmail(this.rt.sql, email);
+
+    // Unknown account: the same work, then the same generic answer. The penalty is
+    // charged here too, so this path issues exactly the same statements as the
+    // wrong-password path below — otherwise the unknown case is measurably cheaper
+    // and the difference is itself an enumeration signal.
+    if (!user) {
+      await this.rt.hasher.verifyDummy(input.password);
+      await this.rt.limiter.penalise(LIMITS.loginAccount, this.subject(email));
+      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
+    }
+
+    let passwordOk = false;
+    try {
+      passwordOk = await this.rt.hasher.verify(user.password_hash, input.password);
+    } catch {
+      passwordOk = false;
+    }
+
+    if (!passwordOk) {
+      const delay = await this.rt.limiter.penalise(
+        LIMITS.loginAccount,
+        this.subject(email),
+      );
+      this.log({
+        level: "warn",
+        msg: "auth_rejected",
+        reason: "invalid_credentials",
+        subject_hash: this.subject(email).slice(0, 8),
+        lockout_seconds: delay,
+      });
+      throw new AuthFailure(401, "INVALID_CREDENTIALS", { reason: "invalid_credentials" });
+    }
+
+    // A disabled account is rejected only after the real password is verified,
+    // so the answer costs the same and says nothing extra.
+    if (user.status === "disabled") {
+      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
+    }
+    if (user.email_verified_at === null) {
+      this.reject(403, "EMAIL_NOT_VERIFIED", "email_unverified");
+    }
+
+    await this.rt.limiter.reset(LIMITS.loginAccount, this.subject(email));
+    await store.touchLastLogin(this.rt.sql, user.id);
+
+    const session = await this.issueSession(user, input.device, ctx, STUDENT_AUDIENCE);
+    await store.writeAudit(this.rt.sql, {
+      actorType: "user",
+      actorId: user.id,
+      action: "auth.login",
+      targetType: "session",
+      targetId: session.sessionId,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+
+    return session;
+  }
+
+  // ------------------------------------------------------------------ refresh
+
+  async refresh(
+    input: { refreshToken: string; deviceId: string },
+    ctx: RequestContext,
+  ): Promise<SessionResult> {
+    const presentedHash = opaqueTokenHash(input.refreshToken);
+
+    await this.enforce([
+      { policy: LIMITS.refreshIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.refreshSession, value: presentedHash, reason: "rate_limited_account" },
+    ]);
+
+    const session = await store.findSessionByRefresh(this.rt.sql, presentedHash);
+    if (!session) this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
+
+    // Reuse detection: a rotated token presented again revokes the whole family.
+    if (session.previous_refresh_hash && session.previous_refresh_hash === presentedHash) {
+      await store.flagReuse(this.rt.sql, session);
+      this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
+    }
+    if (session.revoked_at !== null || session.expires_at.getTime() <= this.now()) {
+      this.reject(401, "INVALID_REFRESH_TOKEN", "token_expired");
+    }
+    if (session.user_status === "disabled") {
+      await store.flagReuse(this.rt.sql, session);
+      this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
+    }
+
+    // Device binding: a refresh from another device is a revocation trigger.
+    if (session.device_id !== input.deviceId) {
+      await store.flagReuse(this.rt.sql, session);
+      this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
+    }
+
+    const user = await store.findUserById(this.rt.sql, session.user_id);
+    if (!user) this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
+
+    const newRefreshToken = randomToken(32);
+    await store.rotateSession(this.rt.sql, {
+      userId: session.user_id,
+      sessionId: session.id,
+      newRefreshHash: opaqueTokenHash(newRefreshToken),
+      previousRefreshHash: presentedHash,
+    });
+
+    const accessToken = signAccessToken(
+      {
+        iss: this.rt.issuer,
+        aud: STUDENT_AUDIENCE,
+        sub: user.id,
+        sid: session.id,
+        now: Math.floor(this.now() / 1000),
+      },
+      this.rt.signing,
+    );
+
+    return {
+      sessionId: session.id,
+      user: {
+        id: user.id,
+        email: user.email,
+        ...(user.display_name ? { name: user.display_name } : {}),
+        locale: user.locale,
+        emailVerified: user.email_verified_at !== null,
+        createdAt: new Date(this.now()).toISOString(),
+      },
+      tokens: {
+        accessToken,
+        refreshToken: newRefreshToken,
+        tokenType: "Bearer",
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        refreshExpiresIn: Math.max(
+          1,
+          Math.floor((session.expires_at.getTime() - this.now()) / 1000),
+        ),
+      },
+    };
+  }
+
+  async logout(input: { refreshToken: string }): Promise<void> {
+    const session = await store.findSessionByRefresh(this.rt.sql, opaqueTokenHash(input.refreshToken));
+    if (!session) return;
+    await store.revokeSession(this.rt.sql, session);
+  }
+
+  // ----------------------------------------------------------------------- me
+
+  readClaims(token: string, audience: string): AccessTokenClaims {
+    const keys = new Map<string, import("node:crypto").KeyObject>();
+    keys.set(this.rt.signing.kid, this.rt.signing.publicKey);
+    if (this.rt.previous) keys.set(this.rt.previous.kid, this.rt.previous.publicKey);
+    try {
+      return verifyAccessToken(token, {
+        keys,
+        issuer: this.rt.issuer,
+        audience,
+        now: Math.floor(this.now() / 1000),
+      });
+    } catch (error) {
+      const reason = error instanceof TokenError ? error.reason : "malformed";
+      this.log({ level: "warn", msg: "auth_rejected", reason: "token_invalid", detail: reason });
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
+  }
+
+  async me(claims: AccessTokenClaims): Promise<{ user: NonNullable<Awaited<ReturnType<typeof store.readProfile>>> }> {
+    const profile = await store.readProfile(this.rt.sql, claims.sub);
+    if (!profile) this.reject(401, "UNAUTHORIZED", "token_invalid");
+    const user = await store.findUserById(this.rt.sql, claims.sub);
+    if (!user || user.status !== "active") this.reject(401, "UNAUTHORIZED", "token_invalid");
+    return { user: profile };
+  }
+
+  // ------------------------------------------------------------ password reset
+
+  async requestPasswordReset(input: { email: string }, ctx: RequestContext): Promise<void> {
+    const email = input.email.toLowerCase();
+    await this.enforce([
+      { policy: LIMITS.resetIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.resetAccount, value: email, reason: "rate_limited_account" },
+    ]);
+
+    const user = await store.findUserByEmail(this.rt.sql, email);
+    if (!user) return;
+
+    const token = randomToken(32);
+    await store.insertToken(this.rt.sql, {
+      userId: user.id,
+      kind: "password_reset",
+      tokenHash: opaqueTokenHash(token),
+      expiresAt: new Date(this.now() + RESET_TTL_SECONDS * 1000),
+      maxAttempts: RESET_MAX_ATTEMPTS,
+    });
+    await store.enqueueEmail(this.rt.sql, {
+      kind: "auth",
+      to: email,
+      template: "password_reset",
+      params: { token, expiresInMinutes: RESET_TTL_SECONDS / 60 },
+      dedupeKey: `reset:${user.id}:${token}`,
+    });
+  }
+
+  async confirmPasswordReset(
+    input: { token: string; newPassword: string },
+    ctx: RequestContext,
+  ): Promise<void> {
+    await this.enforce([
+      { policy: LIMITS.resetConfirmIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+    ]);
+
+    const tokenHash = opaqueTokenHash(input.token);
+    const row = await store.findTokenByHash(this.rt.sql, "password_reset", tokenHash);
+    if (!row) this.reject(422, "INVALID_RESET_TOKEN", "token_invalid");
+    if (row.consumed_at !== null) this.reject(422, "INVALID_RESET_TOKEN", "token_invalid");
+    if (row.expires_at.getTime() <= this.now()) this.reject(422, "INVALID_RESET_TOKEN", "token_expired");
+    if (row.attempts_used >= row.max_attempts) this.reject(422, "INVALID_RESET_TOKEN", "token_invalid");
+
+    await this.checkBreach(input.newPassword);
+    const passwordHash = await this.hashPassword(input.newPassword);
+
+    const at = new Date(this.now());
+    await store.consumeToken(this.rt.sql, { userId: row.user_id, tokenId: row.id });
+    await store.setPasswordHash(this.rt.sql, row.user_id, passwordHash, at);
+    // A reset revokes every session: the token proves mailbox control, not device
+    // control, so no prior device keeps a valid refresh token.
+    await store.invalidateTokens(this.rt.sql, { userId: row.user_id });
+    await store.revokeAllSessions(this.rt.sql, row.user_id);
+
+    await store.writeAudit(this.rt.sql, {
+      actorType: "user",
+      actorId: row.user_id,
+      action: "auth.password_reset",
+      targetType: "user",
+      targetId: row.user_id,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+  }
+
+  /** Re-issues an equivalent session for an idempotent replay (never stores a token). */
+  async reissueSession(userId: string, sessionId: string): Promise<SessionResult> {
+    const session = await store.findSessionById(this.rt.sql, userId, sessionId);
+    if (!session || session.revoked_at !== null || session.expires_at.getTime() <= this.now()) {
+      throw new AuthFailure(409, "IDEMPOTENCY_CONFLICT");
+    }
+    const user = await store.findUserById(this.rt.sql, userId);
+    if (!user || user.status !== "active") throw new AuthFailure(409, "IDEMPOTENCY_CONFLICT");
+
+    const newRefreshToken = randomToken(32);
+    await store.rotateSession(this.rt.sql, {
+      userId,
+      sessionId,
+      newRefreshHash: opaqueTokenHash(newRefreshToken),
+      previousRefreshHash: session.refresh_hash,
+    });
+
+    const accessToken = signAccessToken(
+      {
+        iss: this.rt.issuer,
+        aud: STUDENT_AUDIENCE,
+        sub: userId,
+        sid: sessionId,
+        now: Math.floor(this.now() / 1000),
+      },
+      this.rt.signing,
+    );
+
+    return {
+      sessionId,
+      user: {
+        id: user.id,
+        email: user.email,
+        ...(user.display_name ? { name: user.display_name } : {}),
+        locale: user.locale,
+        emailVerified: user.email_verified_at !== null,
+        createdAt: new Date(this.now()).toISOString(),
+      },
+      tokens: {
+        accessToken,
+        refreshToken: newRefreshToken,
+        tokenType: "Bearer",
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        refreshExpiresIn: Math.max(1, Math.floor((session.expires_at.getTime() - this.now()) / 1000)),
+      },
+    };
+  }
+
+  async consentRequirements(): Promise<Array<{ type: string; textVersion: string; textSha256: string; effectiveAt: string }>> {
+    const rows = await store.listConsentPolicies(this.rt.sql);
+    return rows.map((row) => ({
+      type: "terms_privacy",
+      textVersion: row.version,
+      textSha256: row.text_hash,
+      effectiveAt: row.effective_at.toISOString(),
+    }));
+  }
+
+  async acceptConsent(
+    userId: string,
+    acceptances: Array<{ type: string; textVersion: string }>,
+    ctx: RequestContext,
+  ): Promise<Array<{ type: string; textVersion: string; textSha256: string; acceptedAt: string }>> {
+    const recorded: Array<{ type: string; textVersion: string; textSha256: string; acceptedAt: string }> = [];
+    for (const acceptance of acceptances) {
+      const policies = await store.findConsentPolicies(this.rt.sql, {
+        version: acceptance.textVersion,
+        kinds: ["terms", "privacy"],
+      });
+      for (const policy of policies) {
+        await store.recordConsent(this.rt.sql, {
+          userId,
+          policyId: policy.id,
+          kind: policy.kind,
+          version: policy.version,
+          textHash: policy.text_hash,
+          ip: ctx.ip,
+          userAgent: ctx.userAgent,
+        });
+        recorded.push({
+          type: "terms_privacy",
+          textVersion: policy.version,
+          textSha256: policy.text_hash,
+          acceptedAt: new Date(this.now()).toISOString(),
+        });
+      }
+    }
+    return recorded;
+  }
+
+  // -------------------------------------------------------------------- admin
+
+  async adminLogin(
+    input: {
+      email: string;
+      password: string;
+      totp: string;
+      device: { deviceId: string; platform: string };
+    },
+    ctx: RequestContext,
+  ): Promise<{ session: SessionResult; csrfToken: string }> {
+    const email = input.email.toLowerCase();
+    await this.enforce([
+      { policy: LIMITS.loginIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.loginAccount, value: email, reason: "rate_limited_account" },
+    ]);
+
+    const user = await store.findUserByEmail(this.rt.sql, email);
+    if (!user || (user.role !== "admin" && user.role !== "support")) {
+      await this.rt.hasher.verifyDummy(input.password);
+      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
+    }
+
+    let passwordOk = false;
+    try {
+      passwordOk = await this.rt.hasher.verify(user.password_hash, input.password);
+    } catch {
+      passwordOk = false;
+    }
+    if (!passwordOk) {
+      await this.rt.limiter.penalise(LIMITS.loginAccount, this.subject(email));
+      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
+    }
+
+    // TOTP is mandatory for the admin surface; there is no password-only path.
+    if (!user.totp_secret || user.totp_enabled_at === null) {
+      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
+    }
+    if (!verifyTotp(user.totp_secret, input.totp, { now: this.now() })) {
+      await this.rt.limiter.penalise(LIMITS.loginAccount, this.subject(email));
+      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
+    }
+
+    await this.rt.limiter.reset(LIMITS.loginAccount, this.subject(email));
+    // The admin session is absolute 24 hours (ADR-0014 item 8), not the 30-day student window.
+    const session = await this.issueSession(user, input.device, ctx, ADMIN_AUDIENCE, 24 * 60 * 60);
+
+    await store.writeAudit(this.rt.sql, {
+      actorType: "admin",
+      actorId: user.id,
+      action: "admin.login",
+      targetType: "session",
+      targetId: session.sessionId,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+
+    return {
+      session,
+      csrfToken: csrfTokenFor(this.csrfSecret, session.sessionId),
+    };
+  }
+
+  get csrfSecret(): Buffer {
+    return createHmac("sha256", "dpa-csrf").update(this.rt.signing.kid).digest();
+  }
+
+  async adminLogout(claims: AccessTokenClaims): Promise<void> {
+    await store.revokeSessionById(this.rt.sql, claims.sub, claims.sid);
+  }
+}

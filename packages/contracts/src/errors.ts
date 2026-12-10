@@ -18,6 +18,7 @@ export const ERROR_CODES = [
   "INVALID_RESET_TOKEN",
   "IDEMPOTENCY_CONFLICT",
   "RATE_LIMITED",
+  "PASSWORD_BREACHED",
   "INTERNAL_ERROR",
 ] as const;
 
@@ -77,8 +78,20 @@ export function errorResponse(
 
 /** Map a Zod error to stable, translatable issue codes (never Zod's message text). */
 export function toValidationIssues(error: z.ZodError): ValidationIssue[] {
-  return error.issues.slice(0, 50).map((issue) => ({
-    path: issue.path.map(String).join("."),
-    code: isValidationIssueCode(issue.code) ? issue.code : "unknown",
-  }));
+  const issues: ValidationIssue[] = [];
+  for (const issue of error.issues) {
+    // An unknown key is reported per key so the client can name the offending field
+    // instead of receiving one anonymous "unknown key" error (ADR-0011).
+    if (issue.code === "unrecognized_keys") {
+      for (const key of issue.keys) {
+        issues.push({ path: String(key).slice(0, 256), code: "unrecognized_keys" });
+      }
+      continue;
+    }
+    issues.push({
+      path: issue.path.map(String).join("."),
+      code: isValidationIssueCode(issue.code) ? issue.code : "unknown",
+    });
+  }
+  return issues.slice(0, 50);
 }

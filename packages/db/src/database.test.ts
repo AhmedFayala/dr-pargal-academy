@@ -59,7 +59,20 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
 
     adminDb = postgres(urlFor("dpa", dbName), { max: 1 });
     const bootstrapSql = await readFile(bootstrapFile, "utf8");
-    await adminDb.unsafe(bootstrapSql);
+    // bootstrap.sql touches cluster-wide role catalogs. Another suite bootstrapping
+    // its own database at the same time can raise 'tuple concurrently updated', so
+    // retry until the other writer commits.
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      try {
+        await adminDb.unsafe(bootstrapSql);
+        break;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        const transient = /concurrently updated|deadlock|duplicate key value/.test(message);
+        if (attempt === 6 || !transient) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+      }
+    }
 
     migrator = postgres(urlFor("dpa_migrator", dbName), { max: 1 });
     await migrate(drizzle(migrator), { migrationsFolder });
@@ -98,14 +111,14 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     }
   }, 60_000);
 
-  test("apply-from-zero creates every table, the view, and three migrations", async () => {
+  test("apply-from-zero creates every table, the view, and four migrations", async () => {
     const tables = await adminDb<{ count: number }[]>`
       select count(*)::int as count
       from pg_class c
       join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind = 'r'
     `;
-    expect(tables[0]?.count).toBe(14);
+    expect(tables[0]?.count).toBe(18);
 
     const view = await adminDb<{ count: number }[]>`
       select count(*)::int as count
@@ -119,7 +132,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     const applied = await adminDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(3);
+    expect(applied[0]?.count).toBe(4);
   });
 
   test("re-running the migration job is a no-op", async () => {
@@ -225,7 +238,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
       group by c.relname
       order by c.relname
     `;
-    expect(policies).toHaveLength(7);
+    expect(policies).toHaveLength(9);
     for (const table of policies) {
       expect(table.policies).toBeGreaterThan(0);
     }

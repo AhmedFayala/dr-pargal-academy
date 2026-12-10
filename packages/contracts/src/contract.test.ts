@@ -91,8 +91,10 @@ describe("register contract", () => {
             issue.keys.includes("birthDate"),
         ),
       ).toBe(true);
+      // The mapping names the offending key so a client can surface the exact field
+      // rather than an anonymous "unknown key" error.
       expect(toValidationIssues(result.error)).toContainEqual({
-        path: "",
+        path: "birthDate",
         code: "unrecognized_keys",
       });
     }

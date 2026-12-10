@@ -124,6 +124,10 @@ export const OPERATIONS: OperationDefinition[] = [
       },
       400: VALIDATION,
       409: IDEMPOTENCY,
+      422: error(
+        "PASSWORD_BREACHED",
+        "The password appears in a public breach corpus and cannot be used.",
+      ),
       429: RATE_LIMITED,
       500: INTERNAL,
     },
@@ -281,7 +285,7 @@ export const OPERATIONS: OperationDefinition[] = [
       409: IDEMPOTENCY,
       422: error(
         "INVALID_RESET_TOKEN",
-        "The reset token is invalid, expired, or already used.",
+        "The reset token is invalid, expired, or already used. A rejected new password (PASSWORD_BREACHED) also answers 422.",
       ),
       429: RATE_LIMITED,
       500: INTERNAL,
