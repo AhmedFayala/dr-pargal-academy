@@ -171,3 +171,20 @@ than a table grant:
 alternative — disabling RLS on `auth_sessions` and `auth_tokens` because pre-auth reads cannot set a
 subject — would remove the second layer from the two tables that hold credentials. The seams keep
 default-deny intact.
+
+**Ratified 2026-12-10.** The owner ratified the four seams; ADR-0015 item 5 was amended in place
+and §Amendment carries the inventory. The text above is kept as the adoption-state record.
+
+## Increment 5 additions — the audited ledger append path
+
+Migration `0004_*.sql` adds `entitlement_events.seq` (identity), rebuilds the derived view on
+`seq DESC`, and adds one `SECURITY DEFINER` function. No table grant changes, no new role, no
+`BYPASSRLS`, and RLS stays enabled on `entitlement_events` with the same two app policies.
+
+| Function | Class | Why it exists | What it can do | What it cannot do |
+|---|---|---|---|---|
+| `app.append_entitlement(...)` | Audited cross-subject append (**not** pre-auth) | An admin grant or revoke writes another student's ledger row; the app insert policy requires `user_id = app.current_user_id()` and must not be satisfied by impersonating the student | Insert one event for an actor that is an active `admin`, verified inside the same `INSERT … SELECT … WHERE`; return that row, or the existing row on an idempotency-key conflict; write the audit row in the same transaction | Read another subject's rows, update or delete any row, act for a `student` or `support` actor, or insert a second event for an existing idempotency key |
+
+The app role still cannot `SELECT` another user's ledger row: the function returns only the row it
+wrote or the replayed row for the key it presented. The reporting role keeps its read-all policy.
+

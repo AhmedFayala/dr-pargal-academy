@@ -5,6 +5,7 @@ import {
   type HealthResponse,
 } from "@dr-pargal/contracts";
 import { createAuthRoutes } from "./auth/routes.js";
+import { createEntitlementRoutes } from "./entitlements/routes.js";
 import type { TokenBucket } from "./auth/limiter.js";
 import type { Runtime } from "./auth/runtime.js";
 
@@ -27,6 +28,7 @@ export function createApp(options: { runtime?: Runtime; buckets?: { auth: TokenB
 
   if (options.runtime) {
     app.route("/", createAuthRoutes(options.runtime, options.buckets));
+    app.route("/", createEntitlementRoutes(options.runtime, options.buckets));
   }
 
   app.notFound((c) => c.json(errorResponse("NOT_FOUND"), 404));

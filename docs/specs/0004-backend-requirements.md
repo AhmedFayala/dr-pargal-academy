@@ -19,7 +19,7 @@
 |---|---|---|---|
 | 1 | Non-enumerating register, login, resend, and reset-request responses | **Implemented** in the contract (ADR-0013, tests); timing equalisation **Scheduled** Increment 4 | `packages/contracts/src/contract.test.ts`; dummy-hash verification in Increment 4 |
 | 2 | `Idempotency-Key` on retryable writes with replay semantics | **Implemented** in the contract; storage and replay **Scheduled** Increment 4 | `x-error-code: IDEMPOTENCY_CONFLICT`; key store in Increment 4 |
-| 3 | Bounded pagination on list operations | **Implemented** in the contract (`limit` 1–100, default 20, opaque cursor, `nextCursor`); enforcement **Scheduled** Increment 5 | `GET /v1/entitlements` |
+| 3 | Bounded pagination on list operations | **Implemented** (`limit` 1–100, default 20, opaque keyset cursor on `seq`, `nextCursor`; enforcement + tests in Increment 5) | `GET /v1/entitlements`; `packages/contracts/src/entitlements.ts` |
 | 4 | Per-operation request body size limits | **Implemented** in the contract (`x-max-body-bytes`); middleware **Scheduled** Increment 4 | 4/8/16 KiB classes per operation |
 | 5 | Password reset distinct from email verification | **Implemented** in the contract and spec (ADR-0013); token storage **Scheduled** Increment 4 | Long hashed single-use reset token vs 6-digit code |
 | 6 | Rate-limiting design decided before the auth increment, including whether a shared store beyond PostgreSQL is needed | **Decided** in ADR-0017 (2026-12-10); implementation **Scheduled** Increment 4 | `docs/adr/0017-rate-limiting-and-login-abuse.md`; PostgreSQL counters measured at 19,824 ops/s against a 458/s hash ceiling; no store beyond PostgreSQL |
@@ -30,7 +30,7 @@
 | 11 | No consistent hashing now | **Rejected** now | Reason: no multi-node cache or queue to place; the algorithm has no consumer |
 | 12 | Argon2id parameters | **Scheduled** Increment 4 | Record parameters and a benchmark; baseline OWASP: m=19 MiB, t=2, p=1 (or m=46 MiB, t=1, p=1); final values with measured login latency |
 | 13 | Token hashing at rest | **Implemented** as policy in ADR-0013; implementation **Scheduled** Increment 4 | Refresh tokens SHA-256; reset tokens SHA-256; verification codes SHA-256; never plaintext |
-| 14 | Per-object authorization | **Scheduled** Increment 5 (entitlements) and the admin increment | One API owns authorization; no RLS in v1 (ADR-0005); every object read checks the authenticated subject |
+| 14 | Per-object authorization | **Implemented** Increment 5 (entitlements); the admin surface follows in Increment 6 | One API owns authorization; RLS is defense in depth; every entitlement read checks the authenticated subject and is RLS-scoped |
 | 15 | Queue-backed email | **Scheduled** Increment 4 | Transactional outbox + worker; no inline provider call on the request path; Brevo first |
 | 16 | Circuit breakers and timeouts on external calls | **Scheduled** Increment 4 (Brevo) and Increment 9 (monitoring); rule adopted now | Every external call has a timeout, bounded retry, and an open-circuit state; no unbounded waits |
 | 17 | Structured logs with request ids | **Partially implemented**: JSON error logs and contract `requestId`; request-id middleware **Scheduled** Increment 4 | One id per request, attached to logs and error envelopes |
@@ -56,7 +56,7 @@ or not applicable with a reason.
 | V10 | Indexes on every hot column | **Implemented** Increment 3 | 31 indexes/unique indexes; spec 0005 |
 | V11 | `EXPLAIN (ANALYZE, BUFFERS)` for the five hottest queries with index usage | **Implemented** Increment 3 | `docs/verification/explain-increment-3.txt` |
 | V12 | Unique constraints enforcing idempotency | **Implemented** Increment 3 | ledger key, order key, provider event id, outbox dedupe key |
-| V13 | Bounded list queries | Contract **Implemented**; enforcement **Scheduled** Increment 5 | `limit` 1–100, opaque cursor; the DB index supports the page |
+| V13 | Bounded list queries | **Implemented** Increment 5 | `limit` 1–100, opaque keyset cursor on `seq`; the read index `(user_id, course_id, seq desc)` supports the page |
 | V14 | Transactional outbox in the same transaction as the business row | DB mechanism **Implemented** Increment 3; worker **Scheduled** Increment 4 | transaction test; `claim_outbox` |
 | V15 | Idempotent outbox handlers, bounded retries with backoff and jitter | **Scheduled** Increment 4 | Worker owns the retry loop; formula recorded in the dead-letter runbook |
 | V16 | Dead-letter path with an owner and replay procedure | **Implemented** as procedure Increment 3 | `docs/runbooks/outbox-dead-letter.md`; transition executes in Increment 4 |
@@ -109,7 +109,7 @@ where v3 adds a new obligation.
 | W27 | Attack the own code: 100 attempts vs login and reset, replay, expiry, cross-account token, tampered signature, expired token, revoked session, foreign object | **Scheduled** Increment 4 | Full suite with outputs in `docs/verification/INCREMENT-4.md`, including the block point and log line |
 | W28 | Email via transactional outbox and queue, retries, backoff with jitter, dead-letter; request returns immediately | Table and claim **Implemented** Increment 3; worker **Scheduled** Increment 4 | `email_outbox`, `claim_outbox`; the retry formula is in `docs/runbooks/outbox-dead-letter.md` |
 | W29 | SPF, DKIM, and DMARC recorded for the sending domain | **Scheduled** Increment 7 | Needs the real sending domain and Cloudflare DNS; development sends to a local sink, so no record exists to verify before then |
-| W30 | Concurrency rule with a 50-concurrent-request test | **Scheduled** Increment 5 (entitlement increment) | Owner-assigned; emitted as a load test with recorded latency and error rate |
+| W30 | Concurrency rule with a 50-concurrent-request test | **Implemented** Increment 5 | 50 same-key requests: one creation, 49 replays, one event, one audit row; 50-connection direct test; 50 distinct keys → 50 unique `seq`; evidence in `docs/verification/INCREMENT-5.md` |
 | W31 | Payments spec | **Scheduled** payment phase | Payment charging is a closed surface in Phase 1; the spec cannot precede the owner opening that phase |
 | W32 | Platform decision recorded with a revisit trigger | **Implemented** | Node 26 + Hono + PostgreSQL on one node (ADR-0002, ADR-0003); revisit trigger: measured saturation of the single node or a second API node |
 | W33 | Passkeys | **Deferred** | Trigger: Phase 3 mobile complete, or an explicit owner decision; no client integration exists before then |
@@ -123,3 +123,19 @@ where v3 adds a new obligation.
 - No cache layer until the measured trigger above; caching rules may be cited, but no cache is built.
 - The sequencing ruling in `AGENTS.md` is binding: backend increments finish before any frontend or design work, and the admin dashboard waits for the owner-approved design phase.
 - Every deferred or rejected item is reopened by evidence, not by preference; the trigger and the measurement belong in the increment verification.
+
+## Money discipline (recorded 2026-12-10 for the payment phase)
+
+Charging stays closed in Phase 1; these rules are recorded now so no later code can drift from them.
+
+1. **Integer minor units only.** Every amount is an integer count of piastres (`orders.amount_piastres`,
+   `bigint`), never a float, never a decimal string, at every layer: API, database, reporting, client.
+2. **The server computes every amount.** A client-supplied price or total is never trusted; the order
+   amount derives from the server-side course price and the server-side order.
+3. **Currency is an ISO-4217 code** (`EGP` default) with a check constraint; the pair
+   `(amount, currency)` is what a provider call carries.
+4. **Payment specification remains Scheduled (W31).** Spec 0004 cannot precede the owner opening the
+   payment phase. This section records the arithmetic rules, not the provider flow.
+5. **Payment events precede processing.** A provider webhook lands in `payment_events` with its unique
+   provider event id before any ledger write (ADR-0005), and the ledger write will extend the append
+   path with a system actor under its own ADR.

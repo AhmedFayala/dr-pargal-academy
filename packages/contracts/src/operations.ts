@@ -23,6 +23,8 @@ import {
   ConsentRequirementsResponseSchema,
 } from "./consent.js";
 import {
+  AdminEntitlementAppendRequestSchema,
+  EntitlementEventSchema,
   EntitlementListQuerySchema,
   EntitlementListResponseSchema,
   EntitlementParamsSchema,
@@ -374,6 +376,40 @@ export const OPERATIONS: OperationDefinition[] = [
       },
       401: UNAUTHORIZED,
       404: error("NOT_FOUND", "Course not found."),
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/entitlements",
+    operationId: "appendEntitlement",
+    summary:
+      "Grant or revoke a student's entitlement; the append-only ledger decides, and the Idempotency-Key decides duplicates.",
+    tags: ["admin", "entitlements"],
+    security: "admin",
+    request: { body: AdminEntitlementAppendRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The event was created; one event and one audit row exist for this key.",
+        schema: EntitlementEventSchema,
+      },
+      200: {
+        description:
+          "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
+        schema: EntitlementEventSchema,
+      },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      403: error(
+        "FORBIDDEN",
+        "The caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+      ),
+      404: error("NOT_FOUND", "The user or the course does not exist."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },

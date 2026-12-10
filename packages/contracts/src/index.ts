@@ -68,11 +68,18 @@ export {
 } from "./consent.js";
 
 export {
+  AdminEntitlementAppendRequestSchema,
+  AdminEntitlementEventTypeSchema,
+  EntitlementEventSchema,
+  EntitlementEventTypeSchema,
   EntitlementListQuerySchema,
   EntitlementListResponseSchema,
   EntitlementParamsSchema,
   EntitlementReadResponseSchema,
   EntitlementSummarySchema,
+  type AdminEntitlementAppendRequest,
+  type EntitlementEvent,
+  type EntitlementEventType,
   type EntitlementListQuery,
   type EntitlementListResponse,
   type EntitlementReadResponse,
