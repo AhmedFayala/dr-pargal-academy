@@ -244,16 +244,19 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     const unknownTimes: number[] = [];
     const wrongTimes: number[] = [];
 
+    // The two cases are interleaved, one sample each per iteration, so host-load drift
+    // (a parallel test file, a vacuum, a noisy neighbour) lands on both cases equally.
+    // Measuring one block and then the other let a load change between the blocks show
+    // up as a timing asymmetry that no code path caused.
     for (let i = 0; i < 30; i += 1) {
       const email = `nobody-${uuid().slice(0, 8)}@example.com`;
-      const started = process.hrtime.bigint();
+      let started = process.hrtime.bigint();
       await post("/v1/auth/login", { email, password: fixturePassword("unknown-account-password"), device: device() });
       unknownTimes.push(Number(process.hrtime.bigint() - started) / 1e6);
-    }
-    for (let i = 0; i < 30; i += 1) {
-      const email = known[i % known.length]!;
-      const started = process.hrtime.bigint();
-      await post("/v1/auth/login", { email, password: `wrong-${i}`, device: device() });
+
+      const knownEmail = known[i % known.length]!;
+      started = process.hrtime.bigint();
+      await post("/v1/auth/login", { email: knownEmail, password: `wrong-${i}`, device: device() });
       wrongTimes.push(Number(process.hrtime.bigint() - started) / 1e6);
     }
 
@@ -282,9 +285,9 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     // "Comparable" is a bound, not a hope. Both paths perform one Argon2id
     // verification and the same number of database statements; the unknown path must
     // never be the cheaper one, because a fast rejection on an unknown address is an
-    // enumeration signal on its own. Observed after equalising the statement count:
-    // 0.0-0.5 ms (0-4.2%) over three runs. 15% is ~3.5x that headroom and still fails
-    // the 17.5% asymmetry this suite caught before the fix.
+    // enumeration signal on its own. Observed after equalising the statement count and
+    // interleaving the samples: 0.0-0.5 ms (0-4.2%). 15% is ~3.5x that headroom and
+    // still fails the 17.5% asymmetry this suite caught before the fix.
     expect(deltaMedian / Math.max(unknown.median, wrong.median)).toBeLessThan(0.15);
   }, 120_000);
 });
