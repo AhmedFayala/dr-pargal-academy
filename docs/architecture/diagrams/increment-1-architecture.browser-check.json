@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "2f68c0dd-a667-47bd-9e58-749848461606",
+  "deliveryReceiptId": "58c7e0e6-6576-40e2-b4f9-dcb783fd07ab",
   "artifact": {
     "path": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-1-architecture.html",
-    "sha256": "46e3a942772cbbe333642ee868d888eea286f45fe8528fff7deb6aeaa20a1889",
-    "bytes": 844624
+    "sha256": "39ce51fdd97287e879d1c4b26d17ad55cfa003de6af75a143efdb5cb56c2e02f",
+    "bytes": 848847
   },
   "state": {
     "detail": "read",
@@ -42,19 +42,19 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 703,
+        "diagramWidth": 650,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 68,
           "diagramChromePx": 78,
-          "svgPx": 730,
+          "svgPx": 729,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
-        "minimumProjectedNodeTextPx": 7.811111111111111,
-        "minimumProjectedNonEdgeTextPx": 8.7875,
-        "minimumProjectedEdgeTextPx": 7.811111111111111,
+        "minimumProjectedNodeTextPx": 7.222222222222222,
+        "minimumProjectedNonEdgeTextPx": 8.125,
+        "minimumProjectedEdgeTextPx": 7.222222222222222,
         "minimumProjectedNodeText": "health DTO",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -94,19 +94,19 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 735,
+        "diagramWidth": 681,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 76,
           "diagramChromePx": 84,
           "svgPx": 764,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
-        "minimumProjectedNodeTextPx": 8,
-        "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedNodeTextPx": 7.566666666666666,
+        "minimumProjectedNonEdgeTextPx": 8.5125,
+        "minimumProjectedEdgeTextPx": 7.566666666666666,
         "minimumProjectedNodeText": "health DTO",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -146,14 +146,14 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 812,
+        "diagramWidth": 752,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 76,
           "diagramChromePx": 84,
           "svgPx": 844,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
         "minimumProjectedNodeTextPx": 8,
@@ -197,15 +197,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1076,
-        "diagramWidth": 1026,
+        "readerWidth": 1000,
+        "diagramWidth": 950,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 84,
           "diagramChromePx": 94,
           "svgPx": 1066,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
         "minimumProjectedNodeTextPx": 8,
@@ -303,19 +303,19 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 703,
+        "diagramWidth": 650,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 68,
           "diagramChromePx": 78,
-          "svgPx": 730,
+          "svgPx": 729,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
-        "minimumProjectedNodeTextPx": 7.811111111111111,
-        "minimumProjectedNonEdgeTextPx": 8.7875,
-        "minimumProjectedEdgeTextPx": 7.811111111111111,
+        "minimumProjectedNodeTextPx": 7.222222222222222,
+        "minimumProjectedNonEdgeTextPx": 8.125,
+        "minimumProjectedEdgeTextPx": 7.222222222222222,
         "minimumProjectedNodeText": "health DTO",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -355,19 +355,19 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 735,
+        "diagramWidth": 681,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 76,
           "diagramChromePx": 84,
           "svgPx": 764,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
-        "minimumProjectedNodeTextPx": 8,
-        "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedNodeTextPx": 7.566666666666666,
+        "minimumProjectedNonEdgeTextPx": 8.5125,
+        "minimumProjectedEdgeTextPx": 7.566666666666666,
         "minimumProjectedNodeText": "health DTO",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -407,14 +407,14 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 812,
+        "diagramWidth": 752,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 76,
           "diagramChromePx": 84,
           "svgPx": 844,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
         "minimumProjectedNodeTextPx": 8,
@@ -458,15 +458,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1076,
-        "diagramWidth": 1026,
+        "readerWidth": 1000,
+        "diagramWidth": 950,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 84,
           "diagramChromePx": 94,
           "svgPx": 1066,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
         "minimumProjectedNodeTextPx": 8,
@@ -516,19 +516,19 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 703,
+        "diagramWidth": 650,
         "pageComposition": {
           "bodyPaddingPx": 12,
           "headerPx": 68,
           "diagramChromePx": 78,
-          "svgPx": 730,
+          "svgPx": 729,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
-        "minimumProjectedNodeTextPx": 7.811111111111111,
-        "minimumProjectedNonEdgeTextPx": 8.7875,
-        "minimumProjectedEdgeTextPx": 7.811111111111111,
+        "minimumProjectedNodeTextPx": 7.222222222222222,
+        "minimumProjectedNonEdgeTextPx": 8.125,
+        "minimumProjectedEdgeTextPx": 7.222222222222222,
         "minimumProjectedNodeText": "health DTO",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -568,19 +568,19 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 735,
+        "diagramWidth": 681,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 76,
           "diagramChromePx": 84,
           "svgPx": 764,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
-        "minimumProjectedNodeTextPx": 8,
-        "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedNodeTextPx": 7.566666666666666,
+        "minimumProjectedNonEdgeTextPx": 8.5125,
+        "minimumProjectedEdgeTextPx": 7.566666666666666,
         "minimumProjectedNodeText": "health DTO",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
@@ -620,14 +620,14 @@
         "readerFit": "intrinsic-height",
         "ok": true,
         "readerWidth": 960,
-        "diagramWidth": 812,
+        "diagramWidth": 752,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 76,
           "diagramChromePx": 84,
           "svgPx": 844,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
         "minimumProjectedNodeTextPx": 8,
@@ -671,15 +671,15 @@
         "readerOverflow": null,
         "readerFit": "intrinsic-height",
         "ok": true,
-        "readerWidth": 1076,
-        "diagramWidth": 1026,
+        "readerWidth": 1000,
+        "diagramWidth": 950,
         "pageComposition": {
           "bodyPaddingPx": 64,
           "headerPx": 84,
           "diagramChromePx": 94,
           "svgPx": 1066,
           "cardsPx": 0,
-          "viewBoxHeight": 748
+          "viewBoxHeight": 808
         },
         "viewBoxWidth": 720,
         "minimumProjectedNodeTextPx": 8,
@@ -715,7 +715,7 @@
     "contactSheet": null
   },
   "sidecars": {
-    "directory": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-2",
+    "directory": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-3",
     "receipt": "increment-1-architecture.browser-check.json",
     "files": []
   }

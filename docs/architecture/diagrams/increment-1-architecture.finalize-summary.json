@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/candidate.json",
-    "sha256": "9436973184e3c888e7dd8b1fd558a71f0c1626c1746b029fbe46657ea70b8863",
-    "bytes": 6227
+    "sha256": "427f994d26c91d11920616d22bdc83287206447fe28eb02a2ad8138fa4d21175",
+    "bytes": 7774
   },
   "artifact": {
     "path": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-1-architecture.html",
-    "sha256": "46e3a942772cbbe333642ee868d888eea286f45fe8528fff7deb6aeaa20a1889",
-    "bytes": 844624
+    "sha256": "39ce51fdd97287e879d1c4b26d17ad55cfa003de6af75a143efdb5cb56c2e02f",
+    "bytes": 848847
   },
   "gates": {
     "validate": "pass",
@@ -28,9 +28,9 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-2/increment-1-architecture.finalize.json",
-    "summaryReceipt": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-2/increment-1-architecture.finalize-summary.json",
-    "browserCheckReceipt": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-2/increment-1-architecture.browser-check.json"
+    "receipt": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-3/increment-1-architecture.finalize.json",
+    "summaryReceipt": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-3/increment-1-architecture.finalize-summary.json",
+    "browserCheckReceipt": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/review-3/increment-1-architecture.browser-check.json"
   },
   "update": {
     "status": "update_available",
@@ -46,7 +46,7 @@
     "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
   },
   "visualReview": "not-requested",
-  "durationMs": 3321,
+  "durationMs": 3239,
   "browserCheck": {
     "requested": true,
     "ran": true

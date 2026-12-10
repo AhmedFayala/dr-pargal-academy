@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "2f68c0dd-a667-47bd-9e58-749848461606",
+  "receiptId": "58c7e0e6-6576-40e2-b4f9-dcb783fd07ab",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment1-20261210-1700/candidate.json",
   "output": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-1-architecture.html",
   "specification": {
-    "sha256": "9436973184e3c888e7dd8b1fd558a71f0c1626c1746b029fbe46657ea70b8863",
-    "bytes": 6227
+    "sha256": "427f994d26c91d11920616d22bdc83287206447fe28eb02a2ad8138fa4d21175",
+    "bytes": 7774
   },
   "artifact": {
-    "sha256": "46e3a942772cbbe333642ee868d888eea286f45fe8528fff7deb6aeaa20a1889",
-    "bytes": 844624
+    "sha256": "39ce51fdd97287e879d1c4b26d17ad55cfa003de6af75a143efdb5cb56c2e02f",
+    "bytes": 848847
   }
 }

@@ -20,15 +20,16 @@ The pre-change impact set was the workspace manifests (`package.json`, `pnpm-wor
 
 | Item | Value |
 |---|---|
-| Commit | `04e3f4d` (`feat(phase1): monorepo skeleton and pinned toolchain smoke`) |
-| Graph | 559 nodes, 612 links, 49 communities, 71 code files |
+| Commit | `e31a5a0` (`fix(phase1): harden CI and API, add theme and language foundation`) |
+| Graph | 667 nodes, 760 links, 58 communities, 86 code files |
 | Query | `graphify query "impact of services/api and packages/* on package.json, pnpm-workspace, tsconfig, CI workflow" --budget 1200` |
-| Result | 155 nodes found, truncated to 46 by the 1200-token budget; launch points include `api/package.json`, `api/src/index.ts`, `tsconfig.base.json`, `pnpm-workspace.yaml` |
+| Result | 169 nodes found, truncated to 46 by the 1200-token budget; launch points include `api/package.json`, `api/src/index.ts`, `tsconfig.base.json`, `pnpm-workspace.yaml` |
 | Grade | **SHALLOW** — truncated BFS; used for topology, not as a complete dependent list |
 
 ## What the graph establishes
 
 - The API package imports `@dr-pargal/contracts`, `@dr-pargal/config`, and `@dr-pargal/core`; `config` imports `core`; `db` stands alone until Increment 3 wires it into the API.
+- `design-tokens` and `i18n` are foundation packages with no consumers yet; the admin (Increment 6) and mobile (Phase 3) increments adopt them.
 - The workspace manifests, root `tsconfig.base.json`, and the CI workflow are the files whose change reaches every package.
 - The graph does not model string literals, so the route `/health/live` is invisible to it; the endpoint inventory comes from `services/api/src/app.ts:8` by grep.
 
