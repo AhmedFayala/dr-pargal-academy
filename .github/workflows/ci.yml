@@ -80,6 +80,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Contract snapshot
+        run: pnpm contracts:check
+
       - name: Dependency boundaries
         run: pnpm boundaries
 

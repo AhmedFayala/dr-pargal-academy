@@ -45,6 +45,13 @@ Phase 1 foundation is approved with conditions:
 - **P-B — staging ingress:** approved. `staging.ahmedsaleh.pro` with a project-scoped Cloudflare Tunnel and Access, for Increment 7. No public port; no UFW change.
 - **P-C — alerting:** approved. Email alerting for Increment 9. The destination is held privately outside this repository; local alerts remain the backup.
 
+## Sequencing ruling (2026-12-10)
+
+1. **Backend first, completely.** All backend increments and their details finish before any frontend or design work.
+2. **The admin dashboard moves.** The admin dashboard increment follows the backend increments and a separate design phase in which the owner approves brand, style, and the design system. That phase is **D1**.
+3. **Design tokens and i18n remain foundation only until D1.** No UI implementation, screens, or visual tests depend on them before D1.
+4. **Phase 1 sequence:** Increment 3 (database) → Increment 4 (auth) → Increment 5 (entitlements) → Increment 7 (staging ingress) → Increment 8 (backups) → Increment 9 (monitoring) → Increment 10 (Phase 1 exit gate) → D1 (owner design approval) → Increment 6 (admin dashboard). Increment numbers are stable; this order is the ruling.
+
 ## Defaults adopted with the rulings
 
 - Light and dark themes; Arabic and English from the foundation.
@@ -120,4 +127,4 @@ A work item is done only when: the acceptance criterion is written; a failing te
 
 ## Current phase
 
-**Phase 1 in progress.** Increment 1 (monorepo skeleton and pinned-toolchain smoke) is delivered in PR #7. Increment 2 (contracts) starts only after the owner approves Increment 1. Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging.
+**Phase 1 in progress.** Increment 1 (monorepo skeleton and pinned-toolchain smoke) is delivered in PR #7. Increment 2 (contracts) is open in PR #8 with the non-enumeration, reset-token separation, idempotency, pagination, and body-limit amendments; owner approval gates merge and Increment 3. Backend increments run first; the admin dashboard waits for the D1 design phase (§Sequencing ruling). Phase 1 scope is foundation only: monorepo, auth, entitlement ledger, staging, backups, monitoring, API contract. No production launch, no public student ingress, no payment charging.

@@ -19,11 +19,21 @@ GitHub Projects v2 creation is blocked by the authenticated token's missing `pro
 | Baseline load/disk + disk guard | Done | `docs/verification/PHASE0-BASELINE.md` |
 | Phase 0 gate report | Written; awaiting owner decisions | `docs/verification/PHASE0-GATE.md` |
 
-## Phase 1 (not started)
+## Phase 1 (in progress)
 
-| Item | Status |
-|---|---|
-| Monorepo application skeleton | Planned |
-| Auth + entitlement ledger | Planned |
-| Staging compose + backups | Planned |
-| Project board creation | Blocked on `project` scope |
+**Sequencing ruling (2026-12-10):** backend first, completely. The admin dashboard moves after the backend increments and the owner-approved design phase D1. `design-tokens` and `i18n` remain foundation only until D1.
+
+| Order | Item | Status |
+|---|---|---|
+| 1 | Increment 3 — database, roles, migrations | Planned |
+| 2 | Increment 4 — auth | Planned |
+| 3 | Increment 5 — entitlement ledger | Planned |
+| 4 | Increment 7 — staging ingress | Planned |
+| 5 | Increment 8 — backups + restore drill | Planned |
+| 6 | Increment 9 — monitoring + alerting | Planned |
+| 7 | Increment 10 — Phase 1 exit gate | Planned |
+| 8 | D1 — owner design phase | Planned |
+| 9 | Increment 6 — admin dashboard | Planned |
+| — | Increment 1 — monorepo skeleton | Delivered, PR #7 |
+| — | Increment 2 — contracts (amended) | PR #8, owner-approved merge pending |
+| — | Project board creation | Blocked on `project` scope |

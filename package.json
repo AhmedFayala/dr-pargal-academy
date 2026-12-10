@@ -11,12 +11,14 @@
     "docs:check": "bash scripts/docs-check.sh",
     "evidence": "bash scripts/evidence.sh",
     "verify": "bash scripts/verify-state.sh",
+    "contracts:generate": "pnpm --filter @dr-pargal/contracts build && pnpm --filter @dr-pargal/contracts-gen generate && pnpm --filter @dr-pargal/contracts build",
+    "contracts:check": "pnpm --filter @dr-pargal/contracts build && pnpm --filter @dr-pargal/contracts-gen check",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "eslint apps services packages tools/guards/src",
+    "lint": "eslint apps services packages tools/guards/src tools/contracts-gen/src",
     "boundaries": "depcruise --config .dependency-cruiser.cjs apps services packages",
-    "check": "pnpm naming:guard && pnpm docs:check && pnpm build && pnpm boundaries && pnpm typecheck && pnpm lint && pnpm test",
+    "check": "pnpm naming:guard && pnpm docs:check && pnpm contracts:check && pnpm build && pnpm boundaries && pnpm typecheck && pnpm lint && pnpm test",
     "graph:build": "graphify extract . --code-only && graphify cluster-only . --no-label"
   },
   "devDependencies": {

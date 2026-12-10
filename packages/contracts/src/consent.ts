@@ -1,0 +1,55 @@
+import { z } from "zod";
+import {
+  ConsentTextVersionSchema,
+  IsoDateTimeSchema,
+  Sha256HexSchema,
+  strictObject,
+} from "./primitives.js";
+
+export const CONSENT_TYPES = ["terms_privacy"] as const;
+export const ConsentTypeSchema = z.enum(CONSENT_TYPES);
+
+/** The client confirms the current text version; the server derives the text hash. */
+export const ConsentAcceptanceSchema = strictObject({
+  type: ConsentTypeSchema,
+  textVersion: ConsentTextVersionSchema,
+  accepted: z.literal(true),
+}).meta({ id: "ConsentAcceptance" });
+
+export type ConsentAcceptance = z.infer<typeof ConsentAcceptanceSchema>;
+
+export const ConsentRecordSchema = strictObject({
+  type: ConsentTypeSchema,
+  textVersion: ConsentTextVersionSchema,
+  textSha256: Sha256HexSchema,
+  acceptedAt: IsoDateTimeSchema,
+}).meta({ id: "ConsentRecord" });
+
+export type ConsentRecord = z.infer<typeof ConsentRecordSchema>;
+
+export const ConsentRequirementSchema = strictObject({
+  type: ConsentTypeSchema,
+  textVersion: ConsentTextVersionSchema,
+  textSha256: Sha256HexSchema,
+  effectiveAt: IsoDateTimeSchema,
+}).meta({ id: "ConsentRequirement" });
+
+export const ConsentRequirementsResponseSchema = strictObject({
+  items: z.array(ConsentRequirementSchema).min(1).max(10),
+}).meta({ id: "ConsentRequirementsResponse" });
+
+export type ConsentRequirementsResponse = z.infer<
+  typeof ConsentRequirementsResponseSchema
+>;
+
+export const ConsentAcceptRequestSchema = strictObject({
+  acceptances: z.array(ConsentAcceptanceSchema).min(1).max(5),
+}).meta({ id: "ConsentAcceptRequest" });
+
+export type ConsentAcceptRequest = z.infer<typeof ConsentAcceptRequestSchema>;
+
+export const ConsentAcceptResponseSchema = strictObject({
+  recorded: z.array(ConsentRecordSchema).min(1).max(5),
+}).meta({ id: "ConsentAcceptResponse" });
+
+export type ConsentAcceptResponse = z.infer<typeof ConsentAcceptResponseSchema>;

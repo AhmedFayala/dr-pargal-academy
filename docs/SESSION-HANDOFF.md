@@ -1,64 +1,91 @@
-# Session Handover — Increment 1 closed, Increment 2 next
+# Session Handover — Increment 2 amended, owner-approved merge
 
-**Date:** 2026-12-10, Increment 1 close (Africa/Cairo).
-**Next session starts with:** the cold-start situation report, then Increment 2 (contracts).
-**Increment 1 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/7 (merged on owner approval; merge commit recorded on the PR).
-**ADR-0011:** merged to `main` as `08b8d32` via PR #5.
+**Date:** 2026-12-10, Increment 2 amendment (Africa/Cairo).
+**Next session starts with:** the cold-start situation report, then Increment 3 — the first backend increment.
+**Increment 2 PR:** https://github.com/AhmedFayala/dr-pargal-academy/pull/8 (branch `feat/phase1-increment2-contracts`; original code commit `dbf5696`; docs commit `3eeb399`; close-out `8ea0d07`; amendment commit on the same branch).
+**Merge status:** owner approved the merge in the 2026-12-10 instruction; the agent merges PR #8 under that approval and records the merge commit on the PR.
+**Increment 1:** merged to `main` as `1c7cbba` via PR #7.
 
-## 1. What was decided this round
+## 1. What Increment 2 delivers
 
-| ID | Decision |
-|---|---|
-| P-A | No birth date in Phase 1 identity data. ADR-0011 supersedes the clause in ADR-0006, ADR-0010, and spec 0002. |
-| P-B | `staging.ahmedsaleh.pro` with a project-scoped Cloudflare Tunnel and Access, for Increment 7. No public port, no UFW change. |
-| P-C | Email alerting for Increment 9. The destination is held privately outside this repository; local alerts remain the backup. |
-| P-D | Light and dark mode, Arabic and English, are foundation capabilities, not retrofits. Recorded as owner ruling 9 in `AGENTS.md`. |
+### Contract source — `packages/contracts`
 
-## 2. What Increment 1 delivers
+- 18 operation descriptors: health; auth (register, login, refresh, logout, me, email verify, email resend, password-reset request, password-reset confirm); consent (requirements, acceptance); app config and version gate; entitlement list and read; admin login, logout, me.
+- Strict objects everywhere: unknown fields, including a birth-date field, fail with `VALIDATION_ERROR` / `unrecognized_keys`; no field is silently stripped.
+- Error envelope: `error` (12-code union), `messageKey` (`error.<CODE>`), optional `details[{path, code}]` (7 stable issue codes), optional `requestId`. No human-readable message is served.
+- Constants: `CONTRACT_VERSION = "v1"`, `CONTRACT_DOC_VERSION = "1.0.0"`.
 
-### Workspace and runtime
+### Contract gaps closed in the amendment
 
-- pnpm workspaces + Turborepo: `apps/{admin,site,mobile}`, `services/{api,worker}`, `packages/{contracts,core,config,db,design-tokens,i18n}`.
-- Pinned toolchain: Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, `postgres` 3.4.11, Vitest 5.1.2, ESLint 10.16.0, dependency-cruiser 18.9.1, Turborepo 2.11.14.
-- API serves `GET /health/live` on `127.0.0.1:9081`; a non-loopback bind throws `NonLoopbackBindError`. `NOT_FOUND` and `INTERNAL_ERROR` are JSON and stack-free.
-- Shutdown is bounded: `server.close` must complete within 10 seconds or the process exits non-zero.
-- Disposable PostgreSQL 18.7 smoke proves `uuidv7()` and a Drizzle insert/select round trip.
-- dependency-cruiser boundaries with a committed canary; the canary import must fail `contracts-purity`.
+- **No user enumeration:** register, email resend, and password-reset request always return `202 { "status": "accepted" }`; `EMAIL_TAKEN` is removed; login returns generic `401 INVALID_CREDENTIALS`; `403 EMAIL_NOT_VERIFIED` is documented as post-password only. Timing equalisation is an Increment 4 implementation requirement (ADR-0013).
+- **Reset vs verification:** email verification uses a 6-digit code (15-minute TTL, five attempts, hashed); password reset uses a 43–128-character base64url token (32 random bytes, SHA-256 at rest, single use, 30-minute expiry, all sessions revoked on use). Each schema rejects the other's format.
+- **Idempotency and bounds:** every POST documents optional `Idempotency-Key` and `409 IDEMPOTENCY_CONFLICT`; every body operation states `x-max-body-bytes` (4/8/16 KiB); `GET /v1/entitlements` is paginated (`limit` 1–100, default 20, opaque `cursor`, required `nextCursor`).
 
-### Theme and language foundation
+### Publication tool — `tools/contracts-gen`
 
-- `packages/design-tokens`: light and dark semantic tokens, WCAG AA body contrast, `cssVariables(mode)`.
-- `packages/i18n`: key-identical `ar` and `en` catalogs, `t()` interpolation, `formatNumber`, `formatDate`, `plural` via `Intl`.
-- `tools/guards/src/ui-scan.ts`: rejects hex colors and raw JSX text or user-facing attributes in `apps/**`; a canary at `tools/fixtures/ui-violation` proves the rule bites.
-- The UI gate activates as admin (Increment 6) and mobile (Phase 3) interfaces land; visual tests for both themes and both languages land with those increments.
+- `@asteasolutions/zod-to-openapi` 9.1.0 builds the OpenAPI 3.1.0 document; `openapi-typescript` 7.13.0 derives the client.
+- Committed artifacts: `packages/contracts/openapi.v1.json` and `packages/contracts/src/generated/openapi.ts` (exported as `@dr-pargal/contracts/client`).
+- `pnpm contracts:generate` writes them; `pnpm contracts:check` regenerates and byte-compares; CI fails on drift.
+- Tool pins TypeScript 5.9.3 locally for the `openapi-typescript` `^5` peer; the workspace compiler stays 6.0.3.
 
-### CI
+### Error localization — `packages/i18n`
 
-- Required `verify` check: Node 26.12.0, pnpm via Corepack from `packageManager`, `install --frozen-lockfile`, build, boundaries, typecheck, lint, tests, and a PostgreSQL 18.7 service pinned by digest.
-- `timeout-minutes` on every job: verify 20, security 10, analyze 15.
-- Local fixes: `.gitignore` no longer lets the media `*.ts` rule swallow TypeScript; `docs-check.sh` skips `node_modules` and generated directories.
+- `error.*` entries for all 12 codes and `validation.*` entries for all 7 issue codes, in Arabic and English.
+- A coverage test fails on a missing key in either language or a stale key in a catalog.
 
-## 3. Evidence at close
+### Sequencing and requirements
+
+- `AGENTS.md` §Sequencing ruling: backend first, completely; the admin dashboard moves after the backend increments and the owner-approved design phase **D1**; design tokens and i18n remain foundation only until D1.
+- `docs/specs/0004-backend-requirements.md`: the owner brief adapted with implemented/scheduled/deferred/rejected statuses, including rate-limit design before Increment 4, no cache layer until measured, no Redis/replicas/sharding/consistent hashing now, Argon2id parameters, token hashing, per-object authorization, queue-backed email, circuit breakers/timeouts, structured logs with request ids, and EXPLAIN evidence for the five hottest queries in Increment 3.
+- `docs/PROJECT-BOARD.md` and `docs/STATE.md` carry the same order.
+
+### Guards and supply chain
+
+- `tools/guards/src/no-birth-date.test.ts`: repository-wide assertion over `packages services apps tools scripts infra` (tests excluded) plus the committed OpenAPI document; 0 matches.
+- pnpm gates: `minimumReleaseAge: 1440`, `trustPolicy: no-downgrade`, `blockExoticSubdeps: true`; Dependabot `cooldown.default-days: 7`.
+- API not-found and unhandled-error responses carry `messageKey` alongside the code.
+
+## 2. Evidence at close
 
 | Item | Value |
 |---|---|
-| Tests | **32 passed / 0 failed / 0 skipped** across 9 files: api 7, config 5, core 4, db 1, guards 5, design-tokens 4, i18n 6 |
-| Build / typecheck | 11/11 build tasks, 15/15 typecheck tasks |
-| Boundaries | 74 modules, 69 dependencies, 0 violations; canary rejected |
-| Interface | `curl 127.0.0.1:9081/health/live` → 200 `{"status":"ok","service":"api","contractVersion":"v1"}`; `ss` loopback only; `DPA_API_HOST=0.0.0.0` exits 1 |
-| PostgreSQL | `postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328` |
-| Security | Strix **blocked** (local endpoint down); semgrep 24 rules / 0 findings; trivy 0 HIGH/CRITICAL incl. dev; gitleaks 0; pnpm audit 0 |
-| Diagram | `docs/architecture/diagrams/increment-1-architecture.html`; all archify gates pass; not visually reviewed |
-| Graph | baseline 176 nodes at `08b8d32`; after 559 nodes at `04e3f4d`; receipt `docs/architecture/graphify/increment-1-impact.md` |
+| OpenAPI snapshot | `packages/contracts/openapi.v1.json`; OpenAPI 3.1.0; 18 paths; 31 schemas; sha256 `cdf0dbfb2c3a39b08accaccccd6a17249f20f97394ae81178f975c75145d7aca` |
+| Generated client | `packages/contracts/src/generated/openapi.ts`; sha256 `4fe931c13723ded6b5b28c262187218a7e575fd12b9b80cd9074ad09086f7497` |
+| Tests | **80 tests / 13 files**; 79 pass + 1 DB smoke skipped locally; CI runs the DB leg |
+| New tests | contracts 29, contracts-gen 17, guards +2; API tests updated for `messageKey` |
+| `pnpm check` | exit 0 (naming, docs, contract snapshot, build, boundaries, typecheck, lint, tests) |
+| No-birth-date grep | 0 matching lines over code and artifacts; rejection test passes |
+| Semgrep `p/ci` | 34 rules / 169 files / 1 accepted MEDIUM (7-day release-age vs pinned toolchain; 24h enforced) |
+| Trivy | 0 HIGH/CRITICAL, 0 secrets |
+| Gitleaks | no leaks (re-run after the amendment commit; see the PR check) |
+| pnpm audit | no known vulnerabilities |
+| Strix | blocked: no listener on `127.0.0.1:4100`; caps recorded `--max-budget 1.00 --max-turns 8`; not retried |
+| Graphify | impact receipt `docs/architecture/graphify/increment-2-impact.md`; 667-node graph, query before code |
+| Full report | `docs/verification/INCREMENT-2.md` |
+
+## 3. Decisions recorded this round
+
+- **ADR-0012 (Proposed)** — contracts stay zod-only; `tools/contracts-gen` owns the OpenAPI 3.1 document and generated client; committed artifacts with CI drift enforcement; strict objects; key-based error envelope; version constants.
+- **ADR-0013 (Proposed)** — non-enumerating auth responses; 6-digit verification code vs long hashed single-use reset token; timing equalisation and idempotency storage assigned to Increment 4.
+- **Spec 0003 (Proposed)** — Increment 2 scope, 18 operations, contract rules, acceptance criteria.
+- **Spec 0004 (Adopted reference)** — backend requirements with statuses and measured triggers.
+- **Sequencing ruling (owner)** — backend first; admin dashboard after D1.
+- All ADRs are adopted by the owner-approved merge of PR #8.
 
 ## 4. Blocked and owed
 
 | Item | Owner action | Gates |
 |---|---|---|
+| PR #8 merge | Approved in the 2026-12-10 instruction; the agent merges and records the commit | Increment 3 start |
+| Timing equalisation (dummy hash for unknown accounts) | None; implementation in Increment 4 | Auth increment acceptance |
+| Idempotency storage/replay, body-limit middleware | None; implementation in Increment 4 | Auth increment acceptance |
+| Pagination enforcement | None; implementation in Increment 5 | Entitlement increment acceptance |
+| Rate-limit ADR | None; decision before Increment 4 | Auth increment start |
 | Strix static review | Start the local LLM endpoint, or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
 | Two offline signing-key copies | Copy keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
+| One semgrep MEDIUM | Accepted: 7-day release age cannot coexist with the approved pinned toolchain (released 2026-12-06–09); 24h enforced | Recorded, not remediated |
 
 Do not start the local LLM endpoint as part of a repository task.
 
@@ -70,16 +97,19 @@ A fresh session must:
 2. Run `bash scripts/verify-state.sh`.
 3. Recall the `project:dr-pargal-academy` bank facts.
 4. Produce the 10-line situation report and stop on any fact conflict.
-5. Then start **Increment 2 (contracts)** on a branch from `main`, PR-only: Zod schemas, `@hono/zod-openapi` document, generated client, contract tests — including the no-birth-date rejection and the `NOT_FOUND` / `INTERNAL_ERROR` contract.
+5. Start **Increment 3 (database, roles, migrations)** on a branch from `main`, PR-only, with graphify impact first. Increment 3 is the first backend increment and includes EXPLAIN evidence for the five hottest queries.
 
 No application code before the cold-start report. No production launch, no public student ingress, no payment charging.
 
 ## 6. Gates for later increments
 
-- **UI gate:** `tools/guards` runs in `pnpm test` and rejects hex colors and raw user-facing strings in `apps/**`.
-- **Theme/language:** visual tests for light/dark and Arabic/English land with Increment 6 (admin) and Phase 3 (mobile).
-- **Strix:** static review is owed at the Phase 1 exit gate with the caps above.
-- **Backups:** the restore drill is the proof, not the backup job (Increment 8).
+- **Contract drift:** `pnpm contracts:check` runs in CI after build; any schema edit requires `pnpm contracts:generate` and a committed artifact update.
+- **Error keys:** adding an `ErrorCode` or validation issue code requires `ar` and `en` entries; the coverage test fails otherwise.
+- **Sequencing:** backend increments first; no frontend or design work before Increment 10; the admin dashboard waits for D1.
+- **UI gate:** `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`, but no UI is built before D1.
+- **Theme/language:** visual tests land with the admin dashboard and Phase 3 mobile, after D1.
+- **Strix:** static review owed at the Phase 1 exit gate with the caps above.
+- **Backups:** the restore drill is the proof (Increment 8).
 
 ## 7. Things that must not be re-litigated
 
@@ -92,10 +122,13 @@ No application code before the cold-start report. No production launch, no publi
 - Light and dark, Arabic and English, are foundation capabilities.
 - Projects board is optional.
 - PR-only workflow; owner approves protected paths; agent admin-merges docs/CI-only with reason.
+- Contracts stay zod-only; the OpenAPI document and client are generated artifacts, never hand-edited.
+- Auth responses are non-enumerating; no reset flow uses a 6-digit code.
+- Backend first, completely; the admin dashboard follows D1.
 
 ## 8. Memory bank index
 
-The durable facts are in the `hermes-myai` bank under `project:dr-pargal-academy`. This round added: ADR-0011 (`d4130b85`), Increment 1 state (`1270fb8c`), the Strix blocker (`a3e4757a`), the conflict resolution (`71ac8ba9`), the theme/language ruling, the P-B/P-C approvals, and the private alert destination. Retrieve with `list_memories(tags=["project:dr-pargal-academy"], tags_match="all_strict")`.
+Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This round adds: the Increment 2 amendment, the three gap decisions, ADR-0013, the backend requirements statuses, the sequencing ruling, the new artifact digests, and the 80-test count. The merge commit is retained after the merge.
 
 ## 9. Cold-start checklist
 
@@ -108,9 +141,13 @@ The durable facts are in the `hermes-myai` bank under `project:dr-pargal-academy
 ## 10. Known issues
 
 - Strix static review blocked on the downed local endpoint; owed at the Phase 1 exit gate.
+- No endpoint beyond `/health/live` is implemented; the contract is not exercised against a runtime.
+- Non-enumeration timing, idempotency storage, body limits, and pagination enforcement are contract-only until Increments 4–5.
+- The generated client is not yet consumed by admin or mobile.
 - No real schema or migration yet; the smoke table is created and dropped inside the test.
 - The API does not import `db` yet.
 - Physical Android device unavailable; phone bridge down.
 - Egyptian-network K1 leg not run.
 - Two offline signing-key copies pending.
+- One accepted semgrep MEDIUM (release-age policy vs pinned toolchain).
 - Android registration deferred; the 2027 verification wave remains a post-launch risk.

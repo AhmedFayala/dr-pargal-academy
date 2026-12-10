@@ -50,7 +50,7 @@ Enforced by `dependency-cruiser` when the workspace lands. No app imports anothe
 
 ## Shared contracts
 
-`packages/contracts` is the single source: Zod schemas → `@hono/zod-openapi` document → `openapi-typescript` client. Mobile and admin never hand-write DTOs. A field rename breaks both clients at compile time.
+`packages/contracts` is the single source: Zod schemas and plain operation descriptors → `tools/contracts-gen` builds an OpenAPI 3.1.0 document (`packages/contracts/openapi.v1.json`) and an `openapi-typescript` client (`@dr-pargal/contracts/client`). Mobile and admin never hand-write DTOs. A field rename breaks both clients at compile time. CI byte-compares regenerated artifacts; see ADR-0012.
 
 ## Theme and language foundation
 

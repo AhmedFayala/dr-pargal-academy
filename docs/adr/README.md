@@ -15,6 +15,8 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0009 | Observability, backups, and disk floor | Accepted |
 | 0010 | Rights, privacy, and legal posture | Accepted |
 | 0011 | No birth date in Phase 1 identity data | Accepted — supersedes the birth-date clause of 0006 and 0010 |
+| 0012 | Contract publication pipeline and error envelope | Proposed — adopted on owner approval of the Increment 2 PR |
+| 0013 | Non-enumerating auth responses and reset-token separation | Proposed — adopted on owner approval of the Increment 2 PR |
 
 Template:
 
