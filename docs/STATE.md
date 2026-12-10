@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 1 delivered in PR #7.
-**Last updated:** 2026-12-10 (Increment 1 close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 2 delivered in PR #8, awaiting owner approval.
+**Last updated:** 2026-12-10 (Increment 2 close, Africa/Cairo).
 **Deployed application:** none. No production service exists.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -48,8 +48,11 @@
 | Dependabot | Alerts + security updates enabled; Actions ecosystem only | 2026-12-10 |
 | Review workflow | PR-only; docs/CI-only may be admin-merged with reason recorded; protected paths need owner approval | 2026-12-10 |
 | Phase 1 Increment 1 | Delivered in PR #7; branch `feat/phase1-foundation`; code commit `04e3f4d` | 2026-12-10 |
-| Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, PostgreSQL 18.7 | 2026-12-10 |
-| Test suite | **32 tests / 9 files**, green locally and in CI | 2026-12-10 |
+| Phase 1 Increment 2 | Delivered in PR #8; branch `feat/phase1-increment2-contracts`; awaiting owner approval | 2026-12-10 |
+| Contract v1 | OpenAPI 3.1.0, 14 paths, 26 schemas; snapshot `2e63a4e7…`; client `5529dacb…` | 2026-12-10 |
+| Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
+| Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
+| Test suite | **66 tests / 13 files** (65 pass + 1 DB smoke skip locally; CI runs the DB leg) | 2026-12-10 |
 | Theme foundation | `packages/design-tokens`: light + dark semantic tokens, WCAG AA body contrast | 2026-12-10 |
 | Language foundation | `packages/i18n`: `ar` + `en` key-identical catalogs, Intl number/date/plural | 2026-12-10 |
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
@@ -73,7 +76,7 @@
 | # | Increment | Status | Evidence |
 |---|---|---|---|
 | 1 | Monorepo skeleton + pinned-toolchain smoke | **Delivered in PR #7** | 32 tests; `docs/verification/INCREMENT-1-SECURITY.md`; archify + graphify receipts |
-| 2 | Contracts | Next — after owner approves Increment 1 | — |
+| 2 | Contracts | **Delivered in PR #8; awaiting owner approval** | 66 tests; `docs/verification/INCREMENT-2.md`; ADR-0012; spec 0003; graphify receipt |
 | 3 | Database, roles, migrations | Planned | — |
 | 4 | Auth (no birth date) | Planned; ADR-0011 done | — |
 | 5 | Entitlement ledger | Planned | — |
@@ -85,9 +88,9 @@
 
 ## Phase 1 — next actions
 
-1. Owner approves and merges PR #7.
-2. A fresh session performs the cold start, then Increment 2: contracts.
-3. Increments 3–10 proceed in dependency order; one increment per session.
+1. Owner reviews and merges PR #8 (Increment 2).
+2. A fresh session performs the cold start, then Increment 3 (database, roles, migrations) only after PR #8 is merged.
+3. Increments 4–10 proceed in dependency order; one increment per session.
 4. Keep production launch, public student ingress, and payment charging closed.
 5. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
 6. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
@@ -104,7 +107,10 @@
 
 ## Known issues
 
-- Strix static review is **blocked** on the downed local endpoint and **owed at the Phase 1 exit gate**; deterministic scans (semgrep, trivy, gitleaks, pnpm audit) are clean.
+- Strix static review is **blocked** on the downed local endpoint and **owed at the Phase 1 exit gate**; deterministic scans (semgrep, trivy, gitleaks, pnpm audit) are clean except one accepted semgrep MEDIUM on the 7-day release-age recommendation (24h enforced; rationale in `docs/verification/INCREMENT-2.md`).
+- No endpoint beyond `/health/live` is implemented; the v1 contract is not exercised against a runtime.
+- The generated client `@dr-pargal/contracts/client` is not yet consumed by admin or mobile.
+- `tools/contracts-gen` pins TypeScript 5.9.3 locally for the `openapi-typescript` `^5` peer; the workspace compiler remains 6.0.3.
 - No real database schema or migration exists; the PostgreSQL smoke creates and drops its own table inside the test.
 - The API does not import `db` yet; persistence wiring is Increment 3/5.
 - No physical Android device is attached (`adb devices` empty) and the phone reverse bridge is down (`127.0.0.1:2222` absent).
