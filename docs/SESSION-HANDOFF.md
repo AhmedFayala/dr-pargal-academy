@@ -1,106 +1,118 @@
-# Session Handover — Increment 4 merged, Increment 5 next
+# Session Handover — Increment 5 delivered, PR open
 
-**Date:** 2026-12-10, Increment 4 merge close (Africa/Cairo).
-**State of the board:** both pull requests are merged and `main` is green.
-**Next session starts with:** the cold start, then reads this file and the two open PRs before
-touching anything.
+**Date:** 2026-12-10, Increment 5 delivery (Africa/Cairo).
+**State of the board:** `main` is at `b4fd0b4` and green; Increment 5 sits on
+`feat/phase1-increment5-entitlements` with the PR open and **not merged**.
+**Next session starts with:** the cold start, then reads this file and the open PR before touching
+anything.
 
 | Item | State |
 |---|---|
-| PR #14 — ADR-0017 rate limiting and login-abuse design | **Merged as `2b4d5d5`** under owner approval |
-| PR #15 — Increment 4 auth (`feat/phase1-increment4-auth`) | **Merged as `f506570`**; `pnpm check` exit 0 at `129 tests / 15 files` |
-| Increment 3 | Merged as `35fdcb9` via PR #11 |
-| `main` | `f506570`; `ci`, `security`, `codeql` green; tree clean |
+| Branch | `feat/phase1-increment5-entitlements` from `main` `b4fd0b4` |
+| Pull request | **Open, awaiting owner approval**; touches `docs/adr/`, `docs/security/`, `migrations/`, `docs/STATE.md` |
+| `main` | `b4fd0b4`; `ci`, `security`, `codeql` green on that SHA |
+| Full gate | `pnpm check` exit 0; 149 tests / 18 files, 0 failed |
+| ADRs | ADR-0018 added; ADR-0015 amended (owner-ratified four pre-auth seams) |
 
-## 1. What Increment 4 delivers
+## 1. What Increment 5 delivers
 
-### Migration `0003_curious_sumo.sql`
+### Migration `0004_bored_skaar.sql`
 
-- `auth_sessions`: one row per device session; `family_id` for the rotation lineage, `device_id`,
-  `refresh_hash`, `previous_refresh_hash` (so reuse is detectable rather than silently unknown),
-  `reuse_detected_at`, `revoked_at`, `ip`, `user_agent`.
-- `auth_tokens`: verification codes and reset tokens, SHA-256 only. The 6-digit code is salted with
-  the user id (`sha256(userId:code)`) because a 10^6 space is offline-enumerable without a salt.
-- `idempotency_records`: `(scope, key)` primary key, request hash, status, optional body, optional
-  session reference. **Never stores a token.**
-- `rate_limit_buckets`: GCRA state (`tat`, `strikes`), disposable, 24-hour sweep.
-- `users` gains `role`, `totp_secret`, `totp_enabled_at`, `password_changed_at`. **`role` is absent
-  from every app grant** — the API reads a role and can never write one.
-
-### Four pre-auth seams (ADR-0015 item 5 needs an amendment)
-
-`app.auth_user_by_email` (widened), `app.auth_session_by_refresh`, `app.auth_token_by_hash`,
-`app.create_pending_user`. All `SECURITY DEFINER`, migrator-owned, `search_path` pinned, granted to
-`dpa_app` only. Rationale and the rejected alternative are in `docs/security/database-hardening.md`
-and `docs/verification/INCREMENT-4.md` §Deviations.
+- `entitlement_events.seq bigint GENERATED ALWAYS AS IDENTITY` — the database assigns a unique,
+  immutable total order per event. Gaps are permitted; uniqueness is the invariant.
+- The `(user_id, course_id, seq desc)` index replaces the old time-ordered index.
+- An idempotency-key length check (16–128), matching `idempotency_records`.
+- `entitlement_access` is replaced on `seq desc` and now exposes `seq` as its last column.
+- `app.append_entitlement(...)`: `SECURITY DEFINER`, migrator-owned, `search_path` pinned, granted
+  to `dpa_app` only. The admin gate is the `WHERE` clause of the inserting statement; the audit row
+  is written in the same transaction; a replay returns the stored row and writes nothing.
 
 ### Runtime
 
-`services/api/src/auth/`: `crypto.ts` (Argon2id pool, EdDSA JWT, JWKS, TOTP), `limiter.ts` (GCRA,
-global buckets, breach check), `store.ts` (all SQL + `withSubject`), `service.ts` (flows),
-`routes.ts` (HTTP), `runtime.ts` (env wiring). `services/worker/src/outbox.ts` owns the drain, the
-backoff with jitter, the dead-letter transition, and the disposable-state sweep.
+- `services/api/src/entitlements/`: `store.ts` (SQL + `withSubject`), `service.ts` (list, read,
+  admin append, cursor codec), `routes.ts` (HTTP), `entitlements.test.ts` (13 tests).
+- `packages/core/src/entitlement.ts`: `deriveEntitlement`, the pure reference used by the property
+  test.
+- `packages/db/src/reconcile.ts` + `reconcile-cli.ts`: six named checks (`view_mismatch`,
+  `duplicate_seq`, `duplicate_idempotency_key`, `admin_event_without_audit`,
+  `view_row_without_event`, `invalid_seq`), run by `pnpm db:reconcile`, exit 1 on any failure.
 
 ### Endpoints live
 
-`/v1/auth/{register,login,refresh,logout,me,email/verify,email/resend,password-reset/request,password-reset/confirm}`,
-`/.well-known/jwks.json`, `/v1/consent/{requirements,accept}`,
-`/v1/admin/auth/{login,me,logout}`.
+- `GET /v1/entitlements` — active entitlements, `limit` 1–100 default 20, opaque keyset cursor,
+  `nextCursor`.
+- `GET /v1/entitlements/{courseId}` — derived access for one course; `404` for an unknown course.
+- `POST /v1/admin/entitlements` — grant or revoke; admin bearer, database role check, session-bound
+  CSRF, required `Idempotency-Key`; `201` created / `200` replay / `409` key reuse with a different
+  body.
 
 ## 2. Measured evidence
 
 | Evidence | Value |
 |---|---|
 | Full gate | `pnpm check` exit 0 |
-| Tests | 129 / 15 files (api 36, db 21, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 4, design-tokens 4) |
-| Login brute force | 100 attempts → 5 × `401`, **first `429` at attempt 6**, 100 rejection log lines |
-| Reset token guesses | 100 attempts → 20 × `422`, **first `429` at attempt 21**, `Retry-After: 180` |
-| Timing | post-fix Δ0.5 / 0.3 / 0.0 ms (max 4.2 %); an earlier 17.5 % asymmetry (unknown path one statement cheaper) was found and closed; assertion bound tightened to 15 % |
-| Counter capacity (ADR-0017) | 19,824 ops/s against a 458 hashes/s ceiling → PostgreSQL only |
+| Tests | 149 / 18 files (api 49, db 23, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 9, design-tokens 4) |
+| 50 same-key requests | 1 × `201`, 49 × `200`, one `eventId`, **1 event, 1 audit row** |
+| 50 direct calls, 50 connections | `inserted = true` exactly once, one distinct `seq` |
+| 50 distinct keys | 50 events, 50 unique `seq`, view = max-`seq` event |
+| Property test | 6,565 sequence × arrival-order cases + 20 randomized DB sequences |
+| Reconciliation | clean `ok:true`; tampered `ok:false`, `admin_event_without_audit: 1`, exit 1 |
+| Pagination | 10 / 10 / 5 pages, disjoint, cursor stable under a new head event |
+| Contract | OpenAPI `99599e07…`, client `96b79f4b…`, 19 paths / 35 schemas |
+| Security | gitleaks 46 commits / 4.10 MB, no leaks; semgrep `p/ci` 18 rules / 41 files, 0 findings |
+
+Full receipt: `docs/verification/INCREMENT-5.md`.
 
 ## 3. Blocked and owed
 
 | Item | Owner action | Gates |
 |---|---|---|
-| ADR-0015 amendment (four seams) | Ratify or reject | Nothing blocks; the code stands either way |
+| Increment 5 PR | Review and approve | Increment 7 start |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
 | Two offline signing-key copies | Copy keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
-| Breach-check live probe | Nothing; it stays off in Phase 1 (log transport, no deploy) | Before launch |
+| Breach-check live probe | Nothing; it stays off in Phase 1 | Before launch |
 
 Do not start the local LLM endpoint as part of a repository task.
 
 ## 4. Exact next action
 
-1. Both merges are on `main`: ADR-0017 `2b4d5d5`, Increment 4 `f506570`.
-2. A fresh session runs the cold start and confirms them.
-3. **Increment 5** (entitlement ledger, paginated reads, the 50-concurrent-request test) starts on a
-   branch from `main`.
+1. The owner reviews the Increment 5 PR.
+2. On merge, record the squash SHA in `docs/STATE.md` and this file.
+3. A fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare
+   Tunnel and Access, no public port, no UFW change.
 
 No production launch, no public student ingress, no payment charging.
 
 ## 5. Gates for later increments
 
-- **Migrations:** forward-only. `0003` is applied from zero and re-run in CI; a drift check is still
-  a follow-up if churn grows.
+- **Migrations:** forward-only. `0004` is applied from zero and re-run in CI; a populated-table
+  backfill of the identity column is untested (no populated ledger exists).
+- **Ledger writes:** table `INSERT` stays for the app's own subject only; every cross-subject write
+  goes through `app.append_entitlement`. A new actor type (system/payment) needs its own ADR.
+- **Ordering:** never order the ledger by `occurred_at`; `seq` is the only total order. Any new
+  derived view or report must use `seq desc`.
+- **Idempotency:** the HTTP `Idempotency-Key` is the ledger key on the append route; do not add a
+  second app-level dedupe in front of the unique index.
+- **Pagination:** keyset on `seq`, opaque cursor, `limit` 1–100. No offset paging.
+- **Reconciliation:** `pnpm db:reconcile` runs as `dpa_readonly` or the migrator; it must stay at
+  zero failures before any ledger migration.
 - **RLS:** any new user-subject table needs RLS, policies, and an audit update. Exempt tables need a
   written reason in `docs/security/database-hardening.md`.
 - **Roles:** no new role without an ADR; no superuser or `BYPASSRLS`.
-- **Pre-auth seams:** a new one requires a written reason, `SECURITY DEFINER`, pinned `search_path`,
-  and a grant to `dpa_app` only. Four exist; ADR-0015 says one and needs amendment.
-- **Session context:** every user-scoped statement goes through `withSubject`; transaction-local
-  `set_config` is what stops a pooled connection carrying a subject into the next request.
-- **Outbox:** retry, jitter, and dead-letter are implemented; the Brevo transport is Increment 7.
-- **Contracts:** `pnpm contracts:check`; generated artifacts are never hand-edited. `x-device-id` on
-  `/v1/auth/email/verify` is a documented gap to close in Increment 5.
+- **Step-up:** admin grant/revoke currently requires a valid admin token + DB role check + CSRF.
+  Fresh password + TOTP before a grant is Increment 6 (W22).
+- **Contracts:** `pnpm contracts:check`; generated artifacts are never hand-edited. The
+  `x-device-id` gap on `/v1/auth/email/verify` is still open.
 - **Strix:** static review owed at the Phase 1 exit gate.
 - **Backups:** the restore drill is the proof (Increment 8).
+- **Session context:** every user-scoped statement goes through `withSubject`.
 
 ## 6. Things that must not be re-litigated
 
 - Registration is open to any age; guardian seam disabled; legal review pre-launch.
-- No birth date anywhere — including the token in a source comment, which `tools/guards` enforces.
+- No birth date anywhere — `tools/guards` enforces it.
 - Public repository; no secrets, no student data, no course content, no license file.
 - One signing key; never regenerated; no CI signing.
 - Android registration deferred; a later package/key change and reinstall is accepted.
@@ -114,26 +126,30 @@ No production launch, no public student ingress, no payment charging.
 - One API owns authorization; RLS is defense in depth, not the primary boundary.
 - Migrations are forward-only; a down migration is not the rollback.
 - No Redis, no replicas, no sharding in Phase 1 without the recorded trigger.
+- **Access is derived from events; there is no mutable access flag** (ADR-0005, ADR-0018).
+- **`seq` is the ledger's only order**; `occurred_at` is transaction start and is not an order.
+- **Refund and chargeback have no HTTP surface until the payment phase.**
+- **`expiresAt` is `null` in Phase 1**; expiry is a future feature with its own ADR.
+- **Money is integer piastres; the server computes every amount** (spec 0004 §Money discipline).
 
 ## 7. Memory bank index
 
-Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This session
-retained four cards and confirmed each with `get_operation` (status `completed`, 0 extraction
-errors):
+Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This session retained
+four cards (status confirmed with `get_operation` before stopping):
 
-| Card | operation_id | Units |
-|---|---|---|
-| Increment 4 delivered as PR #15; tables, seams, 129 tests | `8c5d7813-94cd-4e2b-b914-178e243c3fa9` | 6 |
-| Measured abuse resistance: block points and timing delta | `3f9b1567-9f78-4211-8bd8-891e2f691c85` | 5 |
-| ADR-0017 store decision and its measurement table | `d9fb9755-9d3c-450f-bd75-d30c1cab44c0` | 9 |
-| Four pre-auth seams deviation needing ADR-0015 amendment | `3e6db01e-6e1c-4dd6-9831-1d9d9b88382f` | 3 |
+| Card | operation_id |
+|---|---|
+| Increment 5 delivered on the branch; migration, endpoints, 149 tests | `f56374ea-2c3e-40d4-a781-cc2045c9311b` |
+| Concurrency proof numbers (50 same-key, 50 connections, 50 distinct) | `9dfc273f-3581-411d-b5da-281292ed2c0f` |
+| ADR-0015 amendment + ADR-0018 decision content | `5f4f1549-6386-486a-8ff7-f1cb4109799c` |
+| Money discipline and Increment 5 scope constraints | `f8d7626c-6c75-44e0-a750-2d5419cfa89a` |
 
 ## 8. Cold-start checklist
 
 - [ ] Read AGENTS, STATE, this handover, ADR index.
 - [ ] `bash scripts/verify-state.sh` passes.
-- [ ] Bank recall returns the current project facts (expect a gap: see §7).
-- [ ] Confirm PR #14 and the Increment 4 PR states on GitHub.
+- [ ] Bank recall returns the current project facts.
+- [ ] Confirm the Increment 5 PR state on GitHub.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup,
       issues, next action, signing fingerprint, storage bucket.
 - [ ] No fact is accepted from conversation alone.
@@ -141,18 +157,18 @@ errors):
 ## 9. Known issues
 
 - `x-device-id` is required on `/v1/auth/email/verify`; the contract has no device field there.
-- Idempotent replay of a session-issuing operation re-issues an equivalent session (rotation); it
-  does not replay a stored token.
-- Admin TOTP enrolment UI, step-up, and CSRF beyond logout are Increment 6.
+- Idempotent replay of a session-issuing auth operation re-issues an equivalent session.
+- Admin TOTP enrolment UI, step-up, and full CSRF middleware are Increment 6.
 - Email delivery is the log transport; Brevo, SPF/DKIM/DMARC are Increment 7.
-- The breach-check fail-open path is unit-tested with a fake fetch, never against the live endpoint.
+- The breach-check fail-open path is unit-tested with a fake fetch only.
 - Argon2 parameters are the OWASP working point; re-measure at the login endpoint before launch.
-- Concurrency under load (50 concurrent requests) is Increment 5.
-- Two suites bootstrapping roles concurrently race on the cluster catalogs; both now retry on
-  `tuple concurrently updated`. A third suite needs the same guard.
+- Reconciliation is manual; no schedule until Increment 9.
+- The 50-concurrent HTTP test uses a 6-connection app pool; the 50-way proof is the direct SQL test.
+- `ALTER TABLE … ADD COLUMN … IDENTITY` on a populated ledger is untested.
 - RLS concurrency under load is not measured.
-- The schema digest is reproducible only with the same `pg_dump` major version and fixed restrict key.
-- Physical Android device unavailable; phone bridge down. Egyptian-network K1 leg not run.
-- Two offline signing-key copies pending. Android registration deferred.
+- The schema digest is reproducible only with `pg_dump` 18.7 and the fixed non-secret
+  `--restrict-key=aaaa…aaaa`.
+- Physical Android device unavailable; phone bridge down; Egyptian K1 leg not run.
+- Two offline signing-key copies pending; Android registration deferred.
 - Strix static review blocked. One accepted semgrep MEDIUM from Increment 2; one accepted dev-only
   esbuild MEDIUM from Increment 3.
