@@ -40,7 +40,7 @@ Every request is logged in `audit_log` with actor, request type, and outcome.
 - No advertising identifier.
 - No contact list, location, camera, or microphone permission.
 - IP retained for security for 90 days unless counsel sets another period.
-- Birth date stored for age handling; access restricted.
+- No birth date is collected or stored unless counsel justifies it in writing (ADR-0011). Age handling is not implemented; the guardian seam stays disabled.
 
 ## Launch gate
 
