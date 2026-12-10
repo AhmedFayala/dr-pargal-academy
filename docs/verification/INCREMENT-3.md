@@ -23,9 +23,9 @@
 | No birth-date column exists in the schema | VERIFIED-OBS | information_schema test; repository guard |
 | Five hot queries use indexes | VERIFIED-OBS | `explain-increment-3.txt`, five Index Scan plans |
 | Five hottest queries are representative | INFERRED | Selected from the Increment 4–5 read paths: login, access check, list page, outbox claim, playback resume |
-| SBOM is generated and archived with a digest in CI | VERIFIED-OBS locally; CI pending | Trivy 0.76.1, 330 components, local sha256 `20e62757…`; CI step added |
+| SBOM is generated and archived with a digest in CI | VERIFIED-OBS | Trivy 0.76.1, 330 components; CI artifact `dpa-sbom` sha256 `110f87e7…`; local sha256 `20e62757…` |
 | Full git history has no secret pattern | VERIFIED-OBS | gitleaks 27 commits, 2.84 MB, no leaks; only `.env.example` filename |
-| CI is green on the PR head | UNKNOWN | Checks not yet reported at this writing |
+| CI is green on the PR head | VERIFIED-OBS | PR #11 head `ce810be`; verify, security, analyze, CodeQL all pass; run 48596243105 / 48596243261 / 48596243130 |
 | Production or staging behaviour | NOT APPLICABLE | No deployment exists |
 
 ## Commands run
@@ -64,8 +64,8 @@ docker exec drpargal-dev-postgres-1 pg_dump -U dpa -d dpa_explain --schema-only 
 | Trivy runtime | no HIGH/CRITICAL, no secrets | 0 vulnerabilities, 0 secrets | yes |
 | Trivy dev deps | report | 1 MEDIUM, esbuild 0.18.20 dev server, accepted | recorded |
 | Semgrep | no blocking findings | 29 rules / 21 files / 0 findings | yes |
-| SBOM | generated with digest | 330 components; sha256 `20e62757…` | yes (local) |
-| CI checks | green | pending | unknown |
+| SBOM | generated with digest | 330 components; local sha256 `20e62757…`; CI sha256 `110f87e7…` | yes |
+| CI checks | green | verify, security, analyze, CodeQL pass on `ce810be` | yes |
 
 ## Counts reconciled
 
@@ -96,6 +96,7 @@ docker exec drpargal-dev-postgres-1 pg_dump -U dpa -d dpa_explain --schema-only 
 | Database audit | `docs/verification/database-audit-increment-3.txt` | `75e145566e4890d9d3a3835e0206472ad2a137428aac486e97e8c6355c84d33e` |
 | Secret-history scan | `docs/verification/gitleaks-increment-3.txt` | `53559984caaf4c0ef959e7439fefd84d2aff29d3014e309530d6bd427dd727ef` |
 | SBOM (local artifact, not committed) | `dpa-sbom.cdx.json` | `20e62757fd7abf01dccf2a08beb0527360de6c8adf2289c51d2d06800d9f55ad` |
+| SBOM (CI artifact `dpa-sbom`, 16,210 bytes, expires 2027-01-09) | `dpa-sbom.cdx.json` | `110f87e7e4902736d647258b2d2289680801507e9fa48b1dfcabcc8fb9710720` |
 
 The applied migration hashes in `drizzle.__drizzle_migrations` equal the file hashes above, so the journal, the files, and the database agree.
 
@@ -113,7 +114,6 @@ Seeded volume: 20,000 users, 200 courses, 100,000 ledger events, 50,000 playback
 
 ## Not verified
 
-- The GitHub Actions run on PR #11 (checks start after push; the PR body is updated with the outcome).
 - No staging or production deployment; no production database exists.
 - Restore and rollback drills are Increment 8; the rollback path is documented, not exercised.
 - Auth implementation (JWKS endpoint, key loading, skew, device binding, admin cookie) is Increment 4.
