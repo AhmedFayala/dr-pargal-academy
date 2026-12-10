@@ -279,8 +279,12 @@ describe.skipIf(!adminUrl)("attack suite", () => {
       }),
     );
 
-    // The requirement is "comparable", not identical: both paths perform one Argon2id
-    // verification. 25% of the larger median is the acceptance bound recorded here.
-    expect(deltaMedian / Math.max(unknown.median, wrong.median)).toBeLessThan(0.25);
+    // "Comparable" is a bound, not a hope. Both paths perform one Argon2id
+    // verification and the same number of database statements; the unknown path must
+    // never be the cheaper one, because a fast rejection on an unknown address is an
+    // enumeration signal on its own. Observed after equalising the statement count:
+    // 0.0-0.5 ms (0-4.2%) over three runs. 15% is ~3.5x that headroom and still fails
+    // the 17.5% asymmetry this suite caught before the fix.
+    expect(deltaMedian / Math.max(unknown.median, wrong.median)).toBeLessThan(0.15);
   }, 120_000);
 });

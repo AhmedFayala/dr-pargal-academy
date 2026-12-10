@@ -401,9 +401,13 @@ export class AuthService {
 
     const user = await store.findUserByEmail(this.rt.sql, email);
 
-    // Unknown account: the same work, then the same generic answer.
+    // Unknown account: the same work, then the same generic answer. The penalty is
+    // charged here too, so this path issues exactly the same statements as the
+    // wrong-password path below — otherwise the unknown case is measurably cheaper
+    // and the difference is itself an enumeration signal.
     if (!user) {
       await this.rt.hasher.verifyDummy(input.password);
+      await this.rt.limiter.penalise(LIMITS.loginAccount, this.subject(email));
       this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
     }
 

@@ -16,7 +16,7 @@
 | PostgreSQL counters are ~43× the password-hash ceiling at this scale | VERIFIED-OBS | `pgbench` 19,824 tps vs measured 458 hashes/s; ADR-0017 measurement table |
 | Four auth tables, RLS on both user-subject tables, four narrow definer seams | VERIFIED-OBS | migration 0003; `database.test.ts` RLS audit `unprotected=0` with 9 protected tables |
 | 129 tests pass across 15 files | VERIFIED-OBS | `pnpm check`, package totals below |
-| Unknown-account and wrong-password logins cost the same work | VERIFIED-OBS | 30 samples/case: medians 11.4 ms vs 12.0 ms (Δ0.6 ms, 4.9 %) |
+| Unknown-account and wrong-password logins cost the same work | VERIFIED-OBS | three post-fix runs, 30 samples/case: Δ0.5 / 0.3 / 0.0 ms (4.2 / 2.5 / 0.0 %); earlier 17.5 % asymmetry found and closed |
 | 100 login attempts block at the 6th with a recorded reason code | VERIFIED-OBS | attack suite output, verbatim below |
 | Registration is non-enumerating in status and body | VERIFIED-OBS | flows suite: identical body for new and existing email, resend, reset |
 | Production behaviour | NOT APPLICABLE | No deployment exists; every number is host-local |
@@ -48,10 +48,34 @@
  "first_429_at_attempt":21,"retry_after_seconds":180}
 
 {"suite":"timing","samples_per_case":30,
- "unknown_account_ms":{"median":11.4,"p95":12.5},
- "known_account_wrong_password_ms":{"median":12.0,"p95":13.4},
- "delta_median_ms":0.6,"delta_p95_ms":0.9,"delta_median_percent":4.9}
+ "unknown_account_ms":{"median":12.4,"p95":14.4},
+ "known_account_wrong_password_ms":{"median":11.9,"p95":13.3}}
 ```
+
+### Timing — corrected record
+
+The first published number for this run was **0.6 ms / 4.9 %**. A later run of the same
+suite measured **2.5 ms / 17.5 %**, which exposed two defects in that claim, not in the code path
+alone:
+
+1. The 4.9 % figure was a single favourable sample of a noisy host-local measurement.
+2. The difference was **systematic, not noise**: the unknown-account path performed one fewer
+   database statement than the wrong-password path (no `penalise` call), making an unknown address
+   measurably *cheaper*. A faster rejection for an address that does not exist is itself an
+   enumeration signal.
+
+Both are fixed. The unknown path now charges the same penalty, so both paths issue the same
+statements. Three post-fix runs:
+
+| Run | Unknown median | Known-wrong median | Delta |
+|---|---|---|---|
+| 1 | 12.4 ms | 11.9 ms | **0.5 ms (4.2 %)** |
+| 2 | 12.0 ms | 11.7 ms | **0.3 ms (2.5 %)** |
+| 3 | 11.8 ms | 11.8 ms | **0.0 ms (0.0 %)** |
+
+The sign is now correct as well: unknown is equal or marginally *slower*, never faster. The
+assertion bound was tightened from 25 % to **15 %**, which is ~3.5× the observed headroom and still
+fails the 17.5 % asymmetry that slipped through before.
 
 Rejection lines carry `reason`, `dimension`, `subject_hash` (8 hex), and `request_id` only — the
 suite asserts the line has no `email` and no `password` field.
@@ -144,8 +168,9 @@ suite asserts the line has no `email` and no `password` field.
 - The 50-concurrent-request test is Increment 5 (recorded as W30).
 - Strix static review remains blocked on the downed local endpoint and is owed at the Phase 1 exit
   gate.
-- Timing numbers are from this host under turbo test load; they are a comparison between two code
-  paths, not a production latency baseline.
+- Timing numbers are host-local under turbo test load; they compare two code paths, not a production
+  latency baseline. The measured delta varies by run (0.0–0.5 ms post-fix); the assertion bounds it
+  at 15 % of the larger median rather than asserting an exact value.
 
 ## Open risks
 

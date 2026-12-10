@@ -55,7 +55,7 @@ backoff with jitter, the dead-letter transition, and the disposable-state sweep.
 | Tests | 129 / 15 files (api 36, db 21, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 4, design-tokens 4) |
 | Login brute force | 100 attempts → 5 × `401`, **first `429` at attempt 6**, 100 rejection log lines |
 | Reset token guesses | 100 attempts → 20 × `422`, **first `429` at attempt 21**, `Retry-After: 180` |
-| Timing | unknown 11.4 ms vs known-wrong 12.0 ms median → **Δ0.6 ms (4.9 %)**; p95 Δ0.9 ms |
+| Timing | post-fix Δ0.5 / 0.3 / 0.0 ms (max 4.2 %); an earlier 17.5 % asymmetry (unknown path one statement cheaper) was found and closed; assertion bound tightened to 15 % |
 | Counter capacity (ADR-0017) | 19,824 ops/s against a 458 hashes/s ceiling → PostgreSQL only |
 
 ## 3. Blocked and owed
