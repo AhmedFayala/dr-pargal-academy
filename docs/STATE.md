@@ -1,6 +1,6 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) is delivered on `feat/phase1-increment7-staging-ingress`, deployed from tag `staging-2026.12.10.4`, PR open for owner approval.**
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) is delivered on `feat/phase1-increment7-staging-ingress`, deployed from tag `staging-2026.12.10.4`, PR #20 open for owner approval.**
 **Last updated:** 2026-12-10 (Increment 7 close, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).

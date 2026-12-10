@@ -11,7 +11,7 @@ Increment 8 (backups and restore drill); otherwise apply the review findings fir
 |---|---|
 | Branch | `feat/phase1-increment7-staging-ingress` |
 | Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` |
-| PR | open, owner approval required (`infra/`, `.github/workflows/`, ADR) |
+| PR | #20 open, owner approval required (`infra/`, `.github/workflows/`, ADR) |
 | Staging | `https://staging.ahmedsaleh.pro` — Cloudflare Access, owner OTP policy only |
 | Tunnel | `drpargal-stg-ingress` (`23306e9b-3000-4674-9a47-356624f9d1a7`), 4 QUIC connections |
 | Units | `drpargal-stg.service`, `drpargal-stg-tunnel.service`, enabled |
@@ -111,11 +111,11 @@ per call, confirmed with `get_operation`):
 
 | Card | operation_id |
 |---|---|
-| Increment 7 branch, deployed tag, PR open | pending |
-| Staging topology, listener, tunnel id, Access state | pending |
-| Deploy/rollback receipts and health/restart evidence | pending |
-| Static-scan caps and results | pending |
-| Open items (owner login, Brevo, image reproducibility) | pending |
+| Increment 7 branch, deployed tag, PR #20 open | `a4e7778a-1075-4077-9b54-f816230f85ea` |
+| Staging topology, listener, tunnel id, Access state | `9ac0afa4-6a23-4f49-aa61-80b187a7014d` |
+| Deploy/rollback receipts and health/restart evidence | `28374c3d-a6de-40bb-8f0b-d51ce6b7aa24` |
+| Static-scan caps, results, and test counts | `c20a8966-cfaf-416e-886d-f70c8190d153` |
+| Open items (owner login, Brevo, image reproducibility) | `952de4c7-58c6-4bfa-9d7a-531bfae5196d` |
 
 ## 8. Cold-start checklist
 
