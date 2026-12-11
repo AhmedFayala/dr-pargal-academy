@@ -94,7 +94,8 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 | Card | operation_id | Status |
 |---|---|---|
 | Gate merged as `f712f18`; no waiver; Increment 11 authorized | `30af3017-5934-4c1d-ac76-d17cb0bbbf7d` | completed |
-| Increment 11 hardening delivered; four attack tests RED→GREEN | recorded at close | pending |
+| Increment 11 hardening delivered; four attack tests RED→GREEN | `c8770f10-b54d-41c6-b945-b585bc45373e` | completed |
+| KEK custody: `staging.env` 0600, value never printed, rotation is KI-59 | `62c174f6-e303-4d27-bf71-e28f64070dc9` | completed |
 | Increment 10 gate evidence (228 tests, 58 issues at gate time) | `543c543f-e281-47bb-9e7f-31255c237177` | completed |
 
 ## 8. Cold-start checklist
