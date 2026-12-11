@@ -94,13 +94,14 @@ hardening) then D1, or (b) waive the four defects in writing and open D1.
 ## 7. Memory bank index
 
 Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact per call, confirmed
-with `get_operation`). Update this table at the close of the next session.
+with `get_operation`, 0 extraction errors). Update this table at the close of the next session.
 
-| Card | document_id | operation_id |
+| Card | operation_id | Status |
 |---|---|---|
-| Increment 9 merged as `eebc7bf`; main `dcee950` | `66e7059f76c91f28` | recorded at close |
-| Increment 10 gate delivered; deploy `staging-2026.12.11.1` | recorded at close | recorded at close |
-| Gate verdict: 1 owner-blocked delivery item (Brevo), Strix unperformed | recorded at close | recorded at close |
+| Increment 10 gate delivered as PR #26, CONDITIONAL; security acceptance withheld (KI-46–KI-49) | `68fd91c2-4cd3-479f-bf24-c4d674ef5c23` | completed |
+| Staging deployed from `staging-2026.12.11.1` = `dcee950`; logging live; 22/22 after 30 s Access settle | `77988985-b14b-4437-a7b4-38360b4bca12` | completed |
+| Gate evidence: 228 tests forced, five scans, live DB invariants, spec 0004 63/4/5/4/2/1/1, 58 known issues | `543c543f-e281-47bb-9e7f-31255c237177` | completed |
+| Prior: Increment 9 merged as `eebc7bf`; main `dcee950` | `66e7059f76c91f28` (document) | retained earlier |
 
 ## 8. Cold-start checklist
 
