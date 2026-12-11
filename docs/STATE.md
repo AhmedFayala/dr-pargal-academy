@@ -1,8 +1,8 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is next.**
-**Last updated:** 2026-12-11 (Increment 9 merge close, Africa/Cairo).
-**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is delivered in PR #26 for owner approval; the gate report is `docs/verification/INCREMENT-10-GATE.md`.**
+**Last updated:** 2026-12-11 (Increment 10 exit gate, Africa/Cairo).
+**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.1`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
 
@@ -88,7 +88,7 @@ Increment numbers are stable; the order is the ruling.
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
 | Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
-| Staging deploy | Tag `staging-2026.12.10.4` (`422b5d02…`); rollback receipt to `.3`; health live/ready 200 | 2026-12-10 |
+| Staging deploy | Tag `staging-2026.12.11.1` (`dcee9506…`); previous tag `staging-2026.12.10.4` recorded in the receipt; health live/ready 200; 22/22 authenticated tunnel smoke | 2026-12-11 |
 | Backups | `pg_dump -Fc` every 6 h via `drpargal-backup.timer` (UTC 00:15/06:15/12:15/18:15, `Persistent=true`); restic S3 to R2 `dpa-backup`; retention 7 six-hourly / 4 weekly / 6 monthly with `--group-by ''`; secrets in every snapshot | 2026-12-11 |
 | Backup status signal | `/var/lib/dr-pargal-backup/status.json` (`last_success_epoch`, snapshot id, dump SHA-256, retention); `drpargal-backup-age` fails past 7 h | 2026-12-11 |
 | Git bundle | `git bundle --all` daily via `drpargal-gitbundle.timer` (03:30 UTC), verified, restic tag `git-bundle`; retention 7 daily / 4 weekly / 6 monthly | 2026-12-11 |
@@ -97,7 +97,7 @@ Increment numbers are stable; the order is the ruling.
 | Production ingress | None. `staging.ahmedsaleh.pro` is the only live hostname and is Access-gated. | 2026-12-10 |
 | Structured logs | JSON line per request with `x-request-id`; two-sided redaction (secret keys, JWT, Bearer, `xkeysib-`, PEM, DSN, email local part); query string and headers never logged; 19 tests | 2026-12-11 |
 | Log rotation | `json-file` 10 MB × 3 on all five staging services (ADR-0009) | 2026-12-11 |
-| Health monitor | `drpargal-monitor.timer` every 2 min; 8 signals; 3 consecutive failures; 6-hour re-notify; state `/var/lib/drpargal-monitor/state.json`, ledger `alerts.jsonl` | 2026-12-11 |
+| Health monitor | `drpargal-monitor.timer` every 2 min; 8 signals; 3 consecutive failures; 6-hour re-notify; state `/var/lib/dr-pargal-monitor/state.json`, ledger `alerts.jsonl` | 2026-12-11 |
 | Reconciliation schedule | `drpargal-reconcile.timer` 04:15 UTC (`Persistent=true`); live run `ok:true`, six checks at 0; mismatch raises a monitor alert; DSN passed by env name only | 2026-12-11 |
 | Alert channel | Brevo transport implemented in worker and monitor; destination only in `/etc/dr-pargal/secrets/alert.env`; live send blocked on an owner API key | 2026-12-11 |
 | DNS authentication | SPF `include:_spf.mx.cloudflare.net` only; DMARC `p=quarantine`; no Brevo DKIM selector and no `brevo-code`; close-out procedure written | 2026-12-11 |
@@ -127,19 +127,18 @@ Increment numbers are stable; the order is the ruling.
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
 | 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
-| 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
+| 10 | Phase 1 exit gate | **Delivered in PR #26 for owner approval** | `docs/verification/INCREMENT-10-GATE.md`; tag `staging-2026.12.11.1`; 228 tests; five scans; OWASP matrix; independent review; spec 0004 80/80 dispositioned |
 | D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 9 is merged as `eebc7bf` (PR #24); no approval is outstanding.** Start Increment 10 from a fresh cold start: the Phase 1 exit gate.
-2. **Brevo is an owner action** (account + API key through secure entry). On handover, the first commit of Increment 10 closes live delivery to the private destination, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo`. The step list is `docs/verification/INCREMENT-9.md` §9.
-3. Deploy staging from an annotated tag so the logging middleware and the worker's transport selection are live; confirm the request log line in `docker logs drpargal-stg-api-1`.
-4. Increment 10 is the Phase 1 exit gate; the Strix static review is owed there.
-5. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
-6. Keep production launch, public student ingress, and payment charging closed.
-7. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
-8. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
+1. **Increment 10 is delivered in PR #26 and awaits owner approval.** The gate report is `docs/verification/INCREMENT-10-GATE.md`; the exit verdict and the D1 entry conditions are §0 and §12 there.
+2. **On owner approval of the gate, D1 (design phase) opens.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
+3. **Brevo remains the one open owner delivery item.** On handover of an account + API key, the close-out commit performs live delivery, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo` (`docs/verification/INCREMENT-9.md` §9). Until then the monitor keeps the local journal + ledger channel.
+4. Increment 6 (admin dashboard) starts only after D1 approval; it carries TOTP enrolment, `__Host-` cookie, CSRF, and step-up.
+5. Keep production launch, public student ingress, and payment charging closed.
+6. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
+7. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
 
 ## Blocked / owner actions
 
@@ -155,37 +154,44 @@ Increment numbers are stable; the order is the ruling.
 
 ## Known issues
 
-- Strix static review is **blocked** on the downed local endpoint and **owed at the Phase 1 exit gate**; deterministic scans (semgrep, trivy, gitleaks, pnpm audit) are clean except one accepted semgrep MEDIUM on the 7-day release-age recommendation (24h enforced; rationale in `docs/verification/INCREMENT-2.md`).
-- Entitlement reads, admin grant/revoke, and consent accept are implemented and exercised against a real database; the app-config runtime path remains unimplemented. `/health/live` remains liveness-only by design.
-- Admin step-up re-authentication before a grant is Increment 6 (W22); today a grant requires an admin access token, the database role check, and the session-bound CSRF token.
-- `expiresAt` is always `null` in entitlement responses; no expiry feature exists.
-- Refund and chargeback are tested at the ledger level but have no HTTP surface until the payment phase.
-- The reconciliation CLI is manual; no schedule exists until Increment 9.
-- The non-enumeration timing test is load-sensitive by nature; its samples are now interleaved, but a heavily contended runner can still move the medians. It is an instrument, not a contract.
-- The 50-concurrent HTTP test runs in-process with a 6-connection app pool; the 50-way concurrency proof is the direct SQL test on a 50-connection pool.
-- `ALTER TABLE … ADD COLUMN … IDENTITY` on a populated ledger is untested; every database in Increment 5 started empty.
-- The generated client `@dr-pargal/contracts/client` is not yet consumed by admin or mobile.
-- `tools/contracts-gen` pins TypeScript 5.9.3 locally for the `openapi-typescript` `^5` peer; the workspace compiler remains 6.0.3.
-- Runtime SQL is hand-written `postgres.js` in the service store modules; `@dr-pargal/db` is imported for the reconciliation helper (tests and operator CLI), not as a runtime ORM layer.
-- The email worker retry loop and dead-letter transition are implemented with the log transport; the Brevo transport and SPF/DKIM/DMARC are Increment 7.
-- No physical Android device is attached (`adb devices` empty) and the phone reverse bridge is down (`127.0.0.1:2222` absent).
-- The Egyptian-network leg of K1 cannot be run from Amsterdam; it needs an Egyptian vantage.
-- Android developer registration is deferred by owner ruling; the 2027 verification wave remains a known post-launch risk.
-- Theme and language foundations exist, but visual tests for both themes and both languages land with the admin (Increment 6) and mobile (Phase 3) increments.
-- Staging image IDs are not reproducible across rebuilds; the tag and commit are the deployment identity, and each receipt records the image IDs actually running.
-- Access `options_preflight_bypass` is required for browser CORS preflights because preflights carry no Access credentials; every non-preflight request still requires Access.
-- Owner interactive one-time-PIN login on staging was not exercised; only the policy shape, the deny-by-default 302, and token-authenticated smoke were verified.
-- Brevo transport and SPF/DKIM/DMARC are still open; the worker uses the log transport.
-- Staging boot behaviour is proven by unit stop/start, not by a full host reboot.
-- Backup retention keeps one extra oldest snapshot while the 4-week / 6-month buckets fill (restic's documented "keep the oldest" safety); grouping is disabled with `--group-by ''` because every snapshot carries a per-run filename.
-- Backup timers are enabled and catch-up was proven on activation; a full host reboot has not been performed (foreign workloads share the host).
-- The offline restic-password copy is an owner action; the host copy is the only copy today.
-- `status.json` retains the 05:36:12Z lock-collision failure as history; the alert key is `last_success_epoch` (age), not `last_failure_epoch`.
-- `docker system df` holds 13.67 GB of reclaimable images and 6.32 GB of build cache; no prune was run without authorization.
-- **Brevo live delivery is unverified**: no account or API key exists in the estate. The monitor records `email=absent` and keeps local alerting (journal + ledger), which is the P-C backup channel. The transport, payload, and retry path are proven against a loopback receiver.
-- **SPF/DKIM/DMARC for the sending domain are unpublished**; DMARC is `p=quarantine` with Cloudflare reporting, SPF covers Cloudflare Email Routing only, and no Brevo selector exists. Close-out steps are in `docs/verification/INCREMENT-9.md` §9.
-- **Staging runs `staging-2026.12.10.4`**, so the new logging middleware and the worker's Brevo selection are not live there until the next annotated-tag deploy. The host monitor is live independently.
-- The tunnel signal accepts an Access `302` because no service token is provisioned; origin health rests on the loopback readiness probe.
-- The monitor's queue and rejection probes read the database as the container superuser over the local socket; no dedicated monitoring credential exists (ADR-0021 records the rejected alternative).
-- The outbox carries no recipient locale, so transactional email renders `DEFAULT_LOCALE`; the Arabic catalog is tested but unused until the column exists.
-- The log line for an unhandled error carries the error name only; a diagnosis that needs the message must reproduce it, by design.
+Numbered register, reconciled at the Phase 1 exit gate (2026-12-11). Each entry carries exactly one
+class so the count is decidable. A closed item is removed rather than left as history; history lives
+in the increment verification receipts.
+
+**33 entries — 8 owner actions, 6 open engineering, 3 scheduled, 16 accepted (design or instrument limit).**
+
+| ID | Class | Issue |
+|---|---|---|
+| KI-01 | Owner | **Strix static review not performed.** The configured endpoint `http://127.0.0.1:4100/v1` has no listener; deterministic scanners plus a source-derived OWASP matrix substitute. Any dynamic scan needs per-target owner authorisation. Blocks production launch. |
+| KI-02 | Owner | **Brevo live delivery unverified.** No account or API key exists; the monitor records `email=absent` and keeps the local journal + ledger channel (P-C backup). |
+| KI-03 | Owner | **SPF/DKIM/DMARC for the sending domain unpublished.** DMARC `p=quarantine` with Cloudflare reporting, SPF covers Cloudflare Email Routing only, no Brevo selector, no `brevo-code` record. |
+| KI-04 | Owner | **Owner interactive one-time-PIN login on staging not exercised**; only the policy shape, the deny-by-default 302, and the service-token path are verified. |
+| KI-05 | Owner | **No physical Android device attached** (`adb devices` empty) and the phone reverse bridge is down (`127.0.0.1:2222` absent). |
+| KI-06 | Owner | **K1 Egyptian-network leg cannot run from Amsterdam**; needs an Egyptian vantage. Gates Phase 2 acceptance. |
+| KI-07 | Owner | **Offline restic-password copy** — the host copy is the only copy today. |
+| KI-08 | Owner | **Two offline signing-key copies pending** — required before APK signing in Phase 3. |
+| KI-09 | Open | **Admin-surface controls absent until Increment 6**: TOTP enrolment/enforcement, `__Host-` cookie, CSRF, step-up. The student API is Bearer-only and carries no cookie. |
+| KI-10 | Open | **Outbox carries no recipient locale**, so transactional email renders `DEFAULT_LOCALE`; the Arabic catalog is tested but unused until the column exists. |
+| KI-11 | Open | **App-config runtime path unimplemented**; `/health/live` remains liveness-only by design. |
+| KI-12 | Open | **`expiresAt` is always `null`** in entitlement responses; no expiry feature exists. |
+| KI-13 | Open | **`ALTER TABLE … ADD COLUMN … IDENTITY` on a populated ledger is untested**; every database started empty. Trigger: first ledger backfill. |
+| KI-14 | Open | **Staging boot proven by unit stop/start, not a host reboot** (foreign workloads share the host). |
+| KI-15 | Scheduled | **Refund and chargeback** are tested at the ledger level but have no HTTP surface until the payment phase. |
+| KI-16 | Scheduled | **Visual tests for both themes and both languages** land with Increment 6 (admin) and Phase 3 (mobile). |
+| KI-17 | Scheduled | **Android developer registration deferred** by owner ruling; the 2027 verification wave remains a known post-launch risk. |
+| KI-18 | Accepted | **Tunnel signal accepts an Access `302`**; no service token is provisioned, so origin health rests on the loopback readiness probe. |
+| KI-19 | Accepted | **Monitor reads the database as the container superuser** over the local socket; no dedicated monitoring credential (ADR-0021 records the rejected alternative). |
+| KI-20 | Accepted | **The unhandled-error log line carries the error name only**; a diagnosis that needs the message must reproduce it, by design. |
+| KI-21 | Accepted | **The generated client `@dr-pargal/contracts/client` is not consumed** by admin or mobile yet. |
+| KI-22 | Accepted | **`tools/contracts-gen` pins TypeScript 5.9.3 locally** for the `openapi-typescript` peer; the workspace compiler remains 6.0.3. |
+| KI-23 | Accepted | **Runtime SQL is hand-written `postgres.js`** in service store modules; `@dr-pargal/db` is imported for the reconciliation helper, not as a runtime ORM layer. |
+| KI-24 | Accepted | **50-concurrent HTTP test runs in-process with a 6-connection pool**; the 50-way proof is the direct SQL test on a 50-connection pool. |
+| KI-25 | Accepted | **The non-enumeration timing test is load-sensitive** — an instrument, not a contract; samples are interleaved, but a contended runner can move the medians. |
+| KI-26 | Accepted | **Staging image IDs are not reproducible across rebuilds**; the tag and commit are the deployment identity, and each receipt records the image IDs actually running. |
+| KI-27 | Accepted | **Access `options_preflight_bypass` is required** for browser CORS preflights because preflights carry no Access credentials; every non-preflight request still requires Access. |
+| KI-28 | Accepted | **Cloudflare Access needs ~30 s to propagate a new service-token policy**; the authenticated smoke must settle before it runs (10/22 at 0 s, 22/22 at 30 s — propagation, not a service fault). |
+| KI-29 | Accepted | **`esbuild <=0.24.2` moderate advisory** (GHSA-67mh-4wv8-2f99) via `drizzle-kit → @esbuild-kit/esm-loader`; dev-only, no production path. Trigger: drizzle-kit major upgrade. |
+| KI-30 | Accepted | **One semgrep MEDIUM**: `pnpm minimumReleaseAge` 1440 min (24 h enforced) against the rule's 10 080 min recommendation; rationale in `docs/verification/INCREMENT-2.md`. |
+| KI-31 | Accepted | **Backup retention keeps one extra oldest snapshot** while the 4-week / 6-month buckets fill (restic's documented "keep the oldest"); grouping disabled with `--group-by ''`. |
+| KI-32 | Accepted | **`status.json` retains the 05:36:12Z lock-collision failure as history**; the alert key is `last_success_epoch` (age), not `last_failure_epoch`. |
+| KI-33 | Accepted | **`docker system df` holds reclaimable images and build cache**; no prune was run without authorisation. |

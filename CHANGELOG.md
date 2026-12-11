@@ -4,6 +4,22 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 10 (2026-12-11, exit gate; PR #26 open for owner approval)
+
+- Phase 1 backend exit gate report `docs/verification/INCREMENT-10-GATE.md`: verdict table, forced test suite, capped static scans, OWASP Top 10:2025 and API Top 10:2023 checklists, independent review, spec 0004 disposition, known-issue counts, what the backend proves and does not prove, and the D1 entry conditions.
+- Staging deployed from annotated tag `staging-2026.12.11.1` so the Increment 9 logging middleware is live: request log line with a single `request_id`, 22/22 authenticated smoke through the tunnel, previous tag recorded for rollback.
+- `docs/specs/0004-backend-requirements.md` reconciled: 80/80 rows dispositioned (65 implemented, 2 split, 5 scheduled, 4 deferred, 2 rejected, 1 owner action, 1 not applicable).
+- `docs/STATE.md` known issues converted to a numbered register with decidable counts (33 entries).
+- Documentation corrections: ADR-0018 and ADR-0021 status lines, the monitor state path, and the stale reconciliation/Brevo notes.
+
+### Added — Phase 1 Increment 9 (2026-12-11, merged as `eebc7bf` via PR #24)
+
+- Shared JSON logger with two-sided redaction (`packages/core`); request-ID middleware at the API boundary, with the response header, request line, and error line sharing one ID; `json-file` rotation 10 MB × 3 on all five staging services.
+- `drpargal-monitor`: eight signals, three consecutive failures open one alert, one recovery clears it, six-hour re-notification, 0600 state and ledger.
+- `drpargal-reconcile`: daily reconciliation through the existing CLI; DSN by environment name only; a mismatch raises a monitor alert.
+- Brevo transactional transport for the outbox worker (`log` default, `brevo` opt-in) and ar/en email templates in the i18n catalogs.
+- `scripts/monitor-guard.sh` in `pnpm check` and CI; evidence `docs/verification/INCREMENT-9.md`; ADR-0021.
+
 ### Added — Phase 1 Increment 8 (2026-12-11, merged as `fee7e27` via PR #22)
 
 - Backup path: `pg_dump --format=custom` of `dpa_stg` every 6 hours from the running PostgreSQL 18.7 container, restic-encrypted to Cloudflare R2 `dpa-backup`, retention 7 six-hourly / 4 weekly / 6 monthly with prune; the secret store and encrypted release keystore travel inside every encrypted snapshot.
@@ -23,7 +39,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 - Evidence: 22/22 HTTPS smoke through the tunnel; live 200 / ready 503 with Postgres stopped and 200/200 after recovery; unit stop/start in 18 s; rollback `.4` → `.3`; 186 tests / 24 files.
 - ADR-0019 (staging environment, deployment, and ingress); graphify impact and archify diagram receipts.
 
-### Added — Phase 1 Increment 5 (2026-12-10, PR open for owner approval)
+### Added — Phase 1 Increment 5 (2026-12-10, merged as `4608385` via PR #18)
 
 - Migration `0004`: `entitlement_events.seq` as `bigint GENERATED ALWAYS AS IDENTITY` (database-assigned total order), a `(user_id, course_id, seq desc)` index, an idempotency-key length check, and the `entitlement_access` view rebuilt on `seq desc`.
 - `app.append_entitlement(...)`: the only cross-subject ledger write path; `SECURITY DEFINER`, path-pinned, granted to `dpa_app` only; the admin gate is the `WHERE` clause of the inserting statement, and the audit row is written in the same transaction.
