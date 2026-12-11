@@ -4,6 +4,15 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 8 (2026-12-11, PR open for owner approval)
+
+- Backup path: `pg_dump --format=custom` of `dpa_stg` every 6 hours from the running PostgreSQL 18.7 container, restic-encrypted to Cloudflare R2 `dpa-backup`, retention 7 six-hourly / 4 weekly / 6 monthly with prune; the secret store and encrypted release keystore travel inside every encrypted snapshot.
+- Daily verified `git bundle --all` of the deployed staging checkout into the same restic repository.
+- `drpargal-backup.timer` and `drpargal-gitbundle.timer` with `Persistent=true`; `drpargal-backup-age` exposes the 7-hour staleness signal for Increment 9 alerting.
+- `restore-drill.sh`: forced backup, restore into a scratch database, per-table row counts and content checksums, RLS policy parity, `restic check` and `--read-data`, a corrupted-dump negative test, and a 4-hour RTO receipt.
+- `scripts/backup-guard.sh` wired into `pnpm check` and the CI `verify` job; `scripts/verify-state.sh` now reports the real staging tag, commit, receipt health, unit state, loopback health, and last backup age instead of the stale Phase 0 line.
+- Evidence: `docs/verification/INCREMENT-8.md`; ADR-0020.
+
 ### Added — Phase 1 Increment 7 (2026-12-10, merged as `4d1fe3a` via PR #20)
 
 - Staging stack `drpargal-stg`: Caddy, API, worker, and PostgreSQL on Compose with ADR-0003 caps; one loopback-published port `127.0.0.1:18080`; internal data network; digest-pinned base images.

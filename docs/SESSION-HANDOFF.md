@@ -1,102 +1,102 @@
-# Session Handover — Increment 7 merged, Increment 8 next
+# Session Handover — Increment 8 delivered, PR open for owner approval
 
-**Date:** 2026-12-11, Increment 7 merge close (Africa/Cairo).
-**State of the board:** `main` carries Increment 7 as `4d1fe3a3df3b8231214053f1760d6f717747e723` (PR #20, squash, owner-approved 2026-12-11T04:57:55Z). Main checks are green on that SHA. Staging remains deployed from tag `staging-2026.12.10.4`.
-**Next session starts with:** the cold start, then **Increment 8** — backups and restore drill.
+**Date:** 2026-12-11, Increment 8 close (Africa/Cairo).
+**State of the board:** Increment 8 (backups and restore drill) is delivered on `infra/phase1-increment8-backups`; PR #22 is open for owner approval. `main` remains `73e66a0`; staging remains deployed from tag `staging-2026.12.10.4` (this increment changes no application code). Increment 9 does not begin until the owner approves and merges.
+**Next session starts with:** the cold start, then — only after the Increment 8 merge — **Increment 9** (monitoring and email alerting).
 
 | Item | State |
 |---|---|
-| Merge | `4d1fe3a3` (PR #20, squash, owner-approved; PR head `d7a9eb3` green on verify/security/analyze/CodeQL) |
-| Branch | `feat/phase1-increment7-staging-ingress`, merged; safe to delete |
-| `main` | `4d1fe3a3`; `verify`, `security`, `analyze`, CodeQL green |
-| Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` |
-| Staging | `https://staging.ahmedsaleh.pro` — Cloudflare Access, owner OTP policy only |
-| Tunnel | `drpargal-stg-ingress` (`23306e9b-3000-4674-9a47-356624f9d1a7`), 4 QUIC connections |
-| Units | `drpargal-stg.service`, `drpargal-stg-tunnel.service`, enabled |
+| Branch | `infra/phase1-increment8-backups` |
+| PR | #22 — open against `main`; owner approval required (`infra/`, `scripts/`, `.github/`, ADR) |
+| `main` | `73e66a0` unchanged |
+| Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` (unchanged) |
+| Staging | healthy: units active/enabled, loopback live/ready 200 |
+| Backup timers | `drpargal-backup.timer` 00/6:15 UTC, `drpargal-gitbundle.timer` 03:30 UTC, both `Persistent=true`, enabled |
 | Full gate | `pnpm check` exit 0; 186 tests / 24 files |
-| Evidence | `docs/verification/INCREMENT-7.md` |
+| Evidence | `docs/verification/INCREMENT-8.md`; receipt `/srv/drpargal/backup/receipts/drill-20261211T054059Z.json` |
 
-## 1. What Increment 7 delivers
+## 1. What Increment 8 delivers
 
-- Compose project `drpargal-stg`: Caddy, API, worker, PostgreSQL; `migrate` under the `tools`
-  profile. One published port `127.0.0.1:18080`; API/worker/Postgres unpublished.
-- Edge network `172.28.0.0/24` (Caddy + API, non-internal so the publish binds); data network
-  `172.29.0.0/24` internal.
-- Resource caps per ADR-0003; base images digest-pinned; application images tagged by deploy tag.
-- Deploy from an annotated tag with receipts; rollback to the previous tag with a receipt.
-- Dedicated Cloudflare Tunnel and Access application; Access created before DNS.
-- API `/health/ready` (bounded DB probe) separate from `/health/live`; security headers; exact
-  CORS allowlist; trusted proxy CIDR for `CF-Connecting-IP`.
-- Worker runtime loop with bounded interval and graceful shutdown.
-- `scripts/staging-guard.sh` enforces the compose/unit/Caddy invariants in CI.
+- `drpargal-backup.service`/`.timer`: `pg_dump --format=custom` from the running PostgreSQL 18.7
+  container every 6 h, restic snapshot `staging-db` to R2 `dpa-backup`, retention 7 six-hourly /
+  4 weekly / 6 monthly with `--prune`, status signal for Increment 9.
+- `drpargal-gitbundle.service`/`.timer`: daily verified `git bundle --all` of
+  `/srv/drpargal/staging/repo`, restic snapshot `git-bundle`.
+- Secrets (`/etc/dr-pargal` — DB roles, DSNs, pepper, token keys, encrypted keystore, backup
+  credentials) travel inside every encrypted snapshot; provisioning is idempotent
+  (`infra/backup/provision-backup-secrets.py`).
+- All restic calls are serialized with `flock` on one lock file after two independent timers
+  raced the repository lock once (finding and fix recorded in the verification).
+- `restore-drill.sh`: forced backup, restic restore, scratch-DB restore, per-table row counts and
+  content checksums, RLS policy parity, `restic check` + `--read-data`, corrupted-dump negative
+  test, 4-hour RTO check, JSON receipt.
+- `scripts/backup-guard.sh` in `pnpm check` and the CI `verify` job; `scripts/verify-state.sh`
+  now reports the real staging deploy state and backup age.
 
 ## 2. Measured evidence (summary)
 
 | Evidence | Value |
 |---|---|
-| Loopback listener | `127.0.0.1:18080` via docker-proxy |
-| Unauthenticated request | `302` to `cloudflareaccess.com` |
-| Authenticated HTTPS smoke | 22 / 22 through the tunnel |
-| Readiness with Postgres stopped | live 200, ready 503 |
-| Readiness after recovery | live 200, ready 200 |
-| Unit stop/start | 18 s to all healthy; listener and health restored |
-| Rollback | `.4` → `.3`, receipt `previous_tag: staging-2026.12.10.4`, health 200/200 |
-| Staging memory | ~87 MiB across four containers |
-| Disk delta | +8 GB images/build cache; 63 GB free |
-| Other projects | all `bergel-*` containers and `drpargal-dev-postgres-1` untouched |
-| Static scans | gitleaks clean; semgrep 1 pre-existing accepted; trivy 0 HIGH/CRITICAL |
-
-Full receipts: `docs/verification/INCREMENT-7.md`.
+| Forced backup | snapshot `497e4e7b`, dump 92,688 B, 8–9 s |
+| Snapshot inventory | 8 `staging-db`, 4 `git-bundle`; deduplicated repo 854,827 B / 97 blobs |
+| Restore drill | 23.5 s total vs 14,400 s RTO; fetch 2.0 s, restore 0.27 s, verify 4.2 s |
+| Data equality | 19/19 tables, row counts + `md5(string_agg(t::text))` equal; 5 rows total |
+| RLS parity | 24 source / 24 restored |
+| Secrets | restored from snapshot; `staging.env` SHA-256 equals live |
+| `restic check` / `--read-data` | both `no errors were found` (10/10 packs) |
+| Corrupted dump | rejected (`could not read from input file: end of file`) |
+| Retention | live `remove 1 snapshots` per run; steady 8 (7 latest + oldest safety) |
+| Timer catch-up | both timers triggered on activation with backdated stamp; both jobs succeeded |
+| R2 usage | account 4.46 GB = 41.55 % of 10 GiB; `dpa-backup` 0.83 MiB |
+| Static scans | gitleaks clean (73 commits); semgrep 1 pre-existing accepted; trivy 0/0 |
+| Tests | 186 / 24 files; backup-guard PASS |
 
 ## 3. Open items
 
 | Item | State |
 |---|---|
-| Owner PR approval | Granted; PR #20 merged as `4d1fe3a3` |
-| Owner interactive Access login | Not exercised; policy and deny-by-default verified |
-| Brevo + SPF/DKIM/DMARC | Out of scope this session; open |
-| Strix static review | Still owed at Increment 10 |
+| Owner PR approval | **Outstanding — this session stops here** |
+| Offline restic-password copy | Owner action; host copy is the only copy |
+| Full host reboot | Not performed; timer boot proof is enablement + activation catch-up |
+| Brevo + SPF/DKIM/DMARC | Out of scope; still open |
+| Strix static review | Owed at Increment 10 |
 | K1 Egyptian leg / K3 physical leg | Still blocked |
 | Two offline signing-key copies | Owner action before APK signing |
-| Docker image/cache growth | 13.67 GB reclaimable images, 6.32 GB build cache; no prune run |
+| Docker image/cache growth | Unchanged; no prune authorized |
 
 ## 4. Exact next action
 
-1. Cold-start: `AGENTS.md`, `STATE.md`, this handover, ADR index, `verify-state.sh`, bank recall.
-2. Increment 8 begins in a fresh session: backups and the restore drill, per ADR-0009 and the
-   sequencing ruling. Nothing from Increment 7 is awaiting approval.
-3. Keep staging healthy; no production launch, no public student ingress, no payment charging.
+1. Owner reviews and approves the Increment 8 PR (protected paths: `infra/`, `scripts/`,
+   `.github/workflows/`, `docs/adr/`).
+2. On merge: delete `infra/phase1-increment8-backups`, record the merge commit in STATE, and begin
+   Increment 9 from a fresh cold start.
+3. Increment 9 consumes `/var/lib/dr-pargal-backup/status.json` and
+   `drpargal-backup-age` for backup-age alerting; do not build a second signal.
+4. Keep staging healthy; no production launch, no public student ingress, no payment charging.
 
 ## 5. Gates for later increments
 
-- **Staging deploy:** annotated tag only; `deploy-staging.sh` refuses a lightweight tag and
-  records tag, commit, image IDs, and health.
-- **Rollback:** `rollback-staging.sh <previous-tag>`; migrations are forward-only and this
-  increment changes no schema.
-- **Ingress:** one tunnel per exposure; never add a hostname to another project's tunnel.
-- **Access:** create the application before DNS; preserve `options_preflight_bypass` on every
-  app update (the smoke-token revoke resets it if omitted).
-- **CORS:** exact origins only; no wildcard; preflights bypass Access but every non-preflight
-  request requires it.
-- **Health:** liveness never depends on Postgres; readiness is a 2 s DB probe.
-- **Secrets:** `/etc/dr-pargal/secrets/staging.env` 0600; PEM keys are inline escaped values for
-  the non-root container. No secret in git, logs, receipts, or the PR.
-- **Compose:** edge network must stay non-internal for the published port; data network stays
-  internal.
-- **Images:** base images pinned by digest; application image IDs are per-build, recorded in the
-  receipt.
+- **Backup schedule:** systemd only; never cron, never a Hermes background process.
+- **Restic:** every invocation goes through the shared `flock` lock; retention always uses
+  `--group-by ''` because snapshot paths are per-run.
+- **Secrets:** `/etc/dr-pargal` inside the encrypted snapshot; `backup.env` and `restic-password`
+  are 0600; never print, commit, or place them in a receipt.
+- **Drill:** the acceptance test is `restore-drill.sh`; a restore without row-count + checksum
+  equality and a corrupted-dump rejection is not a proven restore.
+- **Staging deploy:** annotated tag only; `deploy-staging.sh` refuses lightweight tags.
+- **Ingress:** one tunnel per exposure; Access before DNS.
 - **Session context:** end sessions at 350k–450k.
 
 ## 6. Things that must not be re-litigated
 
-- Access is required on staging; owner OTP policy only.
-- No public port; UFW remains `22/tcp` only.
-- One dedicated tunnel; no sharing with `bergel-*` or `engram-*`.
-- Resource caps from ADR-0003.
+- Backups run as host systemd oneshots, not a sidecar container; production must not depend on Hermes.
+- Restic is the only encryption/retention layer; no rclone/age pipeline.
+- Retention is 7 six-hourly / 4 weekly / 6 monthly, applied to one snapshot set.
+- The secret store travels inside the encrypted repository; the restic password is host-side with
+  an owner offline copy.
 - Backend first, completely; the admin dashboard follows D1.
-- No production launch, no public student ingress, no payment charging in Phase 1.
+- No production launch, public student ingress, or payment charging in Phase 1.
 - Public repository; no secrets, student data, course content, or license file.
-- Contracts stay generated; `/health/ready` is part of the contract.
 - Owner approval for `infra/`, `.github/workflows/`, ADRs, and security docs.
 
 ## 7. Memory bank index
@@ -106,31 +106,29 @@ per call, confirmed with `get_operation`):
 
 | Card | operation_id |
 |---|---|
-| Increment 7 branch, deployed tag, PR #20 open | `a4e7778a-1075-4077-9b54-f816230f85ea` |
-| Staging topology, listener, tunnel id, Access state | `9ac0afa4-6a23-4f49-aa61-80b187a7014d` |
-| Deploy/rollback receipts and health/restart evidence | `28374c3d-a6de-40bb-8f0b-d51ce6b7aa24` |
-| Static-scan caps, results, and test counts | `c20a8966-cfaf-416e-886d-f70c8190d153` |
-| Open items (owner login, Brevo, image reproducibility) | `952de4c7-58c6-4bfa-9d7a-531bfae5196d` |
-| Increment 7 merged as `4d1fe3a3` via PR #20; main green; Increment 8 next | `ec9dbb8b-0e2c-48bd-a911-67b244e5fc93` |
+| Increment 8 branch, PR #22 open, main/staging unchanged | `5fdefe6b-2f1a-4872-9d47-d2001872f440` |
+| Backup runtime: units, timers, restic repo, retention | `b3088408-14c7-47a7-8ee2-53e4cc25e2a7` |
+| Drill receipt and measured restore evidence | `4a1f86f7-1249-489b-8f5d-8cb1773ecabd` |
+| R2 usage and free-tier headroom | `1d15094c-e37d-478f-9e79-04b01cd8be7c` |
+| Concurrency, retention grouping, verify-state fixes | `67b29e1d-44b1-4d9f-adf9-0f88764686c5` |
 
 ## 8. Cold-start checklist
 
 - [ ] Read AGENTS, STATE, this handover, ADR index.
-- [ ] `bash scripts/verify-state.sh` passes.
+- [ ] `bash scripts/verify-state.sh` passes and shows the real staging tag, health, and backup age.
 - [ ] Bank recall returns the current project facts.
-- [ ] Confirm the PR state and that `main` is still `3284945`.
+- [ ] Confirm `main` and the open PR state.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup,
       issues, next action, signing fingerprint, storage bucket.
 - [ ] No fact is accepted from conversation alone.
 
 ## 9. Known issues
 
-- Owner interactive Access login is unverified; only the policy, 302, and token smoke are proven.
-- Access preflight bypass is edge configuration; the API still enforces exact origins.
-- Staging image IDs differ across rebuilds of the same tag.
-- Brevo transport and SPF/DKIM/DMARC are open; worker uses the log transport.
-- Host reboot was not performed; unit stop/start is the restart proof.
-- `docker system df` holds reclaimable images and build cache; no prune was authorized.
-- `scripts/verify-state.sh` still prints `deployed: none (Phase 0)` and must learn the staging/deploy state in Increment 8 housekeeping; the guard checks themselves pass.
-- Existing Increment 1–5 issues remain: `x-device-id` gap, admin step-up at Increment 6,
-  reconciliation manual, Strix blocked, K1/K3 legs blocked.
+- Backup retention keeps one extra oldest snapshot while weekly/monthly buckets fill.
+- The 05:36:12Z lock-collision failure remains in `status.json` history; alert on
+  `last_success_epoch`, not `last_failure_epoch`.
+- A full host reboot was not performed; timer persistence is enablement + activation catch-up.
+- The offline restic-password copy is outstanding (owner action).
+- Existing Increment 1–7 issues remain: owner interactive Access login unverified, Brevo/SPF open,
+  staging image IDs non-reproducible, admin step-up at Increment 6, reconciliation manual, Strix
+  blocked, K1/K3 legs blocked, docker reclaimable space unpruned.

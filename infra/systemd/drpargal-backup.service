@@ -1,0 +1,14 @@
+[Unit]
+Description=Dr. Pargal Academy staging database backup (pg_dump -Fc + restic to R2 dpa-backup)
+Documentation=https://github.com/AhmedFayala/dr-pargal-academy
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=3600
+ExecStart=/usr/local/sbin/drpargal-backup

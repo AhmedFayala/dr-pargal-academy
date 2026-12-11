@@ -1,0 +1,14 @@
+[Unit]
+Description=Dr. Pargal Academy daily git bundle of the deployed staging checkout
+Documentation=https://github.com/AhmedFayala/dr-pargal-academy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=1800
+ExecStart=/usr/local/sbin/drpargal-gitbundle
