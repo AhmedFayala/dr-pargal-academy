@@ -1,6 +1,6 @@
 # ADR-0020: Backup and restore implementation
 
-**Status:** Accepted — Increment 8 decision record; PR approval pending
+**Status:** Accepted — merged as `fee7e27` via PR #22
 **Date:** 2026-12-11
 **Deciders:** Ahmed (Lead Architect), Hermes
 

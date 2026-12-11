@@ -23,7 +23,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0017 | Rate limiting, store choice, and login-abuse resistance | Accepted — adopted by the owner-approved merge of PR #14 (`2b4d5d5`); implemented in `f506570` |
 | 0018 | Entitlement derivation, ledger ordering, and the audited admin append path | Accepted — Increment 5 decision record; PR approval pending |
 | 0019 | Staging environment, deployment, and ingress | Accepted — merged as `4d1fe3a` via PR #20 |
-| 0020 | Backup and restore implementation | Accepted — Increment 8 decision record; PR approval pending |
+| 0020 | Backup and restore implementation | Accepted — merged as `fee7e27` via PR #22 |
 
 Template:
 

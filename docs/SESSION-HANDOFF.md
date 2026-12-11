@@ -1,37 +1,33 @@
-# Session Handover — Increment 8 delivered, PR open for owner approval
+# Session Handover — Increment 8 merged, Increment 9 next
 
-**Date:** 2026-12-11, Increment 8 close (Africa/Cairo).
-**State of the board:** Increment 8 (backups and restore drill) is delivered on `infra/phase1-increment8-backups`; PR #22 is open for owner approval. `main` remains `73e66a0`; staging remains deployed from tag `staging-2026.12.10.4` (this increment changes no application code). Increment 9 does not begin until the owner approves and merges.
-**Next session starts with:** the cold start, then — only after the Increment 8 merge — **Increment 9** (monitoring and email alerting).
+**Date:** 2026-12-11, Increment 8 merge close (Africa/Cairo).
+**State of the board:** Increment 8 is merged to `main` as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 (squash, owner-approved 2026-12-11). `main` checks are green on that SHA. The feature branch is deleted. Staging remains deployed from tag `staging-2026.12.10.4` and is healthy; the backup timers are active.
+**Next session starts with:** the cold start, then **Increment 9** — monitoring and email alerting.
 
 | Item | State |
 |---|---|
-| Branch | `infra/phase1-increment8-backups` |
-| PR | #22 — open against `main`; owner approval required (`infra/`, `scripts/`, `.github/`, ADR) |
-| `main` | `73e66a0` unchanged |
-| Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` (unchanged) |
-| Staging | healthy: units active/enabled, loopback live/ready 200 |
-| Backup timers | `drpargal-backup.timer` 00/6:15 UTC, `drpargal-gitbundle.timer` 03:30 UTC, both `Persistent=true`, enabled |
+| Merge | `fee7e27` (PR #22, squash, owner-approved; PR head `b7d2858` green on verify/security/analyze/CodeQL) |
+| Branch | `infra/phase1-increment8-backups`, merged and deleted |
+| `main` | `fee7e27`; verify, security, analyze, CodeQL green on the merge commit |
+| Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` (unchanged; Increment 8 changed no application code) |
+| Staging | units active/enabled; loopback live/ready 200; four containers healthy |
+| Backup timers | `drpargal-backup.timer` 00/6:15 UTC, `drpargal-gitbundle.timer` 03:30 UTC, both active and `Persistent=true` |
 | Full gate | `pnpm check` exit 0; 186 tests / 24 files |
 | Evidence | `docs/verification/INCREMENT-8.md`; receipt `/srv/drpargal/backup/receipts/drill-20261211T054059Z.json` |
 
-## 1. What Increment 8 delivers
+## 1. What Increment 8 delivered
 
-- `drpargal-backup.service`/`.timer`: `pg_dump --format=custom` from the running PostgreSQL 18.7
-  container every 6 h, restic snapshot `staging-db` to R2 `dpa-backup`, retention 7 six-hourly /
-  4 weekly / 6 monthly with `--prune`, status signal for Increment 9.
-- `drpargal-gitbundle.service`/`.timer`: daily verified `git bundle --all` of
-  `/srv/drpargal/staging/repo`, restic snapshot `git-bundle`.
-- Secrets (`/etc/dr-pargal` — DB roles, DSNs, pepper, token keys, encrypted keystore, backup
-  credentials) travel inside every encrypted snapshot; provisioning is idempotent
-  (`infra/backup/provision-backup-secrets.py`).
-- All restic calls are serialized with `flock` on one lock file after two independent timers
-  raced the repository lock once (finding and fix recorded in the verification).
-- `restore-drill.sh`: forced backup, restic restore, scratch-DB restore, per-table row counts and
-  content checksums, RLS policy parity, `restic check` + `--read-data`, corrupted-dump negative
-  test, 4-hour RTO check, JSON receipt.
-- `scripts/backup-guard.sh` in `pnpm check` and the CI `verify` job; `scripts/verify-state.sh`
-  now reports the real staging deploy state and backup age.
+- 6-hourly `pg_dump --format=custom` from the running PostgreSQL 18.7 container, restic snapshot
+  `staging-db` to R2 `dpa-backup`, retention 7 six-hourly / 4 weekly / 6 monthly, secrets
+  (`/etc/dr-pargal`) inside the encrypted snapshot.
+- Daily verified `git bundle --all` of the deployed checkout, restic snapshot `git-bundle`.
+- `drpargal-backup.timer` and `drpargal-gitbundle.timer`, both `Persistent=true` and enabled.
+- Shared `flock` around every restic call; retention applies to one snapshot set with
+  `--group-by ''`.
+- `restore-drill.sh`: forced backup, scratch-DB restore, per-table counts and checksums, RLS policy
+  parity, `restic check` + `--read-data`, corrupted-dump negative test, 4-hour RTO receipt.
+- `scripts/backup-guard.sh` in `pnpm check` and CI; `scripts/verify-state.sh` reports the real
+  staging deploy state and backup age.
 
 ## 2. Measured evidence (summary)
 
@@ -55,36 +51,34 @@
 
 | Item | State |
 |---|---|
-| Owner PR approval | **Outstanding — this session stops here** |
-| Offline restic-password copy | Owner action; host copy is the only copy |
-| Full host reboot | Not performed; timer boot proof is enablement + activation catch-up |
+| Owner PR approval | Granted; PR #22 merged as `fee7e27` |
+| Offline restic-password copy | **Owner action**; host copy is the only copy today |
+| Two offline signing-key copies | **Owner action** before APK signing |
+| Full host reboot | Not performed; timer proof is enablement + activation catch-up |
 | Brevo + SPF/DKIM/DMARC | Out of scope; still open |
 | Strix static review | Owed at Increment 10 |
 | K1 Egyptian leg / K3 physical leg | Still blocked |
-| Two offline signing-key copies | Owner action before APK signing |
 | Docker image/cache growth | Unchanged; no prune authorized |
 
 ## 4. Exact next action
 
-1. Owner reviews and approves the Increment 8 PR (protected paths: `infra/`, `scripts/`,
-   `.github/workflows/`, `docs/adr/`).
-2. On merge: delete `infra/phase1-increment8-backups`, record the merge commit in STATE, and begin
-   Increment 9 from a fresh cold start.
-3. Increment 9 consumes `/var/lib/dr-pargal-backup/status.json` and
-   `drpargal-backup-age` for backup-age alerting; do not build a second signal.
-4. Keep staging healthy; no production launch, no public student ingress, no payment charging.
+1. Cold start: `AGENTS.md`, `STATE.md`, this handover, ADR index, `verify-state.sh`, bank recall.
+2. Increment 9 begins in a fresh session: monitoring and email alerting, per ADR-0009 and P-C.
+   The backup-age signal already exists (`drpargal-backup-age`, `status.json`); consume it, do not
+   duplicate it.
+3. Keep staging healthy; no production launch, no public student ingress, no payment charging.
 
 ## 5. Gates for later increments
 
 - **Backup schedule:** systemd only; never cron, never a Hermes background process.
-- **Restic:** every invocation goes through the shared `flock` lock; retention always uses
-  `--group-by ''` because snapshot paths are per-run.
+- **Restic:** every invocation under the shared `flock`; retention always `--group-by ''`.
 - **Secrets:** `/etc/dr-pargal` inside the encrypted snapshot; `backup.env` and `restic-password`
-  are 0600; never print, commit, or place them in a receipt.
-- **Drill:** the acceptance test is `restore-drill.sh`; a restore without row-count + checksum
-  equality and a corrupted-dump rejection is not a proven restore.
+  are 0600 and never printed or committed.
+- **Drill:** `restore-drill.sh` is the acceptance test; row-count + checksum equality and a
+  corrupted-dump rejection are required.
 - **Staging deploy:** annotated tag only; `deploy-staging.sh` refuses lightweight tags.
 - **Ingress:** one tunnel per exposure; Access before DNS.
+- **Health:** liveness never depends on Postgres; readiness is a bounded DB probe.
 - **Session context:** end sessions at 350k–450k.
 
 ## 6. Things that must not be re-litigated
@@ -106,18 +100,19 @@ per call, confirmed with `get_operation`):
 
 | Card | operation_id |
 |---|---|
-| Increment 8 branch, PR #22 open, main/staging unchanged | `5fdefe6b-2f1a-4872-9d47-d2001872f440` |
+| Increment 8 branch, PR #22, main/staging state | `5fdefe6b-2f1a-4872-9d47-d2001872f440` |
 | Backup runtime: units, timers, restic repo, retention | `b3088408-14c7-47a7-8ee2-53e4cc25e2a7` |
 | Drill receipt and measured restore evidence | `4a1f86f7-1249-489b-8f5d-8cb1773ecabd` |
 | R2 usage and free-tier headroom | `1d15094c-e37d-478f-9e79-04b01cd8be7c` |
 | Concurrency, retention grouping, verify-state fixes | `67b29e1d-44b1-4d9f-adf9-0f88764686c5` |
+| Increment 8 merged as `fee7e27` via PR #22; main green; Increment 9 next | `28729ed2-80d5-4b19-9c7f-e4eb770a7938` |
 
 ## 8. Cold-start checklist
 
 - [ ] Read AGENTS, STATE, this handover, ADR index.
 - [ ] `bash scripts/verify-state.sh` passes and shows the real staging tag, health, and backup age.
 - [ ] Bank recall returns the current project facts.
-- [ ] Confirm `main` and the open PR state.
+- [ ] Confirm `main` is `fee7e27` and no PR is open.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup,
       issues, next action, signing fingerprint, storage bucket.
 - [ ] No fact is accepted from conversation alone.
