@@ -18,35 +18,34 @@ Increment 11 (security hardening, KI-46–KI-49) is **merged as `3c8efe3` via PR
 | Scans | gitleaks 91 commits clean; semgrep 1 accepted MEDIUM; trivy 0/0/0; audit 1 moderate dev-only; shellcheck 20 clean |
 | Known issues | 55 entries: 8 owner, 23 open engineering, 6 scheduled, 18 accepted |
 
-## 0. Brand hostname correction (2026-12-11, this session)
+## 0. Brand hostname conversion — complete (2026-12-11)
 
-The owner created `pargal.ahmedsaleh.pro` in Cloudflare (proxied CNAME → tunnel
-`bf47c098-cde7-4bd5-b194-7fb731600a28`, the same tunnel as bergel) and it returned 404 because the
-connector's ingress rules did not know the name. The Arabic brand was ruled: short form in the UI
-and logo, full Arabic form in legal documents, English unchanged.
+Owner ruling closed O-1: Arabic short form `د. برجل اكاديمي` (exactly as written, no hamza on
+`اكاديمي`); full Arabic form `أكاديمية الدكتور برجل`; English unchanged; the `بارجال` spelling
+rejected. The old hostname is retired completely and everything answers on pargal.
 
 | Item | State |
 |---|---|
-| `pargal.ahmedsaleh.pro` | **200**, 5,436 B, `<title>Dr. Pargal Academy</title>`; canonical |
-| `bergel.ahmedsaleh.pro` | **200**, unchanged; transition alias; retire only after the new site launch |
-| Ingress | `pargal` added to `/etc/cloudflared/bergel-ingress.yml`, origin `127.0.0.1:8080`; unit restarted 08:37:24Z, 4 QUIC connections |
-| Admin guard | `pargal` `/admin` → 404 at the connector (Access app is bound to bergel's host+path); bergel `/admin/` still 302 to Access |
-| Record | `AGENTS.md` ruling 10 + identity; `docs/STATE.md` P-E, brand section, O-1; this handover |
-| Open item | **O-1 closed 2026-12-11** — short form `د. برجل اكاديمي`; full form `أكاديمية الدكتور برجل`; `بارجال` rejected |
+| `pargal.ahmedsaleh.pro` | **200**; `canonical`, `og:url`, `og:image`, sitemap on pargal; `<title>Dr. Pargal Academy</title>` |
+| Arabic UI | lockup `د. برجل اكاديمي`; aria-label, footer, title and structured data `أكاديمية الدكتور برجل` |
+| `pargal /admin/` | **302** to Access via app `944bd25c…` (same one-time-PIN IdP and owner policy); never 200 unauthenticated |
+| `bergel.ahmedsaleh.pro` | **Retired:** DNS record deleted (NXDOMAIN at the authoritative NS), ingress rule removed, Access app `cf0665f3…` deleted |
+| Ingress | zero-gap rolling connector swaps; final config sha256 `b88ac559…`; tunnel healthy, 4 connections |
+| Site release | merged `d610b38`; deployed `2026-12-11T09:11:01Z`; `apkUrl` and CORS origin now pargal |
+| Brand record | merged `1f18f14` (PR #29); O-1 closed |
+| Neighbours | `staging` 302 to Access; random 5.1b host 200; UFW 22/tcp only; no new listener |
 
-**Evidence.** `curl` 200 on both hostnames; origin bodies identical for both `Host` headers
-(`sha256 311bc3c8…`); `/og.png`, `/v1/releases`, `/v1/catalog/courses`, `/assets/index-CMk1Hcsa.js`
-200 on pargal; edge certificate SAN `*.ahmedsaleh.pro` valid to 2027-01-15; tunnel healthy with 4
-connections.
+**Rollback for the destructive steps (in order).** (1) Recreate the DNS record exactly:
+`CNAME bergel.ahmedsaleh.pro → bf47c098-cde7-4bd5-b194-7fb731600a28.cfargotunnel.com`, proxied,
+`ttl: 1` (record id `828f5c98…`, created 2026-11-13T05:42:20Z). (2) Restore
+`/root/.hermes/backups/bergel-ingress.yml.bak-20261211T091406Z` and restart `bergel-ingress`
+(connector swap keeps pargal up). (3) Recreate the Access application from
+`/root/.hermes/backups/bergel-retirement-20261211T0915Z.json`. The pre-step-3 config backup is
+`…bak-20261211T091300Z`.
 
-**Rollback.** Config backup `/root/.hermes/backups/bergel-ingress.yml.bak-20261211T083705Z`
-(sha256 `1cc24cc9…`); restore it and restart `bergel-ingress` (removes the pargal route; bergel is
-untouched by the rollback).
-
-**Not done, deliberately.** The site repository (the separate project that serves the design foundation) still emits `canonical` and
-`og:url` = `https://bergel.ahmedsaleh.pro/` and the Arabic copy `د. برجل أكاديمي`; that is a change
-in a separate project. No Access application was created for pargal; `/admin` is denied instead.
-No other hostname, project, unit, or DNS record was touched.
+**Not touched.** The random `bergel-5bdbdbcb1f23` hostname and its Access application are retained
+(phone-installed build, ADR 0021). No other hostname, project, service, firewall rule, or DNS
+record was changed.
 
 ## 1. What Increment 11 delivered
 

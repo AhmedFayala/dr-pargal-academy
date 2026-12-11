@@ -57,7 +57,7 @@ Increment numbers are stable; the order is the ruling.
 | Docker | 29.9.1, Compose 5.6.0, cgroup v2 | 2026-12-10 |
 | R2 buckets | `dpa-sources`, `dpa-media`, `dpa-artifacts`, `dpa-backup` | 2026-12-10 |
 | Domain | `ahmedsaleh.pro` on Cloudflare; `app`, `academy`, `media`, `get` reserved | 2026-12-10 |
-| Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**; `bergel.ahmedsaleh.pro` transition alias; both proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080` | 2026-12-11 |
+| Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**, proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080`; `bergel.ahmedsaleh.pro` retired 2026-12-11 (NXDOMAIN) | 2026-12-11 |
 | Arabic brand | Short form (UI/logo) `د. برجل اكاديمي`; full form (legal) `أكاديمية الدكتور برجل` | 2026-12-11 |
 | Staging hostname | `staging.ahmedsaleh.pro` live behind Cloudflare Access; tunnel `drpargal-stg-ingress` (`23306e9b…`), 4 QUIC connections | 2026-12-10 |
 | Android package | `pro.ahmedsaleh.drpargal` (no production APK yet) | 2026-12-10 |
@@ -120,28 +120,37 @@ form in legal documents; English is unchanged. The correction is copy, not ident
 | Short Arabic form (UI and logo) | `د. برجل اكاديمي` | Owner ruling 2026-12-11, written exactly (no hamza on `اكاديمي`); O-1 closed |
 | English | `Dr. Pargal Academy` | Unchanged |
 | Canonical hostname | `pargal.ahmedsaleh.pro` | Live 200, 2026-12-11 |
-| Retired hostname | `bergel.ahmedsaleh.pro` | Conversion in progress: DNS, ingress rule, and Access application removed after the console moves to pargal |
+| Retired hostname | `bergel.ahmedsaleh.pro` | **Retired 2026-12-11:** DNS record deleted (NXDOMAIN at the authoritative NS), ingress rule removed, Access application deleted |
 
-**Ingress change (host state, not repository state).** `pargal.ahmedsaleh.pro` was added to
-`/etc/cloudflared/bergel-ingress.yml` on the existing tunnel `bf47c098-cde7-4bd5-b194-7fb731600a28`,
-origin `http://127.0.0.1:8080`; `bergel-ingress.service` was restarted at 2026-12-11T08:37:24Z and
-registered 4 QUIC connections. Backup `/root/.hermes/backups/bergel-ingress.yml.bak-20261211T083705Z`
-(sha256 `1cc24cc9…`); new sha256 `7b64839f…`. Rollback: restore the backup and restart the unit.
+**Ingress (host state, not repository state).** `pargal.ahmedsaleh.pro` was added to
+`/etc/cloudflared/bergel-ingress.yml` on tunnel `bf47c098-cde7-4bd5-b194-7fb731600a28`, origin
+`http://127.0.0.1:8080`. The pargal `/admin` path-deny was removed in step 3 and the bergel rule in
+step 4. Each change was applied with a zero-gap rolling connector swap — a second connector on the
+same tunnel, the permanent unit restarted onto the new config, then the swap connector stopped —
+and pargal answered 200 throughout. Final config sha256 `b88ac559…`, mode 0600. Backups:
+`bergel-ingress.yml.bak-20261211T091300Z` (pre step 3, sha256 `36279cb1…`) and
+`bergel-ingress.yml.bak-20261211T091406Z` (pre step 4).
 
-**Admin surface.** The Cloudflare Access application is bound to `bergel.ahmedsaleh.pro/admin` only,
-and `pargal` `/admin` answered 200 at the origin, so the connector denies `^/[Aa]dmin(/.*)?$` on
-pargal with `http_status:404`. The console stays reachable only through bergel's Access app; a
-second Access application for pargal is an owner decision and was not taken.
+**Admin surface.** Cloudflare Access application `944bd25c-081d-4841-8d16-0a59fce115a0`
+(`Dr. Pargal Academy — admin`) covers `pargal.ahmedsaleh.pro/admin` with the same one-time-PIN IdP,
+owner-email policy, and 24-hour session as the retired bergel app. The connector path-deny was
+removed only after an unauthenticated `pargal /admin/` returned 302 to Access. The bergel app
+`cf0665f3…` was deleted in step 4; the app and policy JSON is preserved in
+`/root/.hermes/backups/bergel-retirement-20261211T0915Z.json` (0600).
 
 **Verification (OBSERVED, 2026-12-11).**
 
 | Check | Result |
 |---|---|
-| `https://pargal.ahmedsaleh.pro/` | 200, 5,436 B, `<title>Dr. Pargal Academy</title>` |
-| `https://bergel.ahmedsaleh.pro/` | 200, 5,436 B; origin bytes identical for both Host headers (`sha256 311bc3c8…`) |
-| `pargal` `/admin`, `/admin/`, `/admin/index.html`, `/%61dmin/`, `/admin?x=1` | 404, 0 B (connector rule) |
-| `bergel` `/admin/` | 302 → `myteam-access.cloudflareaccess.com` |
-| `pargal` `/og.png`, `/v1/releases`, `/v1/catalog/courses`, `/assets/index-CMk1Hcsa.js` | 200 |
+| `https://pargal.ahmedsaleh.pro/` | 200, 5,449 B, `<title>Dr. Pargal Academy</title>`; `canonical` and `og:url` = `https://pargal.ahmedsaleh.pro/`; `alternateName` = `أكاديمية الدكتور برجل` |
+| Rendered Arabic UI | header lockup `د. برجل اكاديمي`; aria-label and footer `أكاديمية الدكتور برجل`; no `بارجال`, no `د. برجل أكاديمي` |
+| `pargal` `/admin`, `/admin/`, `/admin/index.html`, `/admin?x=1`, `/%61dmin/` | 302 → `myteam-access.cloudflareaccess.com`; never 200 unauthenticated |
+| `bergel.ahmedsaleh.pro` | `NXDOMAIN` at `ajay.ns.cloudflare.com`; no A/AAAA/CNAME; `curl` exit 6 |
+| bergel ingress rule | absent; the name matches the catch-all `http_status:404` |
+| bergel Access application | `GET` returns 404; application deleted |
+| `bergel-5bdbdbcb1f23.ahmedsaleh.pro` | retained per ADR 0021; 200 |
+| `staging.ahmedsaleh.pro` | 302 → Access |
+| UFW / listeners | 22/tcp only; no new public listener |
 | Edge certificate | `CN=ahmedsaleh.pro`, SAN `ahmedsaleh.pro` + `*.ahmedsaleh.pro`, expires 2027-01-15 |
 | Tunnel `bergel-dev-ingress` | healthy, 4 connections |
 
@@ -151,13 +160,24 @@ second Access application for pargal is an owner decision and was not taken.
 |---|---|---|
 | O-1 | **Closed 2026-12-11 by owner ruling.** Short form `د. برجل اكاديمي`; full form `أكاديمية الدكتور برجل`; the `بارجال` spelling is rejected. | Applied in `AGENTS.md`, this file, and the i18n catalog (`app.name`). |
 
-**Conversion (owner instruction 2026-12-11, ordered).** (1) O-1 is closed in law, STATE, handover,
-and the i18n catalog. (2) The site's identity strings and hostname references move to `pargal`:
-`canonical` and `og:url` become `https://pargal.ahmedsaleh.pro/`, and the Arabic copy uses the ruled
-forms. (3) The Access application for `pargal.ahmedsaleh.pro/admin` is created and proven before the
-connector path-deny is removed. (4) `bergel.ahmedsaleh.pro` is retired: DNS record deleted, ingress
-rule removed, old Access application deleted; the shared tunnel object is not deleted. Each step is
-recorded here and in the handover with its evidence and rollback.
+**Conversion (owner instruction 2026-12-11) — complete.**
+
+1. O-1 closed in law, STATE, handover, and the i18n catalog (`أكاديمية الدكتور برجل`).
+2. Site identity and hostname references moved to pargal: `canonical`, `og:url`, `og:image` and the
+   sitemap resolve to `https://pargal.ahmedsaleh.pro/`; the UI/logo uses `د. برجل اكاديمي`; the
+   dictionary, footer, title and structured data use `أكاديمية الدكتور برجل`; the API manifest
+   `apkUrl` and the CORS origin now name pargal.
+3. `pargal.ahmedsaleh.pro/admin` Access application created and proven (302) before the connector
+   path-deny was removed.
+4. `bergel.ahmedsaleh.pro` retired: DNS record deleted, ingress rule removed, Access application
+   deleted. The shared tunnel object was not deleted.
+
+**Destructive-step rollback.** Recreate the bergel DNS record exactly:
+`CNAME bergel.ahmedsaleh.pro → bf47c098-cde7-4bd5-b194-7fb731600a28.cfargotunnel.com`, proxied,
+`ttl: 1` (record id `828f5c98…`, created 2026-11-13T05:42:20Z); restore
+`bergel-ingress.yml.bak-20261211T091406Z` and restart `bergel-ingress`; recreate the Access
+application from `/root/.hermes/backups/bergel-retirement-20261211T0915Z.json`. All three are in the
+owner's control and reversible in that order.
 
 ## Phase 0 — closed
 
