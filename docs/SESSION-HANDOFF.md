@@ -1,13 +1,13 @@
 # Session Handover — Increment 8 delivered, PR open for owner approval
 
 **Date:** 2026-12-11, Increment 8 close (Africa/Cairo).
-**State of the board:** Increment 8 (backups and restore drill) is delivered on `infra/phase1-increment8-backups`; the PR is open for owner approval. `main` remains `73e66a0`; staging remains deployed from tag `staging-2026.12.10.4` (this increment changes no application code). Increment 9 does not begin until the owner approves and merges.
+**State of the board:** Increment 8 (backups and restore drill) is delivered on `infra/phase1-increment8-backups`; PR #22 is open for owner approval. `main` remains `73e66a0`; staging remains deployed from tag `staging-2026.12.10.4` (this increment changes no application code). Increment 9 does not begin until the owner approves and merges.
 **Next session starts with:** the cold start, then — only after the Increment 8 merge — **Increment 9** (monitoring and email alerting).
 
 | Item | State |
 |---|---|
 | Branch | `infra/phase1-increment8-backups` |
-| PR | Opened against `main`; owner approval required (`infra/`, `scripts/`, `.github/`, ADR) |
+| PR | #22 — open against `main`; owner approval required (`infra/`, `scripts/`, `.github/`, ADR) |
 | `main` | `73e66a0` unchanged |
 | Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` (unchanged) |
 | Staging | healthy: units active/enabled, loopback live/ready 200 |
@@ -106,11 +106,11 @@ per call, confirmed with `get_operation`):
 
 | Card | operation_id |
 |---|---|
-| Increment 8 branch, PR open, main/staging unchanged | _filled at close_ |
-| Backup runtime: units, timers, restic repo, retention | _filled at close_ |
-| Drill receipt and measured restore evidence | _filled at close_ |
-| R2 usage and free-tier headroom | _filled at close_ |
-| Concurrency defect, flock fix, retention grouping fix | _filled at close_ |
+| Increment 8 branch, PR #22 open, main/staging unchanged | `5fdefe6b-2f1a-4872-9d47-d2001872f440` |
+| Backup runtime: units, timers, restic repo, retention | `b3088408-14c7-47a7-8ee2-53e4cc25e2a7` |
+| Drill receipt and measured restore evidence | `4a1f86f7-1249-489b-8f5d-8cb1773ecabd` |
+| R2 usage and free-tier headroom | `1d15094c-e37d-478f-9e79-04b01cd8be7c` |
+| Concurrency, retention grouping, verify-state fixes | `67b29e1d-44b1-4d9f-adf9-0f88764686c5` |
 
 ## 8. Cold-start checklist
 

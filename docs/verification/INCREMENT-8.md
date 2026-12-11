@@ -1,7 +1,7 @@
 # Increment 8 verification — backups and restore drill
 
 **Date:** 2026-12-11 (Africa/Cairo)
-**Branch:** `infra/phase1-increment8-backups`
+**Branch:** `infra/phase1-increment8-backups` (PR #22)
 **Decision records:** ADR-0009 (contract), ADR-0020 (implementation)
 **Runtime host:** `myai`; staging stack `drpargal-stg`; R2 `dpa-backup`
 
