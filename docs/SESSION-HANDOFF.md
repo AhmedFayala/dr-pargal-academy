@@ -1,31 +1,31 @@
-# Session Handover — Increment 12 email transport delivered; key handover next
+# Session Handover — Increment 12 email transport merged and live; received-header evidence next
 
-**Date:** 2026-12-11, Increment 12 delivery (Africa/Cairo).
+**Date:** 2026-12-11, Increment 12 close-out (Africa/Cairo).
 **State of the board:** Increment 11 is **merged** as `3c8efe3` (PR #27) and **live on
-`staging-2026.12.11.2`**. Increment 12 (multi-provider email transport) is delivered on
-`feat/email-provider-failover`: ADR-0023 (owner-ratified and accepted), migration `0005`, the
-`@dr-pargal/email` chain, the monitor's ninth signal, and the weekly backup warm-up timer. The full
-forced gate is green. **The keys are sealed; live Resend and Mailjet sends, the forced-failure
-drill, the first warm-up, and the monitor alert path are observed. Received-header authentication
-is unverified (no inbox access). Merge and the staging deploy are next under the owner's explicit
-approval.**
-**Next session starts with:** merge PR #33 under the owner's approval, tag, deploy, smoke, and the
-`email_transport` signal; then close the received-header evidence when inbox access exists.
+`staging-2026.12.11.2`**. Increment 12 (multi-provider email transport) is **merged as `df3d03b`**
+via PR #33 under owner approval and **live on `staging-2026.12.11.3`**: ADR-0023 (owner-ratified and
+accepted), migration `0005`, the `@dr-pargal/email` chain, the monitor's ninth signal, and the
+weekly backup warm-up timer. The full forced gate is green. **The keys are sealed; live Resend and
+Mailjet sends, the forced-failure drill, both warm-up runs, and the monitor alert path are observed;
+22/22 tunnel smoke and nine monitor signals green. Received-header authentication is unverified
+(no inbox access).**
+**Next session starts with:** Gmail inbox access so the received `Authentication-Results` can be
+read; no deploy action remains for Increment 12.
 **Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
 
 | Item | State |
 |---|---|
-| `main` | `2460cd3` (brand close-out; branch base) |
+| `main` | `df3d03b` (Increment 12 merge) |
 | Increment 11 | Merged as `3c8efe3`; live on `staging-2026.12.11.2` |
-| Increment 12 branch | `feat/email-provider-failover`; ADR-0023 accepted (owner-ratified); migration `0005` |
+| Increment 12 | **Merged as `df3d03b` via PR #33; live on `staging-2026.12.11.3`**; ADR-0023 accepted (owner-ratified) |
 | Full gate | 17/17 tasks, 263 tests, exit 0 (`TURBO_FORCE=true pnpm check`, `DPA_TEST_ADMIN_URL` set) |
 | Email chain | Resend primary → Mailjet backup → Brevo third; 34 email tests + 18 worker tests |
 | Email keys | **Sealed** in `/etc/dr-pargal/secrets/email.env` 0600; Resend `2eb339b1…`, Mailjet key `a5cf9a15…`, secret `f1badabf…`; staging bundle shredded |
-| Deployed tag | `staging-2026.12.11.2` = `3c8efe3`; the next deploy is the Increment 12 tag |
-| Staging | units active; loopback 200/200; monitor now expects nine signals |
+| Deployed tag | `staging-2026.12.11.3` = `df3d03b`; receipt `20261211T155431Z`; previous `staging-2026.12.11.2` |
+| Staging | units active; loopback 200/200; 22/22 tunnel smoke; nine monitor signals green |
 | Known issues | 55 entries; KI-02/KI-03 narrowed to unread received headers; live sends accepted |
 
-## 0.1 Increment 12 — multi-provider email transport (branch, live evidence in hand)
+## 0.1 Increment 12 — multi-provider email transport (merged and live)
 
 The owner activated Mailjet and Resend for `ahmedsaleh.pro`; Brevo remains blocked on phone
 verification. ADR-0023 flips the proposed order on evidence: **Resend is primary** because it
@@ -65,10 +65,16 @@ only in the durable `email.env`.
 | Forced-failure drill | Resend `ECONNREFUSED` at `127.0.0.1:65534` → Mailjet accepted once, `288230419381099600`; drill state one accepted attempt |
 | First warm-up (Mailjet only) | `sent`, `576460795475258900`; receipt 0600 |
 | Monitor alert path | `email=sent`; Resend `0b6f8b19-41a8-4f8c-bc1c-80f5d9682685` |
+| Merge | PR #33 squash `df3d03b`, 2026-12-11T15:53:26Z, under owner approval (ruleset bypass recorded) |
+| Deploy | tag `staging-2026.12.11.3`; live/ready 200; receipt `20261211T155431Z`; migration count 6; worker `transport=chain` |
+| Tunnel smoke | 22/22 passed; temporary Access token deleted, `remaining_temporary_tokens=0` |
+| Monitor | nine signals, `failing=0`, `email_transport` detail `{dead:0, ambiguous:0, open_circuits:0}` |
+| Post-deploy warm-up (installed script) | Mailjet `sent`, `1152921547775805700` |
+| Post-deploy alert (installed monitor + CLI) | `email=sent`; Resend `b86f785a-602b-40af-a20d-fdc898a0c20e` |
 | Received SPF/DKIM/DMARC | **UNVERIFIED** — no inbox access; Gmail connector authorization is an owner action |
 
-**Next:** merge PR #33 under the owner's explicit approval; annotated tag; deploy; 22/22 tunnel
-smoke; `email_transport` green. Received-header evidence closes when inbox access exists.
+**Next:** Gmail inbox access so the received `Authentication-Results` can be read; no deploy action
+remains for Increment 12.
 
 ## 0. Brand conversion — complete, landing-only (2026-12-11)
 
@@ -133,19 +139,20 @@ or DNS record was changed.
 
 | Action | Why | When |
 |---|---|---|
-| **Approve PR #27** | The hardening decision and its evidence | Now |
-| **After merge: deploy staging from a new annotated tag** | The running image predates the fix | Immediately after merge |
-| **Brevo account + API key via secure entry** | Live alert delivery and SPF/DKIM/DMARC (KI-02, KI-03) | Before production launch |
+| **Gmail inbox access** | Read the received `Authentication-Results` and close KI-02/KI-03 | Now |
+| **Brevo account + API key via secure entry** | Add the third chain entry and its DNS authentication | Before production launch |
 | **Offline restic-password copy** | Host copy is the only copy (KI-07) | Before DR depends on it |
 | **Two offline signing-key copies** | Required before APK signing (KI-08) | Before Phase 3 |
 | **Strix endpoint (or authorised alternative)** | The static review is unperformed (KI-01) | Before production launch |
 
 ## 4. Exact next action
 
-1. Owner opens **D1 (design phase)**: brand, style, design system, admin information architecture.
+1. Owner authorizes Gmail inbox access (connector or sealed app password); the agent reads the
+   Increment 12 test messages and records `spf=pass`, `dkim=pass`, `dmarc=pass`.
+2. Owner opens **D1 (design phase)**: brand, style, design system, admin information architecture.
    D1 is design only — no backend change, no runtime deploy.
-2. After D1 approval, Increment 6 (admin dashboard) starts; it also closes KI-52/KI-53.
-3. Brevo remains the standing owner delivery item; the offline copies remain owner actions.
+3. After D1 approval, Increment 6 (admin dashboard) starts; it also closes KI-52/KI-53.
+4. Brevo remains the standing owner delivery item; the offline copies remain owner actions.
 
 ## 5. Gates for later increments
 
@@ -185,11 +192,11 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 
 ## 8. Cold-start checklist
 
-- [ ] Read AGENTS, STATE, this handover, ADR index (now through 0022), spec 0004.
+- [ ] Read AGENTS, STATE, this handover, ADR index (now through 0023), spec 0004.
 - [ ] `bash scripts/verify-state.sh` passes; deployed tag and health shown.
-- [ ] `systemctl list-timers 'drpargal-*'` shows five timers.
+- [ ] `systemctl list-timers 'drpargal-*'` shows six timers.
 - [ ] Bank recall returns the current facts.
-- [ ] Confirm `main` is `f712f18` (until PR #27 merges) and PR #27 state is known.
+- [ ] Confirm `main` is `df3d03b` and PR #33 is merged.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup, issues,
       next action, signing fingerprint, storage bucket.
 

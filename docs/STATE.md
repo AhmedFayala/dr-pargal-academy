@@ -1,8 +1,8 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is delivered on `feat/email-provider-failover`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, the first backup warm-up, and the monitor alert path are observed; received Authentication-Results remain unverified (no inbox access); merge and staging deploy are next.**
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is merged as `df3d03b` via PR #33 under owner approval and deployed as `staging-2026.12.11.3`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, both backup warm-ups, and the monitor alert path are observed; 22/22 tunnel smoke and nine monitor signals green; received Authentication-Results remain unverified (no inbox access).**
 **Last updated:** 2026-12-11 (Increment 12 email transport delivery, Africa/Cairo).
-**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.2`.
+**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.3`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
 
@@ -91,7 +91,7 @@ Increment numbers are stable; the order is the ruling.
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
 | Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
-| Staging deploy | Tag `staging-2026.12.11.2` (`3c8efe3…`); previous `staging-2026.12.11.1` in the receipt; live/ready 200; 22/22 tunnel smoke; sealed-outbox probe `sent` | 2026-12-11 |
+| Staging deploy | Tag `staging-2026.12.11.3` (`df3d03b…`); previous `staging-2026.12.11.2` in the receipt `20261211T155431Z-staging-2026.12.11.3.json`; live/ready 200; 22/22 tunnel smoke; worker `transport=chain`; nine monitor signals green | 2026-12-11 |
 | Backups | `pg_dump -Fc` every 6 h via `drpargal-backup.timer` (UTC 00:15/06:15/12:15/18:15, `Persistent=true`); restic S3 to R2 `dpa-backup`; retention 7 six-hourly / 4 weekly / 6 monthly with `--group-by ''`; secrets in every snapshot | 2026-12-11 |
 | Backup status signal | `/var/lib/dr-pargal-backup/status.json` (`last_success_epoch`, snapshot id, dump SHA-256, retention); `drpargal-backup-age` fails past 7 h | 2026-12-11 |
 | Git bundle | `git bundle --all` daily via `drpargal-gitbundle.timer` (03:30 UTC), verified, restic tag `git-bundle`; retention 7 daily / 4 weekly / 6 monthly | 2026-12-11 |
@@ -106,9 +106,9 @@ Increment numbers are stable; the order is the ruling.
 | Authenticated API limits | `apiUser` 300/min burst 100, `apiIp` 600/min, global 400/s applied to both student entitlement reads; `429` + `Retry-After` in the contract | 2026-12-11 |
 | Reset/refresh atomicity | Reset applied in one conditional transaction; refresh rotation is compare-and-swap with family revocation on a lost race | 2026-12-11 |
 | Alert channel | Shared provider chain (ADR-0023): Resend primary, Mailjet backup, Brevo third by configuration; the monitor invokes `/usr/local/sbin/drpargal-alert-send`; destination only in `/etc/dr-pargal/secrets/alert.env`; live alert-path send observed through Resend (`0b6f8b19…`), file ledger `email=sent` | 2026-12-11 |
-| Email transport | `DPA_EMAIL_TRANSPORT=chain`; ordered failover, Resend idempotency key, ambiguous results dead-lettered for non-idempotent providers, 3-failure circuit, 90% soft caps; 34 email tests + 18 worker tests | 2026-12-11 |
+| Email transport | `DPA_EMAIL_TRANSPORT=chain` live on staging; ordered failover, Resend idempotency key, ambiguous results dead-lettered for non-idempotent providers, 3-failure circuit, 90% soft caps; 34 email tests + 18 worker tests | 2026-12-11 |
 | Email attempt ledger | `email_delivery_attempts`, `email_provider_daily`, `email_provider_health` (migration `0005`); global tables, RLS-exempt with written reason; grants `INSERT`/`SELECT`/`UPDATE`, no `DELETE` | 2026-12-11 |
-| Email warm-up | `drpargal-email-warmup.timer` weekly Monday 03:40 UTC; sends through the backup provider only; receipt `/var/lib/dr-pargal-email/warmup.jsonl` 0600 | 2026-12-11 |
+| Email warm-up | `drpargal-email-warmup.timer` weekly Monday 03:40 UTC; sends through the backup provider only; receipt `/var/lib/dr-pargal-email/warmup.jsonl` 0600; post-deploy installed-script send `1152921547775805700` | 2026-12-11 |
 | DNS authentication | SPF `include:spf.mailjet.com`, `include:_spf.mx.cloudflare.net`, `include:spf.sendinblue.com`; DMARC `p=quarantine`; `mailjet._domainkey` and `resend._domainkey` published; `send.ahmedsaleh.pro` returns through Resend's SPF; no Brevo DKIM selector | 2026-12-11 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
 
@@ -219,13 +219,13 @@ the old hostname requires all three (DNS, rule, Access app) and is an owner deci
 
 ## Phase 1 — next actions
 
-**Immediate (Increment 12 — email transport, live evidence in hand):**
+**Immediate (Increment 12 — email transport, deployed):**
 
-1. Owner authorizes Gmail inbox access (connector or sealed app password); the agent reads the four
-   test messages and records `spf=pass`, `dkim=pass`, `dmarc=pass` from `Authentication-Results`
-   (KI-02/KI-03).
-2. Merge PR #33 under the owner's explicit approval of its ADR, migration, and infra; deploy from a
-   new annotated tag; 22/22 tunnel smoke; `email_transport` signal green.
+1. Owner authorizes Gmail inbox access (connector or sealed app password); the agent reads the test
+   messages and records `spf=pass`, `dkim=pass`, `dmarc=pass` from `Authentication-Results`
+   (KI-02/KI-03). This is the only open live-evidence item.
+2. **Merged and deployed:** PR #33 merge `df3d03b`, tag `staging-2026.12.11.3`, receipt
+   `20261211T155431Z`, 22/22 tunnel smoke, nine monitor signals green.
 3. The keys are sealed in `/etc/dr-pargal/secrets/email.env` (`0600`); the staging bundle was
    shredded. Brevo remains absent until an owner API key exists.
 

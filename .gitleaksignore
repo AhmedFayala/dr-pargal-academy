@@ -29,3 +29,8 @@ c651b47b5060647a4349d1000ffcc3c18a575a60:infra/monitor/tests/test_health_monitor
 # pair as one value. No credential existed at any point. The placeholder now carries
 # an explicit empty string; this entry keeps the full-history scan clean.
 41602a839605da1c382d48bf3e04f65907add79e:.env.example:generic-api-key:74
+
+# Increment 12 squash merge: the same empty DPA_BREVO_API_KEY placeholder now
+# appears in merge commit df3d03b, so the 41602a8 fingerprint no longer covers the
+# full history. Exact fingerprint; no credential exists at any commit.
+df3d03b8485209018b1f9d12cfcf8c452104a4b6:.env.example:generic-api-key:74

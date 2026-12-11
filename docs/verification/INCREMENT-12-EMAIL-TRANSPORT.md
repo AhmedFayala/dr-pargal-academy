@@ -6,10 +6,10 @@
 **Base commit:** `2460cd391a27ddc0ec3317f85d1ee9e1c373f907` (`main`, brand close-out)
 **Branch:** `feat/email-provider-failover`
 **Change class:** C2 — new package, migration, infra units, ADR; protected paths under owner approval
-**Status:** Delivered; ADR-0023 owner-ratified and accepted. Live sends through Resend and Mailjet
-accepted; forced-failure drill passed; first backup warm-up and the monitor alert path delivered.
-Received `Authentication-Results` remain **unverified** (no inbox access); staging deploy is the
-remaining step after merge.
+**Status:** Delivered, merged as `df3d03b` via PR #33, and deployed as `staging-2026.12.11.3`.
+Live sends through Resend and Mailjet accepted; forced-failure drill passed; both backup warm-ups
+and the monitor alert path delivered; 22/22 tunnel smoke and nine monitor signals green. Received
+`Authentication-Results` remain **unverified** (no inbox access).
 
 ## Claim ledger
 
@@ -31,7 +31,7 @@ remaining step after merge.
 | Live Resend and Mailjet sends are accepted on the owner keys | OBSERVED | `01a265c6-b866-7997-932c-1c884f61f722` (Resend), `288230419381062500` (Mailjet), 2026-12-11T15:44Z |
 | Received SPF/DKIM/DMARC results on the private address | **UNVERIFIED** | No inbox access; Gmail connector authorization is pending the owner |
 | The forced-failure drill delivers from Mailjet on the live credentials | OBSERVED | Resend `ECONNREFUSED` → Mailjet accepted once, `288230419381099600`, drill state one accepted attempt |
-| Staging runs the chain | **UNVERIFIED** | Pending merge and annotated-tag deploy |
+| Staging runs the chain | OBSERVED | Tag `staging-2026.12.11.3` live; worker log `transport:"chain"`; migration count 6; receipt `20261211T155431Z` |
 
 ## 1. What changed
 
@@ -154,18 +154,31 @@ Cloudflare, and Sendinblue; `mailjet._domainkey` and `resend._domainkey` exist; 
 `p=quarantine`; `send.ahmedsaleh.pro` carries Resend's return-path SPF), but DNS is configuration,
 not received-message proof.
 
-### 5.6 Remaining after this evidence
+### 5.6 Deploy and runtime
+
+| Check | Result |
+|---|---|
+| Merge | PR #33 squash `df3d03b`, 2026-12-11T15:53:26Z, owner-approved; ruleset bypass recorded in the PR |
+| Tag | Annotated `staging-2026.12.11.3` on `df3d03b` |
+| Deploy receipt | `/srv/drpargal/staging/receipts/20261211T155431Z-staging-2026.12.11.3.json`; previous `staging-2026.12.11.2`; health live 200 / ready 200 |
+| Migration | `drizzle.__drizzle_migrations` = 6; `email_delivery_attempts`, `email_provider_daily`, `email_provider_health` present |
+| Worker | `worker_started transport="chain"`; container env `DPA_EMAIL_TRANSPORT=chain`, order `resend,mailjet,brevo`, key fingerprints match the sealed store |
+| Tunnel smoke | 22 passed, 0 failed; temporary Access token deleted (`remaining_temporary_tokens=0`, policy count 1) |
+| Monitor | nine signals, `failing=0`; `email_transport` `{dead_outbox_24h:0, ambiguous_attempts_24h:0, open_circuits:0}` |
+| Post-deploy warm-up | Installed `/usr/local/sbin/drpargal-email-warmup`: Mailjet `sent`, `1152921547775805700` |
+| Post-deploy alert | Installed monitor + `/usr/local/sbin/drpargal-alert-send`: `email=sent`, Resend `b86f785a-602b-40af-a20d-fdc898a0c20e` |
+
+### 5.7 Remaining
 
 1. Owner authorizes inbox access (Gmail connector or an app password through the sealed staging
-   channel); read the four messages and record the received `Authentication-Results`.
-2. Merge PR #33; annotated tag; deploy; 22/22 tunnel smoke; `email_transport` green.
+   channel); read the test messages and record the received `Authentication-Results`.
 
 ## 6. Not verified
 
 - Inbox placement and the received `Authentication-Results` (SPF/DKIM/DMARC); provider acceptance is
   not inbox placement, and no inbox is reachable from the host.
-- Staging runtime with `DPA_EMAIL_TRANSPORT=chain` and the sealed `email.env` (pending deploy).
-- The weekly warm-up timer has not fired on its schedule; the first manual run is the first receipt.
+- The weekly warm-up timer has not fired on its schedule; the manual and post-deploy runs are the
+  receipts so far.
 - Brevo live delivery remains blocked on the owner's phone verification and API key.
 
 ## 7. Rollback
