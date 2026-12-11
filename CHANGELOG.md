@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 7 (2026-12-10, PR open for owner approval)
+### Added — Phase 1 Increment 7 (2026-12-10, merged as `4d1fe3a` via PR #20)
 
 - Staging stack `drpargal-stg`: Caddy, API, worker, and PostgreSQL on Compose with ADR-0003 caps; one loopback-published port `127.0.0.1:18080`; internal data network; digest-pinned base images.
 - Deploy from an annotated tag into `/srv/drpargal/staging` with a receipt (tag, commit, image IDs, health); rollback to the previous tag with its own receipt.

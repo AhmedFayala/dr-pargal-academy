@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) is delivered on `feat/phase1-increment7-staging-ingress`, deployed from tag `staging-2026.12.10.4`, PR #20 open for owner approval.**
-**Last updated:** 2026-12-10 (Increment 7 close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** Increment 8 (backups and restore drill) is next.
+**Last updated:** 2026-12-11 (Increment 7 merge close, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -113,7 +113,7 @@ Increment numbers are stable; the order is the ruling.
 | 4 | Auth (no birth date) | **Merged as `f506570` (PR #15)** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.0–0.5 ms after equalising the unknown-account path; `docs/verification/INCREMENT-4.md` |
 | 5 | Entitlement ledger | **Merged as `4608385` (PR #18)** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
-| 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Delivered on branch; PR open for owner approval** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
+| 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | Planned | — |
 | 9 | Monitoring + email alerting | Planned; P-C approved | — |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
@@ -121,8 +121,8 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. **Owner reviews and approves the Increment 7 PR.** Nothing is merged; `infra/` is owner-gated.
-2. After merge, Increment 8 (backups and restore drill) starts from a fresh cold start.
+1. **Increment 7 is merged as `4d1fe3a3` (PR #20); no approval is outstanding.** Start Increment 8 from a fresh cold start.
+2. Increment 8 delivers backups and the restore drill, then Increment 9 monitoring, then Increment 10 the exit gate.
 3. Brevo transport and SPF/DKIM/DMARC remain open; they were outside the Increment 7 session scope.
 4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 5. Keep production launch, public student ingress, and payment charging closed.
