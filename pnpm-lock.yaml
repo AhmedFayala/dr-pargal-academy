@@ -396,6 +396,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.9)(vite@8.4.2(@types/node@26.6.9)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   tools/contracts-gen:
     dependencies:

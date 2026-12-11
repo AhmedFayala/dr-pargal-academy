@@ -1,5 +1,7 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync, type KeyObject } from "node:crypto";
+import { readFileSync } from "node:fs";
 import postgres from "postgres";
+import { parseTrustedProxyCidrs } from "@dr-pargal/config";
 import { createHasher, keyId, type Hasher, type SigningKey } from "./crypto.js";
 import { createBreachCheck, createLimiter, type BreachCheck, type Limiter } from "./limiter.js";
 import { AuthService, type AuthRuntime } from "./service.js";
@@ -15,6 +17,8 @@ export type Runtime = {
   breach: BreachCheck;
   signing: SigningKey;
   previous?: SigningKey;
+  /** Proxy networks allowed to supply CF-Connecting-IP (ADR-0019). */
+  trustedProxyCidrs: string[];
   close(): Promise<void>;
 };
 
@@ -25,6 +29,17 @@ function signingKeyFromPem(privatePem: string, publicPem?: string): SigningKey {
     : createPublicKey(privateKey);
   return { kid: keyId(publicKey), privateKey, publicKey };
 }
+
+/**
+ * Key material can arrive inline or through a mounted file. A deployment keeps
+ * PEMs out of environment values with the `*_FILE` variants; both are read here.
+ */
+export function keyMaterial(env: AuthEnv, name: string): string | undefined {
+  const file = env[`${name}_FILE`];
+  if (file !== undefined && file !== "") return readFileSync(file, "utf8");
+  return env[name];
+}
+
 
 function ephemeralKeys(): SigningKey {
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
@@ -45,17 +60,25 @@ export async function loadRuntime(env: AuthEnv = process.env): Promise<Runtime> 
     throw new Error("DPA_RATE_LIMIT_PEPPER is required and must be at least 32 characters");
   }
 
-  const signing = env.DPA_ACCESS_TOKEN_PRIVATE_KEY
-    ? signingKeyFromPem(env.DPA_ACCESS_TOKEN_PRIVATE_KEY, env.DPA_ACCESS_TOKEN_PUBLIC_KEY)
+  const privatePem = keyMaterial(env, "DPA_ACCESS_TOKEN_PRIVATE_KEY");
+  const signing = privatePem
+    ? signingKeyFromPem(privatePem, keyMaterial(env, "DPA_ACCESS_TOKEN_PUBLIC_KEY"))
     : env.DPA_AUTH_EPHEMERAL_KEYS === "1"
       ? ephemeralKeys()
       : (() => {
-          throw new Error("DPA_ACCESS_TOKEN_PRIVATE_KEY is required (or DPA_AUTH_EPHEMERAL_KEYS=1 in development)");
+          throw new Error(
+            "DPA_ACCESS_TOKEN_PRIVATE_KEY (or _FILE) is required (or DPA_AUTH_EPHEMERAL_KEYS=1 in development)",
+          );
         })();
 
-  const previous = env.DPA_ACCESS_TOKEN_PRIVATE_KEY_PREVIOUS
-    ? signingKeyFromPem(env.DPA_ACCESS_TOKEN_PRIVATE_KEY_PREVIOUS, env.DPA_ACCESS_TOKEN_PUBLIC_KEY_PREVIOUS)
+  const previousPrivate = keyMaterial(env, "DPA_ACCESS_TOKEN_PRIVATE_KEY_PREVIOUS");
+  const previous = previousPrivate
+    ? signingKeyFromPem(
+        previousPrivate,
+        keyMaterial(env, "DPA_ACCESS_TOKEN_PUBLIC_KEY_PREVIOUS"),
+      )
     : undefined;
+
 
   const workers = Number(env.DPA_ARGON2_WORKERS ?? "4");
   const sql = postgres(databaseUrl, { max: Number(env.DPA_DATABASE_POOL_MAX ?? "20") });
@@ -85,6 +108,7 @@ export async function loadRuntime(env: AuthEnv = process.env): Promise<Runtime> 
     breach,
     signing,
     ...(previous ? { previous } : {}),
+    trustedProxyCidrs: parseTrustedProxyCidrs(env.DPA_TRUSTED_PROXY_CIDRS),
     close: async () => {
       await sql.end({ timeout: 5 });
     },

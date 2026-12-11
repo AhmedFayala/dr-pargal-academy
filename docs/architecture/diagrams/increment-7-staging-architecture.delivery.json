@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2725e95a-f96f-4b5c-a6a2-02d7ce2ca431",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/root/workspace/Projects/dr-pargal-academy/.archify/architecture-increment7-20261210-2345/candidate.json",
+  "output": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-7-staging-architecture.html",
+  "specification": {
+    "sha256": "95d2c241de5532471bf766449b066bdbdada980ae944ff26198cfbaab9d04c72",
+    "bytes": 4681
+  },
+  "artifact": {
+    "sha256": "da096114dc4d9c4bddc9cc278d4943e59f8bd1fbfd459d55251054c1f03af869",
+    "bytes": 849052
+  }
+}

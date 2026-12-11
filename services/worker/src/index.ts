@@ -11,3 +11,4 @@ export {
   type Transport,
   type WorkerOptions,
 } from "./outbox.js";
+export { parseWorkerInterval, runWorkerLoop } from "./runtime.js";

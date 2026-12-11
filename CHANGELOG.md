@@ -4,6 +4,16 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 7 (2026-12-10, PR open for owner approval)
+
+- Staging stack `drpargal-stg`: Caddy, API, worker, and PostgreSQL on Compose with ADR-0003 caps; one loopback-published port `127.0.0.1:18080`; internal data network; digest-pinned base images.
+- Deploy from an annotated tag into `/srv/drpargal/staging` with a receipt (tag, commit, image IDs, health); rollback to the previous tag with its own receipt.
+- Dedicated Cloudflare Tunnel `drpargal-stg-ingress` and Access application for `staging.ahmedsaleh.pro`, created before DNS; owner one-time-PIN policy only; temporary smoke token revoked after the run.
+- `/health/ready` as a bounded database probe, separate from liveness; security headers; exact-origin CORS; trusted proxy CIDR for `CF-Connecting-IP`.
+- Worker runtime loop; container bind exception limited to an unpublished container network; staging guard in CI.
+- Evidence: 22/22 HTTPS smoke through the tunnel; live 200 / ready 503 with Postgres stopped and 200/200 after recovery; unit stop/start in 18 s; rollback `.4` → `.3`; 186 tests / 24 files.
+- ADR-0019 (staging environment, deployment, and ingress); graphify impact and archify diagram receipts.
+
 ### Added — Phase 1 Increment 5 (2026-12-10, PR open for owner approval)
 
 - Migration `0004`: `entitlement_events.seq` as `bigint GENERATED ALWAYS AS IDENTITY` (database-assigned total order), a `(user_id, course_id, seq desc)` index, an idempotency-key length check, and the `entitlement_access` view rebuilt on `seq desc`.

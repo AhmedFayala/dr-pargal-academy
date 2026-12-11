@@ -102,7 +102,12 @@ export {
   type ValidationIssueCode,
 } from "./errors.js";
 
-export { HealthResponseSchema, type HealthResponse } from "./health.js";
+export {
+  HealthReadyResponseSchema,
+  HealthResponseSchema,
+  type HealthReadyResponse,
+  type HealthResponse,
+} from "./health.js";
 
 export {
   OPERATIONS,

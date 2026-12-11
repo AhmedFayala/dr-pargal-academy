@@ -20,6 +20,7 @@ import {
   toValidationIssues,
 } from "@dr-pargal/contracts";
 import { jwksDocument, sha256Hex } from "./crypto.js";
+import { isTrustedProxy } from "@dr-pargal/core";
 import { globalAuthBucket, TokenBucket } from "./limiter.js";
 import { AuthFailure, csrfTokenFor, type RequestContext, type SessionResult } from "./service.js";
 import type { Runtime } from "./runtime.js";
@@ -33,11 +34,12 @@ export function requestId(c: Context): string {
 }
 
 /**
- * Trusted-proxy rule (ADR-0017 item 9): the socket address wins unless the request
- * arrives from the loopback tunnel origin, in which case the tunnel's own header is
- * used. A client cannot choose its own limiter key.
+ * Trusted-proxy rule (ADR-0017 item 9, extended by ADR-0019): the socket address
+ * wins unless the request arrives from loopback or a configured proxy network, in
+ * which case the tunnel's own header is used. A client cannot choose its own
+ * limiter key.
  */
-function clientIp(c: Context): string | null {
+function clientIp(c: Context, trustedProxyCidrs: readonly string[] = []): string | null {
   let socketAddress: string | null = null;
   try {
     socketAddress = getConnInfo(c).remote.address ?? null;
@@ -51,15 +53,20 @@ function clientIp(c: Context): string | null {
     // address to trust; the tunnel header is the only signal available.
     return forwardedOk ? forwarded : null;
   }
-  if (socketAddress === "127.0.0.1" || socketAddress === "::1" || socketAddress === "::ffff:127.0.0.1") {
+  if (
+    socketAddress === "127.0.0.1" ||
+    socketAddress === "::1" ||
+    socketAddress === "::ffff:127.0.0.1" ||
+    isTrustedProxy(socketAddress, trustedProxyCidrs)
+  ) {
     return forwardedOk ? forwarded : socketAddress;
   }
   return socketAddress;
 }
 
-export function context(c: Context): RequestContext {
+export function context(c: Context, trustedProxyCidrs: readonly string[] = []): RequestContext {
   return {
-    ip: clientIp(c),
+    ip: clientIp(c, trustedProxyCidrs),
     userAgent: c.req.header("user-agent")?.slice(0, 512) ?? null,
     requestId: requestId(c),
   };
@@ -201,7 +208,7 @@ export function createAuthRoutes(
             device: { deviceId: input.device.deviceId, platform: input.device.platform },
             consent: { type: input.consent.type, textVersion: input.consent.textVersion },
           },
-          context(c),
+          context(c, rt.trustedProxyCidrs),
         );
         return { status: 202, body: AcceptedResponseSchema.parse({ status: "accepted" }) };
       });
@@ -220,7 +227,7 @@ export function createAuthRoutes(
             password: input.password,
             device: { deviceId: input.device.deviceId, platform: input.device.platform },
           },
-          context(c),
+          context(c, rt.trustedProxyCidrs),
         );
         return { status: 200, body: stripSession(session), session: { ...session, userId: session.user.id } };
       });
@@ -241,7 +248,7 @@ export function createAuthRoutes(
         }
         const session = await svc.verifyEmail(
           { email: input.email, code: input.code, device: { deviceId: headerDevice, platform: "android" } },
-          context(c),
+          context(c, rt.trustedProxyCidrs),
         );
         return { status: 200, body: stripSession(session), session: { ...session, userId: session.user.id } };
       });
@@ -254,7 +261,7 @@ export function createAuthRoutes(
     async (c) => {
       const input = await parseBody(c, EmailResendRequestSchema);
       return idempotent(c, "auth.resend", input, async () => {
-        await svc.resend({ email: input.email }, context(c));
+        await svc.resend({ email: input.email }, context(c, rt.trustedProxyCidrs));
         return { status: 202, body: AcceptedResponseSchema.parse({ status: "accepted" }) };
       });
     },
@@ -269,7 +276,7 @@ export function createAuthRoutes(
       if (!deviceId) {
         throw new AuthFailure(401, "INVALID_REFRESH_TOKEN", { reason: "token_invalid" });
       }
-      const session = await svc.refresh({ refreshToken: input.refreshToken, deviceId }, context(c));
+      const session = await svc.refresh({ refreshToken: input.refreshToken, deviceId }, context(c, rt.trustedProxyCidrs));
       return c.json(stripSession(session) as never, 200);
     },
   );
@@ -296,7 +303,7 @@ export function createAuthRoutes(
     async (c) => {
       const input = await parseBody(c, PasswordResetRequestSchema);
       return idempotent(c, "auth.reset.request", input, async () => {
-        await svc.requestPasswordReset({ email: input.email }, context(c));
+        await svc.requestPasswordReset({ email: input.email }, context(c, rt.trustedProxyCidrs));
         return { status: 202, body: AcceptedResponseSchema.parse({ status: "accepted" }) };
       });
     },
@@ -309,7 +316,7 @@ export function createAuthRoutes(
       const input = await parseBody(c, PasswordResetConfirmRequestSchema);
       await svc.confirmPasswordReset(
         { token: input.token, newPassword: input.newPassword },
-        context(c),
+        context(c, rt.trustedProxyCidrs),
       );
       return c.body(null, 204);
     },
@@ -336,7 +343,7 @@ export function createAuthRoutes(
     async (c) => {
       const claims = svc.readClaims(bearer(c), "dr-pargal-app");
       const input = await parseBody(c, ConsentAcceptRequestSchema);
-      const recorded = await svc.acceptConsent(claims.sub, input.acceptances, context(c));
+      const recorded = await svc.acceptConsent(claims.sub, input.acceptances, context(c, rt.trustedProxyCidrs));
       return c.json({ recorded } as never, 201);
     },
   );
@@ -357,7 +364,7 @@ export function createAuthRoutes(
           totp: input.totpCode,
           device: { deviceId, platform: "android" },
         },
-        context(c),
+        context(c, rt.trustedProxyCidrs),
       );
 
       // ADR-0014 item 8: __Host- prefix, Secure, HttpOnly, SameSite=Strict, Path=/,

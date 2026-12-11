@@ -1,8 +1,8 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); **Increment 5 (entitlement ledger) merged as `4608385` (PR #18)**. Increment 7 is next after a fresh cold start.
-**Last updated:** 2026-12-10 (Increment 5 merge close, Africa/Cairo).
-**Deployed application:** none. No production service exists.
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) is delivered on `feat/phase1-increment7-staging-ingress`, deployed from tag `staging-2026.12.10.4`, PR #20 open for owner approval.**
+**Last updated:** 2026-12-10 (Increment 7 close, Africa/Cairo).
+**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
 
@@ -56,7 +56,7 @@ Increment numbers are stable; the order is the ruling.
 | Docker | 29.9.1, Compose 5.6.0, cgroup v2 | 2026-12-10 |
 | R2 buckets | `dpa-sources`, `dpa-media`, `dpa-artifacts`, `dpa-backup` | 2026-12-10 |
 | Domain | `ahmedsaleh.pro` on Cloudflare; `app`, `academy`, `media`, `get` reserved | 2026-12-10 |
-| Staging hostname | `staging.ahmedsaleh.pro` approved for Increment 7; **not created** | 2026-12-10 |
+| Staging hostname | `staging.ahmedsaleh.pro` live behind Cloudflare Access; tunnel `drpargal-stg-ingress` (`23306e9b…`), 4 QUIC connections | 2026-12-10 |
 | Android package | `pro.ahmedsaleh.drpargal` (no production APK yet) | 2026-12-10 |
 | Signing key | RSA 4096; SHA-256 `B0:42:FD:DD:D2:02:E7:1F:BB:8D:DA:96:AD:D3:F9:95:B6:06:84:CF:20:F9:B1:4F:CF:6B:A1:BB:AF:DB:89:01` | 2026-12-10 |
 | Signing custody | Encrypted keystore `/etc/dr-pargal/keys/drpargal-release.p12.enc`; off-host R2 copy; owner-transfer copy; **two offline copies pending owner** | 2026-12-10 |
@@ -71,11 +71,11 @@ Increment numbers are stable; the order is the ruling.
 | Phase 1 Increment 4 | **Merged as `f506570` via PR #15** (squash, 2026-12-10); 4 auth tables, 4 pre-auth seams, RLS on 9 tables, Argon2id pool, EdDSA+JWKS, device-bound refresh, GCRA limiter, outbox worker; 129 tests / 15 files; `docs/verification/INCREMENT-4.md` | 2026-12-10 |
 | Phase 1 Increment 5 | **Merged as `4608385` via PR #18** (squash, 2026-12-10T20:43:35Z); migration `0004` adds `seq` identity + `app.append_entitlement`; admin grant/revoke, derived reads, reconciliation CLI; 149 tests / 18 files; `docs/verification/INCREMENT-5.md` | 2026-12-10 |
 | Rate-limit ADR | ADR-0017 **merged as `2b4d5d5` via PR #14**; measured counters 19,824 ops/s vs 458 hashes/s; PostgreSQL only, revisit trigger recorded | 2026-12-10 |
-| Contract v1 | OpenAPI 3.1.0, 19 paths, 35 schemas; snapshot `99599e07…`; client `96b79f4b…`; 12 error codes | 2026-12-10 |
+| Contract v1 | OpenAPI 3.1.0, 20 paths, 36 schemas; snapshot `defbb17c…`; client `8f26f24…`; 12 error codes; `/health/ready` added | 2026-12-10 |
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
 | Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, drizzle-kit 0.31.11, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
-| Test suite | **149 tests / 18 files** (api 49, db 23, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 9, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-10 |
+| Test suite | **186 tests / 24 files** (api 61, contracts 29, db 23, contracts-gen 17, core 15, config 12, worker 12, guards 7, i18n 6, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-10 |
 | Database | 18 tables + `entitlement_access` view; 5 forward-only migrations (`0004` adds the ledger sequence and the append function); schema `7ea3314c…` (`pg_dump 18.7`, `--restrict-key=aaaa…aaaa`, a fixed non-secret constant); migration `0004` `ca92f5d3…` | 2026-12-10 |
 | Database roles | `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN; none superuser/BYPASSRLS | 2026-12-10 |
 | RLS | Enabled on **9** user-subject tables (7 + `auth_sessions`, `auth_tokens`); 24 policies; audit `unprotected_user_data_tables=0`; denial matrix 21 DB tests | 2026-12-10 |
@@ -87,7 +87,9 @@ Increment numbers are stable; the order is the ruling.
 | Language foundation | `packages/i18n`: `ar` + `en` key-identical catalogs, Intl number/date/plural | 2026-12-10 |
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
-| Production ingress | None. No public hostname for this project is live. | 2026-12-10 |
+| Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
+| Staging deploy | Tag `staging-2026.12.10.4` (`422b5d02…`); rollback receipt to `.3`; health live/ready 200 | 2026-12-10 |
+| Production ingress | None. `staging.ahmedsaleh.pro` is the only live hostname and is Access-gated. | 2026-12-10 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
 
 ## Phase 0 — closed
@@ -111,7 +113,7 @@ Increment numbers are stable; the order is the ruling.
 | 4 | Auth (no birth date) | **Merged as `f506570` (PR #15)** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.0–0.5 ms after equalising the unknown-account path; `docs/verification/INCREMENT-4.md` |
 | 5 | Entitlement ledger | **Merged as `4608385` (PR #18)** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
-| 7 | Staging ingress (`staging.ahmedsaleh.pro`) | Planned; P-B approved | — |
+| 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Delivered on branch; PR open for owner approval** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | Planned | — |
 | 9 | Monitoring + email alerting | Planned; P-C approved | — |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
@@ -119,9 +121,9 @@ Increment numbers are stable; the order is the ruling.
 
 ## Phase 1 — next actions
 
-1. Increment 5 is merged as `4608385` (PR #18); `main` checks are green on that SHA.
-2. ADR-0015 amendment and ADR-0018 are in that merge; no decision remains open.
-3. A fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare Tunnel and Access, no public port, no UFW change.
+1. **Owner reviews and approves the Increment 7 PR.** Nothing is merged; `infra/` is owner-gated.
+2. After merge, Increment 8 (backups and restore drill) starts from a fresh cold start.
+3. Brevo transport and SPF/DKIM/DMARC remain open; they were outside the Increment 7 session scope.
 4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 5. Keep production launch, public student ingress, and payment charging closed.
 6. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
@@ -156,3 +158,9 @@ Increment numbers are stable; the order is the ruling.
 - The Egyptian-network leg of K1 cannot be run from Amsterdam; it needs an Egyptian vantage.
 - Android developer registration is deferred by owner ruling; the 2027 verification wave remains a known post-launch risk.
 - Theme and language foundations exist, but visual tests for both themes and both languages land with the admin (Increment 6) and mobile (Phase 3) increments.
+- Staging image IDs are not reproducible across rebuilds; the tag and commit are the deployment identity, and each receipt records the image IDs actually running.
+- Access `options_preflight_bypass` is required for browser CORS preflights because preflights carry no Access credentials; every non-preflight request still requires Access.
+- Owner interactive one-time-PIN login on staging was not exercised; only the policy shape, the deny-by-default 302, and token-authenticated smoke were verified.
+- Brevo transport and SPF/DKIM/DMARC are still open; the worker uses the log transport.
+- Staging boot behaviour is proven by unit stop/start, not by a full host reboot.
+- `docker system df` holds 13.67 GB of reclaimable images and 6.32 GB of build cache; no prune was run without authorization.

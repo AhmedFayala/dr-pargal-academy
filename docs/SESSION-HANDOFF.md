@@ -1,174 +1,139 @@
-# Session Handover — Increment 5 merged, Increment 7 next
+# Session Handover — Increment 7 delivered, awaiting owner approval
 
-**Date:** 2026-12-10, Increment 5 merge close (Africa/Cairo).
-**State of the board:** `main` carries Increment 5 as `4608385` (PR #18, squash), with ADR-0018 and
-the ADR-0015 amendment inside it. `main` checks are green on that SHA.
-**Next session starts with:** the cold start, then **Increment 7** — staging ingress.
+**Date:** 2026-12-10, Increment 7 close (Africa/Cairo).
+**State of the board:** Increment 7 is implemented on `feat/phase1-increment7-staging-ingress`
+and deployed to staging from tag `staging-2026.12.10.4`. The pull request is open for owner
+approval; **nothing is merged**. `main` remains at `3284945`.
+**Next session starts with:** the cold start. If the PR is approved, merge it and start
+Increment 8 (backups and restore drill); otherwise apply the review findings first.
 
 | Item | State |
 |---|---|
-| Merge | `4608385` (PR #18, squash-merged 2026-12-10T20:43:35Z under written owner approval) |
-| Branch | `feat/phase1-increment5-entitlements-r2`, merged; safe to delete |
-| `main` | `4608385`; `ci`, `security`, `codeql` green |
-| Full gate | `pnpm check` exit 0 on the PR head; 149 tests / 18 files, 0 failed |
-| ADRs | ADR-0018 added; ADR-0015 amended (owner-ratified four pre-auth seams) |
+| Branch | `feat/phase1-increment7-staging-ingress` |
+| Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` |
+| PR | #20 open, owner approval required (`infra/`, `.github/workflows/`, ADR) |
+| Staging | `https://staging.ahmedsaleh.pro` — Cloudflare Access, owner OTP policy only |
+| Tunnel | `drpargal-stg-ingress` (`23306e9b-3000-4674-9a47-356624f9d1a7`), 4 QUIC connections |
+| Units | `drpargal-stg.service`, `drpargal-stg-tunnel.service`, enabled |
+| Full gate | `pnpm check` exit 0; 186 tests / 24 files |
+| Evidence | `docs/verification/INCREMENT-7.md` |
 
-## 1. What Increment 5 delivers
+## 1. What Increment 7 delivers
 
-### Migration `0004_bored_skaar.sql`
+- Compose project `drpargal-stg`: Caddy, API, worker, PostgreSQL; `migrate` under the `tools`
+  profile. One published port `127.0.0.1:18080`; API/worker/Postgres unpublished.
+- Edge network `172.28.0.0/24` (Caddy + API, non-internal so the publish binds); data network
+  `172.29.0.0/24` internal.
+- Resource caps per ADR-0003; base images digest-pinned; application images tagged by deploy tag.
+- Deploy from an annotated tag with receipts; rollback to the previous tag with a receipt.
+- Dedicated Cloudflare Tunnel and Access application; Access created before DNS.
+- API `/health/ready` (bounded DB probe) separate from `/health/live`; security headers; exact
+  CORS allowlist; trusted proxy CIDR for `CF-Connecting-IP`.
+- Worker runtime loop with bounded interval and graceful shutdown.
+- `scripts/staging-guard.sh` enforces the compose/unit/Caddy invariants in CI.
 
-- `entitlement_events.seq bigint GENERATED ALWAYS AS IDENTITY` — the database assigns a unique,
-  immutable total order per event. Gaps are permitted; uniqueness is the invariant.
-- The `(user_id, course_id, seq desc)` index replaces the old time-ordered index.
-- An idempotency-key length check (16–128), matching `idempotency_records`.
-- `entitlement_access` is replaced on `seq desc` and now exposes `seq` as its last column.
-- `app.append_entitlement(...)`: `SECURITY DEFINER`, migrator-owned, `search_path` pinned, granted
-  to `dpa_app` only. The admin gate is the `WHERE` clause of the inserting statement; the audit row
-  is written in the same transaction; a replay returns the stored row and writes nothing.
-
-### Runtime
-
-- `services/api/src/entitlements/`: `store.ts` (SQL + `withSubject`), `service.ts` (list, read,
-  admin append, cursor codec), `routes.ts` (HTTP), `entitlements.test.ts` (13 tests).
-- `packages/core/src/entitlement.ts`: `deriveEntitlement`, the pure reference used by the property
-  test.
-- `packages/db/src/reconcile.ts` + `reconcile-cli.ts`: six named checks (`view_mismatch`,
-  `duplicate_seq`, `duplicate_idempotency_key`, `admin_event_without_audit`,
-  `view_row_without_event`, `invalid_seq`), run by `pnpm db:reconcile`, exit 1 on any failure.
-
-### Endpoints live
-
-- `GET /v1/entitlements` — active entitlements, `limit` 1–100 default 20, opaque keyset cursor,
-  `nextCursor`.
-- `GET /v1/entitlements/{courseId}` — derived access for one course; `404` for an unknown course.
-- `POST /v1/admin/entitlements` — grant or revoke; admin bearer, database role check, session-bound
-  CSRF, required `Idempotency-Key`; `201` created / `200` replay / `409` key reuse with a different
-  body.
-
-## 2. Measured evidence
+## 2. Measured evidence (summary)
 
 | Evidence | Value |
 |---|---|
-| Full gate | `pnpm check` exit 0 |
-| Tests | 149 / 18 files (api 49, db 23, contracts 29, contracts-gen 17, guards 7, i18n 6, config 5, core 9, design-tokens 4) |
-| 50 same-key requests | 1 × `201`, 49 × `200`, one `eventId`, **1 event, 1 audit row** |
-| 50 direct calls, 50 connections | `inserted = true` exactly once, one distinct `seq` |
-| 50 distinct keys | 50 events, 50 unique `seq`, view = max-`seq` event |
-| Property test | 6,565 sequence × arrival-order cases + 20 randomized DB sequences |
-| Reconciliation | clean `ok:true`; tampered `ok:false`, `admin_event_without_audit: 1`, exit 1 |
-| Pagination | 10 / 10 / 5 pages, disjoint, cursor stable under a new head event |
-| Contract | OpenAPI `99599e07…`, client `96b79f4b…`, 19 paths / 35 schemas |
-| Security | gitleaks 5 commits on the PR range, no leaks (CI full-fetch scan pass); semgrep `p/ci` 18 rules / 41 files, 0 findings |
+| Loopback listener | `127.0.0.1:18080` via docker-proxy |
+| Unauthenticated request | `302` to `cloudflareaccess.com` |
+| Authenticated HTTPS smoke | 22 / 22 through the tunnel |
+| Readiness with Postgres stopped | live 200, ready 503 |
+| Readiness after recovery | live 200, ready 200 |
+| Unit stop/start | 18 s to all healthy; listener and health restored |
+| Rollback | `.4` → `.3`, receipt `previous_tag: staging-2026.12.10.4`, health 200/200 |
+| Staging memory | ~87 MiB across four containers |
+| Disk delta | +8 GB images/build cache; 63 GB free |
+| Other projects | all `bergel-*` containers and `drpargal-dev-postgres-1` untouched |
+| Static scans | gitleaks clean; semgrep 1 pre-existing accepted; trivy 0 HIGH/CRITICAL |
 
-Full receipt: `docs/verification/INCREMENT-5.md`.
+Full receipts: `docs/verification/INCREMENT-7.md`.
 
-## 3. Blocked and owed
+## 3. Open items
 
-| Item | Owner action | Gates |
-|---|---|---|
-| Strix static review | Start the local LLM endpoint or authorize an alternative; caps `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
-| K1 Egyptian-network leg | One presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
-| K3 physical-device leg | Start the phone bridge or attach devices | Phase 3 acceptance |
-| Two offline signing-key copies | Copy keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
-| Breach-check live probe | Nothing; it stays off in Phase 1 | Before launch |
-
-Do not start the local LLM endpoint as part of a repository task.
+| Item | State |
+|---|---|
+| Owner PR approval | Required before merge |
+| Owner interactive Access login | Not exercised; policy and deny-by-default verified |
+| Brevo + SPF/DKIM/DMARC | Out of scope this session; open |
+| Strix static review | Still owed at Increment 10 |
+| K1 Egyptian leg / K3 physical leg | Still blocked |
+| Two offline signing-key copies | Owner action before APK signing |
+| Docker image/cache growth | 13.67 GB reclaimable images, 6.32 GB build cache; no prune run |
 
 ## 4. Exact next action
 
-1. Increment 5 is merged as `4608385` (PR #18); nothing is awaiting approval.
-2. A fresh session cold-starts **Increment 7** — `staging.ahmedsaleh.pro`, project-scoped Cloudflare
-   Tunnel and Access, no public port, no UFW change; the service binds loopback and is reached
-   through the tunnel.
-3. No Increment 7 code starts before that cold start.
+1. Cold-start: `AGENTS.md`, `STATE.md`, this handover, ADR index, `verify-state.sh`, bank recall.
+2. If the PR is approved: merge it, confirm `main` checks green on the merge SHA, then cold-start
+   Increment 8 (backups and restore drill).
+3. If changes are requested: apply them on the same branch, redeploy from a new tag, and refresh
+   the evidence.
 
 No production launch, no public student ingress, no payment charging.
 
 ## 5. Gates for later increments
 
-- **Migrations:** forward-only. `0004` is applied from zero and re-run in CI; a populated-table
-  backfill of the identity column is untested (no populated ledger exists).
-- **Ledger writes:** table `INSERT` stays for the app's own subject only; every cross-subject write
-  goes through `app.append_entitlement`. A new actor type (system/payment) needs its own ADR.
-- **Ordering:** never order the ledger by `occurred_at`; `seq` is the only total order. Any new
-  derived view or report must use `seq desc`.
-- **Idempotency:** the HTTP `Idempotency-Key` is the ledger key on the append route; do not add a
-  second app-level dedupe in front of the unique index.
-- **Pagination:** keyset on `seq`, opaque cursor, `limit` 1–100. No offset paging.
-- **Reconciliation:** `pnpm db:reconcile` runs as `dpa_readonly` or the migrator; it must stay at
-  zero failures before any ledger migration.
-- **RLS:** any new user-subject table needs RLS, policies, and an audit update. Exempt tables need a
-  written reason in `docs/security/database-hardening.md`.
-- **Roles:** no new role without an ADR; no superuser or `BYPASSRLS`.
-- **Step-up:** admin grant/revoke currently requires a valid admin token + DB role check + CSRF.
-  Fresh password + TOTP before a grant is Increment 6 (W22).
-- **Contracts:** `pnpm contracts:check`; generated artifacts are never hand-edited. The
-  `x-device-id` gap on `/v1/auth/email/verify` is still open.
-- **Strix:** static review owed at the Phase 1 exit gate.
-- **Backups:** the restore drill is the proof (Increment 8).
-- **Session context:** every user-scoped statement goes through `withSubject`.
+- **Staging deploy:** annotated tag only; `deploy-staging.sh` refuses a lightweight tag and
+  records tag, commit, image IDs, and health.
+- **Rollback:** `rollback-staging.sh <previous-tag>`; migrations are forward-only and this
+  increment changes no schema.
+- **Ingress:** one tunnel per exposure; never add a hostname to another project's tunnel.
+- **Access:** create the application before DNS; preserve `options_preflight_bypass` on every
+  app update (the smoke-token revoke resets it if omitted).
+- **CORS:** exact origins only; no wildcard; preflights bypass Access but every non-preflight
+  request requires it.
+- **Health:** liveness never depends on Postgres; readiness is a 2 s DB probe.
+- **Secrets:** `/etc/dr-pargal/secrets/staging.env` 0600; PEM keys are inline escaped values for
+  the non-root container. No secret in git, logs, receipts, or the PR.
+- **Compose:** edge network must stay non-internal for the published port; data network stays
+  internal.
+- **Images:** base images pinned by digest; application image IDs are per-build, recorded in the
+  receipt.
+- **Session context:** end sessions at 350k–450k.
 
 ## 6. Things that must not be re-litigated
 
-- Registration is open to any age; guardian seam disabled; legal review pre-launch.
-- No birth date anywhere — `tools/guards` enforces it.
-- Public repository; no secrets, no student data, no course content, no license file.
-- One signing key; never regenerated; no CI signing.
-- Android registration deferred; a later package/key change and reinstall is accepted.
-- 4K is capacity-gated, not a launch requirement.
-- Light and dark, Arabic and English, are foundation capabilities.
-- Projects board is optional.
-- PR-only workflow; owner approves protected paths; agent admin-merges docs/CI-only with reason.
-- Contracts stay zod-only; the OpenAPI document and client are generated artifacts.
-- Auth responses are non-enumerating; no reset flow uses a 6-digit code.
+- Access is required on staging; owner OTP policy only.
+- No public port; UFW remains `22/tcp` only.
+- One dedicated tunnel; no sharing with `bergel-*` or `engram-*`.
+- Resource caps from ADR-0003.
 - Backend first, completely; the admin dashboard follows D1.
-- One API owns authorization; RLS is defense in depth, not the primary boundary.
-- Migrations are forward-only; a down migration is not the rollback.
-- No Redis, no replicas, no sharding in Phase 1 without the recorded trigger.
-- **Access is derived from events; there is no mutable access flag** (ADR-0005, ADR-0018).
-- **`seq` is the ledger's only order**; `occurred_at` is transaction start and is not an order.
-- **Refund and chargeback have no HTTP surface until the payment phase.**
-- **`expiresAt` is `null` in Phase 1**; expiry is a future feature with its own ADR.
-- **Money is integer piastres; the server computes every amount** (spec 0004 §Money discipline).
+- No production launch, no public student ingress, no payment charging in Phase 1.
+- Public repository; no secrets, student data, course content, or license file.
+- Contracts stay generated; `/health/ready` is part of the contract.
+- Owner approval for `infra/`, `.github/workflows/`, ADRs, and security docs.
 
 ## 7. Memory bank index
 
-Durable facts live in the `hermes-myai` bank under `project:dr-pargal-academy`. This session retained
-five cards (status confirmed with `get_operation` before stopping):
+Retained in the `hermes-myai` bank under `project:dr-pargal-academy` before stopping (one fact
+per call, confirmed with `get_operation`):
 
 | Card | operation_id |
 |---|---|
-| Increment 5 delivered on the branch; migration, endpoints, 149 tests | `f56374ea-2c3e-40d4-a781-cc2045c9311b` |
-| Concurrency proof numbers (50 same-key, 50 connections, 50 distinct) | `9dfc273f-3581-411d-b5da-281292ed2c0f` |
-| ADR-0015 amendment + ADR-0018 decision content | `5f4f1549-6386-486a-8ff7-f1cb4109799c` |
-| Money discipline and Increment 5 scope constraints | `f8d7626c-6c75-44e0-a750-2d5419cfa89a` |
-| Increment 5 merged as `4608385` via PR #18; Increment 7 next | `6f5cbaf3-ed40-4f79-8089-609cea6d5657` |
+| Increment 7 branch, deployed tag, PR #20 open | `a4e7778a-1075-4077-9b54-f816230f85ea` |
+| Staging topology, listener, tunnel id, Access state | `9ac0afa4-6a23-4f49-aa61-80b187a7014d` |
+| Deploy/rollback receipts and health/restart evidence | `28374c3d-a6de-40bb-8f0b-d51ce6b7aa24` |
+| Static-scan caps, results, and test counts | `c20a8966-cfaf-416e-886d-f70c8190d153` |
+| Open items (owner login, Brevo, image reproducibility) | `952de4c7-58c6-4bfa-9d7a-531bfae5196d` |
 
 ## 8. Cold-start checklist
 
 - [ ] Read AGENTS, STATE, this handover, ADR index.
 - [ ] `bash scripts/verify-state.sh` passes.
 - [ ] Bank recall returns the current project facts.
-- [ ] Confirm `main` is at `4608385` and checks are green.
+- [ ] Confirm the PR state and that `main` is still `3284945`.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup,
       issues, next action, signing fingerprint, storage bucket.
 - [ ] No fact is accepted from conversation alone.
 
 ## 9. Known issues
 
-- `x-device-id` is required on `/v1/auth/email/verify`; the contract has no device field there.
-- Idempotent replay of a session-issuing auth operation re-issues an equivalent session.
-- Admin TOTP enrolment UI, step-up, and full CSRF middleware are Increment 6.
-- Email delivery is the log transport; Brevo, SPF/DKIM/DMARC are Increment 7.
-- The breach-check fail-open path is unit-tested with a fake fetch only.
-- Argon2 parameters are the OWASP working point; re-measure at the login endpoint before launch.
-- Reconciliation is manual; no schedule until Increment 9.
-- The 50-concurrent HTTP test uses a 6-connection app pool; the 50-way proof is the direct SQL test.
-- `ALTER TABLE … ADD COLUMN … IDENTITY` on a populated ledger is untested.
-- RLS concurrency under load is not measured.
-- The schema digest is reproducible only with `pg_dump` 18.7 and the fixed non-secret
-  `--restrict-key=aaaa…aaaa`.
-- Physical Android device unavailable; phone bridge down; Egyptian K1 leg not run.
-- Two offline signing-key copies pending; Android registration deferred.
-- Strix static review blocked. One accepted semgrep MEDIUM from Increment 2; one accepted dev-only
-  esbuild MEDIUM from Increment 3.
+- Owner interactive Access login is unverified; only the policy, 302, and token smoke are proven.
+- Access preflight bypass is edge configuration; the API still enforces exact origins.
+- Staging image IDs differ across rebuilds of the same tag.
+- Brevo transport and SPF/DKIM/DMARC are open; worker uses the log transport.
+- Host reboot was not performed; unit stop/start is the restart proof.
+- `docker system df` holds reclaimable images and build cache; no prune was authorized.
+- Existing Increment 1–5 issues remain: `x-device-id` gap, admin step-up at Increment 6,
+  reconciliation manual, Strix blocked, K1/K3 legs blocked.

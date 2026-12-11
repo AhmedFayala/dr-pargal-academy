@@ -50,6 +50,15 @@ jobs:
           for f in scripts/*.sh; do
             bash -n "$f"
           done
+          for f in infra/scripts/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Staging guard
+        run: bash scripts/staging-guard.sh
+
+      - name: Python syntax
+        run: python3 -m py_compile infra/scripts/*.py
 
       - name: No license file
         run: |

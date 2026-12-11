@@ -62,3 +62,7 @@ Thumbs.db
 *.log
 *.dump
 *.sql.gz
+
+# Python bytecode from local syntax checks
+__pycache__/
+*.pyc

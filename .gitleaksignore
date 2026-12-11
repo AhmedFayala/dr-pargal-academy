@@ -13,3 +13,7 @@ acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/attack.test.ts:ge
 acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:generic-api-key:79
 acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:generic-api-key:187
 acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:generic-api-key:275
+# Increment 5 receipts: a fixed, non-secret pg_dump --restrict-key constant (32 hex/letters),
+# documented as zero-entropy in the same files.
+a0f37278761e1314456ac3155579aa19a867bf48:docs/STATE.md:generic-api-key:79
+a0f37278761e1314456ac3155579aa19a867bf48:docs/verification/INCREMENT-5.md:generic-api-key:149

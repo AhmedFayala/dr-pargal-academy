@@ -1,0 +1,17 @@
+[Unit]
+Description=Dr. Pargal Academy staging stack (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/srv/drpargal/staging/repo
+ExecStart=/usr/bin/docker compose --project-name drpargal-stg --env-file /etc/dr-pargal/secrets/staging.env -f /srv/drpargal/staging/repo/infra/compose/compose.stg.yml up -d --wait --wait-timeout 240
+ExecStop=/usr/bin/docker compose --project-name drpargal-stg --env-file /etc/dr-pargal/secrets/staging.env -f /srv/drpargal/staging/repo/infra/compose/compose.stg.yml stop
+TimeoutStartSec=300
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

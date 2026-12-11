@@ -82,7 +82,7 @@ export function createEntitlementRoutes(
       }
 
       const input = await parseBody(c, AdminEntitlementAppendRequestSchema);
-      const ctx = context(c);
+      const ctx = context(c, rt.trustedProxyCidrs);
       const result = await svc.appendAdmin({
         actorId: claims.sub,
         userId: input.userId,

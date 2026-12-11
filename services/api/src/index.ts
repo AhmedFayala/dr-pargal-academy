@@ -21,7 +21,36 @@ try {
   );
 }
 
-const app = createApp(runtime ? { runtime } : {});
+/**
+ * Readiness is a bounded database probe. Liveness never consults it; a database
+ * outage must not turn into a restart loop.
+ */
+const readiness = runtime
+  ? async (): Promise<boolean> => {
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        const rows = await Promise.race([
+          runtime.sql`select 1 as ok`,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("readiness_timeout")), 2_000);
+            timer.unref();
+          }),
+        ]);
+        const first = (rows as Array<{ ok?: number }>)[0];
+        return first?.ok === 1;
+      } catch {
+        return false;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+  : undefined;
+
+const app = createApp({
+  ...(runtime ? { runtime } : {}),
+  corsOrigins: config.corsOrigins,
+  ...(readiness ? { readiness } : {}),
+});
 
 const server = serve(
   { fetch: app.fetch, hostname: config.host, port: config.port },
