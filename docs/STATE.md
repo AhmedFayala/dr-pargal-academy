@@ -57,7 +57,7 @@ Increment numbers are stable; the order is the ruling.
 | Docker | 29.9.1, Compose 5.6.0, cgroup v2 | 2026-12-10 |
 | R2 buckets | `dpa-sources`, `dpa-media`, `dpa-artifacts`, `dpa-backup` | 2026-12-10 |
 | Domain | `ahmedsaleh.pro` on Cloudflare; `app`, `academy`, `media`, `get` reserved | 2026-12-10 |
-| Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**, proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080`; `bergel.ahmedsaleh.pro` retired 2026-12-11 (NXDOMAIN) | 2026-12-11 |
+| Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**, proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080`; `bergel.ahmedsaleh.pro` is the Access-protected fallback while the admin gate is open | 2026-12-11 |
 | Arabic brand | Short form (UI/logo) `د. برجل اكاديمي`; full form (legal) `أكاديمية الدكتور برجل` | 2026-12-11 |
 | Staging hostname | `staging.ahmedsaleh.pro` live behind Cloudflare Access; tunnel `drpargal-stg-ingress` (`23306e9b…`), 4 QUIC connections | 2026-12-10 |
 | Android package | `pro.ahmedsaleh.drpargal` (no production APK yet) | 2026-12-10 |
@@ -120,23 +120,24 @@ form in legal documents; English is unchanged. The correction is copy, not ident
 | Short Arabic form (UI and logo) | `د. برجل اكاديمي` | Owner ruling 2026-12-11, written exactly (no hamza on `اكاديمي`); O-1 closed |
 | English | `Dr. Pargal Academy` | Unchanged |
 | Canonical hostname | `pargal.ahmedsaleh.pro` | Live 200, 2026-12-11 |
-| Retired hostname | `bergel.ahmedsaleh.pro` | **Retired 2026-12-11:** DNS record deleted (NXDOMAIN at the authoritative NS), ingress rule removed, Access application deleted |
+| Old hostname | `bergel.ahmedsaleh.pro` | **Retirement paused 2026-12-11:** DNS record, ingress rule and Access application restored after the admin proof failed; it remains the Access-protected fallback |
 
-**Ingress (host state, not repository state).** `pargal.ahmedsaleh.pro` was added to
-`/etc/cloudflared/bergel-ingress.yml` on tunnel `bf47c098-cde7-4bd5-b194-7fb731600a28`, origin
-`http://127.0.0.1:8080`. The pargal `/admin` path-deny was removed in step 3 and the bergel rule in
-step 4. Each change was applied with a zero-gap rolling connector swap — a second connector on the
-same tunnel, the permanent unit restarted onto the new config, then the swap connector stopped —
-and pargal answered 200 throughout. Final config sha256 `b88ac559…`, mode 0600. Backups:
-`bergel-ingress.yml.bak-20261211T091300Z` (pre step 3, sha256 `36279cb1…`) and
-`bergel-ingress.yml.bak-20261211T091406Z` (pre step 4).
+**Ingress (host state, not repository state).** `pargal.ahmedsaleh.pro` and
+`bergel.ahmedsaleh.pro` both route to `http://127.0.0.1:8080` on tunnel
+`bf47c098-cde7-4bd5-b194-7fb731600a28`. The pargal `/admin` connector deny is **restored** with
+`^/+[Aa]dmin(/.*)?$` (it catches the encoded-slash forms after cloudflared normalisation). Config
+sha256 `e6ec130f…`, mode 0600. Backups: `bergel-ingress.yml.bak-20261211T091300Z` (pre step 3),
+`…bak-20261211T091406Z` (pre step 4), `…bak-20261211T091941Z` (pre gate restore).
 
-**Admin surface.** Cloudflare Access application `944bd25c-081d-4841-8d16-0a59fce115a0`
-(`Dr. Pargal Academy — admin`) covers `pargal.ahmedsaleh.pro/admin` with the same one-time-PIN IdP,
-owner-email policy, and 24-hour session as the retired bergel app. The connector path-deny was
-removed only after an unauthenticated `pargal /admin/` returned 302 to Access. The bergel app
-`cf0665f3…` was deleted in step 4; the app and policy JSON is preserved in
-`/root/.hermes/backups/bergel-retirement-20261211T0915Z.json` (0600).
+**Admin surface — gate open.** Cloudflare Access application `944bd25c…` covers
+`pargal.ahmedsaleh.pro/admin`; normal paths answer 302 to Access, and the connector deny answers 404
+on the encoded paths. The **Access-only** proof failed: `/admin%2F` and `/%2Fadmin/` bypass the path
+application and reach the origin, which returns 200 with the operator shell. cloudflared normalises
+before matching, so a connector rule cannot separate the encoded form from the normal one. One cached
+copy of `/admin%2fassets%2findex-BFrrjSmj.js` (Cloudflare cache HIT, TTL 24h) was purged and now
+answers 404. The bergel Access application was recreated as `7c555203…` (same IdP and owner policy)
+and its DNS record as `87442c97…`; bergel `/admin/` answers 302 on normal paths. The same encoded
+class exists on bergel and is pre-existing.
 
 **Verification (OBSERVED, 2026-12-11).**
 
@@ -144,10 +145,11 @@ removed only after an unauthenticated `pargal /admin/` returned 302 to Access. T
 |---|---|
 | `https://pargal.ahmedsaleh.pro/` | 200, 5,449 B, `<title>Dr. Pargal Academy</title>`; `canonical` and `og:url` = `https://pargal.ahmedsaleh.pro/`; `alternateName` = `أكاديمية الدكتور برجل` |
 | Rendered Arabic UI | header lockup `د. برجل اكاديمي`; aria-label and footer `أكاديمية الدكتور برجل`; no `بارجال`, no `د. برجل أكاديمي` |
-| `pargal` `/admin`, `/admin/`, `/admin/index.html`, `/admin?x=1`, `/%61dmin/` | 302 → `myteam-access.cloudflareaccess.com`; never 200 unauthenticated |
-| `bergel.ahmedsaleh.pro` | `NXDOMAIN` at `ajay.ns.cloudflare.com`; no A/AAAA/CNAME; `curl` exit 6 |
-| bergel ingress rule | absent; the name matches the catch-all `http_status:404` |
-| bergel Access application | `GET` returns 404; application deleted |
+| `pargal` `/admin`, `/admin/`, `/admin/index.html`, `/admin?x=1` | 302 → `myteam-access.cloudflareaccess.com` |
+| `pargal` `/admin%2F`, `/%2Fadmin/`, `/admin%2fassets%2f…` | 404 (connector deny); the previously cached asset was purged; never 200 |
+| `bergel.ahmedsaleh.pro/` | 200; DNS record restored (CNAME → tunnel, proxied, ttl 1) |
+| `bergel` `/admin/` | 302 → Access; the encoded class is present and pre-existing |
+| bergel DNS record | `87442c97…`, CNAME → `bf47c098…cfargotunnel.com` |
 | `bergel-5bdbdbcb1f23.ahmedsaleh.pro` | retained per ADR 0021; 200 |
 | `staging.ahmedsaleh.pro` | 302 → Access |
 | UFW / listeners | 22/tcp only; no new public listener |
@@ -160,24 +162,26 @@ removed only after an unauthenticated `pargal /admin/` returned 302 to Access. T
 |---|---|---|
 | O-1 | **Closed 2026-12-11 by owner ruling.** Short form `د. برجل اكاديمي`; full form `أكاديمية الدكتور برجل`; the `بارجال` spelling is rejected. | Applied in `AGENTS.md`, this file, and the i18n catalog (`app.name`). |
 
-**Conversion (owner instruction 2026-12-11) — complete.**
+**Conversion (owner instruction 2026-12-11) — stopped at the step-3 gate.**
 
-1. O-1 closed in law, STATE, handover, and the i18n catalog (`أكاديمية الدكتور برجل`).
-2. Site identity and hostname references moved to pargal: `canonical`, `og:url`, `og:image` and the
-   sitemap resolve to `https://pargal.ahmedsaleh.pro/`; the UI/logo uses `د. برجل اكاديمي`; the
-   dictionary, footer, title and structured data use `أكاديمية الدكتور برجل`; the API manifest
-   `apkUrl` and the CORS origin now name pargal.
-3. `pargal.ahmedsaleh.pro/admin` Access application created and proven (302) before the connector
-   path-deny was removed.
-4. `bergel.ahmedsaleh.pro` retired: DNS record deleted, ingress rule removed, Access application
-   deleted. The shared tunnel object was not deleted.
+1. **Complete.** O-1 closed in law, STATE, handover, and the i18n catalog (`أكاديمية الدكتور برجل`).
+2. **Complete.** Site identity and hostname references moved to pargal: `canonical`, `og:url`,
+   `og:image` and the sitemap resolve to `https://pargal.ahmedsaleh.pro/`; the UI/logo uses
+   `د. برجل اكاديمي`; the dictionary, footer, title and structured data use
+   `أكاديمية الدكتور برجل`; the API manifest `apkUrl` and the CORS origin name pargal.
+3. **Blocked; deny kept.** The pargal Access application exists and answers 302 on normal paths, but
+   the Access-only proof fails on encoded path separators (`/admin%2F`, `/%2Fadmin/`). The connector
+   deny is restored and covers those forms; one cached asset URL was purged. Admin is not reachable
+   on pargal.
+4. **Rolled back.** `bergel.ahmedsaleh.pro` was retired during the window before the encoded-path
+   failure was found. On the gate result it was restored: DNS record `87442c97…`, ingress rule, and
+   Access application `7c555203…`. It is the current fallback, with the same pre-existing encoded
+   class.
 
-**Destructive-step rollback.** Recreate the bergel DNS record exactly:
-`CNAME bergel.ahmedsaleh.pro → bf47c098-cde7-4bd5-b194-7fb731600a28.cfargotunnel.com`, proxied,
-`ttl: 1` (record id `828f5c98…`, created 2026-11-13T05:42:20Z); restore
-`bergel-ingress.yml.bak-20261211T091406Z` and restart `bergel-ingress`; recreate the Access
-application from `/root/.hermes/backups/bergel-retirement-20261211T0915Z.json`. All three are in the
-owner's control and reversible in that order.
+**Next action (owner decision).** Authorise one of: (a) a narrow origin guard in the site edge —
+reject a request whose normalised URI enters `/admin` while the raw `$request_uri` does not start
+with `/admin` (closes the class for both hostnames, no new exposure); or (b) a Cloudflare-side URL
+normalisation scoped to this hostname. Then re-run steps 3 and 4.
 
 ## Phase 0 — closed
 
