@@ -1,12 +1,14 @@
-# Session Handover — Increment 10 gate delivered, awaiting owner approval
+# Session Handover — Increment 10 gate delivered (conditional), awaiting owner decision
 
 **Date:** 2026-12-11, Increment 10 exit gate (Africa/Cairo).
 **State of the board:** Increment 10 (Phase 1 backend exit gate) is delivered on branch
-`docs/phase1-increment10-gate` as PR #26, **open for owner approval**. The gate report is
-`docs/verification/INCREMENT-10-GATE.md`. Staging is deployed from tag `staging-2026.12.11.1`
+`docs/phase1-increment10-gate` as PR #26, **open for owner decision**. The gate report is
+`docs/verification/INCREMENT-10-GATE.md`. **Gate result: CONDITIONAL** — functional exit evidence is
+complete and staging-proven, but security acceptance is withheld pending four MEDIUM defects (KI-46 to
+KI-49) that contradict accepted ADRs. Staging is deployed from tag `staging-2026.12.11.1`
 (`dcee9506…`), healthy, with the Increment 9 logging middleware live and proven.
-**Next session starts with:** owner approval or rejection of the gate. On approval, D1 (design phase).
-Nothing backend is queued.
+**Next session starts with:** the owner's decision on PR #26 — (a) authorize Increment 11 (security
+hardening) then D1, or (b) waive the four defects in writing and open D1.
 
 | Item | State |
 |---|---|
@@ -17,7 +19,7 @@ Nothing backend is queued.
 | Timers | backup, gitbundle, disk-guard, monitor (2 min), reconcile (04:15 UTC) — all active |
 | Full gate | `pnpm check` forced, 0 cached, exit 0; **228 tests / 28 files**; five guard suites |
 | Scans | gitleaks 84 commits clean; semgrep 1 accepted MEDIUM; trivy 0/0/0; pnpm audit 1 moderate dev-only; shellcheck clean |
-| Known issues | 33 entries: 8 owner, 6 open engineering, 3 scheduled, 16 accepted (`docs/STATE.md` register) |
+| Known issues | 58 entries: 8 owner, 26 open engineering, 6 scheduled, 18 accepted (`docs/STATE.md` register) |
 
 ## 1. What Increment 10 delivered
 
@@ -28,7 +30,7 @@ Nothing backend is queued.
   reconciliation, deploy evidence, forced suite, capped scans, Strix status, OWASP Top 10:2025 and
   API Top 10:2023 checklists, independent review, spec 0004 disposition, known-issue counts, what the
   backend proves and does not prove, residual risk, D1 entry conditions.
-- **Spec 0004 fully dispositioned**: 80/80 rows; 65 implemented, 2 split, 5 scheduled, 4 deferred,
+- **Spec 0004 fully dispositioned**: 80/80 rows; 63 implemented, 4 split, 5 scheduled, 4 deferred,
   2 rejected, 1 owner action (W29), 1 not applicable.
 - **Known issues converted to a numbered register** in `docs/STATE.md` with decidable counts.
 - **Documentation defects corrected**: ADR-0018/0021 status lines, the monitor state path
@@ -51,7 +53,7 @@ Nothing backend is queued.
 
 | Action | Why | When |
 |---|---|---|
-| **Approve or reject the gate (PR #26)** | It is the Phase 1 exit decision | Now |
+| **Decide the gate (PR #26): authorize Increment 11, or waive KI-46–KI-49 in writing** | It is the Phase 1 exit decision; security acceptance depends on it | Now |
 | **Brevo account + API key via secure entry** | Blocks live alert delivery and SPF/DKIM/DMARC (KI-02, KI-03) | Before production launch |
 | **Offline restic-password copy** | Host copy is the only copy today (KI-07) | Before disaster recovery depends on it |
 | **Two offline signing-key copies** | Required before APK signing (KI-08) | Before Phase 3 signing |
@@ -59,10 +61,14 @@ Nothing backend is queued.
 
 ## 4. Exact next action
 
-1. Owner reviews `docs/verification/INCREMENT-10-GATE.md` §0, §7, §10–§12 and the PR.
-2. On approval: merge PR #26, then open D1 (design phase). D1 is design only — brand, style, design
-   system, admin information architecture; no backend change.
-3. On rejection: the gate report names the failing row; fix it in a new increment-sized change.
+1. Owner reads `docs/verification/INCREMENT-10-GATE.md` §0 (verdict), §7 (both reviews), §10–§12
+   (proves / does not prove / D1 conditions), and the PR.
+2. Owner decides one of two paths and records it:
+   - **(a) Authorize Increment 11 — security hardening.** Fix KI-46, KI-47, KI-48, KI-49 (and the cheap
+     LOWs KI-50/51/55/56/58) with tests, re-run the gate, then open D1.
+   - **(b) Waive the four MEDIUM defects in writing.** The waiver goes into the D1 decision record;
+     D1 then opens from the merged gate PR.
+3. Either way, Brevo remains the standing owner delivery item.
 
 ## 5. Gates for later increments
 
@@ -109,6 +115,6 @@ with `get_operation`). Update this table at the close of the next session.
 
 ## 9. Known issues
 
-The register lives in `docs/STATE.md` §Known issues — 33 entries, reconciled at the gate. The four
+The register lives in `docs/STATE.md` §Known issues — 58 entries, reconciled at the gate. The four
 delivery-critical owner items are Brevo live delivery, SPF/DKIM/DMARC, the offline restic-password
 copy, and the two offline signing-key copies. Strix is KI-01.

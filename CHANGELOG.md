@@ -4,12 +4,12 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 10 (2026-12-11, exit gate; PR #26 open for owner approval)
+### Added — Phase 1 Increment 10 (2026-12-11, exit gate; PR #26 open for owner decision)
 
-- Phase 1 backend exit gate report `docs/verification/INCREMENT-10-GATE.md`: verdict table, forced test suite, capped static scans, OWASP Top 10:2025 and API Top 10:2023 checklists, independent review, spec 0004 disposition, known-issue counts, what the backend proves and does not prove, and the D1 entry conditions.
+- Phase 1 backend exit gate report `docs/verification/INCREMENT-10-GATE.md`: **gate result CONDITIONAL** — functional exit evidence complete, security acceptance withheld pending four MEDIUM defects (KI-46 to KI-49). Includes the forced test suite, capped static scans, OWASP Top 10:2025 and API Top 10:2023 checklists, two independent reviews, spec 0004 disposition, known-issue counts, what the backend proves and does not prove, and the D1 entry conditions.
 - Staging deployed from annotated tag `staging-2026.12.11.1` so the Increment 9 logging middleware is live: request log line with a single `request_id`, 22/22 authenticated smoke through the tunnel, previous tag recorded for rollback.
-- `docs/specs/0004-backend-requirements.md` reconciled: 80/80 rows dispositioned (65 implemented, 2 split, 5 scheduled, 4 deferred, 2 rejected, 1 owner action, 1 not applicable).
-- `docs/STATE.md` known issues converted to a numbered register with decidable counts (33 entries).
+- `docs/specs/0004-backend-requirements.md` reconciled: 80/80 rows dispositioned (63 implemented, 4 split, 5 scheduled, 4 deferred, 2 rejected, 1 owner action, 1 not applicable).
+- `docs/STATE.md` known issues converted to a numbered register with decidable counts (58 entries).
 - Documentation corrections: ADR-0018 and ADR-0021 status lines, the monitor state path, and the stale reconciliation/Brevo notes.
 
 ### Added — Phase 1 Increment 9 (2026-12-11, merged as `eebc7bf` via PR #24)
