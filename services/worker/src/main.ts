@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { createLogger, logLevelFromEnv, type LogLevel } from "@dr-pargal/core";
+import { createLogger, logLevelFromEnv, parseKek, type LogLevel } from "@dr-pargal/core";
 import { brevoTransportFromEnv } from "./brevo.js";
 import { OutboxWorker, logTransport, type Transport } from "./outbox.js";
 import { parseWorkerInterval, runWorkerLoop } from "./runtime.js";
@@ -46,6 +46,16 @@ try {
 
 const intervalMs = parseWorkerInterval(process.env.DPA_WORKER_INTERVAL_MS);
 const sql = postgres(databaseUrl, { max: 2 });
+
+let paramsKey: Buffer;
+try {
+  paramsKey = parseKek(process.env.DPA_KEY_KEK);
+} catch (error) {
+  logger.error("worker_config_invalid", {
+    reason: error instanceof Error ? error.message : "DPA_KEY_KEK missing",
+  });
+  process.exit(1);
+}
 const controller = new AbortController();
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -59,6 +69,7 @@ try {
     worker: new OutboxWorker({
       sql,
       transport,
+      paramsKey,
       workerId: `worker-${process.pid}`,
       log,
     }),

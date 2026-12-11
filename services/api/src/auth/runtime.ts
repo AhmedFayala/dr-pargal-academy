@@ -2,6 +2,7 @@ import { createPrivateKey, createPublicKey, generateKeyPairSync, type KeyObject 
 import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import { parseTrustedProxyCidrs } from "@dr-pargal/config";
+import { parseKek } from "@dr-pargal/core";
 import { createHasher, keyId, type Hasher, type SigningKey } from "./crypto.js";
 import { createBreachCheck, createLimiter, type BreachCheck, type Limiter } from "./limiter.js";
 import { AuthService, type AuthRuntime } from "./service.js";
@@ -60,6 +61,10 @@ export async function loadRuntime(env: AuthEnv = process.env): Promise<Runtime> 
     throw new Error("DPA_RATE_LIMIT_PEPPER is required and must be at least 32 characters");
   }
 
+  // KI-46: the outbox seals delivery credentials, so the API cannot start without
+  // a valid key. A missing key is a configuration error, never a plaintext fallback.
+  const keyKek = parseKek(keyMaterial(env, "DPA_KEY_KEK"));
+
   const privatePem = keyMaterial(env, "DPA_ACCESS_TOKEN_PRIVATE_KEY");
   const signing = privatePem
     ? signingKeyFromPem(privatePem, keyMaterial(env, "DPA_ACCESS_TOKEN_PUBLIC_KEY"))
@@ -96,6 +101,7 @@ export async function loadRuntime(env: AuthEnv = process.env): Promise<Runtime> 
     issuer: "dr-pargal-api",
     audience: "dr-pargal-app",
     pepper,
+    keyKek,
     log: (line) => console.log(JSON.stringify(line)),
   };
 

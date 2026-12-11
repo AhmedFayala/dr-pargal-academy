@@ -1,4 +1,5 @@
 import type postgres from "postgres";
+import { openJson } from "@dr-pargal/core";
 
 /**
  * Email outbox worker (ADR-0017 consequence, spec 0004 requirement 15/16 and
@@ -22,6 +23,8 @@ export type Transport = {
 export type WorkerOptions = {
   sql: postgres.Sql;
   transport: Transport;
+  /** AES-256-GCM key that opens the sealed outbox parameters (KI-46). */
+  paramsKey: Buffer;
   workerId?: string;
   batchSize?: number;
   now?: () => number;
@@ -79,14 +82,24 @@ export class OutboxWorker {
     let dead = 0;
 
     for (const row of rows) {
+      let params: Record<string, unknown> = {};
+      let unsealed = false;
+      try {
+        // Fail closed: a payload that cannot be authenticated is never rendered or
+        // sent. The retry/dead-letter path makes the failure visible.
+        params = openJson(this.options.paramsKey, row.params, `email_outbox:${row.template}`);
+      } catch {
+        unsealed = true;
+      }
       const message: OutboxMessage = {
         id: row.id,
         to: row.to_email,
         template: row.template,
-        params: (row.params ?? {}) as Record<string, unknown>,
+        params,
         attempts: row.attempts,
       };
       try {
+        if (unsealed) throw new Error("outbox_params_unsealed");
         await this.options.transport.send(message);
         await this.options.sql`
           update email_outbox

@@ -60,6 +60,13 @@ export type AuthRuntime = {
   issuer: string;
   audience: string;
   pepper: string;
+  /** AES-256-GCM key that seals outbox parameters (KI-46). */
+  keyKek?: Buffer;
+  /** Deterministic concurrency barriers; set only by tests. */
+  testHooks?: {
+    beforeRotate?: () => Promise<void>;
+    beforeResetConsume?: () => Promise<void>;
+  };
   now?: () => number;
   log?: (line: Record<string, unknown>) => void;
 };
@@ -162,6 +169,12 @@ export class AuthService {
     }
   }
 
+  /** The sealing key for outbox parameters; absent means the deployment is misconfigured. */
+  private kek(): Buffer {
+    if (!this.rt.keyKek) throw new Error("DPA_KEY_KEK is not configured");
+    return this.rt.keyKek;
+  }
+
   private async issueSession(
     user: { id: string; email: string; locale: string },
     device: { deviceId: string; platform: string },
@@ -249,7 +262,7 @@ export class AuthService {
     if (!userId) return;
 
     const code = randomNumericCode();
-    await store.insertToken(this.rt.sql, {
+    const tokenId = await store.insertToken(this.rt.sql, {
       userId,
       kind: "email_verification",
       tokenHash: verificationCodeHash(userId, code),
@@ -262,8 +275,8 @@ export class AuthService {
       to: email,
       template: "verify_email",
       params: { code, expiresInMinutes: VERIFICATION_TTL_SECONDS / 60 },
-      dedupeKey: `verify:${userId}:${code}`,
-    });
+      dedupeKey: `verify:${tokenId}`,
+    }, this.kek());
 
     if (input.consent) {
       const policies = await store.findConsentPolicies(this.rt.sql, {
@@ -368,7 +381,7 @@ export class AuthService {
     if (!user || user.email_verified_at !== null) return;
 
     const code = randomNumericCode();
-    await store.insertToken(this.rt.sql, {
+    const tokenId = await store.insertToken(this.rt.sql, {
       userId: user.id,
       kind: "email_verification",
       tokenHash: verificationCodeHash(user.id, code),
@@ -380,8 +393,8 @@ export class AuthService {
       to: email,
       template: "verify_email",
       params: { code, expiresInMinutes: VERIFICATION_TTL_SECONDS / 60 },
-      dedupeKey: `verify:${user.id}:${code}`,
-    });
+      dedupeKey: `verify:${tokenId}`,
+    }, this.kek());
   }
 
   // -------------------------------------------------------------------- login
@@ -499,12 +512,20 @@ export class AuthService {
     if (!user) this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
 
     const newRefreshToken = randomToken(32);
-    await store.rotateSession(this.rt.sql, {
+    await this.rt.testHooks?.beforeRotate?.();
+    const rotated = await store.rotateSession(this.rt.sql, {
       userId: session.user_id,
       sessionId: session.id,
       newRefreshHash: opaqueTokenHash(newRefreshToken),
       previousRefreshHash: presentedHash,
     });
+    if (!rotated) {
+      // KI-49: the compare-and-swap failed, so this token was rotated by a
+      // concurrent request (or the session was revoked). Treat it as reuse: the
+      // whole family is revoked rather than one branch being silently forked away.
+      await store.flagReuse(this.rt.sql, session);
+      this.reject(401, "INVALID_REFRESH_TOKEN", "token_invalid");
+    }
 
     const accessToken = signAccessToken(
       {
@@ -587,7 +608,7 @@ export class AuthService {
     if (!user) return;
 
     const token = randomToken(32);
-    await store.insertToken(this.rt.sql, {
+    const tokenId = await store.insertToken(this.rt.sql, {
       userId: user.id,
       kind: "password_reset",
       tokenHash: opaqueTokenHash(token),
@@ -599,8 +620,8 @@ export class AuthService {
       to: email,
       template: "password_reset",
       params: { token, expiresInMinutes: RESET_TTL_SECONDS / 60 },
-      dedupeKey: `reset:${user.id}:${token}`,
-    });
+      dedupeKey: `reset:${tokenId}`,
+    }, this.kek());
   }
 
   async confirmPasswordReset(
@@ -622,23 +643,18 @@ export class AuthService {
     const passwordHash = await this.hashPassword(input.newPassword);
 
     const at = new Date(this.now());
-    await store.consumeToken(this.rt.sql, { userId: row.user_id, tokenId: row.id });
-    await store.setPasswordHash(this.rt.sql, row.user_id, passwordHash, at);
-    // A reset revokes every session: the token proves mailbox control, not device
-    // control, so no prior device keeps a valid refresh token.
-    await store.invalidateTokens(this.rt.sql, { userId: row.user_id });
-    await store.revokeAllSessions(this.rt.sql, row.user_id);
-
-    await store.writeAudit(this.rt.sql, {
-      actorType: "user",
-      actorId: row.user_id,
-      action: "auth.password_reset",
-      targetType: "user",
-      targetId: row.user_id,
-      requestId: ctx.requestId,
-      ip: ctx.ip,
-      userAgent: ctx.userAgent,
+    await this.rt.testHooks?.beforeResetConsume?.();
+    // KI-48: one transaction consumes the token conditionally, writes the password,
+    // invalidates outstanding tokens, revokes every session, and writes the audit
+    // row. A lost race or a mid-way failure leaves no partial state.
+    const applied = await store.confirmResetAtomic(this.rt.sql, {
+      userId: row.user_id,
+      tokenId: row.id,
+      passwordHash,
+      at,
+      audit: { requestId: ctx.requestId, ip: ctx.ip, userAgent: ctx.userAgent },
     });
+    if (!applied) this.reject(422, "INVALID_RESET_TOKEN", "token_invalid");
   }
 
   /** Re-issues an equivalent session for an idempotent replay (never stores a token). */

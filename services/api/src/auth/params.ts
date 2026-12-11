@@ -74,6 +74,9 @@ export const LIMITS = {
   apiIp: { scope: "api:ip", limit: 600, windowSeconds: 60, burst: 300 },
 } as const satisfies Record<string, LimitPolicy>;
 
+/** The policy set shape, so tests and callers may override values without widening the literals. */
+export type LimitPolicies = { [K in keyof typeof LIMITS]: LimitPolicy };
+
 /** Global admission caps, enforced in-process (ADR-0017 item 5). */
 export const GLOBAL_AUTH_REQUESTS_PER_SECOND = 50;
 export const GLOBAL_AUTH_BURST = 100;

@@ -26,14 +26,14 @@ disposition; a row with an open obligation names its owner action and its gate.
 | 3 | Bounded pagination on list operations | **Implemented** Increment 5 | `limit` 1–100, default 20, opaque keyset cursor on `seq`, `nextCursor` (`GET /v1/entitlements`, `packages/contracts/src/entitlements.ts`) |
 | 4 | Per-operation request body size limits | **Implemented** Increment 4 | `bodyLimit` 4/8/16 KiB per operation (`services/api/src/auth/routes.ts`, `entitlements/routes.ts`) |
 | 5 | Password reset distinct from email verification | **Implemented** Increment 4 | 6-digit hashed verification code vs 32-byte single-use hashed reset token; all sessions revoked on confirm (ADR-0013, auth service + store) |
-| 6 | Rate-limiting design decided before the auth increment, including whether a shared store beyond PostgreSQL is needed | **Split** — design decided and auth surfaces implemented Increment 4; authenticated API limits declared but not wired (KI-47) | GCRA on PostgreSQL measured at 19,824 ops/s against a 458/s hash ceiling; no second store (`docs/adr/0017-rate-limiting-and-login-abuse.md`, `services/api/src/auth/limiter.ts`). `LIMITS.apiUser`, `LIMITS.apiIp`, and `globalApiBucket` have no call site |
+| 6 | Rate-limiting design decided before the auth increment, including whether a shared store beyond PostgreSQL is needed | **Implemented** Increments 4 and 11 | GCRA on PostgreSQL measured at 19,824 ops/s against a 458/s hash ceiling; no second store. Auth surfaces limited in Increment 4; the authenticated API limits (`apiUser`, `apiIp`, global bucket) wired in Increment 11 and proven by a 100-attempt attack test (`docs/verification/INCREMENT-11.md`) |
 | 7 | Caching rules adopted, but no cache layer until measured | **Deferred**; rules adopted | No cache layer; PostgreSQL is the source of truth; auth and entitlement responses are `no-store`. Trigger: staging p95 read > 200 ms or DB CPU > 70% for 7 consecutive days |
 | 8 | No Redis now | **Rejected** for Phase 1 | Reason: single API node, PostgreSQL present; a second store adds failure modes and operators. Revisit if measurement shows rate-limit or queue throughput beyond PostgreSQL |
 | 9 | No replicas now | **Deferred** | Trigger: staging read saturation or an availability target the single primary cannot meet |
 | 10 | No sharding now | **Deferred** | Trigger: single-primary data or throughput capacity exceeded; not expected in Phase 1 |
 | 11 | No consistent hashing now | **Rejected** now | Reason: no multi-node cache or queue to place; the algorithm has no consumer |
 | 12 | Argon2id parameters | **Implemented** Increment 4 | 19,456 KiB, t=2, p=1 in `services/api/src/auth/params.ts`, recorded with every hash; measured 8.7 ms median (`docs/verification/INCREMENT-4.md`) |
-| 13 | Token hashing at rest | **Implemented in `auth_tokens`, contradicted in the outbox** | Refresh tokens, reset tokens, and verification codes are SHA-256 in `auth_tokens` (ADR-0013, `crypto.ts`); the live reset token and 6-digit code are also persisted in plaintext in `email_outbox.params` (KI-46) |
+| 13 | Token hashing at rest | **Implemented** | Refresh/reset tokens and verification codes are SHA-256 in `auth_tokens` (ADR-0013, `crypto.ts`); the outbox delivery payload is sealed AES-256-GCM and holds no plaintext credential (ADR-0022, `packages/core/src/seal.ts`) |
 | 14 | Per-object authorization | **Implemented** Increment 5 for the student API; admin surface **Scheduled** Increment 6 | Every entitlement read checks the authenticated subject and is RLS-scoped; `docs/verification/INCREMENT-5.md` |
 | 15 | Queue-backed email | **Implemented** Increment 4 (outbox + worker); transport selection Increment 9 | No inline provider call on the request path; `log` default, `brevo` opt-in (`services/worker/src/outbox.ts`, `brevo.ts`). Live delivery is an **Owner action** (row W29) |
 | 16 | Circuit breakers and timeouts on external calls | **Implemented** | Breach check: 1.5 s timeout, circuit opens after 5 failures, fail-open with alert (`services/api/src/auth/limiter.ts`, `params.ts`); Brevo: 10 s `AbortSignal.timeout` (`services/worker/src/brevo.ts`) |
@@ -87,7 +87,7 @@ where v3 adds a new obligation. Dispositions reconciled at the Phase 1 exit gate
 | W1 | Counters per account, per client, and per IP | **Implemented** Increment 4 | Key derivation is non-enumerating: the account key is the hash of the presented email, evaluated whether or not the account exists (`limiter.ts`) |
 | W2 | Atomic counter operations (no read-then-write) | **Implemented** Increment 4 | GCRA in one `insert … on conflict do update … returning` statement on `rate_limit_buckets` |
 | W3 | `429` with `Retry-After` | **Implemented** Increment 4 | `RATE_LIMITED` error code; `Retry-After` 1–3600 s derived from the database clock; attack suite asserts it |
-| W4 | Global cap | **Split** Increment 4 | In-process auth bucket (50 auth/s) applied to auth and admin routes; the general 400/s `globalApiBucket` is declared but not wired (KI-47) |
+| W4 | Global cap | **Implemented** Increments 4 and 11 | In-process auth bucket (50 auth/s) on auth/admin routes; the 400/s general bucket applied to authenticated API reads in Increment 11 |
 | W5 | Decision on a shared store beyond PostgreSQL, with measured reasoning at our scale | **Implemented** ADR-0017 | 19,824 counter ops/s vs 458/s hash ceiling (43×). No second store; revisit trigger recorded |
 | W6 | Cheap signals before expensive hashing | **Implemented** Increment 4 | Body limit → validation → IP → client → account → state → Argon2id (ADR-0017 item 6) |
 | W7 | Dummy Argon2id verification so unknown accounts match known-account timing | **Implemented** Increment 4 | Dummy hash generated at boot with the same parameters; Δ0.4 ms median at the gate |
@@ -97,9 +97,9 @@ where v3 adds a new obligation. Dispositions reconciled at the Phase 1 exit gate
 | W11 | Alerting on rejection rate | **Implemented** Increment 9 | `auth_rejections` signal (30 subjects / 15 min) in `infra/monitor/health_monitor.py`; delivery uses the approved email transport, with the journal + ledger as the P-C backup |
 | W12 | Argon2id with recorded parameters | **Implemented** Increment 4 | 19,456 KiB / t=2 / p=1 measured at 8.7 ms median; recorded with each hash |
 | W13 | Email verification: 6-digit code hashed, 15-minute TTL, five attempts | **Implemented** Increment 4 | `^\d{6}$`, SHA-256 at rest, single use (`params.ts`, auth service) |
-| W14 | Password reset: long single-use hashed token, expiring, revoking all sessions | **Implemented** Increment 4, with two recorded defects | 32 random bytes base64url, SHA-256 in `auth_tokens`, 30-minute expiry, all sessions revoked on confirm. The plaintext delivery copy persists in `email_outbox.params` (KI-46) and confirm is a chain of independent transactions (KI-48) |
+| W14 | Password reset: long single-use hashed token, expiring, revoking all sessions | **Implemented** Increments 4 and 11 | 32 random bytes base64url, SHA-256 in `auth_tokens`, 30-minute expiry, all sessions revoked. Increment 11 seals the delivery payload and applies the reset as one conditional transaction (ADR-0022) |
 | W15 | EdDSA access tokens 10–15 minutes with `kid` and JWKS rotation overlap | **Implemented** Increment 4 | 15-minute lifetime, 24-hour key overlap, JWKS cached 5 minutes |
-| W16 | Opaque rotating refresh bound to device; reuse revokes the family | **Implemented** Increment 4, with one recorded defect | `device_id` match required; sequential replay revokes the session family (attack suite). A concurrent rotation is not a compare-and-swap and can evade reuse detection (KI-49) |
+| W16 | Opaque rotating refresh bound to device; reuse revokes the family | **Implemented** Increments 4 and 11 | `device_id` match required; sequential replay revokes the family. Rotation is compare-and-swap since Increment 11, so concurrent use succeeds at most once and the lost race revokes the family |
 | W17 | Roles read from the database, not the token | **Implemented** Increment 4 | Token carries identity and session only; a role change applies on the next request |
 | W18 | 60-second clock skew bound | **Implemented** Increment 4 | `CLOCK_SKEW_SECONDS = 60` on `iat`, `nbf`, `exp` |
 | W19 | Admin TOTP | **Implemented** in two parts | Secret storage and the verifier **Implemented** Increment 4; enrolment and enforcement **Scheduled** Increment 6 (no admin surface before D1) |
@@ -128,12 +128,12 @@ to a later increment; it is counted separately so no row is double-counted.
 
 | Matrix | Rows | Implemented | Split (remaining Scheduled) | Scheduled | Deferred | Rejected | Owner action | Not applicable |
 |---|---|---|---|---|---|---|---|---|
-| Requirements | 18 | 11 | 2 (row 6 API limits, row 14 admin surface) | 0 | 3 (7, 9, 10) | 2 (8, 11) | 0 | 0 |
+| Requirements | 18 | 12 | 1 (row 14, admin surface) | 0 | 3 (7, 9, 10) | 2 (8, 11) | 0 | 0 |
 | Brief v2 | 26 | 24 | 0 | 1 (V23) | 0 | 0 | 0 | 1 (V24) |
-| Brief v3 | 36 | 28 | 2 (W4 API cap, W19 enrolment) | 4 (W20, W21, W22, W31) | 1 (W33) | 0 | 1 (W29) | 0 |
-| **Total** | **80** | **63** | **4** | **5** | **4** | **2** | **1** | **1** |
+| Brief v3 | 36 | 29 | 1 (W19, enrolment) | 4 (W20, W21, W22, W31) | 1 (W33) | 0 | 1 (W29) | 0 |
+| **Total** | **80** | **65** | **2** | **5** | **4** | **2** | **1** | **1** |
 
-63 + 4 + 5 + 4 + 2 + 1 + 1 = 80. No row is silently open: the single Owner-action row (W29)
+65 + 2 + 5 + 4 + 2 + 1 + 1 = 80. No row is silently open: the single Owner-action row (W29)
 names the missing credential, the gate it blocks, and the procedure that closes it; every
 Scheduled and split row names its increment or its defect (KI-47 for the API limits).
 

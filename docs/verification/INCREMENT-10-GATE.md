@@ -511,3 +511,34 @@ docker exec drpargal-stg-postgres-1 psql -U dpa -d dpa_stg -tAc \
 - Admin UI, TOTP enrolment, CSRF, step-up (Increment 6).
 - Payment charging, refunds over HTTP, provider webhooks (closed surfaces).
 - Cloudflare zone-level settings and R2 object-level encryption beyond restic's own.
+
+## 16. Addendum — security acceptance (Increment 11)
+
+**2026-12-11. Trigger:** the owner accepted the gate as CONDITIONAL, declined a waiver of KI-46 to
+KI-49, and authorized Increment 11 (security hardening). Evidence: `docs/verification/INCREMENT-11.md`.
+
+**Security acceptance for Phase 1 is GRANTED, scoped to the four gate-blocking findings.** Each was
+closed with an attack test that fails on the pre-fix tree and passes after:
+
+| Gate finding | Was | Now | Proof |
+|---|---|---|---|
+| KI-46 / F1 | Reset token and verification code in plaintext in `email_outbox.params` | Whole payload sealed AES-256-GCM; dedupe key carries no secret; worker fails closed on an unauthenticated payload | `hardening.test.ts` KI-46; `packages/core/src/seal.test.ts` |
+| KI-47 / F2 | `apiUser`, `apiIp`, `globalApiBucket` declared, never applied | Both student reads consume the three limits; `429` + `Retry-After` declared in the contract | `hardening.test.ts` KI-47 (100 attempts → 20 × 200, 80 × 429) |
+| KI-48 / F4 | Six independent transactions, unconditional consume | One transaction: conditional consume, password, tokens, sessions, audit | `hardening.test.ts` KI-48 (1 success, 1 × 422, 1 audit row, 0 live sessions) |
+| KI-49 / F5 | Unconditional rotation, race forks the session | Compare-and-swap; lost race revokes the family | `hardening.test.ts` KI-49 (1 success, 1 × 401, winner token refused) |
+
+Suite at acceptance: **236 tests / 30 files**, `TURBO_FORCE=true`, exit 0, 0 cached. Scans: gitleaks 91
+commits clean, semgrep 1 accepted MEDIUM, trivy 0/0/0, pnpm audit 1 moderate dev-only, shellcheck
+clean (§4 caps reproduced in `INCREMENT-11.md` §5). ADR-0022 records the decisions.
+
+**Scope and limits of this acceptance.** It covers the four MEDIUM findings that withheld the gate. It
+does **not** close the remaining register: KI-50 to KI-58 (LOW/INFO security findings) and the
+operations findings KI-34 to KI-45 remain open exactly as recorded in `docs/STATE.md`. The unperformed
+Strix review (KI-01) remains a production-launch blocker. The acceptance is also **pending merge and
+deployment**: the running staging image predates the fix, and the API/worker now require `DPA_KEY_KEK`
+(provisioned, not yet exercised by a deploy).
+
+**Disposition changes in spec 0004** (superseding §8's gate-time row): rows 6 and W4 return to
+**Implemented** (the API limits are wired), and rows 13/W14/W16 lose their defect caveats. The matrix
+now reads 65 implemented, 2 split, 5 scheduled, 4 deferred, 2 rejected, 1 owner action, 1 not
+applicable = 80.

@@ -4,7 +4,15 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 10 (2026-12-11, exit gate; PR #26 open for owner decision)
+### Added — Phase 1 Increment 11 (2026-12-11, security hardening; PR #27 open for owner approval)
+
+- **KI-46:** outbox delivery payloads are sealed with AES-256-GCM under `DPA_KEY_KEK` (whole `params` object, per-message IV, template as AAD); the worker fails closed on an unauthenticated payload; dedupe keys carry no secret. No plaintext reset token or verification code exists at rest.
+- **KI-47:** authenticated API rate limits wired on both student entitlement reads (per-user, per-IP, global bucket); `429` with `Retry-After` declared in the contract.
+- **KI-48:** password-reset confirmation is a single conditional transaction (consume, password, token invalidation, session revocation, audit).
+- **KI-49:** refresh rotation is compare-and-swap; concurrent use of one token succeeds at most once and the lost race revokes the family.
+- Four attack tests fail before the fix and pass after; suite 236 tests / 30 files. ADR-0022; evidence `docs/verification/INCREMENT-11.md`.
+
+### Added — Phase 1 Increment 10 (2026-12-11, exit gate; merged as `f712f18` via PR #26)
 
 - Phase 1 backend exit gate report `docs/verification/INCREMENT-10-GATE.md`: **gate result CONDITIONAL** — functional exit evidence complete, security acceptance withheld pending four MEDIUM defects (KI-46 to KI-49). Includes the forced test suite, capped static scans, OWASP Top 10:2025 and API Top 10:2023 checklists, two independent reviews, spec 0004 disposition, known-issue counts, what the backend proves and does not prove, and the D1 entry conditions.
 - Staging deployed from annotated tag `staging-2026.12.11.1` so the Increment 9 logging middleware is live: request log line with a single `request_id`, 22/22 authenticated smoke through the tunnel, previous tag recorded for rollback.

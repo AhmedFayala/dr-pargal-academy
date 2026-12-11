@@ -1,4 +1,5 @@
 import type postgres from "postgres";
+import { sealJson } from "@dr-pargal/core";
 
 /**
  * SQL for the auth flows. Every statement runs as the `dpa_app` role, so RLS
@@ -170,19 +171,21 @@ export async function insertToken(
     expiresAt: Date;
     maxAttempts: number;
   },
-): Promise<void> {
-  await withSubject(sql, input.userId, async (tx) => {
+): Promise<string> {
+  return withSubject(sql, input.userId, async (tx) => {
     // A new token supersedes any outstanding one of the same kind.
     await tx`
       update auth_tokens
          set consumed_at = now()
        where user_id = ${input.userId} and kind = ${input.kind} and consumed_at is null
     `;
-    await tx`
+    const rows = await tx<{ id: string }[]>`
       insert into auth_tokens (user_id, kind, token_hash, expires_at, max_attempts)
       values (${input.userId}, ${input.kind}, ${input.tokenHash},
               ${input.expiresAt}, ${input.maxAttempts})
+      returning id
     `;
+    return rows[0]!.id;
   });
 }
 
@@ -221,6 +224,66 @@ export async function consumeToken(
   await withSubject(sql, input.userId, (tx) => tx`
     update auth_tokens set consumed_at = now() where id = ${input.tokenId}
   `);
+}
+
+/**
+ * Applies a password reset as one transaction (KI-48). The token is consumed
+ * conditionally — `consumed_at is null` in the WHERE clause — so two racing
+ * confirmations cannot both succeed; the password write, the token invalidation,
+ * the session revocation, and the audit row commit or roll back together.
+ * Returns false when the token was already used or has expired.
+ */
+export async function confirmResetAtomic(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    tokenId: string;
+    passwordHash: string;
+    at: Date;
+    audit: {
+      requestId?: string;
+      ip?: string | null;
+      userAgent?: string | null;
+    };
+  },
+): Promise<boolean> {
+  return withSubject(sql, input.userId, async (tx) => {
+    const consumed = await tx<{ id: string }[]>`
+      update auth_tokens
+         set consumed_at = now()
+       where id = ${input.tokenId}
+         and user_id = ${input.userId}
+         and consumed_at is null
+         and expires_at > now()
+       returning id
+    `;
+    if (consumed.length === 0) return false;
+
+    await tx`
+      update users
+         set password_hash = ${input.passwordHash},
+             password_changed_at = ${input.at},
+             updated_at = ${input.at}
+       where id = ${input.userId}
+    `;
+    await tx`
+      update auth_tokens set consumed_at = now()
+       where user_id = ${input.userId} and consumed_at is null
+    `;
+    await tx`
+      update auth_sessions
+         set revoked_at = coalesce(revoked_at, now()), updated_at = now()
+       where user_id = ${input.userId} and revoked_at is null
+    `;
+    await tx`
+      insert into audit_log (actor_type, actor_id, action, target_type, target_id,
+                             request_id, ip, user_agent)
+      values ('user', ${input.userId}, 'auth.password_reset', 'user', ${input.userId},
+              ${input.audit.requestId ?? null}, ${input.audit.ip ?? null},
+              ${input.audit.userAgent ?? null})
+    `;
+    return true;
+  });
 }
 
 export async function invalidateTokens(
@@ -321,15 +384,22 @@ export async function rotateSession(
     newRefreshHash: string;
     previousRefreshHash: string;
   },
-): Promise<void> {
-  await withSubject(sql, input.userId, (tx) => tx`
+): Promise<boolean> {
+  // Compare-and-swap (KI-49): the rotation only lands while the presented hash is
+  // still the stored one. A lost race returns false, which the service treats as
+  // reuse — the family is revoked rather than a token being silently forked away.
+  const rows = await withSubject(sql, input.userId, (tx) => tx<{ id: string }[]>`
     update auth_sessions
        set refresh_hash = ${input.newRefreshHash},
            previous_refresh_hash = ${input.previousRefreshHash},
            last_used_at = now(),
            updated_at = now()
      where id = ${input.sessionId}
+       and refresh_hash = ${input.previousRefreshHash}
+       and revoked_at is null
+     returning id
   `);
+  return rows.length === 1;
 }
 
 export async function flagReuse(sql: postgres.Sql, session: SessionRow): Promise<void> {
@@ -398,11 +468,15 @@ export async function enqueueEmail(
     params: Record<string, unknown>;
     dedupeKey?: string;
   },
+  keyKek: Buffer,
 ): Promise<void> {
+  // KI-46: the parameter object carries a live credential; it is sealed before it
+  // reaches the table so no plaintext exists at rest, in an index, or in a backup.
+  const sealed = sealJson(keyKek, input.params, `email_outbox:${input.template}`);
   await sql`
     insert into email_outbox (kind, to_email, template, params, dedupe_key)
     values (${input.kind}, ${input.to}, ${input.template},
-            ${jsonParam(sql, input.params)}, ${input.dedupeKey ?? null})
+            ${jsonParam(sql, sealed)}, ${input.dedupeKey ?? null})
     on conflict (dedupe_key) do nothing
   `;
 }

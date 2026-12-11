@@ -18,3 +18,12 @@ export {
   type DerivedEntitlement,
   type EntitlementEventLike,
 } from "./entitlement.js";
+export {
+  isSealed,
+  KEK_BYTES,
+  openJson,
+  parseKek,
+  sameKey,
+  sealJson,
+  type SealedParams,
+} from "./seal.js";
