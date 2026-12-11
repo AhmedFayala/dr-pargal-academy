@@ -187,6 +187,13 @@ Dispositions: semgrep MEDIUM accepted with a dated rationale (release age still 
 the rule's recommended 7 days); esbuild moderate recorded as a known dev-only advisory with the
 upgrade path (drizzle-kit major) as its trigger; everything else clean.
 
+**Tooling note (failure preserved):** in the first batch, the trivy invocation passed the output path
+positionally (`--format table "$OUT/trivy.json" .`), which trivy rejects as "multiple targets cannot be
+specified" (exit 1, no scan). It was re-run with `-o` and the table above is the corrected run. The
+batch wrapper recorded the non-zero exit and continued, so its own exit 0 (from shellcheck, the last
+command) is **not** evidence of a clean batch — the per-tool exit codes are, and only the corrected
+trivy run produced the 0/0/0 result.
+
 ## 5. Strix static review — not performed
 
 | Item | Observed |
