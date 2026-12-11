@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.**
-**Last updated:** 2026-12-11 (Increment 8 merge close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is delivered on `feat/phase1-increment9-monitoring` as PR #24, awaiting owner approval; nothing is merged.**
+**Last updated:** 2026-12-11 (Increment 9 close, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -95,6 +95,12 @@ Increment numbers are stable; the order is the ruling.
 | Restore drill | Scratch-DB restore, 19/19 tables row-count + checksum equal, 24/24 RLS policies, secrets restored, `restic check` + `--read-data` clean, corrupted dump rejected, 23.5 s vs 14,400 s RTO | 2026-12-11 |
 | R2 usage | Account 4,461,861,334 B = 41.55 % of the 10 GiB free tier; `dpa-backup` 873,925 B (25 objects); restic raw 854,827 B across 12 snapshots | 2026-12-11 |
 | Production ingress | None. `staging.ahmedsaleh.pro` is the only live hostname and is Access-gated. | 2026-12-10 |
+| Structured logs | JSON line per request with `x-request-id`; two-sided redaction (secret keys, JWT, Bearer, `xkeysib-`, PEM, DSN, email local part); query string and headers never logged; 19 tests | 2026-12-11 |
+| Log rotation | `json-file` 10 MB × 3 on all five staging services (ADR-0009) | 2026-12-11 |
+| Health monitor | `drpargal-monitor.timer` every 2 min; 8 signals; 3 consecutive failures; 6-hour re-notify; state `/var/lib/drpargal-monitor/state.json`, ledger `alerts.jsonl` | 2026-12-11 |
+| Reconciliation schedule | `drpargal-reconcile.timer` 04:15 UTC (`Persistent=true`); live run `ok:true`, six checks at 0; mismatch raises a monitor alert; DSN passed by env name only | 2026-12-11 |
+| Alert channel | Brevo transport implemented in worker and monitor; destination only in `/etc/dr-pargal/secrets/alert.env`; live send blocked on an owner API key | 2026-12-11 |
+| DNS authentication | SPF `include:_spf.mx.cloudflare.net` only; DMARC `p=quarantine`; no Brevo DKIM selector and no `brevo-code`; close-out procedure written | 2026-12-11 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
 
 ## Phase 0 — closed
@@ -120,19 +126,20 @@ Increment numbers are stable; the order is the ruling.
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
-| 9 | Monitoring + email alerting | Planned; P-C approved | — |
+| 9 | Monitoring + email alerting | **Delivered in PR #24; awaiting owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication blocked on an owner key |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
 | D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 8 is merged as `fee7e27` (PR #22); no approval is outstanding.** Start Increment 9 from a fresh cold start.
-2. Increment 9 delivers monitoring and email alerting, then Increment 10 the exit gate. The backup-age signal for Increment 9 is `drpargal-backup-age` / `status.json`.
-3. Brevo transport and SPF/DKIM/DMARC remain open; they were outside the Increment 7 session scope.
-4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
-5. Keep production launch, public student ingress, and payment charging closed.
-6. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
-7. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
+1. **Increment 9 is delivered as PR #24; owner approval is outstanding.** It touches `infra/`, `.github/workflows/`, `docs/adr/`, and `scripts/`, so it needs an owner review; do not merge it as a docs/CI-only PR.
+2. **Brevo close-out is the first commit of Increment 10**, once an owner-supplied API key exists: live send to the private destination, DKIM/`brevo-code` records, SPF merge, `dkim=pass`/`spf=pass` proof, `DPA_EMAIL_TRANSPORT=brevo`. The step list is `docs/verification/INCREMENT-9.md` §9.
+3. After merge, deploy the new code to staging from an annotated tag so the logging middleware and the worker's Brevo selection are live; the monitor runs against the host today and does not require the deploy.
+4. Increment 10 is the Phase 1 exit gate; the Strix static review is owed there.
+5. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
+6. Keep production launch, public student ingress, and payment charging closed.
+7. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
+8. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
 
 ## Blocked / owner actions
 
@@ -143,6 +150,7 @@ Increment numbers are stable; the order is the ruling.
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
 | Two offline signing-key copies | Copy encrypted keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
 | Offline restic-password copy | Copy `/etc/dr-pargal/secrets/restic-password` to offline media | Disaster recovery if the host is lost |
+| Brevo API key and sending domain | Create/authorize a Brevo account and hand over the API key; confirm the sending domain (`ahmedsaleh.pro` or a subdomain) | Increment 9 live alert delivery + SPF/DKIM/DMARC |
 | Projects v2 board | Optional; `gh auth refresh -s project` if wanted | Nothing |
 
 ## Known issues
@@ -174,3 +182,10 @@ Increment numbers are stable; the order is the ruling.
 - The offline restic-password copy is an owner action; the host copy is the only copy today.
 - `status.json` retains the 05:36:12Z lock-collision failure as history; the alert key is `last_success_epoch` (age), not `last_failure_epoch`.
 - `docker system df` holds 13.67 GB of reclaimable images and 6.32 GB of build cache; no prune was run without authorization.
+- **Brevo live delivery is unverified**: no account or API key exists in the estate. The monitor records `email=absent` and keeps local alerting (journal + ledger), which is the P-C backup channel. The transport, payload, and retry path are proven against a loopback receiver.
+- **SPF/DKIM/DMARC for the sending domain are unpublished**; DMARC is `p=quarantine` with Cloudflare reporting, SPF covers Cloudflare Email Routing only, and no Brevo selector exists. Close-out steps are in `docs/verification/INCREMENT-9.md` §9.
+- **Staging runs `staging-2026.12.10.4`**, so the new logging middleware and the worker's Brevo selection are not live there until the next annotated-tag deploy. The host monitor is live independently.
+- The tunnel signal accepts an Access `302` because no service token is provisioned; origin health rests on the loopback readiness probe.
+- The monitor's queue and rejection probes read the database as the container superuser over the local socket; no dedicated monitoring credential exists (ADR-0021 records the rejected alternative).
+- The outbox carries no recipient locale, so transactional email renders `DEFAULT_LOCALE`; the Arabic catalog is tested but unused until the column exists.
+- The log line for an unhandled error carries the error name only; a diagnosis that needs the message must reproduce it, by design.
