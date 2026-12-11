@@ -189,6 +189,18 @@ Both Access apps are preserved in `/root/.hermes/backups/admin-access-apps-20261
 Ingress backups: `…bak-20261211T091300Z`, `…091406Z`, `…091941Z`, `…094901Z`, `…094936Z`. Restoring
 the old hostname requires all three (DNS, rule, Access app) and is an owner decision.
 
+## D1 — design directions (2026-12-11)
+
+The owner changed D1 to an **images-only direction review**: the code-based direction build in session
+`dpa-d1-dashboard-20261211` was stopped (admission `terminal / interrupted`), no further direction
+code is to be written, and the existing mockups are frozen. Three directions — **A The Ledger,
+B The Majlis, C The Console** — were captured in Arabic RTL light mode on the overview and students
+list screens. Six review images and a contact sheet are under
+`design/d1/images-2026-12-11/` (local working-tree artifacts; not committed). The full record,
+including the owner rulings on two owners only, sign-in, approved sections, brand, and the two
+app-phase update types, is `docs/design/D1-DIRECTIONS-2026-12-11.md`. The owner has not chosen a
+direction; no final design system is approved.
+
 ## Phase 0 — closed
 
 - [x] Public repository created; ruleset, secret scanning, push protection, CodeQL, Dependabot, labels, milestones.
@@ -215,7 +227,7 @@ the old hostname requires all three (DNS, rule, Access app) and is an owner deci
 | 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
 | 10 | Phase 1 exit gate | **Merged as `f712f18` via PR #26 under owner approval (conditional)** | `docs/verification/INCREMENT-10-GATE.md`; tag `staging-2026.12.11.1`; 228 tests; five scans; OWASP matrix; independent review; spec 0004 80/80 dispositioned |
 | 11 | Security hardening (KI-46–KI-49) | **Merged as `3c8efe3` via PR #27; live on `staging-2026.12.11.2`** | Four attack tests RED→GREEN; 236 tests; sealed outbox; API limits; atomic reset/rotation; ADR-0022; `docs/verification/INCREMENT-11.md` |
-| D1 | Design phase — brand, style, design system | Planned; opens after security acceptance (gate §16) | — |
+| D1 | Design phase — brand, style, design system | **In progress — images-only direction review (2026-12-11);** code-based directions stopped and frozen; record `docs/design/D1-DIRECTIONS-2026-12-11.md` | — |
 
 ## Phase 1 — next actions
 
