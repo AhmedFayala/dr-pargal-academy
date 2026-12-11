@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is delivered on branch `infra/phase1-increment8-backups`; PR #22 open for owner approval.**
-**Last updated:** 2026-12-11 (Increment 8 close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.**
+**Last updated:** 2026-12-11 (Increment 8 merge close, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -119,15 +119,15 @@ Increment numbers are stable; the order is the ruling.
 | 5 | Entitlement ledger | **Merged as `4608385` (PR #18)** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
-| 8 | Backups + restore drill | **Delivered on branch `infra/phase1-increment8-backups` via PR #22; owner approval outstanding** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
+| 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
 | 9 | Monitoring + email alerting | Planned; P-C approved | — |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
 | D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 8 is delivered on `infra/phase1-increment8-backups` via PR #22; owner approval of the PR is outstanding.** Main remains `73e66a0`; staging remains on tag `staging-2026.12.10.4` (Increment 8 changes no application code).
-2. After the Increment 8 merge: Increment 9 monitoring and email alerting, then Increment 10 the exit gate. The backup-age signal for Increment 9 is `drpargal-backup-age` / `status.json`.
+1. **Increment 8 is merged as `fee7e27` (PR #22); no approval is outstanding.** Start Increment 9 from a fresh cold start.
+2. Increment 9 delivers monitoring and email alerting, then Increment 10 the exit gate. The backup-age signal for Increment 9 is `drpargal-backup-age` / `status.json`.
 3. Brevo transport and SPF/DKIM/DMARC remain open; they were outside the Increment 7 session scope.
 4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 5. Keep production launch, public student ingress, and payment charging closed.

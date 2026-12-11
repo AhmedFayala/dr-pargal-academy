@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 8 (2026-12-11, PR open for owner approval)
+### Added — Phase 1 Increment 8 (2026-12-11, merged as `fee7e27` via PR #22)
 
 - Backup path: `pg_dump --format=custom` of `dpa_stg` every 6 hours from the running PostgreSQL 18.7 container, restic-encrypted to Cloudflare R2 `dpa-backup`, retention 7 six-hourly / 4 weekly / 6 monthly with prune; the secret store and encrypted release keystore travel inside every encrypted snapshot.
 - Daily verified `git bundle --all` of the deployed staging checkout into the same restic repository.
