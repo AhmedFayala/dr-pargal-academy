@@ -31,8 +31,8 @@ for f in \
   check "exists $f" test -f "$f"
 done
 
-# The eight signals ADR-0009 and ADR-0021 require.
-for signal in api_live api_ready disk memory queue_age backup_age tunnel auth_rejections; do
+# The nine signals ADR-0009, ADR-0021, and ADR-0023 require.
+for signal in api_live api_ready disk memory queue_age backup_age tunnel auth_rejections email_transport; do
   check "signal $signal declared" grep -q "\"$signal\"" "$MONITOR_DIR/health_monitor.py"
 done
 
@@ -40,6 +40,8 @@ done
 check "threshold defaults to three" grep -q '"threshold": 3' "$MONITOR_DIR/health_monitor.py"
 check "renotify window six hours" grep -q '"renotify_seconds": 21600' "$MONITOR_DIR/health_monitor.py"
 check "alert destination is a sealed file" grep -q '"alert_env": "/etc/dr-pargal/secrets/alert.env"' "$MONITOR_DIR/health_monitor.py"
+check "provider keys are a sealed file" grep -q '"email_env": "/etc/dr-pargal/secrets/email.env"' "$MONITOR_DIR/health_monitor.py"
+check "alert delivery uses the shared chain cli" grep -q '"alert_cli": "/usr/local/sbin/drpargal-alert-send"' "$MONITOR_DIR/health_monitor.py"
 check "loopback api base" grep -q '"api_base": "http://127.0.0.1:18080"' "$MONITOR_DIR/health_monitor.py"
 check "backup age bound seven hours" grep -q '"backup_max_age_seconds": 25200' "$MONITOR_DIR/health_monitor.py"
 check "auth rejection rate limit" grep -q '"auth_rejection_limit"' "$MONITOR_DIR/health_monitor.py"

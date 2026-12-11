@@ -117,6 +117,11 @@ systemctl daemon-reload
 systemctl enable drpargal-stg.service >/dev/null
 systemctl enable --now drpargal-stg-tunnel.service >/dev/null
 
+# The monitor and the warm-up timer run the same provider chain as the worker
+# (ADR-0023). The CLI is extracted from the freshly built worker image.
+bash "$REPO/infra/email/install-email-units.sh" "$REPO" "drpargal-worker:${IMAGE_TAG}"
+( cd "$REPO" && bash infra/monitor/install-monitor-units.sh )
+
 API_IMAGE_ID="$(docker image inspect "drpargal-api:${IMAGE_TAG}" --format '{{.Id}}')"
 WORKER_IMAGE_ID="$(docker image inspect "drpargal-worker:${IMAGE_TAG}" --format '{{.Id}}')"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"

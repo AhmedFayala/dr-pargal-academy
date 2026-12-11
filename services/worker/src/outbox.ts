@@ -1,5 +1,6 @@
 import type postgres from "postgres";
 import { openJson } from "@dr-pargal/core";
+import { DeliveryFailure } from "@dr-pargal/email";
 
 /**
  * Email outbox worker (ADR-0017 consequence, spec 0004 requirement 15/16 and
@@ -110,6 +111,25 @@ export class OutboxWorker {
       } catch (error) {
         const reason = error instanceof Error ? error.message : "unknown transport error";
         const maxAttempts = row.max_attempts ?? this.options.maxAttemptsFallback ?? 8;
+
+        // ADR-0023 §2: an ambiguous result may already have been accepted. It is
+        // never retried or failed over; it becomes an honest dead letter.
+        if (error instanceof DeliveryFailure && error.kind === "ambiguous") {
+          await this.options.sql`
+            update email_outbox
+               set status = 'dead', last_error = ${reason}, locked_at = null, locked_by = null
+             where id = ${row.id}
+          `;
+          dead += 1;
+          this.options.log?.({
+            level: "error",
+            msg: "outbox_dead_ambiguous",
+            id: row.id,
+            reason,
+          });
+          continue;
+        }
+
         if (row.attempts >= maxAttempts) {
           await this.options.sql`
             update email_outbox

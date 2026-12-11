@@ -27,31 +27,8 @@ monitor = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(monitor)
 
 # Built from parts so no credential-shaped literal exists in the tree; the monitor
-# only needs a distinguishable string to prove header carriage and sanitization.
+# only needs a distinguishable string to prove that a provider key is present.
 TEST_API_KEY = "-".join(["xkeysib", "test", "credential"])
-
-
-class FakeBrevo(http.server.BaseHTTPRequestHandler):
-    status = 201
-    requests: list[dict[str, Any]] = []
-
-    def do_POST(self) -> None:  # noqa: N802 - stdlib handler name
-        length = int(self.headers.get("content-length", "0"))
-        body = self.rfile.read(length).decode("utf-8")
-        FakeBrevo.requests.append(
-            {
-                "path": self.path,
-                "api_key": self.headers.get("api-key"),
-                "content_type": self.headers.get("content-type"),
-                "body": json.loads(body) if body else None,
-            }
-        )
-        self.send_response(FakeBrevo.status)
-        self.end_headers()
-        self.wfile.write(b'{"messageId":"<x@test>"}')
-
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
-        return
 
 
 class MonitorTestCase(unittest.TestCase):
@@ -60,25 +37,40 @@ class MonitorTestCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.state_dir = Path(self.tmp.name) / "state"
         self.alert_env = Path(self.tmp.name) / "alert.env"
-        FakeBrevo.requests = []
-        FakeBrevo.status = 201
-
-        self.server = http.server.HTTPServer(("127.0.0.1", 0), FakeBrevo)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self.thread.start()
-        self.addCleanup(self.server.server_close)
-        self.addCleanup(self.server.shutdown)
-
-        os.environ["DPA_MONITOR_BREVO_ENDPOINT"] = (
-            f"http://127.0.0.1:{self.server.server_port}/v3/smtp/email"
+        self.email_env = Path(self.tmp.name) / "email.env"
+        self.cli_log = Path(self.tmp.name) / "cli.jsonl"
+        self.cli = Path(self.tmp.name) / "drpargal-alert-send"
+        self.cli.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, os, sys\n"
+            "payload = json.load(sys.stdin)\n"
+            "with open(os.environ['FAKE_CLI_LOG'], 'a', encoding='utf-8') as handle:\n"
+            "    handle.write(json.dumps({'argv': sys.argv[1:], 'subject': payload.get('subject'), "
+            "'text': payload.get('text')}) + '\\n')\n"
+            "status = os.environ.get('FAKE_CLI_STATUS', 'sent')\n"
+            "if status == 'sent':\n"
+            "    print(json.dumps({'status': 'sent', 'provider': 'resend', 'message_id': 'm1', "
+            "'attempts': [{'provider': 'resend', 'outcome': 'accepted'}]}))\n"
+            "    sys.exit(0)\n"
+            "print(json.dumps({'status': 'failed', 'kind': 'rejected', 'reason': 'provider_failed', "
+            "'attempts': []}))\n"
+            "sys.exit(1)\n",
+            encoding="utf-8",
         )
+        os.chmod(self.cli, 0o755)
+        self.cli_log.write_text("", encoding="utf-8")
+
         os.environ["DPA_MONITOR_STATE_DIR"] = str(self.state_dir)
         os.environ["DPA_MONITOR_ALERT_ENV"] = str(self.alert_env)
+        os.environ["DPA_MONITOR_EMAIL_ENV"] = str(self.email_env)
+        os.environ["DPA_MONITOR_ALERT_CLI"] = str(self.cli)
+        os.environ["FAKE_CLI_LOG"] = str(self.cli_log)
 
     def tearDown(self) -> None:
         for name in list(os.environ):
             if name.startswith("DPA_MONITOR_"):
                 os.environ.pop(name, None)
+        os.environ.pop("FAKE_CLI_STATUS", None)
 
     @staticmethod
     def injections(overrides: dict[str, str], default_ok: bool = True) -> list[str]:
@@ -110,8 +102,9 @@ class MonitorTestCase(unittest.TestCase):
         return json.loads(buffer.getvalue())
 
     def write_alert_env(self) -> None:
+        self.email_env.write_text(f"DPA_RESEND_API_KEY={TEST_API_KEY}\n", encoding="utf-8")
+        os.chmod(self.email_env, 0o600)
         self.alert_env.write_text(
-            f"DPA_BREVO_API_KEY={TEST_API_KEY}\n"
             "DPA_ALERT_EMAIL_FROM=monitor@example.com\n"
             "DPA_ALERT_EMAIL_TO=owner@example.com\n",
             encoding="utf-8",
@@ -183,35 +176,37 @@ class EmailLeg(MonitorTestCase):
             report = self.run_monitor("backup_age=fail")
         record = report["transitions"][0]
         self.assertEqual(record["email"], "absent")
-        self.assertEqual(FakeBrevo.requests, [])
+        self.assertEqual(self.cli_log.read_text(encoding="utf-8"), "")
 
-    def test_a_configured_alert_env_sends_the_expected_request(self) -> None:
+    def test_a_configured_alert_env_invokes_the_shared_chain_cli(self) -> None:
         self.write_alert_env()
         for _ in range(3):
             report = self.run_monitor("tunnel=fail")
 
-        self.assertEqual(len(FakeBrevo.requests), 1)
-        call = FakeBrevo.requests[0]
-        self.assertEqual(call["path"], "/v3/smtp/email")
-        self.assertEqual(call["api_key"], TEST_API_KEY)
-        self.assertEqual(call["content_type"], "application/json")
-        body = call["body"]
-        self.assertEqual(body["to"], [{"email": "owner@example.com"}])
-        self.assertEqual(body["sender"]["email"], "monitor@example.com")
-        self.assertIn("tunnel", body["subject"])
-        self.assertIn("FAILING tunnel", body["textContent"])
+        lines = [line for line in self.cli_log.read_text(encoding="utf-8").splitlines() if line]
+        self.assertEqual(len(lines), 1)
+        call = json.loads(lines[0])
+        self.assertIn("--env-file", call["argv"])
+        self.assertIn(str(self.email_env), call["argv"])
+        self.assertIn(str(self.alert_env), call["argv"])
+        self.assertIn("--state-file", call["argv"])
+        self.assertIn("--stdin", call["argv"])
+        self.assertIn("monitor", call["argv"])
+        self.assertIn("tunnel", call["subject"])
+        self.assertIn("FAILING tunnel", call["text"])
 
         record = report["transitions"][0]
         self.assertEqual(record["email"], "sent")
 
     def test_a_provider_error_is_recorded_without_the_key(self) -> None:
         self.write_alert_env()
-        FakeBrevo.status = 401
+        os.environ["FAKE_CLI_STATUS"] = "failed"
         report: dict[str, Any] = {}
         for _ in range(3):
             report = self.run_monitor("api_live=fail")
         record = report["transitions"][0]
         self.assertEqual(record["email"], "failed")
+        self.assertEqual(record["email_reason"], "provider_failed")
         ledger = (self.state_dir / "alerts.jsonl").read_text(encoding="utf-8")
         self.assertNotIn(TEST_API_KEY, ledger)
 
@@ -223,6 +218,25 @@ class EmailLeg(MonitorTestCase):
         self.assertNotIn("owner@example.com", ledger)
         self.assertNotIn(TEST_API_KEY, ledger)
         self.assertIn("auth_rejections", ledger)
+
+    def test_email_transport_probe_fails_on_a_dead_row_an_ambiguous_attempt_or_an_open_circuit(self) -> None:
+        original = monitor._docker_psql
+        try:
+            for raw, expected in (
+                ("1|0|0", "dead_outbox_24h"),
+                ("0|2|0", "ambiguous_attempts_24h"),
+                ("0|0|1", "open_circuits"),
+            ):
+                monitor._docker_psql = lambda _config, _sql, value=raw: value  # noqa: ARG005
+                healthy, detail = monitor.probe_email_transport({})
+                self.assertFalse(healthy)
+                self.assertGreater(detail[expected], 0)
+            monitor._docker_psql = lambda _config, _sql: "0|0|0"  # noqa: ARG005
+            healthy, detail = monitor.probe_email_transport({})
+            self.assertTrue(healthy)
+            self.assertEqual(detail["open_circuits"], 0)
+        finally:
+            monitor._docker_psql = original
 
 
 class Redirecting(http.server.BaseHTTPRequestHandler):
@@ -255,7 +269,7 @@ class Guards(MonitorTestCase):
 
     def test_every_signal_is_declared_and_probed(self) -> None:
         self.assertEqual(set(monitor.SIGNALS), set(monitor.PROBES))
-        self.assertEqual(len(monitor.SIGNALS), 8)
+        self.assertEqual(len(monitor.SIGNALS), 9)
 
     def test_state_file_is_private(self) -> None:
         self.run_monitor("disk=ok")

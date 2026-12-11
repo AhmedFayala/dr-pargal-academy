@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).**
-**Last updated:** 2026-12-11 (Increment 11 merge and hardening deploy, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is delivered on `feat/email-provider-failover`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, the first backup warm-up, and the monitor alert path are observed; received Authentication-Results remain unverified (no inbox access); merge and staging deploy are next.**
+**Last updated:** 2026-12-11 (Increment 12 email transport delivery, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.2`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -78,8 +78,8 @@ Increment numbers are stable; the order is the ruling.
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
 | Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, drizzle-kit 0.31.11, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
-| Test suite | **236 tests / 30 files** (api 71, worker 32, core 32, contracts 29, db 23, contracts-gen 17, config 12, i18n 9, guards 7, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-11 |
-| Database | 18 tables + `entitlement_access` view; 5 forward-only migrations (`0004` adds the ledger sequence and the append function); schema `7ea3314c…` (`pg_dump 18.7`, `--restrict-key=aaaa…aaaa`, a fixed non-secret constant); migration `0004` `ca92f5d3…` | 2026-12-10 |
+| Test suite | **263 tests** across the workspace (email 34, api 71, worker 24, core 32, contracts 29, db 24, contracts-gen 17, config 12, i18n 9, guards 7, design-tokens 4; worker count includes compiled-dist duplicates; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-11 |
+| Database | 21 tables + `entitlement_access` view; 6 forward-only migrations (`0005` adds the email attempt ledger, provider daily counters, and circuit health); schema `7ea3314c…` (pre-0005); migration `0004` `ca92f5d3…`; migration `0005` applied from zero in a scratch database | 2026-12-11 |
 | Database roles | `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN; none superuser/BYPASSRLS | 2026-12-10 |
 | RLS | Enabled on **9** user-subject tables (7 + `auth_sessions`, `auth_tokens`); 24 policies; audit `unprotected_user_data_tables=0`; denial matrix 21 DB tests | 2026-12-10 |
 | Entitlement ledger | Append-only; `seq` is a database-assigned identity total order; app `INSERT`/`SELECT` only; trigger blocks UPDATE/DELETE for owner (`23001`); cross-subject writes only through `app.append_entitlement` | 2026-12-10 |
@@ -105,8 +105,11 @@ Increment numbers are stable; the order is the ruling.
 | Outbox sealing | `params` sealed AES-256-GCM under `DPA_KEY_KEK` (32 bytes, in `/etc/dr-pargal/secrets/staging.env` 0600); API and worker refuse to start without it; dedupe keys carry no secret | 2026-12-11 |
 | Authenticated API limits | `apiUser` 300/min burst 100, `apiIp` 600/min, global 400/s applied to both student entitlement reads; `429` + `Retry-After` in the contract | 2026-12-11 |
 | Reset/refresh atomicity | Reset applied in one conditional transaction; refresh rotation is compare-and-swap with family revocation on a lost race | 2026-12-11 |
-| Alert channel | Brevo transport implemented in worker and monitor; destination only in `/etc/dr-pargal/secrets/alert.env`; live send blocked on an owner API key | 2026-12-11 |
-| DNS authentication | SPF `include:_spf.mx.cloudflare.net` only; DMARC `p=quarantine`; no Brevo DKIM selector and no `brevo-code`; close-out procedure written | 2026-12-11 |
+| Alert channel | Shared provider chain (ADR-0023): Resend primary, Mailjet backup, Brevo third by configuration; the monitor invokes `/usr/local/sbin/drpargal-alert-send`; destination only in `/etc/dr-pargal/secrets/alert.env`; live alert-path send observed through Resend (`0b6f8b19…`), file ledger `email=sent` | 2026-12-11 |
+| Email transport | `DPA_EMAIL_TRANSPORT=chain`; ordered failover, Resend idempotency key, ambiguous results dead-lettered for non-idempotent providers, 3-failure circuit, 90% soft caps; 34 email tests + 18 worker tests | 2026-12-11 |
+| Email attempt ledger | `email_delivery_attempts`, `email_provider_daily`, `email_provider_health` (migration `0005`); global tables, RLS-exempt with written reason; grants `INSERT`/`SELECT`/`UPDATE`, no `DELETE` | 2026-12-11 |
+| Email warm-up | `drpargal-email-warmup.timer` weekly Monday 03:40 UTC; sends through the backup provider only; receipt `/var/lib/dr-pargal-email/warmup.jsonl` 0600 | 2026-12-11 |
+| DNS authentication | SPF `include:spf.mailjet.com`, `include:_spf.mx.cloudflare.net`, `include:spf.sendinblue.com`; DMARC `p=quarantine`; `mailjet._domainkey` and `resend._domainkey` published; `send.ahmedsaleh.pro` returns through Resend's SPF; no Brevo DKIM selector | 2026-12-11 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
 
 ## Brand and public site (2026-12-11)
@@ -216,10 +219,22 @@ the old hostname requires all three (DNS, rule, Access app) and is an owner deci
 
 ## Phase 1 — next actions
 
+**Immediate (Increment 12 — email transport, live evidence in hand):**
+
+1. Owner authorizes Gmail inbox access (connector or sealed app password); the agent reads the four
+   test messages and records `spf=pass`, `dkim=pass`, `dmarc=pass` from `Authentication-Results`
+   (KI-02/KI-03).
+2. Merge PR #33 under the owner's explicit approval of its ADR, migration, and infra; deploy from a
+   new annotated tag; 22/22 tunnel smoke; `email_transport` signal green.
+3. The keys are sealed in `/etc/dr-pargal/secrets/email.env` (`0600`); the staging bundle was
+   shredded. Brevo remains absent until an owner API key exists.
+
+**Standing sequence:**
+
 1. **Increment 11 is merged (`3c8efe3`) and live on `staging-2026.12.11.2`; security acceptance is effective.** Evidence: `docs/verification/INCREMENT-11.md`, gate §16, deploy receipt `20261211T074734Z`.
 2. **D1 (design phase) opens on owner approval.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
 3. **First post-D1 increment is Increment 6** (admin dashboard; also closes KI-52/KI-53).
-4. **Brevo remains the one open owner delivery item.** On handover of an account + API key, the close-out commit performs live delivery, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo` (`docs/verification/INCREMENT-9.md` §9). Until then the monitor keeps the local journal + ledger channel.
+4. **Brevo is absent as a chain entry, not a missing transport.** When an account + API key exist, add `DPA_BREVO_API_KEY` and include `brevo` in `DPA_EMAIL_PROVIDER_ORDER`; no `DPA_EMAIL_TRANSPORT` change is needed. The DKIM/SPF records and received-header evidence follow the same path as Resend and Mailjet.
 5. Increment 6 (admin dashboard) starts only after D1 approval; it carries TOTP enrolment, `__Host-` cookie, CSRF, and step-up.
 6. Keep production launch, public student ingress, and payment charging closed.
 7. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
@@ -235,6 +250,7 @@ the old hostname requires all three (DNS, rule, Access app) and is an owner deci
 | Two offline signing-key copies | Copy encrypted keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
 | Offline restic-password copy | Copy `/etc/dr-pargal/secrets/restic-password` to offline media | Disaster recovery if the host is lost |
 | Brevo API key and sending domain | Create/authorize a Brevo account and hand over the API key through secure entry; confirm the sending domain (`ahmedsaleh.pro` or a subdomain) | Increment 10: live alert delivery + SPF/DKIM/DMARC |
+| Gmail inbox access | Connect Gmail in the Hermes app or provide an app password through the sealed staging channel; the agent reads the four test messages' `Authentication-Results` | Increment 12: received SPF/DKIM/DMARC evidence (KI-02/KI-03) |
 | Projects v2 board | Optional; `gh auth refresh -s project` if wanted | Nothing |
 
 ## Known issues
@@ -249,8 +265,8 @@ KI-46 to KI-49 are **closed in Increment 11**; their IDs are retired, not reused
 | ID | Class | Issue |
 |---|---|---|
 | KI-01 | Owner | **Strix static review not performed.** The configured endpoint `http://127.0.0.1:4100/v1` has no listener; deterministic scanners plus a source-derived OWASP matrix substitute. Any dynamic scan needs per-target owner authorisation. Blocks production launch. |
-| KI-02 | Owner | **Brevo live delivery unverified.** No account or API key exists; the monitor records `email=absent` and keeps the local journal + ledger channel (P-C backup). |
-| KI-03 | Owner | **SPF/DKIM/DMARC for the sending domain unpublished.** DMARC `p=quarantine` with Cloudflare reporting, SPF covers Cloudflare Email Routing only, no Brevo selector, no `brevo-code` record. |
+| KI-02 | Owner | **Mailjet/Resend inbox placement and received authentication unverified.** Both providers accept live sends on the sealed keys; no inbox is reachable from the host, so `Authentication-Results` is unread and Gmail access is an owner action. |
+| KI-03 | Owner | **SPF/DKIM/DMARC published; received headers unread.** DMARC `p=quarantine` with Cloudflare reporting; SPF includes Mailjet, Cloudflare, and Sendinblue; `mailjet._domainkey` and `resend._domainkey` exist; no Brevo DKIM selector. Live sends are accepted; received authentication results need inbox access. |
 | KI-04 | Owner | **Owner interactive one-time-PIN login on staging not exercised**; only the policy shape, the deny-by-default 302, and the service-token path are verified. |
 | KI-05 | Owner | **No physical Android device attached** (`adb devices` empty) and the phone reverse bridge is down (`127.0.0.1:2222` absent). |
 | KI-06 | Owner | **K1 Egyptian-network leg cannot run from Amsterdam**; needs an Egyptian vantage. Gates Phase 2 acceptance. |

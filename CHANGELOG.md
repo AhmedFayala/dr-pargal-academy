@@ -4,6 +4,16 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Phase 1 Increment 12 (2026-12-11, multi-provider email transport; branch `feat/email-provider-failover`)
+
+- New `packages/email`: Resend, Mailjet, and Brevo adapters behind one ordered chain; Resend primary (true `Idempotency-Key`, 24 h), Mailjet backup (no idempotency), Brevo third by configuration.
+- No-duplicate semantics: rejections fail over; ambiguity never does. An ambiguous Resend timeout is retried once with the same key; an ambiguous Mailjet/Brevo result is an honest dead letter (`ambiguous_delivery`).
+- Circuit breaker (3 failures, 5 min doubling to 1 h), 90% soft daily caps, and a durable attempt ledger.
+- Migration `0005`: `email_delivery_attempts`, `email_provider_daily`, `email_provider_health`; grants with no `DELETE`; RLS-exempt with written reason.
+- Worker `DPA_EMAIL_TRANSPORT=chain`; monitor ninth signal `email_transport`; alert delivery uses the same chain through `/usr/local/sbin/drpargal-alert-send`; weekly `drpargal-email-warmup.timer` proves the backup provider.
+- Full forced gate 17/17 tasks, 263 tests; 34 email tests and 18 worker tests. ADR-0023; evidence `docs/verification/INCREMENT-12-EMAIL-TRANSPORT.md`.
+- Live Resend and Mailjet sends accepted on the owner keys; the forced-failure drill delivered from Mailjet exactly once; the first backup warm-up and the monitor alert path delivered. Received-header authentication (SPF/DKIM/DMARC) and the staging deploy remain pending (no inbox access; merge/tag next).
+
 ### Added — Phase 1 Increment 11 (2026-12-11, security hardening; merged as `3c8efe3` via PR #27, live on `staging-2026.12.11.2`)
 
 - **KI-46:** outbox delivery payloads are sealed with AES-256-GCM under `DPA_KEY_KEK` (whole `params` object, per-message IV, template as AAD); the worker fails closed on an unauthenticated payload; dedupe keys carry no secret. No plaintext reset token or verification code exists at rest.
