@@ -5,7 +5,7 @@
 Increment 11 (security hardening, KI-46–KI-49) is **merged as `3c8efe3` via PR #27** and **live on
 `staging-2026.12.11.2`**; security acceptance is effective (gate §16).
 **Next session starts with:** D1 (design phase) once the owner opens it. D1 is design only.
-**Brand item open:** O-1 — confirm the literal short Arabic form (see §0).
+**Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
 
 | Item | State |
 |---|---|
@@ -32,7 +32,7 @@ and logo, full Arabic form in legal documents, English unchanged.
 | Ingress | `pargal` added to `/etc/cloudflared/bergel-ingress.yml`, origin `127.0.0.1:8080`; unit restarted 08:37:24Z, 4 QUIC connections |
 | Admin guard | `pargal` `/admin` → 404 at the connector (Access app is bound to bergel's host+path); bergel `/admin/` still 302 to Access |
 | Record | `AGENTS.md` ruling 10 + identity; `docs/STATE.md` P-E, brand section, O-1; this handover |
-| Open item | **O-1** — confirm the literal short Arabic form `د. بارجال` (full form `أكاديمية الدكتور بارجال` is sourced) |
+| Open item | **O-1 closed 2026-12-11** — short form `د. برجل اكاديمي`; full form `أكاديمية الدكتور برجل`; `بارجال` rejected |
 
 **Evidence.** `curl` 200 on both hostnames; origin bodies identical for both `Host` headers
 (`sha256 311bc3c8…`); `/og.png`, `/v1/releases`, `/v1/catalog/courses`, `/assets/index-CMk1Hcsa.js`
@@ -120,7 +120,7 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 | Card | operation_id | Status |
 |---|---|---|
 | Brand hostname: `pargal` canonical, `bergel` transition alias, `/admin` denied at the connector | `b71a6a69-c7d3-43bc-ab40-c7b530140787` | completed |
-| Arabic brand ruling (short/full forms); short-form literal is O-1 | `fa1d1f87-ee4a-4e58-99dd-038721669567` | completed |
+| Arabic brand ruling; O-1 closed with the ruled forms | `fa1d1f87-ee4a-4e58-99dd-038721669567` | completed |
 | Gate merged as `f712f18`; no waiver; Increment 11 authorized | `30af3017-5934-4c1d-ac76-d17cb0bbbf7d` | completed |
 | Increment 11 merged `3c8efe3`, deployed `staging-2026.12.11.2`, sealed probe delivered, acceptance effective | `68c43e27-59b9-4a89-9817-dd4551689bc1` | completed |
 | Increment 11 hardening delivered; four attack tests RED→GREEN | `c8770f10-b54d-41c6-b945-b585bc45373e` | completed |

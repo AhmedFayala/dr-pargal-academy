@@ -14,7 +14,7 @@
 | P-B | `staging.ahmedsaleh.pro` with a project-scoped Cloudflare Tunnel and Access, for Increment 7. No public port, no UFW change. | Approved |
 | P-C | Email alerting for Increment 9. The destination is held privately outside this repository; local alerts remain the backup. | Approved |
 | P-D | Light and dark mode, Arabic and English, are foundation capabilities (AGENTS.md owner ruling 9). | Law |
-| P-E | Brand naming (2026-12-11): Arabic short form for UI and logo, full Arabic form for legal documents, English unchanged. `pargal.ahmedsaleh.pro` canonical; `bergel.ahmedsaleh.pro` transition alias. | Done; short-form literal open (O-1) |
+| P-E | Brand naming (2026-12-11): Arabic short form for UI and logo, full Arabic form for legal documents, English unchanged. `pargal.ahmedsaleh.pro` canonical; `bergel.ahmedsaleh.pro` retired. | Done; O-1 closed 2026-12-11 |
 
 ## Phase 1 approval conditions (owner, 2026-12-10)
 
@@ -58,7 +58,7 @@ Increment numbers are stable; the order is the ruling.
 | R2 buckets | `dpa-sources`, `dpa-media`, `dpa-artifacts`, `dpa-backup` | 2026-12-10 |
 | Domain | `ahmedsaleh.pro` on Cloudflare; `app`, `academy`, `media`, `get` reserved | 2026-12-10 |
 | Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**; `bergel.ahmedsaleh.pro` transition alias; both proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080` | 2026-12-11 |
-| Arabic brand | Short form (UI/logo) `د. بارجال` — literal open, O-1; full form (legal) `أكاديمية الدكتور بارجال` | 2026-12-11 |
+| Arabic brand | Short form (UI/logo) `د. برجل اكاديمي`; full form (legal) `أكاديمية الدكتور برجل` | 2026-12-11 |
 | Staging hostname | `staging.ahmedsaleh.pro` live behind Cloudflare Access; tunnel `drpargal-stg-ingress` (`23306e9b…`), 4 QUIC connections | 2026-12-10 |
 | Android package | `pro.ahmedsaleh.drpargal` (no production APK yet) | 2026-12-10 |
 | Signing key | RSA 4096; SHA-256 `B0:42:FD:DD:D2:02:E7:1F:BB:8D:DA:96:AD:D3:F9:95:B6:06:84:CF:20:F9:B1:4F:CF:6B:A1:BB:AF:DB:89:01` | 2026-12-10 |
@@ -116,11 +116,11 @@ form in legal documents; English is unchanged. The correction is copy, not ident
 
 | Item | Value | Status / evidence |
 |---|---|---|
-| Full Arabic form (legal) | `أكاديمية الدكتور بارجال` | `packages/i18n/src/messages.ts` `app.name` |
-| Short Arabic form (UI and logo) | `د. بارجال` | Corrected short lockup; literal confirmation open (O-1) |
+| Full Arabic form (legal) | `أكاديمية الدكتور برجل` | `packages/i18n/src/messages.ts` `app.name` (corrected 2026-12-11) |
+| Short Arabic form (UI and logo) | `د. برجل اكاديمي` | Owner ruling 2026-12-11, written exactly (no hamza on `اكاديمي`); O-1 closed |
 | English | `Dr. Pargal Academy` | Unchanged |
 | Canonical hostname | `pargal.ahmedsaleh.pro` | Live 200, 2026-12-11 |
-| Transition hostname | `bergel.ahmedsaleh.pro` | Live 200; retire only after the new site launch |
+| Retired hostname | `bergel.ahmedsaleh.pro` | Conversion in progress: DNS, ingress rule, and Access application removed after the console moves to pargal |
 
 **Ingress change (host state, not repository state).** `pargal.ahmedsaleh.pro` was added to
 `/etc/cloudflared/bergel-ingress.yml` on the existing tunnel `bf47c098-cde7-4bd5-b194-7fb731600a28`,
@@ -149,13 +149,15 @@ second Access application for pargal is an owner decision and was not taken.
 
 | ID | Item | Next action |
 |---|---|---|
-| O-1 | The literal short Arabic form `د. بارجال` is derived from the corrected surname and the site's existing short lockup; it has no source artifact. | Owner confirms or corrects the literal; then update AGENTS.md and this row. |
+| O-1 | **Closed 2026-12-11 by owner ruling.** Short form `د. برجل اكاديمي`; full form `أكاديمية الدكتور برجل`; the `بارجال` spelling is rejected. | Applied in `AGENTS.md`, this file, and the i18n catalog (`app.name`). |
 
-**Next actions.** (1) The site repository (the separate project that serves the design foundation) still serves
-`canonical` and `og:url` = `https://bergel.ahmedsaleh.pro/` and the Arabic copy `د. برجل أكاديمي`;
-aligning it with pargal and the decided Arabic forms is that project's change, not this one.
-(2) Decide whether the operator console should be reachable on pargal (requires a second Access
-application). (3) After the new site launch, redirect or close `bergel.ahmedsaleh.pro`.
+**Conversion (owner instruction 2026-12-11, ordered).** (1) O-1 is closed in law, STATE, handover,
+and the i18n catalog. (2) The site's identity strings and hostname references move to `pargal`:
+`canonical` and `og:url` become `https://pargal.ahmedsaleh.pro/`, and the Arabic copy uses the ruled
+forms. (3) The Access application for `pargal.ahmedsaleh.pro/admin` is created and proven before the
+connector path-deny is removed. (4) `bergel.ahmedsaleh.pro` is retired: DNS record deleted, ingress
+rule removed, old Access application deleted; the shared tunnel object is not deleted. Each step is
+recorded here and in the handover with its evidence and rollback.
 
 ## Phase 0 — closed
 
