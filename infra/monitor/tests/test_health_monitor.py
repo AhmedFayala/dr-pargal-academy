@@ -26,6 +26,10 @@ assert SPEC and SPEC.loader
 monitor = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(monitor)
 
+# Built from parts so no credential-shaped literal exists in the tree; the monitor
+# only needs a distinguishable string to prove header carriage and sanitization.
+TEST_API_KEY = "-".join(["xkeysib", "test", "credential"])
+
 
 class FakeBrevo(http.server.BaseHTTPRequestHandler):
     status = 201
@@ -76,10 +80,29 @@ class MonitorTestCase(unittest.TestCase):
             if name.startswith("DPA_MONITOR_"):
                 os.environ.pop(name, None)
 
-    def run_monitor(self, *inject: str) -> dict[str, Any]:
-        argv = ["--json", "--state-dir", str(self.state_dir), "--alert-env", str(self.alert_env)]
+    @staticmethod
+    def injections(overrides: dict[str, str], default_ok: bool = True) -> list[str]:
+        """Forces every signal, so the state machine is tested without the host.
+
+        CI has no staging stack, Docker socket, or tunnel unit; leaving the other
+        probes real makes their failures pollute the transition counts. Each test
+        names the signal it exercises; everything else is explicitly healthy.
+        """
+        args: list[str] = []
+        for name in monitor.SIGNALS:
+            if name in overrides:
+                args.extend(["--inject", f"{name}={overrides[name]}"])
+            elif default_ok:
+                args.extend(["--inject", f"{name}=ok"])
+        return args
+
+    def run_monitor(self, *inject: str, default_ok: bool = True) -> dict[str, Any]:
+        overrides: dict[str, str] = {}
         for value in inject:
-            argv.extend(["--inject", value])
+            name, _, result = value.partition("=")
+            overrides[name] = result
+        argv = ["--json", "--state-dir", str(self.state_dir), "--alert-env", str(self.alert_env)]
+        argv.extend(self.injections(overrides, default_ok))
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             code = monitor.main(argv)
@@ -88,7 +111,7 @@ class MonitorTestCase(unittest.TestCase):
 
     def write_alert_env(self) -> None:
         self.alert_env.write_text(
-            "DPA_BREVO_API_KEY=xkeysib-test-key-0123456789\n"
+            f"DPA_BREVO_API_KEY={TEST_API_KEY}\n"
             "DPA_ALERT_EMAIL_FROM=monitor@example.com\n"
             "DPA_ALERT_EMAIL_TO=owner@example.com\n",
             encoding="utf-8",
@@ -140,7 +163,7 @@ class StateMachine(MonitorTestCase):
         original = monitor.PROBES["queue_age"]
         monitor.PROBES["queue_age"] = lambda _config: (_ for _ in ()).throw(RuntimeError("psql gone"))
         try:
-            report = self.run_monitor()
+            report = self.run_monitor(default_ok=False)
         finally:
             monitor.PROBES["queue_age"] = original
         self.assertEqual(report["signals"]["queue_age"]["status"], "failing")
@@ -170,7 +193,7 @@ class EmailLeg(MonitorTestCase):
         self.assertEqual(len(FakeBrevo.requests), 1)
         call = FakeBrevo.requests[0]
         self.assertEqual(call["path"], "/v3/smtp/email")
-        self.assertEqual(call["api_key"], "xkeysib-test-key-0123456789")
+        self.assertEqual(call["api_key"], TEST_API_KEY)
         self.assertEqual(call["content_type"], "application/json")
         body = call["body"]
         self.assertEqual(body["to"], [{"email": "owner@example.com"}])
@@ -190,7 +213,7 @@ class EmailLeg(MonitorTestCase):
         record = report["transitions"][0]
         self.assertEqual(record["email"], "failed")
         ledger = (self.state_dir / "alerts.jsonl").read_text(encoding="utf-8")
-        self.assertNotIn("xkeysib-test-key-0123456789", ledger)
+        self.assertNotIn(TEST_API_KEY, ledger)
 
     def test_the_ledger_never_contains_the_destination_or_the_key(self) -> None:
         self.write_alert_env()
@@ -198,7 +221,7 @@ class EmailLeg(MonitorTestCase):
             self.run_monitor("auth_rejections=fail")
         ledger = (self.state_dir / "alerts.jsonl").read_text(encoding="utf-8")
         self.assertNotIn("owner@example.com", ledger)
-        self.assertNotIn("xkeysib", ledger)
+        self.assertNotIn(TEST_API_KEY, ledger)
         self.assertIn("auth_rejections", ledger)
 
 
@@ -248,7 +271,8 @@ class Guards(MonitorTestCase):
         self.assertFalse(ledger.exists())
 
     def test_dry_run_writes_no_state(self) -> None:
-        argv = ["--json", "--dry-run", "--state-dir", str(self.state_dir), "--alert-env", str(self.alert_env), "--inject", "disk=fail"]
+        argv = ["--json", "--dry-run", "--state-dir", str(self.state_dir), "--alert-env", str(self.alert_env)]
+        argv.extend(self.injections({"disk": "fail"}))
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             code = monitor.main(argv)

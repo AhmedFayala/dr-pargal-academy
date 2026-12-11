@@ -17,3 +17,9 @@ acc6052d99af936c2bb3142d43ac5337d39feee8:services/api/src/auth/flows.test.ts:gen
 # documented as zero-entropy in the same files.
 a0f37278761e1314456ac3155579aa19a867bf48:docs/STATE.md:generic-api-key:79
 a0f37278761e1314456ac3155579aa19a867bf48:docs/verification/INCREMENT-5.md:generic-api-key:149
+# Increment 9 test fixtures, before the build-from-parts fix in the same PR: two
+# synthetic Brevo-shaped strings in commit c651b47. Neither is a credential — no
+# provider account exists — and the follow-up commit builds both from parts so the
+# shape no longer exists in the working tree.
+c651b47b5060647a4349d1000ffcc3c18a575a60:services/worker/src/brevo.test.ts:generic-api-key:11
+c651b47b5060647a4349d1000ffcc3c18a575a60:infra/monitor/tests/test_health_monitor.py:generic-api-key:91
