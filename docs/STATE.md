@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is delivered on `feat/phase1-increment9-monitoring` as PR #24, awaiting owner approval; nothing is merged.**
-**Last updated:** 2026-12-11 (Increment 9 close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is next.**
+**Last updated:** 2026-12-11 (Increment 9 merge close, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -126,15 +126,15 @@ Increment numbers are stable; the order is the ruling.
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
-| 9 | Monitoring + email alerting | **Delivered in PR #24; awaiting owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication blocked on an owner key |
+| 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
 | D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 9 is delivered as PR #24; owner approval is outstanding.** It touches `infra/`, `.github/workflows/`, `docs/adr/`, and `scripts/`, so it needs an owner review; do not merge it as a docs/CI-only PR.
-2. **Brevo close-out is the first commit of Increment 10**, once an owner-supplied API key exists: live send to the private destination, DKIM/`brevo-code` records, SPF merge, `dkim=pass`/`spf=pass` proof, `DPA_EMAIL_TRANSPORT=brevo`. The step list is `docs/verification/INCREMENT-9.md` §9.
-3. After merge, deploy the new code to staging from an annotated tag so the logging middleware and the worker's Brevo selection are live; the monitor runs against the host today and does not require the deploy.
+1. **Increment 9 is merged as `eebc7bf` (PR #24); no approval is outstanding.** Start Increment 10 from a fresh cold start: the Phase 1 exit gate.
+2. **Brevo is an owner action** (account + API key through secure entry). On handover, the first commit of Increment 10 closes live delivery to the private destination, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo`. The step list is `docs/verification/INCREMENT-9.md` §9.
+3. Deploy staging from an annotated tag so the logging middleware and the worker's transport selection are live; confirm the request log line in `docker logs drpargal-stg-api-1`.
 4. Increment 10 is the Phase 1 exit gate; the Strix static review is owed there.
 5. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 6. Keep production launch, public student ingress, and payment charging closed.
@@ -150,7 +150,7 @@ Increment numbers are stable; the order is the ruling.
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
 | Two offline signing-key copies | Copy encrypted keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
 | Offline restic-password copy | Copy `/etc/dr-pargal/secrets/restic-password` to offline media | Disaster recovery if the host is lost |
-| Brevo API key and sending domain | Create/authorize a Brevo account and hand over the API key; confirm the sending domain (`ahmedsaleh.pro` or a subdomain) | Increment 9 live alert delivery + SPF/DKIM/DMARC |
+| Brevo API key and sending domain | Create/authorize a Brevo account and hand over the API key through secure entry; confirm the sending domain (`ahmedsaleh.pro` or a subdomain) | Increment 10: live alert delivery + SPF/DKIM/DMARC |
 | Projects v2 board | Optional; `gh auth refresh -s project` if wanted | Nothing |
 
 ## Known issues
