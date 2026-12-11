@@ -1,0 +1,12 @@
+[Unit]
+Description=Dr. Pargal Academy entitlement reconciliation (daily ledger invariant check)
+Documentation=https://github.com/AhmedFayala/dr-pargal-academy
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Nice=10
+TimeoutStartSec=300
+ExecStart=/usr/local/sbin/drpargal-reconcile

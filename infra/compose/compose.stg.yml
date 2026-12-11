@@ -8,6 +8,11 @@ services:
   postgres:
     image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       POSTGRES_USER: dpa
       POSTGRES_PASSWORD: ${DPA_STG_POSTGRES_PASSWORD:?staging password missing}
@@ -27,6 +32,11 @@ services:
 
   migrate:
     profiles: ["tools"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     build:
       context: ../..
       dockerfile: services/api/Dockerfile
@@ -46,6 +56,11 @@ services:
       dockerfile: services/api/Dockerfile
     image: drpargal-api:${DPA_STAGING_TAG:?staging tag missing}
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     env_file:
       - /etc/dr-pargal/secrets/staging.env
     environment:
@@ -90,6 +105,11 @@ services:
       dockerfile: services/worker/Dockerfile
     image: drpargal-worker:${DPA_STAGING_TAG:?staging tag missing}
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     env_file:
       - /etc/dr-pargal/secrets/staging.env
     environment:
@@ -113,6 +133,11 @@ services:
   caddy:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "127.0.0.1:18080:18080"
     volumes:

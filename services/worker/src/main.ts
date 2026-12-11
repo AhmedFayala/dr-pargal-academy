@@ -1,16 +1,46 @@
 import postgres from "postgres";
-import { OutboxWorker, logTransport } from "./outbox.js";
+import { createLogger, logLevelFromEnv, type LogLevel } from "@dr-pargal/core";
+import { brevoTransportFromEnv } from "./brevo.js";
+import { OutboxWorker, logTransport, type Transport } from "./outbox.js";
 import { parseWorkerInterval, runWorkerLoop } from "./runtime.js";
 
 /**
  * Runtime entry for the staging/production worker container. The API only inserts
  * outbox rows; this process delivers them with bounded retries and sweeps
- * disposable limiter/idempotency state (ADR-0017).
+ * disposable limiter/idempotency state (ADR-0017). The transport is chosen by
+ * configuration (ADR-0021): `log` by default, `brevo` for a real deployment.
  */
 
 const databaseUrl = process.env.DPA_DATABASE_URL;
+const logger = createLogger({ level: logLevelFromEnv(process.env.DPA_LOG_LEVEL) });
+
+/** Adapts the worker's line-shaped logging to the shared redacting logger. */
+const LEVELS = new Set<string>(["debug", "info", "warn", "error"]);
+const log = (line: Record<string, unknown>): void => {
+  const { level, msg, ...rest } = line;
+  const safeLevel = typeof level === "string" && LEVELS.has(level) ? (level as LogLevel) : "info";
+  logger.log(safeLevel, typeof msg === "string" ? msg : "worker_event", rest);
+};
+
 if (!databaseUrl) {
-  console.error(JSON.stringify({ level: "error", msg: "database_url_missing", variable: "DPA_DATABASE_URL" }));
+  logger.error("database_url_missing", { variable: "DPA_DATABASE_URL" });
+  process.exit(1);
+}
+
+function selectTransport(): Transport {
+  const choice = (process.env.DPA_EMAIL_TRANSPORT ?? "log").trim().toLowerCase();
+  if (choice === "log") return logTransport;
+  if (choice === "brevo") return brevoTransportFromEnv();
+  throw new Error(`DPA_EMAIL_TRANSPORT must be log or brevo, got "${choice}"`);
+}
+
+let transport: Transport;
+try {
+  transport = selectTransport();
+} catch (error) {
+  logger.error("worker_config_invalid", {
+    reason: error instanceof Error ? error.message : "unknown",
+  });
   process.exit(1);
 }
 
@@ -22,21 +52,21 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => controller.abort());
 }
 
-console.log(JSON.stringify({ level: "info", msg: "worker_started", intervalMs }));
+logger.info("worker_started", { intervalMs, transport: transport.name });
 
 try {
   await runWorkerLoop({
     worker: new OutboxWorker({
       sql,
-      transport: logTransport,
+      transport,
       workerId: `worker-${process.pid}`,
-      log: (line) => console.log(JSON.stringify(line)),
+      log,
     }),
     intervalMs,
     signal: controller.signal,
-    log: (line) => console.log(JSON.stringify(line)),
+    log,
   });
 } finally {
   await sql.end({ timeout: 5 });
-  console.log(JSON.stringify({ level: "info", msg: "worker_stopped" }));
+  logger.info("worker_stopped");
 }

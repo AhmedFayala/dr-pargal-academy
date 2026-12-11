@@ -21,6 +21,7 @@ import {
 } from "@dr-pargal/contracts";
 import { jwksDocument, sha256Hex } from "./crypto.js";
 import { isTrustedProxy } from "@dr-pargal/core";
+import { requestIdFor } from "../logging.js";
 import { globalAuthBucket, TokenBucket } from "./limiter.js";
 import { AuthFailure, csrfTokenFor, type RequestContext, type SessionResult } from "./service.js";
 import type { Runtime } from "./runtime.js";
@@ -28,9 +29,12 @@ import * as store from "./store.js";
 
 type AuthenticatedVars = { userId: string; sid: string };
 
-/** Exported for the entitlement routes: one request-id source for every module. */
+/**
+ * Exported for the entitlement routes: the request ID assigned by the logging
+ * middleware (ADR-0021), so the header, the log line, and the response body agree.
+ */
 export function requestId(c: Context): string {
-  return c.req.header("x-request-id")?.slice(0, 64) ?? crypto.randomUUID();
+  return requestIdFor(c);
 }
 
 /**

@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "postgres": "catalog:",
-    "@dr-pargal/contracts": "workspace:*"
+    "@dr-pargal/contracts": "workspace:*",
+    "@dr-pargal/i18n": "workspace:*",
+    "@dr-pargal/core": "workspace:*"
   }
 }
