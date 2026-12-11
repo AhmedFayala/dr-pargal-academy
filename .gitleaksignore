@@ -23,3 +23,9 @@ a0f37278761e1314456ac3155579aa19a867bf48:docs/verification/INCREMENT-5.md:generi
 # shape no longer exists in the working tree.
 c651b47b5060647a4349d1000ffcc3c18a575a60:services/worker/src/brevo.test.ts:generic-api-key:11
 c651b47b5060647a4349d1000ffcc3c18a575a60:infra/monitor/tests/test_health_monitor.py:generic-api-key:91
+
+# Increment 12: an empty placeholder DPA_BREVO_API_KEY= was followed by the
+# non-secret DPA_BREVO_DAILY_CAP=300, and the generic-api-key heuristic read the
+# pair as one value. No credential existed at any point. The placeholder now carries
+# an explicit empty string; this entry keeps the full-history scan clean.
+41602a839605da1c382d48bf3e04f65907add79e:.env.example:generic-api-key:74
