@@ -25,6 +25,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0019 | Staging environment, deployment, and ingress | Accepted — merged as `4d1fe3a` via PR #20 |
 | 0020 | Backup and restore implementation | Accepted — merged as `fee7e27` via PR #22 |
 | 0021 | Monitoring, structured logs, and email alerting | Accepted — merged as `eebc7bf` via PR #24 |
+| 0022 | Authenticated API rate limiting and sealed outbox parameters | Proposed — Increment 11 decision record; owner approval pending |
 
 Template:
 

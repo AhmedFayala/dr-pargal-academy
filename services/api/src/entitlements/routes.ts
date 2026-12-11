@@ -8,7 +8,9 @@ import {
   errorResponse,
   toValidationIssues,
 } from "@dr-pargal/contracts";
-import { globalAuthBucket, TokenBucket } from "../auth/limiter.js";
+import { globalAuthBucket, globalApiBucket, TokenBucket } from "../auth/limiter.js";
+import { rateSubject } from "../auth/crypto.js";
+import { LIMITS, type LimitPolicies } from "../auth/params.js";
 import { bearer, context, failure, parseBody, requestId } from "../auth/routes.js";
 import type { Runtime } from "../auth/runtime.js";
 import { AuthFailure, csrfTokenFor } from "../auth/service.js";
@@ -17,9 +19,42 @@ import { EntitlementService } from "./service.js";
 /** Same bound as `idempotency_records.key`: printable, no whitespace, 16–128 characters. */
 const IDEMPOTENCY_KEY = /^[\x21-\x7e]{16,128}$/;
 
+/**
+ * The authenticated-API limiter (KI-47): per-user and per-IP GCRA counters plus the
+ * in-process global bucket. It runs before the handler's query so a loop of reads
+ * costs one limiter statement, not two transactions and a DISTINCT ON.
+ */
+async function enforceApiLimits(
+  rt: Runtime,
+  limits: LimitPolicies,
+  userId: string,
+  ip: string | null,
+): Promise<void> {
+  if (!globalApiBucket.tryTake()) {
+    throw new AuthFailure(429, "RATE_LIMITED", { retryAfterSeconds: 1, reason: "rate_limited_client" });
+  }
+  const checks = [
+    { policy: limits.apiUser, value: userId, reason: "rate_limited_account" as const },
+    { policy: limits.apiIp, value: ip ?? "unknown", reason: "rate_limited_ip" as const },
+  ];
+  for (const check of checks) {
+    const decision = await rt.limiter.consume(
+      check.policy,
+      rateSubject(rt.serviceRuntime.pepper, check.value),
+    );
+    if (!decision.allowed) {
+      throw new AuthFailure(429, "RATE_LIMITED", {
+        retryAfterSeconds: decision.retryAfterSeconds,
+        reason: check.reason,
+      });
+    }
+  }
+}
+
 export function createEntitlementRoutes(
   rt: Runtime,
   buckets: { auth: TokenBucket } = { auth: globalAuthBucket },
+  limits: LimitPolicies = LIMITS,
 ): Hono {
   const app = new Hono();
   const svc = new EntitlementService({ sql: rt.sql });
@@ -29,6 +64,7 @@ export function createEntitlementRoutes(
 
   app.get("/v1/entitlements", async (c) => {
     const claims = rt.service.readClaims(bearer(c), "dr-pargal-app");
+    await enforceApiLimits(rt, limits, claims.sub, context(c, rt.trustedProxyCidrs).ip);
     const parsed = EntitlementListQuerySchema.safeParse(c.req.query());
     if (!parsed.success) {
       throw new AuthFailure(400, "VALIDATION_ERROR", {
@@ -41,6 +77,7 @@ export function createEntitlementRoutes(
 
   app.get("/v1/entitlements/:courseId", async (c) => {
     const claims = rt.service.readClaims(bearer(c), "dr-pargal-app");
+    await enforceApiLimits(rt, limits, claims.sub, context(c, rt.trustedProxyCidrs).ip);
     const parsed = EntitlementParamsSchema.safeParse(c.req.param());
     if (!parsed.success) {
       throw new AuthFailure(400, "VALIDATION_ERROR", {

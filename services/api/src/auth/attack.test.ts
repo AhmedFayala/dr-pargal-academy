@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createApp } from "../app.js";
 import { TokenBucket } from "./limiter.js";
-import { createHarness, fixturePassword, latestEmail, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
+import { createHarness, fixturePassword, latestEmail, openTestParams, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
 import { signAccessToken } from "./crypto.js";
 import { withSubject } from "./store.js";
 
@@ -60,7 +60,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     const registered = await post("/v1/auth/register", { email, password, locale: "ar", device: d, consent });
     expect(registered.status).toBe(202);
     const mail = await latestEmail(h.ownerSql, "verify_email");
-    const verified = await post("/v1/auth/email/verify", { email, code: String(mail!.params.code) }, { "x-device-id": d.deviceId });
+    const verified = await post("/v1/auth/email/verify", { email, code: String(openTestParams(mail!.params, "email_outbox:verify_email").code) }, { "x-device-id": d.deviceId });
     expect(verified.status).toBe(200);
     return { email, deviceId: d.deviceId };
   }
@@ -159,7 +159,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     const d = device();
     await post("/v1/auth/register", { email, password, locale: "ar", device: d, consent });
     const mail = await latestEmail(h.ownerSql, "verify_email");
-    const verified = await post("/v1/auth/email/verify", { email, code: String(mail!.params.code) }, { "x-device-id": d.deviceId });
+    const verified = await post("/v1/auth/email/verify", { email, code: String(openTestParams(mail!.params, "email_outbox:verify_email").code) }, { "x-device-id": d.deviceId });
     const session = (await verified.json()) as unknown as SessionBody;
 
     const [header, payload, signature] = String(session.tokens.accessToken).split(".");
@@ -203,7 +203,7 @@ describe.skipIf(!adminUrl)("attack suite", () => {
     const d = device();
     await post("/v1/auth/register", { email, password, locale: "ar", device: d, consent });
     const mail = await latestEmail(h.ownerSql, "verify_email");
-    const verified = await post("/v1/auth/email/verify", { email, code: String(mail!.params.code) }, { "x-device-id": d.deviceId });
+    const verified = await post("/v1/auth/email/verify", { email, code: String(openTestParams(mail!.params, "email_outbox:verify_email").code) }, { "x-device-id": d.deviceId });
     const session = (await verified.json()) as unknown as SessionBody;
 
     await h.ownerSql`update auth_sessions set expires_at = now() - interval '1 minute'`;

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, createDecipheriv } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -11,6 +11,9 @@ import type { Runtime } from "./runtime.js";
 import { generateKeyPairSync } from "node:crypto";
 
 const migrationsFolder = fileURLToPath(new URL("../../../../packages/db/migrations", import.meta.url));
+
+/** Fixed 32-byte key for sealing outbox parameters in tests (never a production value). */
+export const TEST_KEK = Buffer.from("drpargal-test-kek-32-bytes-long!!", "utf8").subarray(0, 32);
 const bootstrapFile = fileURLToPath(
   new URL("../../../../infra/postgres/bootstrap.sql", import.meta.url),
 );
@@ -85,6 +88,7 @@ export async function createHarness(adminUrl: string): Promise<Harness> {
     issuer: "dr-pargal-api",
     audience: "dr-pargal-app",
     pepper: "test-pepper-at-least-32-characters-long",
+    keyKek: TEST_KEK,
     log: () => {},
   };
 
@@ -149,6 +153,38 @@ export async function latestEmail(
 }
 
 export const uuid = (): string => randomUUID();
+
+/**
+ * Reads an outbox payload in tests. Accepts the sealed envelope the API writes
+ * after KI-46 and falls back to plaintext so the same attack test can run before
+ * and after the fix.
+ */
+export function openTestParams(
+  params: unknown,
+  aad: string,
+): Record<string, unknown> {
+  const value = (params ?? {}) as Record<string, unknown>;
+  if (
+    value.v === 1 &&
+    typeof value.iv === "string" &&
+    typeof value.tag === "string" &&
+    typeof value.ct === "string"
+  ) {
+    const decipher = createDecipheriv(
+      "aes-256-gcm",
+      TEST_KEK,
+      Buffer.from(value.iv, "base64url"),
+    );
+    decipher.setAAD(Buffer.from(aad, "utf8"));
+    decipher.setAuthTag(Buffer.from(value.tag, "base64url"));
+    const plain = Buffer.concat([
+      decipher.update(Buffer.from(value.ct, "base64url")),
+      decipher.final(),
+    ]);
+    return JSON.parse(plain.toString("utf8")) as Record<string, unknown>;
+  }
+  return value;
+}
 
 /**
  * Test fixture passwords are assembled from parts so no literal in the repository

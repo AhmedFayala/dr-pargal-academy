@@ -1,6 +1,6 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is delivered in PR #26 for owner approval; the gate report is `docs/verification/INCREMENT-10-GATE.md`.**
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is delivered in PR #27 for owner approval; evidence `docs/verification/INCREMENT-11.md`.**
 **Last updated:** 2026-12-11 (Increment 10 exit gate, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.1`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
@@ -75,7 +75,7 @@ Increment numbers are stable; the order is the ruling.
 | Auth contract | Non-enumerating register/resend/reset request; 6-digit verification code vs long hashed single-use reset token; `Idempotency-Key` on every POST; body limits | 2026-12-10 |
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
 | Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, drizzle-kit 0.31.11, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
-| Test suite | **186 tests / 24 files** (api 61, contracts 29, db 23, contracts-gen 17, core 15, config 12, worker 12, guards 7, i18n 6, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-10 |
+| Test suite | **236 tests / 30 files** (api 71, worker 32, core 32, contracts 29, db 23, contracts-gen 17, config 12, i18n 9, guards 7, design-tokens 4; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-11 |
 | Database | 18 tables + `entitlement_access` view; 5 forward-only migrations (`0004` adds the ledger sequence and the append function); schema `7ea3314c…` (`pg_dump 18.7`, `--restrict-key=aaaa…aaaa`, a fixed non-secret constant); migration `0004` `ca92f5d3…` | 2026-12-10 |
 | Database roles | `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN; none superuser/BYPASSRLS | 2026-12-10 |
 | RLS | Enabled on **9** user-subject tables (7 + `auth_sessions`, `auth_tokens`); 24 policies; audit `unprotected_user_data_tables=0`; denial matrix 21 DB tests | 2026-12-10 |
@@ -99,6 +99,9 @@ Increment numbers are stable; the order is the ruling.
 | Log rotation | `json-file` 10 MB × 3 on all five staging services (ADR-0009) | 2026-12-11 |
 | Health monitor | `drpargal-monitor.timer` every 2 min; 8 signals; 3 consecutive failures; 6-hour re-notify; state `/var/lib/dr-pargal-monitor/state.json`, ledger `alerts.jsonl` | 2026-12-11 |
 | Reconciliation schedule | `drpargal-reconcile.timer` 04:15 UTC (`Persistent=true`); live run `ok:true`, six checks at 0; mismatch raises a monitor alert; DSN passed by env name only | 2026-12-11 |
+| Outbox sealing | `params` sealed AES-256-GCM under `DPA_KEY_KEK` (32 bytes, in `/etc/dr-pargal/secrets/staging.env` 0600); API and worker refuse to start without it; dedupe keys carry no secret | 2026-12-11 |
+| Authenticated API limits | `apiUser` 300/min burst 100, `apiIp` 600/min, global 400/s applied to both student entitlement reads; `429` + `Retry-After` in the contract | 2026-12-11 |
+| Reset/refresh atomicity | Reset applied in one conditional transaction; refresh rotation is compare-and-swap with family revocation on a lost race | 2026-12-11 |
 | Alert channel | Brevo transport implemented in worker and monitor; destination only in `/etc/dr-pargal/secrets/alert.env`; live send blocked on an owner API key | 2026-12-11 |
 | DNS authentication | SPF `include:_spf.mx.cloudflare.net` only; DMARC `p=quarantine`; no Brevo DKIM selector and no `brevo-code`; close-out procedure written | 2026-12-11 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
@@ -127,18 +130,20 @@ Increment numbers are stable; the order is the ruling.
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
 | 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
-| 10 | Phase 1 exit gate | **Delivered in PR #26 for owner approval** | `docs/verification/INCREMENT-10-GATE.md`; tag `staging-2026.12.11.1`; 228 tests; five scans; OWASP matrix; independent review; spec 0004 80/80 dispositioned |
-| D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
+| 10 | Phase 1 exit gate | **Merged as `f712f18` via PR #26 under owner approval (conditional)** | `docs/verification/INCREMENT-10-GATE.md`; tag `staging-2026.12.11.1`; 228 tests; five scans; OWASP matrix; independent review; spec 0004 80/80 dispositioned |
+| 11 | Security hardening (KI-46–KI-49) | **Delivered in PR #27 for owner approval** | Four attack tests RED→GREEN; 236 tests; sealed outbox; API limits; atomic reset/rotation; ADR-0022; `docs/verification/INCREMENT-11.md` |
+| D1 | Design phase — brand, style, design system | Planned; opens after security acceptance (gate §16) | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 10 is delivered in PR #26 and awaits owner approval.** The gate report is `docs/verification/INCREMENT-10-GATE.md`; the exit verdict and the D1 entry conditions are §0 and §12 there.
-2. **On owner approval of the gate, D1 (design phase) opens.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
-3. **Brevo remains the one open owner delivery item.** On handover of an account + API key, the close-out commit performs live delivery, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo` (`docs/verification/INCREMENT-9.md` §9). Until then the monitor keeps the local journal + ledger channel.
-4. Increment 6 (admin dashboard) starts only after D1 approval; it carries TOTP enrolment, `__Host-` cookie, CSRF, and step-up.
-5. Keep production launch, public student ingress, and payment charging closed.
-6. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
-7. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
+1. **Increment 11 (security hardening) is delivered in PR #27 and awaits owner approval.** Evidence: `docs/verification/INCREMENT-11.md`; the gate's security acceptance is recorded in `docs/verification/INCREMENT-10-GATE.md` §16 and takes effect on merge plus a successful staging deploy.
+2. **On approval: merge, tag the merge commit, deploy staging, and confirm the API/worker start with `DPA_KEY_KEK`.** No design phase until that deploy proves the sealed outbox path live.
+3. **D1 (design phase) opens after security acceptance is effective.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
+4. **Brevo remains the one open owner delivery item.** On handover of an account + API key, the close-out commit performs live delivery, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo` (`docs/verification/INCREMENT-9.md` §9). Until then the monitor keeps the local journal + ledger channel.
+5. Increment 6 (admin dashboard) starts only after D1 approval; it carries TOTP enrolment, `__Host-` cookie, CSRF, and step-up.
+6. Keep production launch, public student ingress, and payment charging closed.
+7. Close K1 Egyptian leg before Phase 2 acceptance; K3 physical leg before Phase 3 acceptance.
+8. Owner: copy the signing key + passphrase record to two offline media before any APK signing.
 
 ## Blocked / owner actions
 
@@ -158,7 +163,8 @@ Numbered register, reconciled at the Phase 1 exit gate (2026-12-11). Each entry 
 class so the count is decidable. A closed item is removed rather than left as history; history lives
 in the increment verification receipts.
 
-**58 entries — 8 owner actions, 26 open engineering, 6 scheduled, 18 accepted (design or instrument limit).**
+**55 entries — 8 owner actions, 23 open engineering, 6 scheduled, 18 accepted (design or instrument limit).**
+KI-46 to KI-49 are **closed in Increment 11**; their IDs are retired, not reused (evidence: `docs/verification/INCREMENT-11.md`).
 
 | ID | Class | Issue |
 |---|---|---|
@@ -207,10 +213,6 @@ in the increment verification receipts.
 | KI-43 | Open | **`status.json` is rewritten non-atomically**; `backup-age.sh` dies with a raw traceback on a corrupt file instead of a bounded error. |
 | KI-44 | Accepted | **Guards are grep assertions on source text** (presence, not behaviour); the Python unit suite is the behavioural leg. Prefer behavioural checks as code evolves. |
 | KI-45 | Open | **`pg_dump` is database-scoped:** cluster roles are not in the dump, the restore drill runs in the same cluster where the roles already exist, and the host-rebuild order (bootstrap → secrets → roles → DB → restore → migrate → verify) is undocumented and unexercised. |
-| KI-46 | Open (MEDIUM) | **The plaintext password-reset token and the 6-digit verification code persist in `email_outbox.params`.** `auth_tokens` stores the SHA-256 hash, but the delivery parameters carry the live credential, ADR-0013 §6 says "stored only as a SHA-256 hash", sent rows are never purged (the sweep covers limiter and idempotency state only), and every backup carries the corpus. A reader of that table can take over any account with a pending reset inside 30 minutes. Fix: seal `params` with the KEK or store an opaque reference, give the worker its own role, purge sent rows, and correct the ADR/hardening wording. |
-| KI-47 | Open (MEDIUM) | **Authenticated API rate limits are declared and never applied.** `LIMITS.apiUser`, `LIMITS.apiIp`, and `globalApiBucket` have no call site, so one verified account can loop `GET /v1/entitlements` at will (spec 0004 row 6 and ADR-0017 §12 claim 300/min + 600/min). Auth routes are limited; the student read surface is not. |
-| KI-48 | Open (MEDIUM) | **Password-reset confirmation is a chain of independent transactions** and `consumeToken` updates without `consumed_at is null` and discards the rowcount: two racing requests can both return 204 (last writer wins), or a failure between consume and session revocation leaves live refresh tokens after a reset the user believes failed. |
-| KI-49 | Open (MEDIUM) | **Refresh rotation is not compare-and-swap.** `rotateSession` updates `where id = $sessionId` only, so two concurrent refreshes both pass the reuse check and one new token is stored in neither column — presenting it returns 401 without `flagReuse`, defeating ADR-0014 §6's "replay revokes the family" for a concurrently rotated token. |
 | KI-50 | Open (LOW) | **An idempotent replay of a login/verify rotates the session and returns a different token**, so the stored-response contract of ADR-0013 §8 does not hold and the client's earlier token becomes a reuse trigger. |
 | KI-51 | Open (LOW) | **The lockout escalation branch is unreachable.** `strikes` is capped at `LOCKOUT_MAX_STRIKES = 4` while the predicate needs `strikes + 1 > 5`, so the documented 15 min × 2ⁿ escalation to 1 h never engages; the GCRA emission interval is the only bound (≈20 attempts/hour). |
 | KI-52 | Scheduled | **The admin session cannot be established** (Increment 6 fix). Login returns no access token in the body, the refresh token is cookie-bound while `/v1/auth/refresh` reads the body and requires the device id that login generated privately, and the minted audience is `dr-pargal-app` while admin routes require `dr-pargal-admin`. Fail-closed, but the admin/CSRF surface is unreachable until Increment 6. |
@@ -219,4 +221,6 @@ in the increment verification receipts.
 | KI-55 | Open (LOW) | **Auth and worker logs bypass the redacting logger**: the auth runtime sink and two route `console.error` calls are outside `createLogger`, and the default `log` mail transport writes the full recipient address to stdout. Current fields carry no credential, but the redaction rules are bypassed by construction in the credential-handling subsystems. |
 | KI-56 | Open (LOW) | **Access tokens outlive revocation and disablement by up to 15 minutes**, and entitlement reads never check the session or `users.status`; ADR-0014 §5 says every request resolves `sub` and `sid` and re-reads status, which is true of `me` only. Either add the check or state the bound in the ADR and SECURITY.md. |
 | KI-57 | Accepted | **Register and reset-request paths are not work-equalised** (a duplicate email returns before the token/outbox/consent writes); the difference sits far below the measured noise floor and is not a practical enumeration channel. |
-| KI-58 | Open (LOW) | **`setUserContext` in `packages/db/src/client.ts` is exported, unused, and session-scoped** (`set_config(..., false)`), the exact pooled-connection RLS bleed the codebase avoids; delete it or require a transaction handle so misuse cannot compile. |
+| KI-58 | Open (LOW) | **`setUserContext` in `packages/db/src/client.ts` is exported, unused, and session-scoped** (`set_config(..., false)`), the exact pooled-connection RLS bleed the codebase avoids; delete it or require a transaction handle so misuse cannot compile. | 
+
+| KI-59 | Open | **KEK rotation is not automated and the key id is not stored per outbox row.** Rotating `DPA_KEY_KEK` requires draining or re-issuing pending outbox rows; the procedure is unexercised. Close before the first key-rotation drill. |

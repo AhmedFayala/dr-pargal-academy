@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createApp } from "../app.js";
 import { TokenBucket } from "./limiter.js";
-import { createHarness, fixturePassword, latestEmail, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
+import { createHarness, fixturePassword, latestEmail, openTestParams, seedConsentPolicies, uuid, type Harness } from "./test-support.js";
 import { withSubject } from "./store.js";
 
 type SessionBody = {
@@ -65,7 +65,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
     });
     expect(registered.status).toBe(202);
     const mail = await latestEmail(h.sql, "verify_email");
-    const code = String(mail!.params.code);
+    const code = String(openTestParams(mail!.params, "email_outbox:verify_email").code);
     const verified = await post(
       "/v1/auth/email/verify",
       { email, code },
@@ -151,7 +151,7 @@ describe.skipIf(!adminUrl)("auth flows over HTTP", () => {
     const requested = await post("/v1/auth/password-reset/request", { email });
     expect(requested.status).toBe(202);
     const mail = await latestEmail(h.sql, "password_reset");
-    const token = String(mail!.params.token);
+    const token = String(openTestParams(mail!.params, "email_outbox:password_reset").token);
 
     const confirmed = await post("/v1/auth/password-reset/confirm", {
       token,

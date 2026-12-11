@@ -11,6 +11,7 @@ import { createEntitlementRoutes } from "./entitlements/routes.js";
 import { logUnhandledError, requestLogging } from "./logging.js";
 import type { TokenBucket } from "./auth/limiter.js";
 import type { Runtime } from "./auth/runtime.js";
+import type { LimitPolicies } from "./auth/params.js";
 
 export type AppOptions = {
   runtime?: Runtime;
@@ -21,6 +22,8 @@ export type AppOptions = {
   readiness?: () => Promise<boolean>;
   /** Structured logger (ADR-0021); absent means request logging is off. */
   logger?: Logger;
+  /** Authenticated API limiter policies (KI-47); defaults to LIMITS. */
+  apiLimits?: LimitPolicies;
 };
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -104,7 +107,10 @@ export function createApp(options: AppOptions = {}): Hono {
 
   if (options.runtime) {
     app.route("/", createAuthRoutes(options.runtime, options.buckets));
-    app.route("/", createEntitlementRoutes(options.runtime, options.buckets));
+    app.route(
+      "/",
+      createEntitlementRoutes(options.runtime, options.buckets, options.apiLimits),
+    );
   }
 
   app.notFound((c) => c.json(errorResponse("NOT_FOUND"), 404));
