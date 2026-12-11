@@ -34,6 +34,9 @@ only. No role is a member of another.
 | `playback_sessions` | `SELECT`, `INSERT`; `UPDATE` on ended_at/last_position_seconds | — |
 | `playback_events` | `SELECT`, `INSERT` | — |
 | `email_outbox` | `SELECT`, `INSERT`; `UPDATE` on status/attempts/next_attempt_at/locked_at/locked_by/last_error/updated_at/sent_at | — |
+| `email_delivery_attempts` | `SELECT`, `INSERT` | `SELECT` |
+| `email_provider_daily` | `SELECT`, `INSERT`, `UPDATE` | `SELECT` |
+| `email_provider_health` | `SELECT`, `INSERT`, `UPDATE` | `SELECT` |
 | `audit_log` | `INSERT` + sequence usage | `SELECT` |
 | `entitlement_access` (view) | `SELECT` | `SELECT` |
 
@@ -76,6 +79,9 @@ available to the API.
 | `consent_policies` | Published policy versions and text hashes; no personal data |
 | `payment_events` | Provider webhook ledger; the row references an order, not a user; app can insert and dedupe by provider event id, and no student-facing endpoint reads it |
 | `email_outbox` | A queue the worker claims across users; a user-scoped policy would stop delivery. It contains recipient addresses and template parameters, so it is the highest-risk exemption; see residual risk 1 |
+| `email_delivery_attempts` | Provider attempt ledger for the queue; no user subject, no recipient, no code or token; the worker inserts and the monitor reads aggregate failure counts |
+| `email_provider_daily` | Per-provider UTC-day quota counters; no personal data; the worker updates them and the monitor may read them |
+| `email_provider_health` | Per-provider circuit state; no personal data; the worker updates it and the monitor may read it |
 | `audit_log` | Operator audit trail with no user-owned rows; the app can insert but not read; reporting reads it |
 | `drizzle.__drizzle_migrations` | Migration journal owned by the migrator; no application access |
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Two-minute health monitor for the Dr. Pargal Academy staging stack.
 
-ADR-0021. Eight signals, a three-strike alert state machine, one recovery notice,
-and an optional email channel (Brevo) whose destination lives only in a sealed file.
+ADR-0021. Nine signals, a three-strike alert state machine, one recovery notice,
+and an optional email channel whose provider chain is shared with the outbox
+worker (ADR-0023). The destination and the provider keys live only in sealed
+files.
 
 Design notes that matter for the evidence:
 
@@ -40,6 +42,7 @@ SIGNALS = (
     "backup_age",
     "tunnel",
     "auth_rejections",
+    "email_transport",
 )
 
 DEFAULTS = {
@@ -60,10 +63,14 @@ DEFAULTS = {
     "threshold": 3,
     "renotify_seconds": 21600,
     "alert_env": "/etc/dr-pargal/secrets/alert.env",
+    "email_env": "/etc/dr-pargal/secrets/email.env",
+    "alert_cli": "/usr/local/sbin/drpargal-alert-send",
+    "email_state_file": "/var/lib/dr-pargal-email/state.json",
     "brevo_endpoint": "https://api.brevo.com/v3/smtp/email",
     "http_timeout_seconds": 3.0,
     "public_timeout_seconds": 8.0,
     "command_timeout_seconds": 10.0,
+    "email_send_timeout_seconds": 45.0,
 }
 
 
@@ -262,6 +269,33 @@ def probe_tunnel(config: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     return healthy, {"unit": unit_state, "public_status": status}
 
 
+def probe_email_transport(config: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    """A dead outbox row, an ambiguous attempt, or an open circuit is a signal.
+
+    The worker records every provider attempt in `email_delivery_attempts`; the
+    monitor only reads aggregate counts. No recipient, code, token, or message id
+    is returned in the detail.
+    """
+    sql = (
+        "select "
+        "(select count(*) from email_outbox "
+        "  where status = 'dead' and updated_at > now() - interval '24 hours'), "
+        "(select count(*) from email_delivery_attempts "
+        "  where outcome = 'ambiguous' and created_at > now() - interval '24 hours'), "
+        "(select count(*) from email_provider_health "
+        "  where open_until is not null and open_until > now())"
+    )
+    raw = _docker_psql(config, sql)
+    parts = raw.split("|")
+    dead_24h, ambiguous_24h, open_circuits = (int(part or 0) for part in parts[:3])
+    healthy = dead_24h == 0 and ambiguous_24h == 0 and open_circuits == 0
+    return healthy, {
+        "dead_outbox_24h": dead_24h,
+        "ambiguous_attempts_24h": ambiguous_24h,
+        "open_circuits": open_circuits,
+    }
+
+
 PROBES: dict[str, Callable[[dict[str, Any]], tuple[bool, dict[str, Any]]]] = {
     "api_live": probe_api_live,
     "api_ready": probe_api_ready,
@@ -271,6 +305,7 @@ PROBES: dict[str, Callable[[dict[str, Any]], tuple[bool, dict[str, Any]]]] = {
     "backup_age": probe_backup_age,
     "tunnel": probe_tunnel,
     "auth_rejections": probe_auth_rejections,
+    "email_transport": probe_email_transport,
 }
 
 
@@ -312,41 +347,63 @@ def sanitize(text: str, secret: str) -> str:
 
 
 def send_email(config: dict[str, Any], subject: str, body: str) -> tuple[str, str]:
-    """Returns (state, reason). `state` is sent | absent | failed."""
-    env = read_env_file(config["alert_env"])
-    api_key = env.get("DPA_BREVO_API_KEY", "")
-    to_email = env.get("DPA_ALERT_EMAIL_TO", "")
-    from_email = env.get("DPA_ALERT_EMAIL_FROM", "")
-    if not api_key or not to_email or not from_email:
-        return "absent", "alert.env missing DPA_BREVO_API_KEY/DPA_ALERT_EMAIL_FROM/DPA_ALERT_EMAIL_TO"
+    """Returns (state, reason). `state` is sent | absent | failed.
 
-    payload = {
-        "sender": {"email": from_email, "name": "Dr. Pargal Academy monitor"},
-        "to": [{"email": to_email}],
-        "subject": subject,
-        "textContent": body,
-    }
-    request = urllib.request.Request(
-        config["brevo_endpoint"],
-        data=json.dumps(payload).encode("utf-8"),
-        method="POST",
-        headers={
-            "api-key": api_key,
-            "content-type": "application/json",
-            "accept": "application/json",
-        },
+    Delivery goes through the same provider chain as the outbox worker
+    (ADR-0023): the CLI owns the provider order, idempotency, caps, and circuit
+    state. The monitor only decides whether to alert and records the result.
+    """
+    alert_env = read_env_file(config["alert_env"])
+    email_env = read_env_file(config["email_env"])
+    merged = {**email_env, **alert_env}
+    to_email = merged.get("DPA_ALERT_EMAIL_TO", "")
+    from_email = merged.get("DPA_ALERT_EMAIL_FROM", "") or merged.get("DPA_EMAIL_FROM", "")
+    has_provider = bool(
+        merged.get("DPA_RESEND_API_KEY")
+        or (merged.get("DPA_MAILJET_API_KEY") and merged.get("DPA_MAILJET_API_SECRET"))
+        or merged.get("DPA_BREVO_API_KEY")
     )
+    if not to_email or not from_email or not has_provider:
+        return "absent", "sealed files missing destination, sender, or a provider key"
+
+    env_args: list[str] = []
+    for path in (config["email_env"], config["alert_env"]):
+        if Path(path).exists():
+            env_args.extend(["--env-file", path])
+
+    command = [
+        config["alert_cli"],
+        *env_args,
+        "--state-file",
+        config["email_state_file"],
+        "--stdin",
+        "--source",
+        "monitor",
+    ]
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 - fixed endpoint
-            if 200 <= response.status < 300:
-                return "sent", ""
-            return "failed", f"status={response.status}"
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", errors="replace") if error.fp else ""
-        error.close()
-        return "failed", f"status={error.code} {sanitize(detail, api_key)}"
-    except Exception as error:  # noqa: BLE001 - delivery failure must be recorded, not raised
-        return "failed", sanitize(f"{type(error).__name__}: {error}", api_key)
+        result = subprocess.run(
+            command,
+            input=json.dumps({"subject": subject, "text": body}),
+            capture_output=True,
+            text=True,
+            timeout=config["email_send_timeout_seconds"],
+            check=False,
+        )
+    except Exception as error:  # noqa: BLE001 - a delivery failure must be recorded, not raised
+        return "failed", type(error).__name__
+
+    stdout = result.stdout.strip()
+    try:
+        payload = json.loads(stdout.splitlines()[-1]) if stdout else {}
+    except (ValueError, IndexError):
+        return "failed", f"alert_cli_bad_output exit={result.returncode}"
+
+    status = payload.get("status")
+    if status == "sent":
+        return "sent", ""
+    if status == "absent":
+        return "absent", str(payload.get("reason", "absent"))[:120]
+    return "failed", str(payload.get("reason", "failed"))[:200]
 
 
 def record_alert(

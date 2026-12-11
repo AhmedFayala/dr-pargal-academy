@@ -1,14 +1,16 @@
 import postgres from "postgres";
 import { createLogger, logLevelFromEnv, parseKek, type LogLevel } from "@dr-pargal/core";
-import { brevoTransportFromEnv } from "./brevo.js";
+import { chainTransportFromEnv } from "./email-transport.js";
 import { OutboxWorker, logTransport, type Transport } from "./outbox.js";
 import { parseWorkerInterval, runWorkerLoop } from "./runtime.js";
+import { SqlProviderLedger } from "./sql-ledger.js";
 
 /**
  * Runtime entry for the staging/production worker container. The API only inserts
  * outbox rows; this process delivers them with bounded retries and sweeps
  * disposable limiter/idempotency state (ADR-0017). The transport is chosen by
- * configuration (ADR-0021): `log` by default, `brevo` for a real deployment.
+ * configuration (ADR-0021, ADR-0023): `log` by default, `chain` for a real
+ * deployment.
  */
 
 const databaseUrl = process.env.DPA_DATABASE_URL;
@@ -27,11 +29,19 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
+const sql = postgres(databaseUrl, { max: 2 });
+
 function selectTransport(): Transport {
   const choice = (process.env.DPA_EMAIL_TRANSPORT ?? "log").trim().toLowerCase();
   if (choice === "log") return logTransport;
-  if (choice === "brevo") return brevoTransportFromEnv();
-  throw new Error(`DPA_EMAIL_TRANSPORT must be log or brevo, got "${choice}"`);
+  if (choice === "chain") {
+    return chainTransportFromEnv({
+      env: process.env,
+      ledger: new SqlProviderLedger(sql),
+      log,
+    });
+  }
+  throw new Error(`DPA_EMAIL_TRANSPORT must be log or chain, got "${choice}"`);
 }
 
 let transport: Transport;
@@ -45,7 +55,6 @@ try {
 }
 
 const intervalMs = parseWorkerInterval(process.env.DPA_WORKER_INTERVAL_MS);
-const sql = postgres(databaseUrl, { max: 2 });
 
 let paramsKey: Buffer;
 try {

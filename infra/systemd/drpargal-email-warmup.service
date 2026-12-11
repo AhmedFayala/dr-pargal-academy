@@ -1,0 +1,19 @@
+[Unit]
+Description=Weekly warm-up of the Dr. Pargal Academy backup email provider (ADR-0023)
+Documentation=https://github.com/AhmedFayala/dr-pargal-academy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Nice=5
+TimeoutStartSec=120
+ExecStart=/usr/local/sbin/drpargal-email-warmup
+# Reads the two sealed env files and the compiled chain; writes only the email
+# ledger and, on failure, the monitor state it raises a signal into.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/dr-pargal-email /var/lib/dr-pargal-monitor
+NoNewPrivileges=yes

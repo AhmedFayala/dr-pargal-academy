@@ -111,14 +111,14 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     }
   }, 60_000);
 
-  test("apply-from-zero creates every table, the view, and five migrations", async () => {
+  test("apply-from-zero creates every table, the view, and six migrations", async () => {
     const tables = await adminDb<{ count: number }[]>`
       select count(*)::int as count
       from pg_class c
       join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind = 'r'
     `;
-    expect(tables[0]?.count).toBe(18);
+    expect(tables[0]?.count).toBe(21);
 
     const view = await adminDb<{ count: number }[]>`
       select count(*)::int as count
@@ -132,7 +132,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     const applied = await adminDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(5);
+    expect(applied[0]?.count).toBe(6);
   });
 
   test("the ledger order is database-assigned and the derived view exposes it", async () => {
@@ -226,6 +226,27 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
       order by privilege_type
     `;
     expect(privileges.map((p) => p.privilege_type)).toEqual(["INSERT", "SELECT"]);
+  });
+
+  test("the email ledger grants are write-without-delete for the app and read-only for reporting", async () => {
+    const grants = await adminDb<{ table_name: string; grantee: string; privilege_type: string }[]>`
+      select table_name, grantee, privilege_type
+      from information_schema.role_table_grants
+      where table_name in ('email_delivery_attempts', 'email_provider_daily', 'email_provider_health')
+        and grantee in ('dpa_app', 'dpa_readonly')
+      order by table_name, grantee, privilege_type
+    `;
+    const byTable = new Map<string, string[]>();
+    for (const grant of grants) {
+      const key = `${grant.table_name}:${grant.grantee}`;
+      byTable.set(key, [...(byTable.get(key) ?? []), grant.privilege_type]);
+    }
+    expect(byTable.get("email_delivery_attempts:dpa_app")).toEqual(["INSERT", "SELECT"]);
+    expect(byTable.get("email_delivery_attempts:dpa_readonly")).toEqual(["SELECT"]);
+    expect(byTable.get("email_provider_daily:dpa_app")).toEqual(["INSERT", "SELECT", "UPDATE"]);
+    expect(byTable.get("email_provider_daily:dpa_readonly")).toEqual(["SELECT"]);
+    expect(byTable.get("email_provider_health:dpa_app")).toEqual(["INSERT", "SELECT", "UPDATE"]);
+    expect(byTable.get("email_provider_health:dpa_readonly")).toEqual(["SELECT"]);
   });
 
   test("the app role cannot update identity columns it does not own", async () => {

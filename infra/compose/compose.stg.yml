@@ -112,6 +112,8 @@ services:
         max-file: "3"
     env_file:
       - /etc/dr-pargal/secrets/staging.env
+      - path: /etc/dr-pargal/secrets/email.env
+        required: false
     environment:
       DPA_WORKER_INTERVAL_MS: "5000"
     depends_on:

@@ -11,4 +11,6 @@ export {
   type Transport,
   type WorkerOptions,
 } from "./outbox.js";
+export { chainTransportFromEnv, DeliveryFailure } from "./email-transport.js";
+export { SqlProviderLedger } from "./sql-ledger.js";
 export { parseWorkerInterval, runWorkerLoop } from "./runtime.js";

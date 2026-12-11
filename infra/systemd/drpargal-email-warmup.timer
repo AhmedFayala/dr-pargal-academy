@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Dr. Pargal Academy backup email warm-up weekly
+
+[Timer]
+OnCalendar=Mon *-*-* 03:40:00 UTC
+Persistent=true
+AccuracySec=1min
+Unit=drpargal-email-warmup.service
+
+[Install]
+WantedBy=timers.target

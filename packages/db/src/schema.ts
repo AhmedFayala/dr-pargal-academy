@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   inet,
   integer,
@@ -511,6 +512,85 @@ export const emailOutbox = pgTable(
     check(
       "email_outbox_email_ck",
       sql`${t.toEmail} = lower(${t.toEmail})`,
+    ),
+  ],
+);
+
+/**
+ * Provider attempts for transactional email (ADR-0023). One row per provider
+ * probe: accepted, rejected, ambiguous, or skipped by circuit/cap. It carries no
+ * code, token, recipient, or key.
+ */
+export const emailDeliveryAttempts = pgTable(
+  "email_delivery_attempts",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    outboxId: uuid("outbox_id")
+      .notNull()
+      .references(() => emailOutbox.id, { onDelete: "restrict" }),
+    outboxAttempt: integer("outbox_attempt").notNull(),
+    provider: text("provider").notNull(),
+    outcome: text("outcome").notNull(),
+    httpStatus: integer("http_status"),
+    providerMessageId: text("provider_message_id"),
+    detail: text("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("email_delivery_attempts_outbox_idx").on(t.outboxId, t.createdAt),
+    index("email_delivery_attempts_provider_idx").on(t.provider, t.createdAt.desc()),
+    check(
+      "email_delivery_attempts_outcome_ck",
+      sql`${t.outcome} in ('accepted','rejected','ambiguous','skipped_circuit','skipped_cap')`,
+    ),
+    check("email_delivery_attempts_attempt_ck", sql`${t.outboxAttempt} >= 1`),
+    check(
+      "email_delivery_attempts_detail_ck",
+      sql`${t.detail} is null or length(${t.detail}) <= 500`,
+    ),
+  ],
+);
+
+/** Provider quota usage per UTC day. `used` drives the soft cap. */
+export const emailProviderDaily = pgTable(
+  "email_provider_daily",
+  {
+    provider: text("provider").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    accepted: integer("accepted").notNull().default(0),
+    rejected: integer("rejected").notNull().default(0),
+    ambiguous: integer("ambiguous").notNull().default(0),
+    used: integer("used").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ name: "email_provider_daily_pk", columns: [t.provider, t.day] }),
+    check(
+      "email_provider_daily_counts_ck",
+      sql`${t.accepted} >= 0 and ${t.rejected} >= 0 and ${t.ambiguous} >= 0 and ${t.used} >= 0`,
+    ),
+  ],
+);
+
+/** Circuit-breaker state per provider (ADR-0023 §3). */
+export const emailProviderHealth = pgTable(
+  "email_provider_health",
+  {
+    provider: text("provider").primaryKey(),
+    consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+    openUntil: timestamp("open_until", { withTimezone: true, mode: "date" }),
+    lastError: text("last_error"),
+    lastSuccessAt: timestamp("last_success_at", { withTimezone: true, mode: "date" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("email_provider_health_failures_ck", sql`${t.consecutiveFailures} >= 0`),
+    check(
+      "email_provider_health_error_ck",
+      sql`${t.lastError} is null or length(${t.lastError}) <= 500`,
     ),
   ],
 );
