@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Added — Phase 1 Increment 11 (2026-12-11, security hardening; PR #27 open for owner approval)
+### Added — Phase 1 Increment 11 (2026-12-11, security hardening; merged as `3c8efe3` via PR #27, live on `staging-2026.12.11.2`)
 
 - **KI-46:** outbox delivery payloads are sealed with AES-256-GCM under `DPA_KEY_KEK` (whole `params` object, per-message IV, template as AAD); the worker fails closed on an unauthenticated payload; dedupe keys carry no secret. No plaintext reset token or verification code exists at rest.
 - **KI-47:** authenticated API rate limits wired on both student entitlement reads (per-user, per-IP, global bucket); `429` with `Retry-After` declared in the contract.
