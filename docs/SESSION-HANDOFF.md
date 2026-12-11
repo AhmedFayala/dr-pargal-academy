@@ -18,50 +18,39 @@ Increment 11 (security hardening, KI-46–KI-49) is **merged as `3c8efe3` via PR
 | Scans | gitleaks 91 commits clean; semgrep 1 accepted MEDIUM; trivy 0/0/0; audit 1 moderate dev-only; shellcheck 20 clean |
 | Known issues | 55 entries: 8 owner, 23 open engineering, 6 scheduled, 18 accepted |
 
-## 0. Brand conversion — stopped at the admin gate (2026-12-11)
+## 0. Brand conversion — complete, landing-only (2026-12-11)
 
-Steps 1 and 2 are complete: O-1 closed with the ruled forms; the site answers on pargal with
-`canonical`/`og:url`/`og:image`/sitemap on pargal, the ruled Arabic copy, and the API manifest and
-CORS origin naming pargal.
-
-Step 3 is **blocked** by a Cloudflare Access path-encoding bypass. Normal `/admin` paths answer 302
-to Access, but `/admin%2F` and `/%2Fadmin/` do not match the path application, reach the origin, and
-return 200 with the operator shell. One cached JS asset under the encoded URL was a Cloudflare cache
-HIT (TTL 24h) and was purged; it now answers 404. cloudflared normalises before matching, so a
-connector rule cannot distinguish the encoded form from the normal one. The connector deny is
-restored; encoded paths are 404 and no unauthenticated 200 remains on pargal.
-
-Step 4 was **rolled back** under the gate: bergel was retired during the window before the bypass was
-found, so it is restored (DNS `87442c97…`, ingress rule, Access app `7c555203…`) and remains the
-fallback. Its encoded class is the same and pre-existing.
+O-1 is closed with the ruled forms. The site is a landing, download and waitlist page only: the
+legacy operator console was removed at the root, not guarded, and the old hostname is retired.
 
 | Item | State |
 |---|---|
 | `pargal.ahmedsaleh.pro` | **200**; canonical family and sitemap on pargal; `<title>Dr. Pargal Academy</title>` |
 | Arabic UI | lockup `د. برجل اكاديمي`; aria-label, footer, title and structured data `أكاديمية الدكتور برجل` |
-| `pargal /admin/` | **302** to Access via `944bd25c…` on normal paths; **404** on encoded paths (connector deny); never 200 |
-| `bergel.ahmedsaleh.pro` | **Restored fallback:** 200 site; `/admin/` 302 to Access via `7c555203…` |
-| Ingress | zero-gap swaps; config sha256 `e6ec130f…`; tunnel healthy, 4 connections |
+| Admin surface | **removed:** `/admin` and every normal, case, encoded-separator, asset and dot-segment variant answer **404**; no Access redirect; no console shell; admin build unmounted and deleted |
+| `bergel.ahmedsaleh.pro` | **retired:** DNS record deleted (`NXDOMAIN` at the authoritative NS), ingress rule removed, Access app deleted |
+| Access apps | pargal `944bd25c…` and bergel `7c555203…` deleted |
+| Ingress | final config sha256 `15dc8473…`; no path rule; zero-gap swaps; tunnel healthy, 4 connections |
 | Site release | merged `d610b38`; deployed `2026-12-11T09:11:01Z` |
+| Admin removal | site PR #32 merged `9832736`; site record PR #33 |
 | Brand record | merged `1f18f14` (PR #29); O-1 closed |
 | Neighbours | `staging` 302; random 5.1b host 200; UFW 22/tcp only; no new listener |
 
-**Rollback / restore evidence.** The bergel DNS record is `CNAME bergel.ahmedsaleh.pro →
-bf47c098-cde7-4bd5-b194-7fb731600a28.cfargotunnel.com`, proxied, `ttl: 1` (current id `87442c97…`;
-original id `828f5c98…`). Ingress backups: `…bak-20261211T091300Z` (pre step 3), `…bak-20261211T091406Z`
-(pre step 4), `…bak-20261211T091941Z` (pre gate restore). Access app and policy JSON:
-`/root/.hermes/backups/bergel-retirement-20261211T0915Z.json` (0600).
+**Decision.** The public site is landing, download and waitlist only, with no administration. The
+dashboard belongs to the new project and will live on its own protected site with its own login. The
+legacy console was removed, not protected.
 
-**Blocked by.** Access path matching does not normalise `%2F`; the origin serves the console shell for
-the encoded path. The tunnel cannot fix it because it matches the normalised path.
-
-**Next action (owner decision).** Authorise (a) a narrow origin guard in the site edge: reject a
-request whose normalised URI enters `/admin` while raw `$request_uri` does not start with `/admin`
-(closes the class for both hostnames); or (b) a Cloudflare-side URL normalisation scoped to this
-host. Then re-run steps 3 and 4.
+**Rollback for the destructive steps.** The bergel DNS record was
+`CNAME bergel.ahmedsaleh.pro → bf47c098-cde7-4bd5-b194-7fb731600a28.cfargotunnel.com`, proxied,
+`ttl: 1` (id `87442c97…`; earlier id `828f5c98…`), preserved in
+`/root/.hermes/backups/bergel-dns-final-20261211T0950Z.json`. Both Access apps are preserved in
+`/root/.hermes/backups/admin-access-apps-20261211T0940Z.json`. Ingress backups:
+`…bak-20261211T091300Z`, `…091406Z`, `…091941Z`, `…094901Z`, `…094936Z`. Restoring the old hostname
+requires DNS + rule + Access app and is an owner decision.
 
 **Not touched.** The random `bergel-5bdbdbcb1f23` hostname and its Access application are retained
-(ADR 0021). No other hostname, project, service, firewall rule, or DNS record was changed.
+(ADR 0021). The shared tunnel was never deleted; no other hostname, project, service, firewall rule,
+or DNS record was changed.
 
 ## 1. What Increment 11 delivered
 

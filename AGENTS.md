@@ -10,11 +10,11 @@ Project law for every agent working in this repository. Read this file first, th
   source `app.name` in `packages/i18n/src/messages.ts`. The short form is written exactly as the
   owner ruled, including `اكاديمي` without hamza. The `بارجال` spelling is rejected and must not
   appear in any surface.
-- Brand site: `pargal.ahmedsaleh.pro` is the canonical public site (2026-12-11);
-  `bergel.ahmedsaleh.pro` retirement is paused at the admin gate — its DNS record, ingress rule,
-  and Access application were restored as the fallback after the Access path-encoding bypass was
-  found. The site is the design foundation; its repository is a separate project and its
-  identifiers are not renamed from here.
+- Brand site: `pargal.ahmedsaleh.pro` is the canonical public site (2026-12-11), and
+  `bergel.ahmedsaleh.pro` is retired. The site is landing, download and waitlist only: it has no
+  administration, and the legacy operator console was removed rather than guarded. The site is the
+  design foundation; its repository is a separate project and its identifiers are not renamed from
+  here.
 - Repository: `dr-pargal-academy`.
 - Android application ID: `pro.ahmedsaleh.drpargal`.
 - Hostnames: `app.ahmedsaleh.pro` (API and admin), `academy.ahmedsaleh.pro` (site and iPhone waitlist), `media.ahmedsaleh.pro` (encrypted media), `get.ahmedsaleh.pro` (APK downloads).
@@ -33,7 +33,7 @@ Project law for every agent working in this repository. Read this file first, th
 7. **In-app rights and privacy at professional-app grade.** Content ownership/rights page, full privacy policy in clear language, terms of use, refund policy, explicit recorded consent at registration with version and timestamp, and user data rights (access, correction, deletion, export).
 8. **In-app update system.** On open the app checks the server. A normal update shows Update/Later; Later dismisses and continues. An essential update shows a must-update message and the app does not work until updated. The server controls which versions may run.
 9. **Light and dark mode, Arabic and English, from the foundation.** Both themes and both languages are supported capabilities, not later additions. Design tokens are theme-aware with both modes defined; every user-facing string goes through an i18n layer with Arabic and English catalogs; layout is RTL/LTR correct by construction; numbers, dates, and pluralization use locale-aware formatting. No hard-coded colors, no hard-coded user-facing strings, no direction-specific layout hacks. Implementation and visual tests land in the admin and mobile increments; the contract and token foundations must not make either a retrofit.
-10. **Brand naming and the public site hostname (2026-12-11).** The Arabic brand uses a short form in the UI and logo and the full Arabic form in legal documents; English is unchanged. The exact forms are **د. برجل اكاديمي** (UI and logo, written with `اكاديمي` without hamza) and **أكاديمية الدكتور برجل** (legal documents); English is **Dr. Pargal Academy**. The `بارجال` spelling is rejected. The brand correction is copy, not identifiers: no repository, package id, bucket, or internal identifier is renamed. `pargal.ahmedsaleh.pro` is the canonical public site; `bergel.ahmedsaleh.pro` is to be retired completely once the admin path-encoding bypass is closed, and until then stays as the Access-protected fallback. The new app links to the site; it does not fork its identity.
+10. **Brand naming and the public site hostname (2026-12-11).** The Arabic brand uses a short form in the UI and logo and the full Arabic form in legal documents; English is unchanged. The exact forms are **د. برجل اكاديمي** (UI and logo, written with `اكاديمي` without hamza) and **أكاديمية الدكتور برجل** (legal documents); English is **Dr. Pargal Academy**. The `بارجال` spelling is rejected. The brand correction is copy, not identifiers: no repository, package id, bucket, or internal identifier is renamed. `pargal.ahmedsaleh.pro` is the canonical public site and `bergel.ahmedsaleh.pro` is retired. The public site is landing, download and waitlist only: it has no administration, and the legacy operator console was removed at the root rather than guarded. The dashboard belongs to the new project and lives on its own protected site. The new app links to the site; it does not fork its identity.
 
 ## Phase 1 approval (2026-12-10)
 
