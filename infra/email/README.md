@@ -48,11 +48,17 @@ No key, destination, code, or token is written to the repository, a log line, or
 # Prove the backup provider alone
 /usr/local/sbin/drpargal-alert-send ... --only-provider mailjet --subject ... --text ...
 
-# Forced-failure drill: the primary endpoint is a closed local port, so the
-# connection is refused before acceptance and the backup must deliver exactly once.
-DPA_RESEND_ENDPOINT=http://127.0.0.1:9 /usr/local/sbin/drpargal-alert-send \
+# Forced-failure drill: an override env file points the primary at a closed high
+# port, so the connection is refused before acceptance and the backup must deliver
+# exactly once. Do not use port 9: Node's fetch blocks it as a bad port and the
+# client-side failure is classified ambiguous (no failover, by design). The CLI
+# reads env files only; a shell prefix such as DPA_RESEND_ENDPOINT=... is not seen.
+printf 'DPA_RESEND_ENDPOINT=http://127.0.0.1:65534\n' > /root/drill-resend-refused.env
+chmod 600 /root/drill-resend-refused.env
+/usr/local/sbin/drpargal-alert-send \
   --env-file /etc/dr-pargal/secrets/email.env \
   --env-file /etc/dr-pargal/secrets/alert.env \
+  --env-file /root/drill-resend-refused.env \
   --state-file /var/lib/dr-pargal-email/state.json \
   --subject "[dr-pargal] failover drill" --text "primary refused, backup delivers"
 

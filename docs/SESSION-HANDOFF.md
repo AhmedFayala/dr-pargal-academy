@@ -3,32 +3,35 @@
 **Date:** 2026-12-11, Increment 12 delivery (Africa/Cairo).
 **State of the board:** Increment 11 is **merged** as `3c8efe3` (PR #27) and **live on
 `staging-2026.12.11.2`**. Increment 12 (multi-provider email transport) is delivered on
-`feat/email-provider-failover`: ADR-0023, migration `0005`, the `@dr-pargal/email` chain, the monitor's
-ninth signal, and the weekly backup warm-up timer. The full forced gate is green. **No key is on the
-host yet; live sends, the forced-failure drill, PR approval, and the staging deploy are pending the
-owner key handover.**
-**Next session starts with:** the key handover in §0.1, then the live evidence and deploy.
+`feat/email-provider-failover`: ADR-0023 (owner-ratified and accepted), migration `0005`, the
+`@dr-pargal/email` chain, the monitor's ninth signal, and the weekly backup warm-up timer. The full
+forced gate is green. **The keys are sealed; live Resend and Mailjet sends, the forced-failure
+drill, the first warm-up, and the monitor alert path are observed. Received-header authentication
+is unverified (no inbox access). Merge and the staging deploy are next under the owner's explicit
+approval.**
+**Next session starts with:** merge PR #33 under the owner's approval, tag, deploy, smoke, and the
+`email_transport` signal; then close the received-header evidence when inbox access exists.
 **Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
 
 | Item | State |
 |---|---|
 | `main` | `2460cd3` (brand close-out; branch base) |
 | Increment 11 | Merged as `3c8efe3`; live on `staging-2026.12.11.2` |
-| Increment 12 branch | `feat/email-provider-failover`; ADR-0023 proposed; migration `0005` |
+| Increment 12 branch | `feat/email-provider-failover`; ADR-0023 accepted (owner-ratified); migration `0005` |
 | Full gate | 17/17 tasks, 263 tests, exit 0 (`TURBO_FORCE=true pnpm check`, `DPA_TEST_ADMIN_URL` set) |
 | Email chain | Resend primary → Mailjet backup → Brevo third; 34 email tests + 18 worker tests |
-| Email keys | **Absent**; owner stages them in `/root/.hermes/custody/incoming/dr-pargal-email.env` 0600 |
-| Deployed tag | `staging-2026.12.11.2` = `3c8efe3`; the next deploy is blocked on the key handover |
+| Email keys | **Sealed** in `/etc/dr-pargal/secrets/email.env` 0600; Resend `2eb339b1…`, Mailjet key `a5cf9a15…`, secret `f1badabf…`; staging bundle shredded |
+| Deployed tag | `staging-2026.12.11.2` = `3c8efe3`; the next deploy is the Increment 12 tag |
 | Staging | units active; loopback 200/200; monitor now expects nine signals |
-| Known issues | 55 entries; KI-02/KI-03 remain open until live sends and received-header evidence |
+| Known issues | 55 entries; KI-02/KI-03 narrowed to unread received headers; live sends accepted |
 
-## 0.1 Increment 12 — multi-provider email transport (branch, pending keys)
+## 0.1 Increment 12 — multi-provider email transport (branch, live evidence in hand)
 
 The owner activated Mailjet and Resend for `ahmedsaleh.pro`; Brevo remains blocked on phone
 verification. ADR-0023 flips the proposed order on evidence: **Resend is primary** because it
 enforces an `Idempotency-Key` for 24 h, which makes an ambiguous timeout safely retryable; Mailjet
 is backup because it has no idempotency (`CustomID` only correlates). The order is configuration
-(`DPA_EMAIL_PROVIDER_ORDER`).
+(`DPA_EMAIL_PROVIDER_ORDER`). **ADR-0023 is owner-ratified and accepted.**
 
 What is in the branch:
 
@@ -42,31 +45,30 @@ What is in the branch:
 - Monitor: `email_transport` is the ninth signal; alert delivery invokes the same chain through
   `/usr/local/sbin/drpargal-alert-send`; `ReadWritePaths` adds `/var/lib/dr-pargal-email`.
 - `drpargal-email-warmup.timer` — weekly Monday 03:40 UTC, sends through the backup provider only.
-- Live sends are not yet executed; no provider key exists in the estate.
 
-**Key handover (stop gate).** The owner runs this on the server; it is a TTY read, not a paste into
-chat:
+**Key handover — complete.** The owner staged the three-key bundle at
+`/root/.hermes/custody/incoming/dr-pargal-email.env` (0600). Each value was shape-checked and
+live-verified before sealing (Resend `restricted_api_key` — send-only, least privilege; Mailjet
+`/v3/REST/user` 200). Sealed as `DPA_RESEND_API_KEY` (`2eb339b1…`), `DPA_MAILJET_API_KEY`
+(`a5cf9a15…`), `DPA_MAILJET_API_SECRET` (`f1badabf…`) in `/etc/dr-pargal/secrets/email.env`
+(0600); the alert destination is in `/etc/dr-pargal/secrets/alert.env` (0600, fingerprint
+`31d6722c…`). Read-back matched; the staging bundle was shredded; a literal rescan found each value
+only in the durable `email.env`.
 
-```bash
-install -d -m 700 /root/.hermes/custody /root/.hermes/custody/incoming
-umask 077
-read -r -s -p 'Mailjet API key: ' MJK; printf '\n'
-read -r -s -p 'Mailjet secret: ' MJS; printf '\n'
-read -r -s -p 'Resend API key: ' RSK; printf '\n'
-printf 'MAILJET_API_KEY=%s\nMAILJET_API_SECRET=%s\nRESEND_API_KEY=%s\n' "$MJK" "$MJS" "$RSK" > /root/.hermes/custody/incoming/dr-pargal-email.env
-unset MJK MJS RSK
-chmod 600 /root/.hermes/custody/incoming/dr-pargal-email.env
-```
+**Live evidence (2026-12-11).**
 
-The agent then validates the shapes, live-verifies each provider, seals
-`DPA_MAILJET_API_KEY`, `DPA_MAILJET_API_SECRET`, and `DPA_RESEND_API_KEY` into
-`/etc/dr-pargal/secrets/email.env` at 0600, reads back the fingerprints, and shreds the staging
-file. Values never enter chat, git, logs, or a report.
+| Check | Result |
+|---|---|
+| Resend primary send | `accepted`, `01a265c6-b866-7997-932c-1c884f61f722` |
+| Mailjet backup send | `accepted`, `288230419381062500` |
+| Brevo | `absent`, `provider_not_configured`, no key |
+| Forced-failure drill | Resend `ECONNREFUSED` at `127.0.0.1:65534` → Mailjet accepted once, `288230419381099600`; drill state one accepted attempt |
+| First warm-up (Mailjet only) | `sent`, `576460795475258900`; receipt 0600 |
+| Monitor alert path | `email=sent`; Resend `0b6f8b19-41a8-4f8c-bc1c-80f5d9682685` |
+| Received SPF/DKIM/DMARC | **UNVERIFIED** — no inbox access; Gmail connector authorization is an owner action |
 
-**After the keys:** live test send through Resend and Mailjet to the private alert address; forced
-failure drill (Resend endpoint pointed at a closed local port, Mailjet delivers exactly once); PR
-owner approval; merge; annotated tag; deploy; 22/22 tunnel smoke; monitor `email_transport` green;
-received `Authentication-Results` recorded.
+**Next:** merge PR #33 under the owner's explicit approval; annotated tag; deploy; 22/22 tunnel
+smoke; `email_transport` green. Received-header evidence closes when inbox access exists.
 
 ## 0. Brand conversion — complete, landing-only (2026-12-11)
 
@@ -194,5 +196,5 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 ## 9. Known issues
 
 The register is `docs/STATE.md` §Known issues — 55 entries, with KI-46 to KI-49 retired as closed.
-Production-launch blockers remain KI-01 (Strix), KI-02/KI-03 (Brevo), KI-35/KI-36/KI-37/KI-39/KI-45
+Production-launch blockers remain KI-01 (Strix), KI-02/KI-03 (received headers / inbox access), KI-35/KI-36/KI-37/KI-39/KI-45
 (operational), and KI-59 (KEK rotation procedure).

@@ -26,7 +26,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0020 | Backup and restore implementation | Accepted — merged as `fee7e27` via PR #22 |
 | 0021 | Monitoring, structured logs, and email alerting | Accepted — merged as `eebc7bf` via PR #24 |
 | 0022 | Authenticated API rate limiting and sealed outbox parameters | Accepted — merged as `3c8efe3` via PR #27 |
-| 0023 | Multi-provider transactional email with ordered failover | Proposed — pending owner approval |
+| 0023 | Multi-provider transactional email with ordered failover | Accepted — owner-ratified 2026-12-11; merged via PR #33 |
 
 Template:
 

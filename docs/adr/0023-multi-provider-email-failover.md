@@ -1,6 +1,6 @@
 # ADR-0023: Multi-provider transactional email with ordered failover
 
-**Status:** Proposed
+**Status:** Accepted — owner-ratified 2026-12-11; merged via PR #33
 **Date:** 2026-12-11
 **Deciders:** Ahmed (Lead Architect), Hermes
 

@@ -6,8 +6,10 @@
 **Base commit:** `2460cd391a27ddc0ec3317f85d1ee9e1c373f907` (`main`, brand close-out)
 **Branch:** `feat/email-provider-failover`
 **Change class:** C2 — new package, migration, infra units, ADR; protected paths under owner approval
-**Status:** Delivered; live sends, received-header authentication, forced-failure drill on the live
-providers, and staging deploy are **pending the owner key handover**.
+**Status:** Delivered; ADR-0023 owner-ratified and accepted. Live sends through Resend and Mailjet
+accepted; forced-failure drill passed; first backup warm-up and the monitor alert path delivered.
+Received `Authentication-Results` remain **unverified** (no inbox access); staging deploy is the
+remaining step after merge.
 
 ## Claim ledger
 
@@ -26,9 +28,10 @@ providers, and staging deploy are **pending the owner key handover**.
 | The app role can write the ledger but cannot delete | OBSERVED | `database.test.ts` grant test: attempts `INSERT,SELECT`; daily/health `INSERT,SELECT,UPDATE`; no `DELETE` |
 | The monitor uses the same chain and has a ninth signal | OBSERVED | `infra/monitor/tests`: 15 passed; `monitor-guard` PASS |
 | The full gate is green | OBSERVED | `TURBO_FORCE=true pnpm check` with `DPA_TEST_ADMIN_URL`: 17/17 tasks, exit 0, 263 tests |
-| Live Resend/Mailjet delivery works and passes SPF/DKIM/DMARC | **UNVERIFIED** | Pending owner key handover and received `Authentication-Results` |
-| The forced-failure drill delivers from Mailjet on the live credentials | **UNVERIFIED** | Pending keys |
-| Staging runs the chain | **UNVERIFIED** | Pending merge, key seal, and annotated-tag deploy |
+| Live Resend and Mailjet sends are accepted on the owner keys | OBSERVED | `01a265c6-b866-7997-932c-1c884f61f722` (Resend), `288230419381062500` (Mailjet), 2026-12-11T15:44Z |
+| Received SPF/DKIM/DMARC results on the private address | **UNVERIFIED** | No inbox access; Gmail connector authorization is pending the owner |
+| The forced-failure drill delivers from Mailjet on the live credentials | OBSERVED | Resend `ECONNREFUSED` → Mailjet accepted once, `288230419381099600`, drill state one accepted attempt |
+| Staging runs the chain | **UNVERIFIED** | Pending merge and annotated-tag deploy |
 
 ## 1. What changed
 
@@ -78,28 +81,92 @@ writes `/usr/local/sbin/drpargal-alert-send` with the pinned `/usr/local/bin/nod
 warm-up script, and enables the timer. The monitor service gains
 `ReadWritePaths=/var/lib/dr-pargal-email`.
 
-## 5. Live evidence — pending key handover
+## 5. Live evidence — key handover, sends, drill, warm-up, alert path
 
-The owner stages `MAILJET_API_KEY`, `MAILJET_API_SECRET`, and `RESEND_API_KEY` in
-`/root/.hermes/custody/incoming/dr-pargal-email.env` at 0600. The agent then:
+### 5.1 Custody
 
-1. Validates shapes and live-verifies each provider before sealing.
-2. Seals `DPA_MAILJET_API_KEY`, `DPA_MAILJET_API_SECRET`, and `DPA_RESEND_API_KEY` into
-   `/etc/dr-pargal/secrets/email.env` at 0600; reads back fingerprints; shreds the staging file.
-3. Sends one real message through Resend and one through Mailjet to the private alert address.
-4. Runs the forced-failure drill with `DPA_RESEND_ENDPOINT=http://127.0.0.1:9`; Mailjet must deliver
-   exactly one message and the output must show `resend rejected` → `mailjet accepted`.
-5. Records the provider message ids and the received `Authentication-Results` (SPF, DKIM, DMARC).
-6. Owner approves the PR; merge; annotated tag; deploy; 22/22 tunnel smoke; `email_transport` green.
+The owner staged the three-key bundle at `/root/.hermes/custody/incoming/dr-pargal-email.env`
+(mode `0600`, root:root). Each value passed its shape check and a provider verification before
+sealing:
+
+| Variable | Provider check | Fingerprint `sha256[:12]` |
+|---|---|---|
+| `DPA_RESEND_API_KEY` | `GET /domains` returned `restricted_api_key` — the key is recognized and scoped to send-only (least privilege) | `2eb339b1efb1` |
+| `DPA_MAILJET_API_KEY` | `GET /v3/REST/user` → 200 | `a5cf9a15aa1f` |
+| `DPA_MAILJET_API_SECRET` | same Basic-auth check → 200 | `f1badabf49f6` |
+
+Sealed atomically into `/etc/dr-pargal/secrets/email.env` (mode `0600`, root:root); the alert
+destination was written to `/etc/dr-pargal/secrets/alert.env` (mode `0600`; fingerprint
+`31d6722c2d8f`, domain `gmail.com`). Read-back matched every fingerprint; the staging file was
+shredded; a literal rescan found each value only in the durable `email.env` (one path per value,
+zero residual copies in the custody and scratch roots).
+
+### 5.2 Provider sends
+
+| Send | UTC | Result | Provider message id |
+|---|---|---|---|
+| Resend primary | 2026-12-11T15:44:11Z | `accepted` | `01a265c6-b866-7997-932c-1c884f61f722` |
+| Mailjet backup | 2026-12-11T15:44:13Z | `accepted` | `288230419381062500` |
+| Brevo third | — | `absent`, `provider_not_configured`, `DPA_BREVO_API_KEY` missing | — |
+
+Provider acceptance is not inbox placement; the received `Authentication-Results` leg is **not
+verified** (see §5.5).
+
+### 5.3 Forced-failure drill
+
+The first drill used the documented port 9. Node's `fetch` blocks port 9 as a bad port, so the
+client-side failure was classified **ambiguous** and the chain correctly did **not** fail over
+(`drill-20261211T1545Z-0001`; Resend ambiguous twice, no Mailjet send). That is the no-duplicate
+rule working, but not the intended rejection test; `infra/email/README.md` was corrected to use a
+high closed port and an override env file, because the CLI reads env files and not the shell
+environment.
+
+The corrected drill at `127.0.0.1:65534` produced exactly one acceptance:
+
+```json
+{"status":"sent","provider":"mailjet","message_id":"288230419381099600",
+ "attempts":[{"provider":"resend","outcome":"rejected","detail":"TypeError: fetch failed ECONNREFUSED"},
+             {"provider":"mailjet","outcome":"accepted"}]}
+```
+
+Drill state `/var/lib/dr-pargal-email/drill-state-20261211.json`: Resend `rejected=1`,
+`consecutiveFailures=1`, no circuit; Mailjet `accepted=1`; one accepted attempt for
+`drill-20261211T1547Z-0002`.
+
+### 5.4 Warm-up and alert path
+
+| Check | UTC | Result |
+|---|---|---|
+| First backup warm-up (`infra/email/warmup.sh`, Mailjet only) | 2026-12-11T15:45:24Z | `sent`, `576460795475258900`; receipt `/var/lib/dr-pargal-email/warmup.jsonl` mode `0600` |
+| Monitor alert path, `--raise-signal email_transport_check` | 2026-12-11T15:50:02Z | `email=sent`; Resend accepted `0b6f8b19-41a8-4f8c-bc1c-80f5d9682685`; ledger records `email=sent` |
+
+The alert send used the new monitor code, `/etc/dr-pargal/secrets/email.env` plus `alert.env`, and
+the same provider chain as the worker; it arrived through Resend primary after the temporary
+circuit from the port-9 attempt expired.
+
+### 5.5 Received authentication — unverified
+
+The messages were accepted by both providers, but no Gmail inbox is reachable from the host: the
+Gmail connector is not connected and no app-password or OAuth token exists in the estate. The
+received `Authentication-Results` header, and therefore `spf=pass`, `dkim=pass`, and `dmarc=pass`
+on a delivered message, remain **UNVERIFIED**. DNS configuration is observed (SPF includes Mailjet,
+Cloudflare, and Sendinblue; `mailjet._domainkey` and `resend._domainkey` exist; DMARC
+`p=quarantine`; `send.ahmedsaleh.pro` carries Resend's return-path SPF), but DNS is configuration,
+not received-message proof.
+
+### 5.6 Remaining after this evidence
+
+1. Owner authorizes inbox access (Gmail connector or an app password through the sealed staging
+   channel); read the four messages and record the received `Authentication-Results`.
+2. Merge PR #33; annotated tag; deploy; 22/22 tunnel smoke; `email_transport` green.
 
 ## 6. Not verified
 
-- Live Resend and Mailjet delivery; provider acceptance is not inbox placement.
-- SPF/DKIM/DMARC results on a received message; DNS selectors are observed, not the received headers.
-- The live forced-failure drill.
-- Staging runtime with `DPA_EMAIL_TRANSPORT=chain` and the sealed `email.env`.
-- The weekly warm-up timer has not fired yet; its first run is the first receipt.
-- Brevo live delivery remains blocked on the owner's phone verification.
+- Inbox placement and the received `Authentication-Results` (SPF/DKIM/DMARC); provider acceptance is
+  not inbox placement, and no inbox is reachable from the host.
+- Staging runtime with `DPA_EMAIL_TRANSPORT=chain` and the sealed `email.env` (pending deploy).
+- The weekly warm-up timer has not fired on its schedule; the first manual run is the first receipt.
+- Brevo live delivery remains blocked on the owner's phone verification and API key.
 
 ## 7. Rollback
 
