@@ -1,6 +1,6 @@
 # ADR-0019: Staging environment, deployment, and ingress
 
-**Status:** Accepted — Increment 7 decision record; PR approval pending
+**Status:** Accepted — merged as `4d1fe3a` via PR #20 under owner approval
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 

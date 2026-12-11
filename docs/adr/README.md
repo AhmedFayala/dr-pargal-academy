@@ -22,7 +22,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0016 | Database roles and the forward-only migration pipeline | Accepted — adopted by the owner-approved merge of PR #11 |
 | 0017 | Rate limiting, store choice, and login-abuse resistance | Accepted — adopted by the owner-approved merge of PR #14 (`2b4d5d5`); implemented in `f506570` |
 | 0018 | Entitlement derivation, ledger ordering, and the audited admin append path | Accepted — Increment 5 decision record; PR approval pending |
-| 0019 | Staging environment, deployment, and ingress | Accepted — Increment 7 decision record; PR approval pending |
+| 0019 | Staging environment, deployment, and ingress | Accepted — merged as `4d1fe3a` via PR #20 |
 
 Template:
 

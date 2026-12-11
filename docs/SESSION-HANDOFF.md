@@ -1,17 +1,15 @@
-# Session Handover — Increment 7 delivered, awaiting owner approval
+# Session Handover — Increment 7 merged, Increment 8 next
 
-**Date:** 2026-12-10, Increment 7 close (Africa/Cairo).
-**State of the board:** Increment 7 is implemented on `feat/phase1-increment7-staging-ingress`
-and deployed to staging from tag `staging-2026.12.10.4`. The pull request is open for owner
-approval; **nothing is merged**. `main` remains at `3284945`.
-**Next session starts with:** the cold start. If the PR is approved, merge it and start
-Increment 8 (backups and restore drill); otherwise apply the review findings first.
+**Date:** 2026-12-11, Increment 7 merge close (Africa/Cairo).
+**State of the board:** `main` carries Increment 7 as `4d1fe3a3df3b8231214053f1760d6f717747e723` (PR #20, squash, owner-approved 2026-12-11T04:57:55Z). Main checks are green on that SHA. Staging remains deployed from tag `staging-2026.12.10.4`.
+**Next session starts with:** the cold start, then **Increment 8** — backups and restore drill.
 
 | Item | State |
 |---|---|
-| Branch | `feat/phase1-increment7-staging-ingress` |
+| Merge | `4d1fe3a3` (PR #20, squash, owner-approved; PR head `d7a9eb3` green on verify/security/analyze/CodeQL) |
+| Branch | `feat/phase1-increment7-staging-ingress`, merged; safe to delete |
+| `main` | `4d1fe3a3`; `verify`, `security`, `analyze`, CodeQL green |
 | Deployed tag | `staging-2026.12.10.4` = `422b5d027e00f112061dbfa5a8db9d48336867c8` |
-| PR | #20 open, owner approval required (`infra/`, `.github/workflows/`, ADR) |
 | Staging | `https://staging.ahmedsaleh.pro` — Cloudflare Access, owner OTP policy only |
 | Tunnel | `drpargal-stg-ingress` (`23306e9b-3000-4674-9a47-356624f9d1a7`), 4 QUIC connections |
 | Units | `drpargal-stg.service`, `drpargal-stg-tunnel.service`, enabled |
@@ -54,7 +52,7 @@ Full receipts: `docs/verification/INCREMENT-7.md`.
 
 | Item | State |
 |---|---|
-| Owner PR approval | Required before merge |
+| Owner PR approval | Granted; PR #20 merged as `4d1fe3a3` |
 | Owner interactive Access login | Not exercised; policy and deny-by-default verified |
 | Brevo + SPF/DKIM/DMARC | Out of scope this session; open |
 | Strix static review | Still owed at Increment 10 |
@@ -65,12 +63,9 @@ Full receipts: `docs/verification/INCREMENT-7.md`.
 ## 4. Exact next action
 
 1. Cold-start: `AGENTS.md`, `STATE.md`, this handover, ADR index, `verify-state.sh`, bank recall.
-2. If the PR is approved: merge it, confirm `main` checks green on the merge SHA, then cold-start
-   Increment 8 (backups and restore drill).
-3. If changes are requested: apply them on the same branch, redeploy from a new tag, and refresh
-   the evidence.
-
-No production launch, no public student ingress, no payment charging.
+2. Increment 8 begins in a fresh session: backups and the restore drill, per ADR-0009 and the
+   sequencing ruling. Nothing from Increment 7 is awaiting approval.
+3. Keep staging healthy; no production launch, no public student ingress, no payment charging.
 
 ## 5. Gates for later increments
 
@@ -116,6 +111,7 @@ per call, confirmed with `get_operation`):
 | Deploy/rollback receipts and health/restart evidence | `28374c3d-a6de-40bb-8f0b-d51ce6b7aa24` |
 | Static-scan caps, results, and test counts | `c20a8966-cfaf-416e-886d-f70c8190d153` |
 | Open items (owner login, Brevo, image reproducibility) | `952de4c7-58c6-4bfa-9d7a-531bfae5196d` |
+| Increment 7 merged as `4d1fe3a3` via PR #20; main green; Increment 8 next | `ec9dbb8b-0e2c-48bd-a911-67b244e5fc93` |
 
 ## 8. Cold-start checklist
 
@@ -135,5 +131,6 @@ per call, confirmed with `get_operation`):
 - Brevo transport and SPF/DKIM/DMARC are open; worker uses the log transport.
 - Host reboot was not performed; unit stop/start is the restart proof.
 - `docker system df` holds reclaimable images and build cache; no prune was authorized.
+- `scripts/verify-state.sh` still prints `deployed: none (Phase 0)` and must learn the staging/deploy state in Increment 8 housekeeping; the guard checks themselves pass.
 - Existing Increment 1–5 issues remain: `x-device-id` gap, admin step-up at Increment 6,
   reconciliation manual, Strix blocked, K1/K3 legs blocked.
