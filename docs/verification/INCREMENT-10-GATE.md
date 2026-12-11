@@ -31,8 +31,8 @@ control, and it does not inflate "no CRITICAL" into "secure".
 | Backups | **PASS with findings** | last success 06:15:09Z, snapshot `06f04bb8`, drill receipt `drill-20261211T054059Z`; the monthly drill is unscheduled and the git-bundle leg is silent on failure (KI-35, KI-38) |
 | Monitoring and alerting | **PASS with findings** | 8/8 signals healthy, timers active; email delivery blocked (Brevo unprovisioned); rejection counter semantics and mail retry are open (KI-34, KI-39) |
 | OWASP Top 10:2025 checklist | **Source-derived PASS with declared limits** | §6 — every item has evidence or a named not-covered reason; A09 is partial by construction (no email channel) |
-| Independent engineering review — security | **PASS-WITH-FINDINGS; security acceptance NOT GRANTED** | 4 MEDIUM, 9 LOW, 2 INFO; no bypass, no cross-subject read, no ledger mutation, no committed secret (§7.2) |
-| Independent engineering review — operations | **PASS-WITH-FINDINGS** | 3 HIGH, 4 MEDIUM, 6 LOW, 3 INFO; all in failure-mode behaviour, not the happy path (§7.1) |
+| Independent engineering review — security | **PASS-WITH-FINDINGS; security acceptance NOT GRANTED** | 4 MEDIUM, 7 LOW, 2 INFO (13 findings); no bypass, no cross-subject read, no ledger mutation, no committed secret (§7.2) |
+| Independent engineering review — operations | **PASS-WITH-FINDINGS** | 2 HIGH, 6 MEDIUM, 6 LOW, 3 INFO (17 findings); all in failure-mode behaviour, not the happy path (§7.1) |
 | Strix static review | **NOT PERFORMED — endpoint down** | §5; deterministic substitutes recorded; dynamic scanning not authorized |
 | Spec 0004 matrix | **PASS** | 80/80 rows dispositioned; 1 owner-action row named (W29); 2 rows downgraded by the security review |
 | Brevo live delivery + SPF/DKIM/DMARC | **OPEN — owner action** | No account, no API key, no DKIM selector, no `brevo-code` record |
@@ -254,8 +254,10 @@ executed.
 
 ### 7.1 R2 — operations and architecture: PASS-WITH-FINDINGS
 
-No CRITICAL findings. Three HIGH, all in the "what happens when it breaks" space rather than the
-happy path. The reviewer correctly read `dcee950` as the pre-deploy state (staging was still on
+No CRITICAL findings. **Two HIGH** (OPS-01, OPS-02), both in the "what happens when it breaks" space
+rather than the happy path. The reviewer's opening prose counted three; its own findings table grades
+OPS-03 MEDIUM, and the table is authoritative here (17 findings: 2 HIGH, 6 MEDIUM, 6 LOW, 3 INFO).
+The reviewer correctly read `dcee950` as the pre-deploy state (staging was still on
 `staging-2026.12.10.4` at that commit), so its observability finding "staging still runs the
 pre-Increment-9 image" is true of the pinned baseline and closed by §2 of this report.
 
