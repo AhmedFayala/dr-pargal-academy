@@ -288,8 +288,10 @@ cadence, secret leakage in logs, request-ID loss, `pg_dump` partial-file handlin
 
 ### 7.2 R1 — security and data integrity: PASS-WITH-FINDINGS, acceptance withheld
 
-No authentication bypass, no cross-subject read, no ledger mutation path, and no committed secret was
-found. The authorization model — EdDSA with a pinned `alg`, `kid`-keyed JWKS with rotation overlap, a
+**13 findings: 4 MEDIUM (F1, F2, F4, F5), 7 LOW (F3, F6–F11), 2 INFO (F12, F14).** The reviewer's
+summary line says "six LOW"; its own finding list contains seven, and the enumeration is authoritative
+here. No authentication bypass, no cross-subject read, no ledger mutation path, and no committed
+secret was found. The authorization model — EdDSA with a pinned `alg`, `kid`-keyed JWKS with rotation overlap, a
 boot-generated dummy hash, SHA-256 token storage in `auth_tokens`, GCRA in one atomic statement,
 narrow `SECURITY DEFINER` seams, and an append-only ledger enforced by grant **and** trigger — is
 implemented as the ADRs describe. The weaknesses are in transaction boundaries and at-rest handling.
