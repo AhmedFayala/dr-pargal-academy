@@ -1,6 +1,6 @@
 # ADR-0018: Entitlement derivation, ledger ordering, and the audited admin append path
 
-**Status:** Accepted — owner-approved scope of Increment 5 (2026-12-10), PR approval pending
+**Status:** Accepted — merged as `4608385` via PR #18 (owner-approved 2026-12-10)
 **Date:** 2026-12-10
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Relates to:** ADR-0005, ADR-0015 (§Amendment), ADR-0013 (idempotency), ADR-0014 (roles read from the database), spec 0004 (rows 3, 14, W30), spec 0005

@@ -1,6 +1,6 @@
 # ADR-0021: Monitoring, structured logs, and email alerting
 
-**Status:** Proposed — Increment 9 decision record; owner approval pending
+**Status:** Accepted — merged as `eebc7bf` via PR #24 (owner-approved 2026-12-11)
 **Date:** 2026-12-11
 **Deciders:** Ahmed (Lead Architect), Hermes
 
