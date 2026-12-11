@@ -1,8 +1,8 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is delivered in PR #27 for owner approval; evidence `docs/verification/INCREMENT-11.md`.**
-**Last updated:** 2026-12-11 (Increment 10 exit gate, Africa/Cairo).
-**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.1`.
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).**
+**Last updated:** 2026-12-11 (Increment 11 merge and hardening deploy, Africa/Cairo).
+**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.2`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
 
@@ -88,7 +88,7 @@ Increment numbers are stable; the order is the ruling.
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
 | Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
-| Staging deploy | Tag `staging-2026.12.11.1` (`dcee9506…`); previous tag `staging-2026.12.10.4` recorded in the receipt; health live/ready 200; 22/22 authenticated tunnel smoke | 2026-12-11 |
+| Staging deploy | Tag `staging-2026.12.11.2` (`3c8efe3…`); previous `staging-2026.12.11.1` in the receipt; live/ready 200; 22/22 tunnel smoke; sealed-outbox probe `sent` | 2026-12-11 |
 | Backups | `pg_dump -Fc` every 6 h via `drpargal-backup.timer` (UTC 00:15/06:15/12:15/18:15, `Persistent=true`); restic S3 to R2 `dpa-backup`; retention 7 six-hourly / 4 weekly / 6 monthly with `--group-by ''`; secrets in every snapshot | 2026-12-11 |
 | Backup status signal | `/var/lib/dr-pargal-backup/status.json` (`last_success_epoch`, snapshot id, dump SHA-256, retention); `drpargal-backup-age` fails past 7 h | 2026-12-11 |
 | Git bundle | `git bundle --all` daily via `drpargal-gitbundle.timer` (03:30 UTC), verified, restic tag `git-bundle`; retention 7 daily / 4 weekly / 6 monthly | 2026-12-11 |
@@ -131,14 +131,14 @@ Increment numbers are stable; the order is the ruling.
 | 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
 | 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
 | 10 | Phase 1 exit gate | **Merged as `f712f18` via PR #26 under owner approval (conditional)** | `docs/verification/INCREMENT-10-GATE.md`; tag `staging-2026.12.11.1`; 228 tests; five scans; OWASP matrix; independent review; spec 0004 80/80 dispositioned |
-| 11 | Security hardening (KI-46–KI-49) | **Delivered in PR #27 for owner approval** | Four attack tests RED→GREEN; 236 tests; sealed outbox; API limits; atomic reset/rotation; ADR-0022; `docs/verification/INCREMENT-11.md` |
+| 11 | Security hardening (KI-46–KI-49) | **Merged as `3c8efe3` via PR #27; live on `staging-2026.12.11.2`** | Four attack tests RED→GREEN; 236 tests; sealed outbox; API limits; atomic reset/rotation; ADR-0022; `docs/verification/INCREMENT-11.md` |
 | D1 | Design phase — brand, style, design system | Planned; opens after security acceptance (gate §16) | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 11 (security hardening) is delivered in PR #27 and awaits owner approval.** Evidence: `docs/verification/INCREMENT-11.md`; the gate's security acceptance is recorded in `docs/verification/INCREMENT-10-GATE.md` §16 and takes effect on merge plus a successful staging deploy.
-2. **On approval: merge, tag the merge commit, deploy staging, and confirm the API/worker start with `DPA_KEY_KEK`.** No design phase until that deploy proves the sealed outbox path live.
-3. **D1 (design phase) opens after security acceptance is effective.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
+1. **Increment 11 is merged (`3c8efe3`) and live on `staging-2026.12.11.2`; security acceptance is effective.** Evidence: `docs/verification/INCREMENT-11.md`, gate §16, deploy receipt `20261211T074734Z`.
+2. **D1 (design phase) opens on owner approval.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
+3. **First post-D1 increment is Increment 6** (admin dashboard; also closes KI-52/KI-53).
 4. **Brevo remains the one open owner delivery item.** On handover of an account + API key, the close-out commit performs live delivery, the DKIM/`brevo-code`/SPF records, `dkim=pass`/`spf=pass` evidence, and `DPA_EMAIL_TRANSPORT=brevo` (`docs/verification/INCREMENT-9.md` §9). Until then the monitor keeps the local journal + ledger channel.
 5. Increment 6 (admin dashboard) starts only after D1 approval; it carries TOTP enrolment, `__Host-` cookie, CSRF, and step-up.
 6. Keep production launch, public student ingress, and payment charging closed.

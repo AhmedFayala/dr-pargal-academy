@@ -1,19 +1,17 @@
-# Session Handover — Increment 11 hardening delivered, awaiting owner approval
+# Session Handover — Increment 11 merged and live; D1 next
 
 **Date:** 2026-12-11, Increment 11 close (Africa/Cairo).
-**State of the board:** the Increment 10 gate is **merged** as `f712f18` (PR #26, owner-approved,
-conditional, ruleset bypass recorded). Increment 11 (security hardening, KI-46–KI-49) is delivered on
-branch `fix/phase1-increment11-hardening` as **PR #27, open for owner approval**. Staging still runs
-`staging-2026.12.11.1` (pre-hardening); the hardened image deploys after merge.
-**Next session starts with:** owner review of PR #27. On approval: merge, deploy staging from a new
-annotated tag, verify the API/worker start with the sealed outbox path.
+**State of the board:** the Increment 10 gate is **merged** as `f712f18` (PR #26, conditional).
+Increment 11 (security hardening, KI-46–KI-49) is **merged as `3c8efe3` via PR #27** and **live on
+`staging-2026.12.11.2`**; security acceptance is effective (gate §16).
+**Next session starts with:** D1 (design phase) once the owner opens it. D1 is design only.
 
 | Item | State |
 |---|---|
-| `main` | `f712f18` (gate merge) |
-| Hardening branch | `fix/phase1-increment11-hardening`; PR #27; C2 (auth semantics + contract addition) |
-| Deployed tag | `staging-2026.12.11.1` = `dcee950` (pre-hardening); deploy after merge |
-| Staging | units active; loopback 200/200; edge 302; five timers active |
+| `main` | `3c8efe3` (Increment 11 merge) |
+| Hardening PR | #27, merged as `3c8efe3`; branch deleted |
+| Deployed tag | `staging-2026.12.11.2` = `3c8efe3`; receipt `20261211T074734Z`; previous `.1` recorded |
+| Staging | units active; loopback 200/200; edge 302; 22/22 tunnel smoke; monitor 8/8; sealed probe delivered |
 | Full gate | `TURBO_FORCE=true pnpm check` exit 0, 0 cached — **236 tests / 30 files** |
 | Attack tests | 4 RED before the fix (100→20, 2→1, 2→1, plaintext params) → **4 GREEN after** |
 | Scans | gitleaks 91 commits clean; semgrep 1 accepted MEDIUM; trivy 0/0/0; audit 1 moderate dev-only; shellcheck 20 clean |
@@ -57,13 +55,10 @@ annotated tag, verify the API/worker start with the sealed outbox path.
 
 ## 4. Exact next action
 
-1. Owner reviews `docs/verification/INCREMENT-11.md` and PR #27.
-2. On approval: merge; tag the merge commit (next serial, e.g. `staging-2026.12.11.2`); run
-   `infra/scripts/deploy-staging.sh <tag>`; confirm the API and worker start (they now require
-   `DPA_KEY_KEK`), `http_request` lines continue, and a synthetic reset email is enqueued with a sealed
-   payload.
-3. Record the deploy in STATE/handover; D1 opens per the gate addendum (§16) once security acceptance
-   is effective.
+1. Owner opens **D1 (design phase)**: brand, style, design system, admin information architecture.
+   D1 is design only — no backend change, no runtime deploy.
+2. After D1 approval, Increment 6 (admin dashboard) starts; it also closes KI-52/KI-53.
+3. Brevo remains the standing owner delivery item; the offline copies remain owner actions.
 
 ## 5. Gates for later increments
 
@@ -94,6 +89,7 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 | Card | operation_id | Status |
 |---|---|---|
 | Gate merged as `f712f18`; no waiver; Increment 11 authorized | `30af3017-5934-4c1d-ac76-d17cb0bbbf7d` | completed |
+| Increment 11 merged `3c8efe3`, deployed `staging-2026.12.11.2`, sealed probe delivered, acceptance effective | `68c43e27-59b9-4a89-9817-dd4551689bc1` | completed |
 | Increment 11 hardening delivered; four attack tests RED→GREEN | `c8770f10-b54d-41c6-b945-b585bc45373e` | completed |
 | KEK custody: `staging.env` 0600, value never printed, rotation is KI-59 | `62c174f6-e303-4d27-bf71-e28f64070dc9` | completed |
 | Increment 10 gate evidence (228 tests, 58 issues at gate time) | `543c543f-e281-47bb-9e7f-31255c237177` | completed |

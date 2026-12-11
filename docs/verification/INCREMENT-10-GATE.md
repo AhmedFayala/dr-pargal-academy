@@ -542,3 +542,10 @@ deployment**: the running staging image predates the fix, and the API/worker now
 **Implemented** (the API limits are wired), and rows 13/W14/W16 lose their defect caveats. The matrix
 now reads 65 implemented, 2 split, 5 scheduled, 4 deferred, 2 rejected, 1 owner action, 1 not
 applicable = 80.
+
+**Effective 2026-12-11.** PR #27 merged as `3c8efe3`; staging deployed from `staging-2026.12.11.2`
+(receipt `20261211T074734Z`, api `sha256:fa375616…`, worker `sha256:32d4e54f…`). Live verification:
+loopback live/ready 200, edge 302, 22/22 authenticated smoke, monitor 8/8 signals, and a real
+registration through the tunnel produced an outbox row whose params contain only `ct/iv/tag/v`,
+decrypt with the provisioned `DPA_KEY_KEK` to a 6-digit code, and was delivered (`status=sent`).
+

@@ -1,6 +1,6 @@
 # ADR-0022: Authenticated API rate limiting and sealed outbox parameters
 
-**Status:** Proposed — Increment 11 decision record; owner approval pending
+**Status:** Accepted — merged as `3c8efe3` via PR #27 (owner-approved 2026-12-11)
 **Date:** 2026-12-11
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Relates to:** ADR-0013 (reset tokens), ADR-0014 (refresh rotation), ADR-0017 (rate limiting), ADR-0021 (logging and alerting), spec 0004 rows 6/13, W4/W14/W16, KI-46–KI-49
