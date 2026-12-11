@@ -14,6 +14,7 @@
 | P-B | `staging.ahmedsaleh.pro` with a project-scoped Cloudflare Tunnel and Access, for Increment 7. No public port, no UFW change. | Approved |
 | P-C | Email alerting for Increment 9. The destination is held privately outside this repository; local alerts remain the backup. | Approved |
 | P-D | Light and dark mode, Arabic and English, are foundation capabilities (AGENTS.md owner ruling 9). | Law |
+| P-E | Brand naming (2026-12-11): Arabic short form for UI and logo, full Arabic form for legal documents, English unchanged. `pargal.ahmedsaleh.pro` canonical; `bergel.ahmedsaleh.pro` transition alias. | Done; short-form literal open (O-1) |
 
 ## Phase 1 approval conditions (owner, 2026-12-10)
 
@@ -56,6 +57,8 @@ Increment numbers are stable; the order is the ruling.
 | Docker | 29.9.1, Compose 5.6.0, cgroup v2 | 2026-12-10 |
 | R2 buckets | `dpa-sources`, `dpa-media`, `dpa-artifacts`, `dpa-backup` | 2026-12-10 |
 | Domain | `ahmedsaleh.pro` on Cloudflare; `app`, `academy`, `media`, `get` reserved | 2026-12-10 |
+| Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**; `bergel.ahmedsaleh.pro` transition alias; both proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080` | 2026-12-11 |
+| Arabic brand | Short form (UI/logo) `د. بارجال` — literal open, O-1; full form (legal) `أكاديمية الدكتور بارجال` | 2026-12-11 |
 | Staging hostname | `staging.ahmedsaleh.pro` live behind Cloudflare Access; tunnel `drpargal-stg-ingress` (`23306e9b…`), 4 QUIC connections | 2026-12-10 |
 | Android package | `pro.ahmedsaleh.drpargal` (no production APK yet) | 2026-12-10 |
 | Signing key | RSA 4096; SHA-256 `B0:42:FD:DD:D2:02:E7:1F:BB:8D:DA:96:AD:D3:F9:95:B6:06:84:CF:20:F9:B1:4F:CF:6B:A1:BB:AF:DB:89:01` | 2026-12-10 |
@@ -105,6 +108,54 @@ Increment numbers are stable; the order is the ruling.
 | Alert channel | Brevo transport implemented in worker and monitor; destination only in `/etc/dr-pargal/secrets/alert.env`; live send blocked on an owner API key | 2026-12-11 |
 | DNS authentication | SPF `include:_spf.mx.cloudflare.net` only; DMARC `p=quarantine`; no Brevo DKIM selector and no `brevo-code`; close-out procedure written | 2026-12-11 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
+
+## Brand and public site (2026-12-11)
+
+**Owner ruling (P-E).** The Arabic brand uses a short form in the UI and logo and the full Arabic
+form in legal documents; English is unchanged. The correction is copy, not identifiers.
+
+| Item | Value | Status / evidence |
+|---|---|---|
+| Full Arabic form (legal) | `أكاديمية الدكتور بارجال` | `packages/i18n/src/messages.ts` `app.name` |
+| Short Arabic form (UI and logo) | `د. بارجال` | Corrected short lockup; literal confirmation open (O-1) |
+| English | `Dr. Pargal Academy` | Unchanged |
+| Canonical hostname | `pargal.ahmedsaleh.pro` | Live 200, 2026-12-11 |
+| Transition hostname | `bergel.ahmedsaleh.pro` | Live 200; retire only after the new site launch |
+
+**Ingress change (host state, not repository state).** `pargal.ahmedsaleh.pro` was added to
+`/etc/cloudflared/bergel-ingress.yml` on the existing tunnel `bf47c098-cde7-4bd5-b194-7fb731600a28`,
+origin `http://127.0.0.1:8080`; `bergel-ingress.service` was restarted at 2026-12-11T08:37:24Z and
+registered 4 QUIC connections. Backup `/root/.hermes/backups/bergel-ingress.yml.bak-20261211T083705Z`
+(sha256 `1cc24cc9…`); new sha256 `7b64839f…`. Rollback: restore the backup and restart the unit.
+
+**Admin surface.** The Cloudflare Access application is bound to `bergel.ahmedsaleh.pro/admin` only,
+and `pargal` `/admin` answered 200 at the origin, so the connector denies `^/[Aa]dmin(/.*)?$` on
+pargal with `http_status:404`. The console stays reachable only through bergel's Access app; a
+second Access application for pargal is an owner decision and was not taken.
+
+**Verification (OBSERVED, 2026-12-11).**
+
+| Check | Result |
+|---|---|
+| `https://pargal.ahmedsaleh.pro/` | 200, 5,436 B, `<title>Dr. Pargal Academy</title>` |
+| `https://bergel.ahmedsaleh.pro/` | 200, 5,436 B; origin bytes identical for both Host headers (`sha256 311bc3c8…`) |
+| `pargal` `/admin`, `/admin/`, `/admin/index.html`, `/%61dmin/`, `/admin?x=1` | 404, 0 B (connector rule) |
+| `bergel` `/admin/` | 302 → `myteam-access.cloudflareaccess.com` |
+| `pargal` `/og.png`, `/v1/releases`, `/v1/catalog/courses`, `/assets/index-CMk1Hcsa.js` | 200 |
+| Edge certificate | `CN=ahmedsaleh.pro`, SAN `ahmedsaleh.pro` + `*.ahmedsaleh.pro`, expires 2027-01-15 |
+| Tunnel `bergel-dev-ingress` | healthy, 4 connections |
+
+**Open item.**
+
+| ID | Item | Next action |
+|---|---|---|
+| O-1 | The literal short Arabic form `د. بارجال` is derived from the corrected surname and the site's existing short lockup; it has no source artifact. | Owner confirms or corrects the literal; then update AGENTS.md and this row. |
+
+**Next actions.** (1) The site repository (the separate project that serves the design foundation) still serves
+`canonical` and `og:url` = `https://bergel.ahmedsaleh.pro/` and the Arabic copy `د. برجل أكاديمي`;
+aligning it with pargal and the decided Arabic forms is that project's change, not this one.
+(2) Decide whether the operator console should be reachable on pargal (requires a second Access
+application). (3) After the new site launch, redirect or close `bergel.ahmedsaleh.pro`.
 
 ## Phase 0 — closed
 
