@@ -1,7 +1,7 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** Increment 8 (backups and restore drill) is next.
-**Last updated:** 2026-12-11 (Increment 7 merge close, Africa/Cairo).
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is delivered on branch `infra/phase1-increment8-backups`; PR open for owner approval.**
+**Last updated:** 2026-12-11 (Increment 8 close, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.10.4`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -89,6 +89,11 @@ Increment numbers are stable; the order is the ruling.
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
 | Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
 | Staging deploy | Tag `staging-2026.12.10.4` (`422b5d02…`); rollback receipt to `.3`; health live/ready 200 | 2026-12-10 |
+| Backups | `pg_dump -Fc` every 6 h via `drpargal-backup.timer` (UTC 00:15/06:15/12:15/18:15, `Persistent=true`); restic S3 to R2 `dpa-backup`; retention 7 six-hourly / 4 weekly / 6 monthly with `--group-by ''`; secrets in every snapshot | 2026-12-11 |
+| Backup status signal | `/var/lib/dr-pargal-backup/status.json` (`last_success_epoch`, snapshot id, dump SHA-256, retention); `drpargal-backup-age` fails past 7 h | 2026-12-11 |
+| Git bundle | `git bundle --all` daily via `drpargal-gitbundle.timer` (03:30 UTC), verified, restic tag `git-bundle`; retention 7 daily / 4 weekly / 6 monthly | 2026-12-11 |
+| Restore drill | Scratch-DB restore, 19/19 tables row-count + checksum equal, 24/24 RLS policies, secrets restored, `restic check` + `--read-data` clean, corrupted dump rejected, 23.5 s vs 14,400 s RTO | 2026-12-11 |
+| R2 usage | Account 4,461,861,334 B = 41.55 % of the 10 GiB free tier; `dpa-backup` 873,925 B (25 objects); restic raw 854,827 B across 12 snapshots | 2026-12-11 |
 | Production ingress | None. `staging.ahmedsaleh.pro` is the only live hostname and is Access-gated. | 2026-12-10 |
 | Session limit | End sessions at 350k–450k context | 2026-12-10 |
 
@@ -114,15 +119,15 @@ Increment numbers are stable; the order is the ruling.
 | 5 | Entitlement ledger | **Merged as `4608385` (PR #18)** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
 | 6 | Admin dashboard | **Moved** — after Increment 10 and D1 design phase | — |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
-| 8 | Backups + restore drill | Planned | — |
+| 8 | Backups + restore drill | **Delivered on branch `infra/phase1-increment8-backups`; PR open for owner approval** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
 | 9 | Monitoring + email alerting | Planned; P-C approved | — |
 | 10 | Phase 1 exit gate | Planned; Strix static review owed | — |
 | D1 | Design phase — brand, style, design system | Planned; owner approval gate | — |
 
 ## Phase 1 — next actions
 
-1. **Increment 7 is merged as `4d1fe3a3` (PR #20); no approval is outstanding.** Start Increment 8 from a fresh cold start.
-2. Increment 8 delivers backups and the restore drill, then Increment 9 monitoring, then Increment 10 the exit gate.
+1. **Increment 8 is delivered on `infra/phase1-increment8-backups`; owner approval of the PR is outstanding.** Main remains `73e66a0`; staging remains on tag `staging-2026.12.10.4` (Increment 8 changes no application code).
+2. After the Increment 8 merge: Increment 9 monitoring and email alerting, then Increment 10 the exit gate. The backup-age signal for Increment 9 is `drpargal-backup-age` / `status.json`.
 3. Brevo transport and SPF/DKIM/DMARC remain open; they were outside the Increment 7 session scope.
 4. Backend increments run in the order in §Sequencing ruling; the admin dashboard waits for D1.
 5. Keep production launch, public student ingress, and payment charging closed.
@@ -137,6 +142,7 @@ Increment numbers are stable; the order is the ruling.
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
 | Two offline signing-key copies | Copy encrypted keystore + passphrase record to two offline media | Before APK signing in Phase 3 |
+| Offline restic-password copy | Copy `/etc/dr-pargal/secrets/restic-password` to offline media | Disaster recovery if the host is lost |
 | Projects v2 board | Optional; `gh auth refresh -s project` if wanted | Nothing |
 
 ## Known issues
@@ -163,4 +169,8 @@ Increment numbers are stable; the order is the ruling.
 - Owner interactive one-time-PIN login on staging was not exercised; only the policy shape, the deny-by-default 302, and token-authenticated smoke were verified.
 - Brevo transport and SPF/DKIM/DMARC are still open; the worker uses the log transport.
 - Staging boot behaviour is proven by unit stop/start, not by a full host reboot.
+- Backup retention keeps one extra oldest snapshot while the 4-week / 6-month buckets fill (restic's documented "keep the oldest" safety); grouping is disabled with `--group-by ''` because every snapshot carries a per-run filename.
+- Backup timers are enabled and catch-up was proven on activation; a full host reboot has not been performed (foreign workloads share the host).
+- The offline restic-password copy is an owner action; the host copy is the only copy today.
+- `status.json` retains the 05:36:12Z lock-collision failure as history; the alert key is `last_success_epoch` (age), not `last_failure_epoch`.
 - `docker system df` holds 13.67 GB of reclaimable images and 6.32 GB of build cache; no prune was run without authorization.
