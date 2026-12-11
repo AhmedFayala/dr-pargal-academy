@@ -5,6 +5,7 @@
 Increment 11 (security hardening, KI-46–KI-49) is **merged as `3c8efe3` via PR #27** and **live on
 `staging-2026.12.11.2`**; security acceptance is effective (gate §16).
 **Next session starts with:** D1 (design phase) once the owner opens it. D1 is design only.
+**Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
 
 | Item | State |
 |---|---|
@@ -16,6 +17,36 @@ Increment 11 (security hardening, KI-46–KI-49) is **merged as `3c8efe3` via PR
 | Attack tests | 4 RED before the fix (100→20, 2→1, 2→1, plaintext params) → **4 GREEN after** |
 | Scans | gitleaks 91 commits clean; semgrep 1 accepted MEDIUM; trivy 0/0/0; audit 1 moderate dev-only; shellcheck 20 clean |
 | Known issues | 55 entries: 8 owner, 23 open engineering, 6 scheduled, 18 accepted |
+
+## 0. Brand hostname correction (2026-12-11, this session)
+
+The owner created `pargal.ahmedsaleh.pro` in Cloudflare (proxied CNAME → tunnel
+`bf47c098-cde7-4bd5-b194-7fb731600a28`, the same tunnel as bergel) and it returned 404 because the
+connector's ingress rules did not know the name. The Arabic brand was ruled: short form in the UI
+and logo, full Arabic form in legal documents, English unchanged.
+
+| Item | State |
+|---|---|
+| `pargal.ahmedsaleh.pro` | **200**, 5,436 B, `<title>Dr. Pargal Academy</title>`; canonical |
+| `bergel.ahmedsaleh.pro` | **200**, unchanged; transition alias; retire only after the new site launch |
+| Ingress | `pargal` added to `/etc/cloudflared/bergel-ingress.yml`, origin `127.0.0.1:8080`; unit restarted 08:37:24Z, 4 QUIC connections |
+| Admin guard | `pargal` `/admin` → 404 at the connector (Access app is bound to bergel's host+path); bergel `/admin/` still 302 to Access |
+| Record | `AGENTS.md` ruling 10 + identity; `docs/STATE.md` P-E, brand section, O-1; this handover |
+| Open item | **O-1 closed 2026-12-11** — short form `د. برجل اكاديمي`; full form `أكاديمية الدكتور برجل`; `بارجال` rejected |
+
+**Evidence.** `curl` 200 on both hostnames; origin bodies identical for both `Host` headers
+(`sha256 311bc3c8…`); `/og.png`, `/v1/releases`, `/v1/catalog/courses`, `/assets/index-CMk1Hcsa.js`
+200 on pargal; edge certificate SAN `*.ahmedsaleh.pro` valid to 2027-01-15; tunnel healthy with 4
+connections.
+
+**Rollback.** Config backup `/root/.hermes/backups/bergel-ingress.yml.bak-20261211T083705Z`
+(sha256 `1cc24cc9…`); restore it and restart `bergel-ingress` (removes the pargal route; bergel is
+untouched by the rollback).
+
+**Not done, deliberately.** The site repository (the separate project that serves the design foundation) still emits `canonical` and
+`og:url` = `https://bergel.ahmedsaleh.pro/` and the Arabic copy `د. برجل أكاديمي`; that is a change
+in a separate project. No Access application was created for pargal; `/admin` is denied instead.
+No other hostname, project, unit, or DNS record was touched.
 
 ## 1. What Increment 11 delivered
 
@@ -88,6 +119,8 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 
 | Card | operation_id | Status |
 |---|---|---|
+| Brand hostname: `pargal` canonical, `bergel` transition alias, `/admin` denied at the connector | `b71a6a69-c7d3-43bc-ab40-c7b530140787` | completed |
+| Arabic brand ruling; O-1 closed with the ruled forms | `fa1d1f87-ee4a-4e58-99dd-038721669567` | completed |
 | Gate merged as `f712f18`; no waiver; Increment 11 authorized | `30af3017-5934-4c1d-ac76-d17cb0bbbf7d` | completed |
 | Increment 11 merged `3c8efe3`, deployed `staging-2026.12.11.2`, sealed probe delivered, acceptance effective | `68c43e27-59b9-4a89-9817-dd4551689bc1` | completed |
 | Increment 11 hardening delivered; four attack tests RED→GREEN | `c8770f10-b54d-41c6-b945-b585bc45373e` | completed |

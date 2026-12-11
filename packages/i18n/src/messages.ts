@@ -46,7 +46,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const ar: Record<MessageKey, string> = {
-  "app.name": "أكاديمية الدكتور بارجال",
+  "app.name": "أكاديمية الدكتور برجل",
   greeting: "مرحباً، {name}",
   "health.ok": "الخدمة تعمل بشكل سليم.",
   "error.VALIDATION_ERROR": "بعض الحقول غير صالحة.",
