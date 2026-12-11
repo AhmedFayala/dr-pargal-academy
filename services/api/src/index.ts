@@ -1,10 +1,13 @@
 import { serve } from "@hono/node-server";
 import { loadApiConfig } from "@dr-pargal/config";
+import { createLogger } from "@dr-pargal/core";
 import { createApp } from "./app.js";
+import { logLevelFromEnv } from "./logging.js";
 import { createShutdownHandler } from "./shutdown.js";
 import { loadRuntime } from "./auth/runtime.js";
 
 const config = loadApiConfig();
+const logger = createLogger({ level: logLevelFromEnv(process.env.DPA_LOG_LEVEL) });
 
 // The runtime is optional so a liveness-only process can start before secrets or a
 // database exist; a configured deployment gets the full auth surface.
@@ -12,13 +15,9 @@ let runtime: Awaited<ReturnType<typeof loadRuntime>> | undefined;
 try {
   runtime = await loadRuntime();
 } catch (error) {
-  console.warn(
-    JSON.stringify({
-      level: "warn",
-      msg: "auth runtime not configured; serving liveness only",
-      reason: error instanceof Error ? error.message : "unknown",
-    }),
-  );
+  logger.warn("auth_runtime_unconfigured", {
+    reason: error instanceof Error ? error.message : "unknown",
+  });
 }
 
 /**
@@ -50,20 +49,17 @@ const app = createApp({
   ...(runtime ? { runtime } : {}),
   corsOrigins: config.corsOrigins,
   ...(readiness ? { readiness } : {}),
+  logger,
 });
 
 const server = serve(
   { fetch: app.fetch, hostname: config.host, port: config.port },
   (info) => {
-    console.log(
-      JSON.stringify({
-        level: "info",
-        msg: "api listening",
-        host: info.address,
-        port: info.port,
-        auth: runtime ? "enabled" : "disabled",
-      }),
-    );
+    logger.info("api_listening", {
+      host: info.address,
+      port: info.port,
+      auth: runtime ? "enabled" : "disabled",
+    });
   },
 );
 

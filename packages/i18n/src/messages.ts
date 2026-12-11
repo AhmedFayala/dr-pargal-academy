@@ -35,6 +35,12 @@ const en = {
   "update.available.body": "A newer version of the app is available.",
   "update.action.update": "Update",
   "update.action.later": "Later",
+  "email.verify.subject": "Verify your email — {app}",
+  "email.verify.body":
+    "Your verification code is {code}. It expires in {minutes} minutes.\n\nIf you did not create an account, you can ignore this message.",
+  "email.reset.subject": "Reset your password — {app}",
+  "email.reset.body":
+    "Open the app and enter this reset token: {token}\n\nIt expires in {minutes} minutes. If you did not request a reset, ignore this message; your password stays unchanged.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -70,6 +76,12 @@ const ar: Record<MessageKey, string> = {
   "update.available.body": "يتوفر إصدار أحدث من التطبيق.",
   "update.action.update": "تحديث",
   "update.action.later": "لاحقاً",
+  "email.verify.subject": "أكّد بريدك الإلكتروني — {app}",
+  "email.verify.body":
+    "رمز التحقق الخاص بك هو {code}. تنتهي صلاحيته خلال {minutes} دقيقة.\n\nإذا لم تنشئ حساباً، يمكنك تجاهل هذه الرسالة.",
+  "email.reset.subject": "إعادة تعيين كلمة المرور — {app}",
+  "email.reset.body":
+    "افتح التطبيق وأدخل رمز إعادة التعيين هذا: {token}\n\nتنتهي صلاحيته خلال {minutes} دقيقة. إذا لم تطلب إعادة التعيين، تجاهل هذه الرسالة وستبقى كلمة المرور كما هي.",
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = { ar, en };

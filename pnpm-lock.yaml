@@ -386,6 +386,12 @@ importers:
       '@dr-pargal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@dr-pargal/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@dr-pargal/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       postgres:
         specifier: 'catalog:'
         version: 3.4.11

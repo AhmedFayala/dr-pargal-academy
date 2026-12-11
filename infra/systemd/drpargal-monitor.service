@@ -1,0 +1,19 @@
+[Unit]
+Description=Dr. Pargal Academy staging health monitor (eight signals, three-strike alerting)
+Documentation=https://github.com/AhmedFayala/dr-pargal-academy
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Nice=5
+TimeoutStartSec=120
+ExecStart=/usr/local/sbin/drpargal-monitor
+# The monitor reads /etc/dr-pargal/secrets/alert.env (0600) and the backup status
+# file; it writes only its own state directory. No other host path is writable.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/dr-pargal-monitor
+NoNewPrivileges=yes

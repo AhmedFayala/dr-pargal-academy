@@ -63,8 +63,11 @@ jobs:
       - name: Backup guard
         run: bash scripts/backup-guard.sh
 
+      - name: Monitor guard
+        run: bash scripts/monitor-guard.sh
+
       - name: Python syntax
-        run: python3 -m py_compile infra/scripts/*.py infra/backup/*.py
+        run: python3 -m py_compile infra/scripts/*.py infra/backup/*.py infra/monitor/*.py
 
       - name: No license file
         run: |

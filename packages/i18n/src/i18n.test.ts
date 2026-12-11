@@ -43,6 +43,43 @@ describe("i18n catalogs", () => {
   });
 });
 
+describe("email templates", () => {
+  test("renders the verification template in both locales", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    const en = mod!.renderEmail("verify_email", { code: "123456", expiresInMinutes: 15 }, "en");
+    expect(en.subject).toContain("Dr. Pargal Academy");
+    expect(en.text).toContain("123456");
+    expect(en.text).toContain("15 minutes");
+
+    const ar = mod!.renderEmail("verify_email", { code: "123456", expiresInMinutes: 15 }, "ar");
+    expect(ar.subject).toMatch(/[\u0600-\u06FF]/);
+    expect(ar.text).toContain("123456");
+    expect(ar.text).not.toBe(en.text);
+  });
+
+  test("renders the reset template with the token", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    const email = mod!.renderEmail("password_reset", { token: "abc-123", expiresInMinutes: 30 });
+    expect(email.subject.length).toBeGreaterThan(0);
+    expect(email.text).toContain("abc-123");
+  });
+
+  test("refuses an unknown template or a missing parameter", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    expect(() => mod!.renderEmail("marketing", {})).toThrow(/email_template_unknown/);
+    expect(() => mod!.renderEmail("verify_email", {})).toThrow(/email_params_missing_code/);
+    expect(() => mod!.renderEmail("password_reset", { expiresInMinutes: 30 })).toThrow(
+      /email_params_missing_token/,
+    );
+  });
+});
+
 describe("locale-aware formatting", () => {
   test("numbers are formatted per locale", async () => {
     const mod = await loadI18n();

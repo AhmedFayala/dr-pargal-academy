@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Dr. Pargal Academy staging health monitor every two minutes
+
+[Timer]
+OnCalendar=*:0/2
+Persistent=true
+AccuracySec=10s
+RandomizedDelaySec=0
+Unit=drpargal-monitor.service
+
+[Install]
+WantedBy=timers.target

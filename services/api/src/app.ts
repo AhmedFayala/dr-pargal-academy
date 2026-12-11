@@ -5,8 +5,10 @@ import {
   type HealthReadyResponse,
   type HealthResponse,
 } from "@dr-pargal/contracts";
+import { nullLogger, type Logger } from "@dr-pargal/core";
 import { createAuthRoutes } from "./auth/routes.js";
 import { createEntitlementRoutes } from "./entitlements/routes.js";
+import { logUnhandledError, requestLogging } from "./logging.js";
 import type { TokenBucket } from "./auth/limiter.js";
 import type { Runtime } from "./auth/runtime.js";
 
@@ -17,6 +19,8 @@ export type AppOptions = {
   corsOrigins?: string[];
   /** Readiness probe; absent means "no dependency check", answered as 503. */
   readiness?: () => Promise<boolean>;
+  /** Structured logger (ADR-0021); absent means request logging is off. */
+  logger?: Logger;
 };
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -37,6 +41,11 @@ const SECURITY_HEADERS: Record<string, string> = {
 export function createApp(options: AppOptions = {}): Hono {
   const app = new Hono();
   const corsOrigins = options.corsOrigins ?? [];
+  const logger = options.logger ?? nullLogger;
+
+  // First in the chain so every response — including an unhandled error — carries
+  // the same request ID in its header and in its log line.
+  app.use("*", requestLogging(logger));
 
   app.use("*", async (c, next) => {
     await next();
@@ -101,13 +110,7 @@ export function createApp(options: AppOptions = {}): Hono {
   app.notFound((c) => c.json(errorResponse("NOT_FOUND"), 404));
 
   app.onError((error, c) => {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        msg: "unhandled_error",
-        name: error.name,
-      }),
-    );
+    logUnhandledError(logger, c, error);
     return c.json(errorResponse("INTERNAL_ERROR"), 500);
   });
 

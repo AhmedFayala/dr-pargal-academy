@@ -47,9 +47,10 @@ module.exports = {
     {
       name: "services-not-ui",
       severity: "error",
-      comment: "design-tokens and i18n are UI foundations for apps only.",
+      comment:
+        "design-tokens are UI foundations for apps only. i18n catalogs are shared content, not UI: services may render transactional email from them (ADR-0021 item 10).",
       from: { path: "^services/" },
-      to: { path: "^packages/(design-tokens|i18n)/" },
+      to: { path: "^packages/design-tokens/" },
     },
     {
       name: "apps-contracts-only",

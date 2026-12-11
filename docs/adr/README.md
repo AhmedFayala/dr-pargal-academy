@@ -24,6 +24,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0018 | Entitlement derivation, ledger ordering, and the audited admin append path | Accepted — Increment 5 decision record; PR approval pending |
 | 0019 | Staging environment, deployment, and ingress | Accepted — merged as `4d1fe3a` via PR #20 |
 | 0020 | Backup and restore implementation | Accepted — merged as `fee7e27` via PR #22 |
+| 0021 | Monitoring, structured logs, and email alerting | Proposed — Increment 9 decision record; owner approval pending |
 
 Template:
 

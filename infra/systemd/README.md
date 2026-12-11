@@ -10,7 +10,9 @@ Units delivered:
   (Increment 8).
 - `drpargal-restore-drill` (script only) — monthly restore drill, run manually, receipt under
   `/srv/drpargal/backup/receipts/`.
-- `drpargal-health.service` + `.timer` — planned for Increment 9 (local health, disk, queue,
-  backup-age checks).
+- `drpargal-monitor.service` + `.timer` — eight-signal health check every two minutes with a
+  three-strike alert state machine (Increment 9, ADR-0021).
+- `drpargal-reconcile.service` + `.timer` — daily entitlement reconciliation at 04:15 UTC; a
+  mismatch raises a monitor alert (Increment 9, ADR-0021).
 
 Production must not depend on Hermes cron or a Hermes background process.
