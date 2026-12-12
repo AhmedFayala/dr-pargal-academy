@@ -204,7 +204,8 @@ direction; no final design system is approved.
 ## D1 — design system proposal (2026-12-12)
 
 The design discussion round is complete and the dashboard design system is **proposed for owner
-approval**. Two documents carry the deliverable: `docs/design/D1-DISCUSSION-2026-12-12.md` (ten
+approval**. Delivered via **PR #36**, merged as `cc2bde4cfc570b6365e3fd2b0109e19fe244c7a7`. Two
+documents carry the deliverable: `docs/design/D1-DISCUSSION-2026-12-12.md` (ten
 findings, rejected alternatives, panel results) and `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md`
 (tokens, components, responsive rules, motion, performance, accessibility, sign-in/session UX). The
 eight review images, the token prototype and the measurement receipts are under `design/d1/`. No
