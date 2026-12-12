@@ -1,0 +1,231 @@
+/* ============================================================================
+   Dr. Pargal Academy — D1 dashboard token layer
+   ----------------------------------------------------------------------------
+   Base: @bergel/design-tokens v3.0.0 ("Direction A — Reading Room" with the
+   Direction B data layer), the frozen landing-family token set.
+   This file is an ADDITIVE extension for the dashboard, not a second palette.
+   Every base colour below is copied verbatim from v3.0.0; additions are named
+   `--c-*` and tested by design/d1/system/contrast.mjs.
+
+   Theme is selected by html[data-theme]. Direction by html[dir].
+   No component may introduce a raw colour; only these variables.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core surfaces and text ------------------------------------------------ */
+  --c-bg: #F7F4ED;
+  --c-surface: #FFFDF7;
+  --c-surface-raised: #FFFFFF;
+  --c-border: #DED6C6;
+  --c-border-control: #7C7462;
+  --c-text: #171A17;
+  --c-text-muted: #5B6157;
+  --c-primary: #12594A;
+  --c-primary-text: #FFFFFF;
+  --c-accent: #8A5E1E;
+  --c-success: #1B6B45;
+  --c-warning: #7A5200;
+  --c-danger: #992B2B;
+  --c-overlay: rgba(23, 26, 23, 0.55);
+  --c-focus: #12594A;
+  --c-focus-on-primary: #FFFFFF;
+  --c-video-scrim: rgba(0, 0, 0, 0.60);
+  --c-tint: #ECECE5;
+  --c-track: #D7DED6;
+
+  /* Dashboard additions (light) ------------------------------------------ */
+  --c-primary-hover: #0E4A3D;
+  --c-primary-pressed: #0A3A30;
+  --c-primary-soft: #E4EDE8;
+  --c-success-soft: #E7F2EB;
+  --c-warning-soft: #F7EFDD;
+  --c-danger-soft: #F8E9E8;
+  --c-skeleton: #EDE8DC;
+  --c-chart-1: #12594A;
+  --c-chart-2: #8A5E1E;
+  --c-brand-panel: #0F4A3D;
+  --c-on-brand: #FFF8E9;
+  --c-on-brand-muted: #C8D8D0;
+
+  /* Material layer (v3.0.0) ---------------------------------------------- */
+  --glass-panel: rgba(255, 253, 247, 0.72);
+  --glass-panel-strong: rgba(255, 255, 255, 0.82);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(23, 26, 23, 0.09);
+  --ambient-1: rgba(228, 237, 227, 0.85);
+  --ambient-2: rgba(244, 230, 206, 0.80);
+  --material-blur: 20px;
+  --material-saturate: 1.6;
+
+  /* Spacing (4 px base) --------------------------------------------------- */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius ---------------------------------------------------------------- */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 22px;
+  --radius-xxl: 28px;
+  --radius-full: 999px;
+
+  /* Type ------------------------------------------------------------------ */
+  --font-arabic: IBMPlexSansArabic;
+  --font-latin: Inter;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-caption: 12px;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-body-lg: 18px;
+  --text-h4: 20px;
+  --text-h3: 24px;
+  --text-h2: 32px;
+  --text-h1: 42px;
+  --text-page: 32px;
+  --text-display: 56px;
+  --text-data: 13px;
+  --leading-display: 1.08;
+  --leading-heading: 1.2;
+  --leading-tight: 1.4;
+  --leading-body: 1.65;
+  --leading-ui: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-heading: -0.015em;
+  --tracking-body: 0;
+  --tracking-caption: 0.01em;
+  --tracking-label: 0.08em;
+  --tracking-data: 0.02em;
+  --arabic-size-scale: 1.06;
+  --arabic-leading-scale: 1.12;
+  --arabic-tracking: 0;
+
+  /* Motion ---------------------------------------------------------------- */
+  --motion-instant: 0ms;
+  --motion-micro: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 180ms;
+  --motion-enter: 240ms;
+  --motion-exit: 160ms;
+  --motion-drawer: 280ms;
+  --motion-page: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+
+  /* Layout ---------------------------------------------------------------- */
+  --layout-max: 1200px;
+  --layout-content: 1120px;
+  --sidebar-w: 272px;
+  --topbar-h: 64px;
+  --tap: 48px;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+
+  /* Depth ----------------------------------------------------------------- */
+  --elevation-1: 0 1px 2px rgba(23, 26, 23, 0.06), 0 2px 8px -4px rgba(23, 26, 23, 0.10);
+  --elevation-2: 0 2px 4px rgba(23, 26, 23, 0.06), 0 12px 32px -12px rgba(23, 26, 23, 0.14);
+  --elevation-3: 0 2px 6px rgba(23, 26, 23, 0.05), 0 18px 40px -18px rgba(23, 26, 23, 0.18),
+    0 40px 80px -40px rgba(23, 26, 23, 0.20);
+
+  /* Stacking -------------------------------------------------------------- */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+  --z-tooltip: 400;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --c-bg: #0C1211;
+  --c-surface: #131A18;
+  --c-surface-raised: #1A2320;
+  --c-border: #2A3532;
+  --c-border-control: #7E8C88;
+  --c-text: #F1F5F2;
+  --c-text-muted: #98A5A0;
+  --c-primary: #63C9A8;
+  --c-primary-text: #04211A;
+  --c-accent: #E3A85C;
+  --c-success: #5FD08E;
+  --c-warning: #E9C25E;
+  --c-danger: #F27C7C;
+  --c-overlay: rgba(0, 0, 0, 0.66);
+  --c-focus: #63C9A8;
+  --c-focus-on-primary: #04211A;
+  --c-video-scrim: rgba(0, 0, 0, 0.60);
+  --c-tint: #101B19;
+  --c-track: #182C26;
+
+  --c-primary-hover: #7ED9BC;
+  --c-primary-pressed: #8FE3C8;
+  --c-primary-soft: #14231F;
+  --c-success-soft: #12251B;
+  --c-warning-soft: #2A2113;
+  --c-danger-soft: #2A1717;
+  --c-skeleton: #1D2724;
+  --c-chart-1: #63C9A8;
+  --c-chart-2: #E3A85C;
+  --c-brand-panel: #0A1F1A;
+  --c-on-brand: #EAF2EC;
+  --c-on-brand-muted: #9FB5AC;
+
+  --glass-panel: rgba(19, 26, 24, 0.74);
+  --glass-panel-strong: rgba(26, 35, 32, 0.84);
+  --glass-rim: rgba(255, 255, 255, 0.07);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --ambient-1: rgba(18, 50, 42, 0.85);
+  --ambient-2: rgba(46, 33, 19, 0.75);
+
+  --elevation-1: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.55);
+  --elevation-2: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px -12px rgba(0, 0, 0, 0.80);
+  --elevation-3: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 44px -18px rgba(0, 0, 0, 0.85),
+    0 44px 88px -44px rgba(0, 0, 0, 0.90);
+}
+
+/* No-JS fallback: the page still honours the OS appearance until data-theme is set. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+
+/* Typography is script-driven, not locale-branch-driven. */
+html[dir='rtl'] {
+  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}
+html[dir='ltr'] {
+  font-family: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+}
+html[lang='ar'] {
+  font-size: calc(100% * var(--arabic-size-scale));
+  letter-spacing: var(--arabic-tracking);
+}
+html[lang='ar'] body {
+  line-height: calc(var(--leading-body) * var(--arabic-leading-scale));
+}
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='ar'] h4,
+html[lang='ar'] .label,
+html[lang='ar'] .eyebrow {
+  letter-spacing: var(--arabic-tracking);
+}

@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-12T06:50:58.555Z",
+  "all_dom_equal": true,
+  "all_text_equal": true,
+  "all_geometry_ok": true,
+  "max_delta_px": 0,
+  "rows": [
+    {
+      "screen": "signin",
+      "width": "1440",
+      "dom_equal": true,
+      "text_equal": true,
+      "geometry_max_delta_px": 0,
+      "geometry_ok": true,
+      "missing": []
+    },
+    {
+      "screen": "signin",
+      "width": "390",
+      "dom_equal": true,
+      "text_equal": true,
+      "geometry_max_delta_px": 0,
+      "geometry_ok": true,
+      "missing": []
+    },
+    {
+      "screen": "overview",
+      "width": "1440",
+      "dom_equal": true,
+      "text_equal": true,
+      "geometry_max_delta_px": 0,
+      "geometry_ok": true,
+      "missing": []
+    },
+    {
+      "screen": "overview",
+      "width": "390",
+      "dom_equal": true,
+      "text_equal": true,
+      "geometry_max_delta_px": 0,
+      "geometry_ok": true,
+      "missing": []
+    }
+  ]
+}

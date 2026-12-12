@@ -1,0 +1,48 @@
+PASS | root variables = 115 | 115
+PASS | dark overrides = 40 | 40
+PASS | colour roles = 31 | 31
+PASS | theme-invariant = 75 | 75
+PASS | contrast pairs = 278 | 278
+PASS | contrast failures = 0 | 0
+PASS | pair rows = 278 | 278
+PASS | light pairs = 139 | 139
+PASS | dark pairs = 139 | 139
+PASS | focus-on-primary light = 8.22 | {'light': 8.22, 'dark': 8.44}
+PASS | focus-on-primary dark = 8.44 | {'light': 8.22, 'dark': 8.44}
+PASS | primary on track light = 6.00 | {'light': 6, 'dark': 7.32}
+PASS | primary on track dark = 7.32 | {'light': 6, 'dark': 7.32}
+PASS | worst wash-on-glass light = 4.89 | 4.89
+PASS | worst wash-on-glass dark = 6.54 | 6.54
+PASS | border-control on surface light = 4.56 | {'light': 4.56, 'dark': 5.04}
+PASS | border-control on surface dark = 5.04 | {'light': 4.56, 'dark': 5.04}
+PASS | video glyph over white = 5.74 | {'light': 5.74, 'dark': 5.74}
+PASS | video glyph over black = 21.00 | {'light': 21, 'dark': 21}
+PASS | worst glass text light = 5.33 | 5.33
+PASS | worst glass text dark = 6.01 
+PASS | worst glass UI light = 4.35 
+PASS | worst glass UI dark = 4.53 
+PASS | worst modal text light = 4.57 
+PASS | worst modal UI light = 3.73 
+PASS | parity max delta = 0 px | 0
+PASS | parity all geometry ok 
+PASS | parity 4 cells | 4
+PASS | audit 8 rows | 8
+PASS | audit no overflow 
+PASS | audit targets ok 
+PASS | audit glass inside allowed 
+PASS | audit max blurred = 2 | 2
+PASS | image manifest count = 8 | 8
+PASS | image manifest entries = 8 | 8
+PASS | spec says 115 variables | 115 variables
+PASS | spec says 40 overrides | overrides **40**
+PASS | spec says 31 colour roles | 31 colour roles
+PASS | spec says 278 pairs | 278 pairs
+PASS | spec closure focus numbers | 8.22:1 light / 8.44:1 dark
+PASS | spec closure progress-fill numbers | 6.00:1 light / 7.32:1 dark
+PASS | spec closure wash numbers | 4.89:1 light / 6.54:1 dark
+PASS | spec closure video numbers | 5.74:1 over a white frame and 21.00:1 over a black frame
+PASS | discussion has real panel results 
+PASS | discussion records failed route 
+PASS | discussion labels substitute 
+
+46/46 checks passed

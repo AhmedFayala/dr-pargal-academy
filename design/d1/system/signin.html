@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>تسجيل الدخول — د. برجل اكاديمي</title>
+<script>
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search);
+      var d = document.documentElement;
+      d.dataset.theme = p.get('theme') === 'dark' ? 'dark' : 'light';
+      var l = p.get('lang') === 'en' ? 'en' : 'ar';
+      d.lang = l;
+      d.dir = l === 'ar' ? 'rtl' : 'ltr';
+      if (p.get('static') === '1') d.dataset.static = '1';
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<main class="auth">
+  <section class="auth-form" aria-labelledby="auth-title">
+    <div class="auth-utility">
+      <button class="text-btn" type="button" data-action="lang" data-t-label="language" aria-label="English">EN</button>
+      <button class="icon-btn" type="button" data-action="theme" data-t-label="theme" aria-label="تبديل الوضع">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-moon"></use></svg>
+      </button>
+    </div>
+
+    <article class="auth-card glass-auth-card">
+      <header class="auth-card-head">
+        <div class="eyebrow" data-t="authCardEyebrow">دخول المالكين</div>
+        <h1 class="auth-title" id="auth-title" data-t="authTitle">تسجيل الدخول</h1>
+        <p class="auth-sub" data-t="authSub">أدخل بيانات حسابك، ثم أكّد الدخول من هاتفك.</p>
+      </header>
+
+      <div class="stepper" aria-label="خطوات الدخول">
+        <span class="step" data-state="active">
+          <span class="step-num" data-step-num="1">1</span>
+          <span data-t="stepAccount">الحساب</span>
+        </span>
+        <span class="step-rule" aria-hidden="true"></span>
+        <span class="step">
+          <span class="step-num" data-step-num="2">2</span>
+          <span data-t="stepConfirm">التأكيد</span>
+        </span>
+      </div>
+
+      <form class="form" method="post" action="#">
+        <div class="field">
+          <label class="field-label" for="email" data-t="email">البريد الإلكتروني</label>
+          <div class="field-wrap">
+            <svg class="icon field-icon icon-sm" aria-hidden="true"><use href="#i-mail"></use></svg>
+            <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="username"
+              data-t-placeholder="emailPlaceholder" placeholder="أدخل بريدك الإلكتروني" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="password" data-t="password">كلمة المرور</label>
+          <div class="field-wrap">
+            <svg class="icon field-icon icon-sm" aria-hidden="true"><use href="#i-lock"></use></svg>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password"
+              data-t-placeholder="passwordPlaceholder" placeholder="أدخل كلمة المرور" required />
+            <button class="field-action" type="button" data-action="reveal" data-t-label="showPassword" aria-label="إظهار كلمة المرور">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-note">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"></use></svg>
+          <span data-t="authNote">بعد كلمة المرور: تأكيد على هاتفك.</span>
+        </div>
+
+        <button class="btn btn-primary auth-submit" type="submit">
+          <span data-t="submit">متابعة</span>
+          <svg class="icon icon-sm icon-direction" aria-hidden="true"><use href="#i-arrow"></use></svg>
+        </button>
+
+        <p class="auth-foot">
+          <span data-t="sessionIdle">قفل تلقائي بعد 15 دقيقة من الخمول</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span data-t="sessionCap">الحد الأقصى للجلسة 8 ساعات</span>
+        </p>
+      </form>
+    </article>
+
+    <div class="auth-legal">
+      <span data-t="legal">© 2026 أكاديمية الدكتور برجل</span>
+      <a href="#" data-t="privacy">سياسة الخصوصية</a>
+    </div>
+  </section>
+
+  <aside class="auth-brand" aria-label="د. برجل اكاديمي">
+    <svg class="brand-arch" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+      <path d="M20 48V28a12 12 0 0 1 24 0v20" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+      <path d="M15.5 48h33" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+    </svg>
+
+    <div class="auth-brand-top">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-arch"></use></svg>
+      <div class="brand-lockup">
+        <span class="brand-name" data-brand-name>د. برجل اكاديمي</span>
+        <span class="brand-sub" data-t="brandSub">لوحة الإدارة</span>
+      </div>
+    </div>
+
+    <div class="auth-quote">
+      <div class="auth-eyebrow" data-t="authEyebrow">لوحة الإدارة</div>
+      <p class="auth-quote-title" data-t="authQuote">سجلٌ يُحفظ بعناية.</p>
+      <p data-t="authQuoteSub">الطلاب والمدفوعات والكورسات، في مكان واحد.</p>
+    </div>
+
+    <div class="auth-brand-foot">
+      <span data-t="legal">© 2026 أكاديمية الدكتور برجل</span>
+      <span class="mono">dashboard.ahmedsaleh.pro</span>
+    </div>
+  </aside>
+</main>
+<script src="sprite.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

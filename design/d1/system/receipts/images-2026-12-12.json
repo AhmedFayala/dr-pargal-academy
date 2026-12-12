@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-12-12T06:50:58.555Z",
+  "renderer": {
+    "executable": "/root/.hermes/tools/chromium-1208/chrome-linux64/chrome",
+    "device_scale_factor": 2,
+    "locale": "ar-EG"
+  },
+  "count": 8,
+  "images": [
+    {
+      "file": "signin-ar-light-1440.png",
+      "bytes": 1058462,
+      "sha256": "6f453c79aeb6dbfb72021ff7b106061ff58aaf4e6a6efdf3da8a5f16b6b4009d",
+      "css_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "mobile": false
+      },
+      "full_page": false
+    },
+    {
+      "file": "signin-ar-light-390.png",
+      "bytes": 300085,
+      "sha256": "c04b5cf07f28ae6791f74384d62eda69939d543fcb9b56c1282f9ba37f46129e",
+      "css_size": {
+        "width": 390,
+        "height": 844
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "mobile": true
+      },
+      "full_page": false
+    },
+    {
+      "file": "signin-ar-dark-1440.png",
+      "bytes": 866570,
+      "sha256": "74d90231b7ef2230c1a367ee6797b8e7a50eaf1fb455e727d5d6a7d47912067b",
+      "css_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "mobile": false
+      },
+      "full_page": false
+    },
+    {
+      "file": "signin-ar-dark-390.png",
+      "bytes": 259013,
+      "sha256": "cce3211ada2a8eb49962729f632e6d6bdc961cf9d8f4263db6393933c17dcc85",
+      "css_size": {
+        "width": 390,
+        "height": 844
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "mobile": true
+      },
+      "full_page": false
+    },
+    {
+      "file": "overview-ar-light-1440.png",
+      "bytes": 752254,
+      "sha256": "db7990b1374b64603a86c92b2e62ade3d6f44c8d67b800cf3e4b4b16cbf1004f",
+      "css_size": {
+        "width": 1440,
+        "height": 1120
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1120,
+        "mobile": false
+      },
+      "full_page": false
+    },
+    {
+      "file": "overview-ar-light-390.png",
+      "bytes": 321208,
+      "sha256": "bceb37197f56cc566a413ebb19a8316f08a5f0f5d80cbf362858ffce592686e7",
+      "css_size": {
+        "width": 390,
+        "height": 1696
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "mobile": true
+      },
+      "full_page": true
+    },
+    {
+      "file": "overview-ar-dark-1440.png",
+      "bytes": 609526,
+      "sha256": "80c54f03327dbd2421d9650a37649e6dd8f34b3647ae0c387973c9c7c2da9873",
+      "css_size": {
+        "width": 1440,
+        "height": 1120
+      },
+      "viewport": {
+        "width": 1440,
+        "height": 1120,
+        "mobile": false
+      },
+      "full_page": false
+    },
+    {
+      "file": "overview-ar-dark-390.png",
+      "bytes": 306967,
+      "sha256": "03ae1cae9f5f60fec3e3d2117ba9ec9ca403efc5917cc1e343a48fa1ad369d2c",
+      "css_size": {
+        "width": 390,
+        "height": 1696
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "mobile": true
+      },
+      "full_page": true
+    }
+  ]
+}
