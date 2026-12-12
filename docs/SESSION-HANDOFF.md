@@ -85,6 +85,7 @@ approval**. This round produced no dashboard code, no token merge and no deploy.
 
 | Item | State |
 |---|---|
+| Delivery | **PR #36**, merged as `cc2bde4cfc570b6365e3fd2b0109e19fe244c7a7` |
 | Discussion | `docs/design/D1-DISCUSSION-2026-12-12.md` — ten findings, eleven rejected alternatives, real panel results |
 | Specification | `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md` — 31 colour roles / 115 root variables, 34 components, seven breakpoints, motion, performance, accessibility, sign-in/session UX |
 | Evidence | `design/d1/` — token prototype, 8 review images (2×), contrast/parity/audit/glass-cost receipts, `verification-2026-12-12.txt` (46/46 checks) |
