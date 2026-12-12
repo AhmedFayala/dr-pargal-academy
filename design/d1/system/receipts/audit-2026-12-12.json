@@ -1,0 +1,214 @@
+{
+  "generated_at": "2026-12-12T06:50:58.555Z",
+  "all_overflow_clear": true,
+  "all_targets_ok": true,
+  "all_glass_inside_allowed": true,
+  "fonts_loaded_everywhere": true,
+  "max_visible_blurred_surfaces": 2,
+  "rows": [
+    {
+      "screen": "signin",
+      "theme": "light",
+      "width": "1440",
+      "overflow_x": false,
+      "scroll_width": 1440,
+      "client_width": 1440,
+      "blurred_count": 1,
+      "blurred_visible": 1,
+      "blurred": [
+        {
+          "tag": "article",
+          "cls": "auth-card glass-auth-card",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "signin",
+      "theme": "light",
+      "width": "390",
+      "overflow_x": false,
+      "scroll_width": 390,
+      "client_width": 390,
+      "blurred_count": 1,
+      "blurred_visible": 1,
+      "blurred": [
+        {
+          "tag": "article",
+          "cls": "auth-card glass-auth-card",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "signin",
+      "theme": "dark",
+      "width": "1440",
+      "overflow_x": false,
+      "scroll_width": 1440,
+      "client_width": 1440,
+      "blurred_count": 1,
+      "blurred_visible": 1,
+      "blurred": [
+        {
+          "tag": "article",
+          "cls": "auth-card glass-auth-card",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "signin",
+      "theme": "dark",
+      "width": "390",
+      "overflow_x": false,
+      "scroll_width": 390,
+      "client_width": 390,
+      "blurred_count": 1,
+      "blurred_visible": 1,
+      "blurred": [
+        {
+          "tag": "article",
+          "cls": "auth-card glass-auth-card",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "overview",
+      "theme": "light",
+      "width": "1440",
+      "overflow_x": false,
+      "scroll_width": 1440,
+      "client_width": 1440,
+      "blurred_count": 2,
+      "blurred_visible": 2,
+      "blurred": [
+        {
+          "tag": "aside",
+          "cls": "sidebar glass-sidebar",
+          "visible": true
+        },
+        {
+          "tag": "header",
+          "cls": "topbar glass-topbar",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "overview",
+      "theme": "light",
+      "width": "390",
+      "overflow_x": false,
+      "scroll_width": 390,
+      "client_width": 390,
+      "blurred_count": 2,
+      "blurred_visible": 1,
+      "blurred": [
+        {
+          "tag": "aside",
+          "cls": "sidebar glass-sidebar",
+          "visible": false
+        },
+        {
+          "tag": "header",
+          "cls": "topbar glass-topbar",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "overview",
+      "theme": "dark",
+      "width": "1440",
+      "overflow_x": false,
+      "scroll_width": 1440,
+      "client_width": 1440,
+      "blurred_count": 2,
+      "blurred_visible": 2,
+      "blurred": [
+        {
+          "tag": "aside",
+          "cls": "sidebar glass-sidebar",
+          "visible": true
+        },
+        {
+          "tag": "header",
+          "cls": "topbar glass-topbar",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    },
+    {
+      "screen": "overview",
+      "theme": "dark",
+      "width": "390",
+      "overflow_x": false,
+      "scroll_width": 390,
+      "client_width": 390,
+      "blurred_count": 2,
+      "blurred_visible": 1,
+      "blurred": [
+        {
+          "tag": "aside",
+          "cls": "sidebar glass-sidebar",
+          "visible": false
+        },
+        {
+          "tag": "header",
+          "cls": "topbar glass-topbar",
+          "visible": true
+        }
+      ],
+      "glass_outside_allowed": 0,
+      "small_targets": [],
+      "fonts": {
+        "arabic": true,
+        "latin": true
+      }
+    }
+  ]
+}

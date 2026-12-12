@@ -4,6 +4,13 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — D1 design round (2026-12-12, design system proposal; docs and evidence only)
+
+- `docs/design/D1-DISCUSSION-2026-12-12.md`: ten findings with evidence, rejected alternatives and decisions; real panel results, including the failed design-director route and the labelled substitute review.
+- `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md`: additive dashboard layer over the landing identity — 31 colour roles / 115 root variables, 34 components with states, seven breakpoints, table-to-card mapping, motion system, performance budget, accessibility proof and sign-in/session UX.
+- Evidence under `design/d1/`: token prototype, 8 review images (2×), contrast (278 pairs, 0 failures), parity (0.00 px), audit (0 overflow, 0 small targets, max 2 blurred surfaces), glass cost, and `verification-2026-12-12.txt` (46/46 checks).
+- No dashboard code, token merge or deploy. Six owner decisions remain open: chart time direction, overview density, sign-in composition, bronze level, mobile primary action, and mobile navigation.
+
 ### Added — Phase 1 Increment 12 (2026-12-11, multi-provider email transport; branch `feat/email-provider-failover`)
 
 - New `packages/email`: Resend, Mailjet, and Brevo adapters behind one ordered chain; Resend primary (true `Idempotency-Key`, 24 h), Mailjet backup (no idempotency), Brevo third by configuration.

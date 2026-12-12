@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>نظرة عامة — د. برجل اكاديمي</title>
+<script>
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search);
+      var d = document.documentElement;
+      d.dataset.theme = p.get('theme') === 'dark' ? 'dark' : 'light';
+      var l = p.get('lang') === 'en' ? 'en' : 'ar';
+      d.lang = l;
+      d.dir = l === 'ar' ? 'rtl' : 'ltr';
+      if (p.get('static') === '1') d.dataset.static = '1';
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">تجاوز إلى المحتوى</a>
+<div class="app">
+  <aside class="sidebar glass-sidebar" id="sidebar" aria-label="لوحة الإدارة">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-arch"></use></svg>
+      <div class="brand-lockup">
+        <span class="brand-name">د. برجل اكاديمي</span>
+        <span class="brand-sub" data-t="brandSub">لوحة الإدارة</span>
+      </div>
+    </div>
+
+    <div class="nav-label" data-t="navLabel">الأقسام</div>
+    <nav class="nav" aria-label="أقسام اللوحة">
+      <a class="nav-item" href="#" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+        <span data-t="navOverview">نظرة عامة</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+        <span data-t="navStudents">الطلاب</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
+        <span data-t="navPayments">المدفوعات</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+        <span data-t="navCourses">الكورسات والمحاضرات</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+        <span data-t="navPlans">الاشتراكات والخطط</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+        <span data-t="navReports">التقارير</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        <span data-t="navSettings">الإعدادات</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="mobile-prefs">
+        <button class="text-btn" type="button" data-action="theme" data-t-label="theme" aria-label="تبديل الوضع">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-moon"></use></svg>
+          <span data-t="appearance">الوضع</span>
+        </button>
+        <button class="text-btn" type="button" data-action="lang" data-t-label="language" aria-label="English">EN</button>
+      </div>
+      <div class="owner">
+        <span class="avatar" data-owner-initial>أ</span>
+        <div>
+          <div class="owner-name" data-t="owner">أحمد</div>
+          <div class="owner-role" data-t="ownerRole">مالك</div>
+        </div>
+        <button class="icon-btn" type="button" data-t-label="logout" aria-label="تسجيل الخروج">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-logout"></use></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar glass-topbar">
+      <button class="icon-btn menu-btn" type="button" data-action="menu" data-t-label="menu" aria-label="فتح القائمة" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+      </button>
+      <div class="topbar-search">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"></use></svg>
+        <label class="visually-hidden" for="global-search">بحث</label>
+        <input class="search-input" id="global-search" type="search" autocomplete="off" data-t-placeholder="search" placeholder="بحث في الطلاب والمدفوعات" />
+      </div>
+      <div class="topbar-actions">
+        <button class="text-btn" type="button" data-action="lang" data-t-label="language" aria-label="English">EN</button>
+        <button class="icon-btn" type="button" data-action="theme" data-t-label="theme" aria-label="تبديل الوضع">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-moon"></use></svg>
+        </button>
+        <button class="avatar" type="button" data-t-label="account" aria-label="حساب أحمد" data-owner-initial>أ</button>
+      </div>
+    </header>
+
+    <main class="page" id="main">
+      <div class="page-inner page-enter">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" data-t="pageTitle">نظرة عامة</h1>
+            <p class="page-sub"><span data-page-date>السبت، 12 ديسمبر 2026</span> · <span data-t="pageSub">ملخص الأكاديمية اليوم.</span></p>
+          </div>
+          <button class="btn btn-primary" type="button" data-t-label="addStudent" aria-label="إضافة طالب">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+            <span data-t="addStudent">إضافة طالب</span>
+          </button>
+        </div>
+
+        <section class="kpi-grid" id="kpis" aria-label="المؤشرات"></section>
+
+        <section class="content-grid" aria-label="ملخص الأداء">
+          <article class="card panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" data-t="chartTitle">الإيرادات</h2>
+                <p class="panel-sub" data-t="chartSub">آخر 12 أسبوعًا</p>
+              </div>
+              <div class="legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-swatch"></span><span data-t="chartCurrent">هذا الفصل</span></span>
+                <span class="legend-item"><span class="legend-swatch is-prev"></span><span data-t="chartPrevious">الفصل السابق</span></span>
+              </div>
+            </div>
+            <div class="chart-wrap"><div id="chart"></div></div>
+            <div class="panel-foot">
+              <span data-t="chartTotal">إجمالي الفترة</span>
+              <strong id="chart-total">—</strong>
+            </div>
+          </article>
+
+          <article class="card panel today">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" data-t="todayTitle">اليوم</h2>
+                <p class="panel-sub" data-t="todaySub">3 محاضرات</p>
+              </div>
+              <a class="panel-link" href="#">
+                <span data-t="todayLink">الجدول</span>
+                <svg class="icon icon-xs icon-direction" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </a>
+            </div>
+            <ul class="today-list" id="today-list"></ul>
+            <div class="attention">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span data-t="attention">3 إيصالات تحويل بانتظار التحقق</span>
+              <a href="#" data-t="attentionLink">مراجعة</a>
+            </div>
+          </article>
+        </section>
+
+        <section class="card panel panel-table" aria-labelledby="payments-title">
+          <div class="table-head">
+            <h2 class="panel-title" id="payments-title" data-t="paymentsTitle">أحدث المدفوعات</h2>
+            <a class="panel-link" href="#">
+              <span data-t="paymentsLink">كل المدفوعات</span>
+              <svg class="icon icon-xs icon-direction" aria-hidden="true"><use href="#i-chevron"></use></svg>
+            </a>
+          </div>
+          <table class="data-table">
+            <caption class="visually-hidden" data-t="paymentsTitle">أحدث المدفوعات</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-t="thStudent">الطالب</th>
+                <th scope="col" data-t="thPlan">الخطة</th>
+                <th scope="col" class="num" data-t="thAmount">المبلغ</th>
+                <th scope="col" data-t="thStatus">الحالة</th>
+                <th scope="col" data-t="thDate">التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="payments-body"></tbody>
+          </table>
+          <div class="record-list" id="record-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="sprite.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

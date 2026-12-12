@@ -9,8 +9,9 @@ weekly backup warm-up timer. The full forced gate is green. **The keys are seale
 Mailjet sends, the forced-failure drill, both warm-up runs, and the monitor alert path are observed;
 22/22 tunnel smoke and nine monitor signals green. Received-header authentication is unverified
 (no inbox access).**
-**Next session starts with:** Gmail inbox access so the received `Authentication-Results` can be
-read; no deploy action remains for Increment 12.
+**Next session starts with:** the owner's D1 decisions — the six open items in
+`docs/design/D1-DISCUSSION-2026-12-12.md` §8.6/§13.3; mobile navigation is the gate for Increment 6.
+Gmail inbox access remains the open Increment 12 evidence item.
 **Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
 
 | Item | State |
@@ -24,6 +25,7 @@ read; no deploy action remains for Increment 12.
 | Deployed tag | `staging-2026.12.11.3` = `df3d03b`; receipt `20261211T155431Z`; previous `staging-2026.12.11.2` |
 | Staging | units active; loopback 200/200; 22/22 tunnel smoke; nine monitor signals green |
 | Known issues | 55 entries; KI-02/KI-03 narrowed to unread received headers; live sends accepted |
+| D1 design | **Proposal committed 2026-12-12:** discussion + specification; 278/278 contrast, 0.00 px parity; six owner decisions open; no dashboard code |
 
 ## 0.1 Increment 12 — multi-provider email transport (merged and live)
 
@@ -75,6 +77,28 @@ only in the durable `email.env`.
 
 **Next:** Gmail inbox access so the received `Authentication-Results` can be read; no deploy action
 remains for Increment 12.
+
+## 0.2 D1 design round — proposal committed (2026-12-12)
+
+The D1 design discussion is complete and the dashboard design system is **proposed for owner
+approval**. This round produced no dashboard code, no token merge and no deploy.
+
+| Item | State |
+|---|---|
+| Discussion | `docs/design/D1-DISCUSSION-2026-12-12.md` — ten findings, eleven rejected alternatives, real panel results |
+| Specification | `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md` — 31 colour roles / 115 root variables, 34 components, seven breakpoints, motion, performance, accessibility, sign-in/session UX |
+| Evidence | `design/d1/` — token prototype, 8 review images (2×), contrast/parity/audit/glass-cost receipts, `verification-2026-12-12.txt` (46/46 checks) |
+| Contrast | **278 pairs** (139 per mode), **0 failures**; worst text 4.57:1, worst UI 3.73:1; worst glass text 5.33:1 light / 6.01:1 dark |
+| Parity | **0.00 px** maximum light/dark geometry delta across 8 cells; 0 horizontal overflow; 0 visible targets below 44 px |
+| Glass | 2 blurred surfaces desktop / 1 mobile; at 1024 33.2 ms p95 with glass vs 16.7 ms opaque; at 390 not measurable |
+| Panel | Accessibility and comparative reviews completed; design-director route **failed HTTP 402** (`tokenharbor` / `mimo-v2.6-pro`); substitute review ran on `river` / Nemotron 3.5 Super VL and is labelled a substitute |
+| Open decisions | Chart time direction; overview density; sign-in composition; bronze level; mobile primary action; **mobile navigation** (drawer-only vs 4-destination bottom bar + More) |
+| Next | Owner reviews the two documents and rules the six items; then Increment 6. Mobile navigation is the gate. |
+
+The failed route is an open gap, not a silent agreement: the substitute is not the original design
+director and does not count as the third panel member. Its only applied finding is the explicit phone
+sign-in composition in specification §12.2; its mobile-navigation "ship a default" suggestion was
+rejected because the owner's gate forbids it.
 
 ## 0. Brand conversion — complete, landing-only (2026-12-11)
 

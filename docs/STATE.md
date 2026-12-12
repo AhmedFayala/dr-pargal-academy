@@ -1,7 +1,7 @@
 # Project State
 
 **Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is merged as `df3d03b` via PR #33 under owner approval and deployed as `staging-2026.12.11.3`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, both backup warm-ups, and the monitor alert path are observed; 22/22 tunnel smoke and nine monitor signals green; received Authentication-Results remain unverified (no inbox access).**
-**Last updated:** 2026-12-11 (Increment 12 email transport delivery, Africa/Cairo).
+**Last updated:** 2026-12-12 (D1 design system proposal, Africa/Cairo).
 **Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.3`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
@@ -201,6 +201,34 @@ including the owner rulings on two owners only, sign-in, approved sections, bran
 app-phase update types, is `docs/design/D1-DIRECTIONS-2026-12-11.md`. The owner has not chosen a
 direction; no final design system is approved.
 
+## D1 — design system proposal (2026-12-12)
+
+The design discussion round is complete and the dashboard design system is **proposed for owner
+approval**. Two documents carry the deliverable: `docs/design/D1-DISCUSSION-2026-12-12.md` (ten
+findings, rejected alternatives, panel results) and `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md`
+(tokens, components, responsive rules, motion, performance, accessibility, sign-in/session UX). The
+eight review images, the token prototype and the measurement receipts are under `design/d1/`. No
+dashboard code, token merge or deploy has happened.
+
+Measured evidence (2026-12-12): **278 contrast pairs** (139 per mode), **0 failures**; light/dark
+parity **0.00 px** across 8 cells; **0** horizontal overflow; **0** visible targets below 44 px;
+**2** blurred surfaces on desktop / **1** on mobile; glass cost at 1024 **33.2 ms p95** with glass vs
+**16.7 ms** opaque, at 390 not measurable. The accessibility review's BLOCK on the glass material is
+closed by `focus-on-primary`, `video-scrim`, the no-text-on-`track` and no-control-on-primary rules,
+and the 278-pair re-measure (specification §5.5). Verification receipt:
+`design/d1/system/receipts/verification-2026-12-12.txt` (46/46 checks).
+
+Panel: the accessibility and comparative reviews completed; the design-director route failed with
+HTTP 402 (`tokenharbor` / `mimo-v2.6-pro`) and remains an open gap; a substitute design-director
+review ran on `river` / Nemotron 3.5 Super VL and is labelled a substitute in discussion §6. It found
+no new palette or typography defect; it flagged the undecided mobile navigation and the unstated
+phone sign-in composition. The latter is now stated in specification §12.2.
+
+Open owner decisions: chart time direction, overview density, sign-in composition, bronze level,
+mobile primary action, and mobile navigation (drawer-only vs 4-destination bottom bar + More).
+Increment 6 must not implement mobile navigation until the owner rules. D1 is otherwise ready for
+approval.
+
 ## Phase 0 — closed
 
 - [x] Public repository created; ruleset, secret scanning, push protection, CodeQL, Dependabot, labels, milestones.
@@ -227,9 +255,20 @@ direction; no final design system is approved.
 | 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
 | 10 | Phase 1 exit gate | **Merged as `f712f18` via PR #26 under owner approval (conditional)** | `docs/verification/INCREMENT-10-GATE.md`; tag `staging-2026.12.11.1`; 228 tests; five scans; OWASP matrix; independent review; spec 0004 80/80 dispositioned |
 | 11 | Security hardening (KI-46–KI-49) | **Merged as `3c8efe3` via PR #27; live on `staging-2026.12.11.2`** | Four attack tests RED→GREEN; 236 tests; sealed outbox; API limits; atomic reset/rotation; ADR-0022; `docs/verification/INCREMENT-11.md` |
-| D1 | Design phase — brand, style, design system | **In progress — images-only direction review (2026-12-11);** code-based directions stopped and frozen; record `docs/design/D1-DIRECTIONS-2026-12-11.md` | — |
+| D1 | Design phase — brand, style, design system | **Design system proposed for owner approval (2026-12-12);** discussion + specification committed; eight images and receipts in `design/d1/`; six owner decisions open | `docs/design/D1-DISCUSSION-2026-12-12.md`; `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md` |
 
 ## Phase 1 — next actions
+
+**Immediate (D1 — design approval):**
+
+1. Owner reviews `docs/design/D1-DISCUSSION-2026-12-12.md` and
+   `docs/design/D1-DESIGN-SYSTEM-2026-12-12.md`, then decides the six open items: chart time
+   direction, overview density, sign-in composition, bronze level, mobile primary action, and mobile
+   navigation (discussion §8.6). Mobile navigation is the gate for Increment 6.
+2. On approval, the token extension is merged into `packages/design-tokens` as a separate code
+   increment with a version bump and the 278-pair contrast test in CI; the design documents are not
+   the token merge.
+3. No dashboard code, token merge or deploy has happened in this round.
 
 **Immediate (Increment 12 — email transport, deployed):**
 
@@ -244,7 +283,7 @@ direction; no final design system is approved.
 **Standing sequence:**
 
 1. **Increment 11 is merged (`3c8efe3`) and live on `staging-2026.12.11.2`; security acceptance is effective.** Evidence: `docs/verification/INCREMENT-11.md`, gate §16, deploy receipt `20261211T074734Z`.
-2. **D1 (design phase) opens on owner approval.** D1 is design only: brand, style, design system, admin information architecture. No backend change, no runtime deploy.
+2. **D1 (design phase) is proposed for owner approval (2026-12-12).** The discussion and the design system are committed; the six open decisions are in discussion §8.6 and specification §13.3. Design only: no backend change, no runtime deploy.
 3. **First post-D1 increment is Increment 6** (admin dashboard; also closes KI-52/KI-53).
 4. **Brevo is absent as a chain entry, not a missing transport.** When an account + API key exist, add `DPA_BREVO_API_KEY` and include `brevo` in `DPA_EMAIL_PROVIDER_ORDER`; no `DPA_EMAIL_TRANSPORT` change is needed. The DKIM/SPF records and received-header evidence follow the same path as Resend and Mailjet.
 5. Increment 6 (admin dashboard) starts only after D1 approval; it carries TOTP enrolment, `__Host-` cookie, CSRF, and step-up.
@@ -256,6 +295,7 @@ direction; no final design system is approved.
 
 | Item | Owner action | Gates |
 |---|---|---|
+| D1 design approval | Review the two documents and decide the six open items (discussion §8.6; specification §13.3); mobile navigation first | Increment 6 |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
