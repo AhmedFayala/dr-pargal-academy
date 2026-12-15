@@ -141,7 +141,7 @@ export async function requireSensitiveStepUp(
     ctx: RequestContext;
     action: SensitiveAction;
     targetType: string;
-    targetId: string;
+    targetId: string | null;
     stepUpToken: string | undefined;
     requireStepUp: () => Promise<void>;
   },
@@ -179,8 +179,8 @@ export type SensitiveMutationInput<T> = {
   /** Idempotency scope: the operation id, so keys never collide across operations. */
   scope: string;
   targetType: string;
-  /** The target named in a rejection's audit row and in the step-up 403 body. */
-  failureTargetId: string;
+  /** The target named in a rejection's audit row and in the step-up 403 body; null when no row exists yet. */
+  failureTargetId: string | null;
   /** The request body, hashed with the scope to detect a key reused for other input. */
   requestBody: unknown;
   /** RLS subject for the mutation; the owner, except for the student-owned order insert. */

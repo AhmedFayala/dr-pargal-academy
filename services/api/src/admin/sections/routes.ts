@@ -224,7 +224,7 @@ export function createAdminSectionRoutes(
       action: "payment.verify",
       scope: "adminRecordPayment",
       targetType: "order",
-      failureTargetId: "",
+      failureTargetId: null,
       requestBody: input,
       // The order belongs to the student: the insert policy is own-row, and the
       // caller has already been authenticated as an active owner.
@@ -286,7 +286,7 @@ export function createAdminSectionRoutes(
       action: "course.create",
       scope: "adminCreateCourse",
       targetType: "course",
-      failureTargetId: "",
+      failureTargetId: null,
       requestBody: input,
       subjectId: auth.userId,
       successStatus: 201,
@@ -628,7 +628,7 @@ async function recordMutationFailure(
     ctx: RequestContext;
     action: SensitiveAction;
     targetType: string;
-    targetId: string;
+    targetId: string | null;
   },
   error: unknown,
 ): Promise<void> {
