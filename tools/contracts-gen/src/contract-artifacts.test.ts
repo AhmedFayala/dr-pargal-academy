@@ -31,7 +31,10 @@ type OpenApi = {
       string,
       {
         operationId: string;
-        responses: Record<string, { "x-error-code"?: ErrorCode }>;
+        responses: Record<
+          string,
+          { "x-error-code"?: ErrorCode; "x-error-codes"?: ErrorCode[] }
+        >;
       }
     >
   >;
@@ -109,13 +112,28 @@ describe("OpenAPI snapshot", () => {
           "INTERNAL_ERROR",
         );
         for (const response of Object.values(operation.responses)) {
-          if (response["x-error-code"]) {
-            codes.add(response["x-error-code"]);
+          for (const code of response["x-error-codes"] ??
+            (response["x-error-code"] ? [response["x-error-code"]] : [])) {
+            codes.add(code);
           }
         }
       }
     }
-    expect([...codes].sort()).toEqual([...ERROR_CODES].sort());
+    // STEP_UP_REQUIRED is declared now because the client's error union must be
+    // complete before the SPA is written, and its first endpoint (the sensitive
+    // admin mutations of spec 0006 §4) lands in the same increment. It is an
+    // explicit, reviewed reservation: the test fails the moment the list goes
+    // stale, because a reserved code that appears in the document is a failure
+    // here as well.
+    const RESERVED: ReadonlyArray<ErrorCode> = ["STEP_UP_REQUIRED"];
+    for (const code of RESERVED) {
+      expect(codes.has(code), `${code} is documented and must leave RESERVED`).toBe(
+        false,
+      );
+    }
+    expect([...codes].sort()).toEqual(
+      ERROR_CODES.filter((code) => !RESERVED.includes(code)).sort(),
+    );
   });
 
   test("the error envelope is referenced by every error response", () => {
@@ -224,12 +242,23 @@ describe("OpenAPI snapshot", () => {
       const header = item?.parameters?.find(
         (parameter) => parameter.name === "Idempotency-Key",
       );
-      expect(header, operation.operationId).toBeDefined();
-      expect(header?.in, operation.operationId).toBe("header");
-      expect(header?.required, operation.operationId).toBe(false);
-      expect(header?.schema?.pattern, operation.operationId).toBe(
-        "^[A-Za-z0-9._~-]{16,128}$",
-      );
+      // A POST either documents the header, or records why replay protection is
+      // carried by something else. Silence is a failure: an omission must be a
+      // decision, not an oversight.
+      if (operation.idempotencyKey) {
+        expect(header, operation.operationId).toBeDefined();
+        expect(header?.in, operation.operationId).toBe("header");
+        expect(header?.required, operation.operationId).toBe(false);
+        expect(header?.schema?.pattern, operation.operationId).toBe(
+          "^[A-Za-z0-9._~-]{16,128}$",
+        );
+      } else {
+        expect(
+          operation.noIdempotencyKeyReason?.trim().length ?? 0,
+          `${operation.operationId} must record why it has no Idempotency-Key`,
+        ).toBeGreaterThan(20);
+        expect(header, operation.operationId).toBeUndefined();
+      }
       if (item?.requestBody) {
         expect(item["x-max-body-bytes"], operation.operationId).toBeGreaterThan(
           0,

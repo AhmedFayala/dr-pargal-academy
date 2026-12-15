@@ -21,6 +21,10 @@ const en = {
   "error.RATE_LIMITED": "Too many attempts. Please try again shortly.",
   "error.PASSWORD_BREACHED":
     "This password appears in a public breach and cannot be used. Please choose a different one.",
+  "error.GATE_REQUIRED": "This console is available only through the owner gate.",
+  "error.INVALID_MFA_CODE": "The confirmation code is invalid or has expired.",
+  "error.SESSION_EXPIRED": "The session has ended. Please sign in again.",
+  "error.STEP_UP_REQUIRED": "Confirm this action on your phone to continue.",
   "error.INTERNAL_ERROR": "Something went wrong. Please try again.",
   "validation.invalid_type": "Unexpected value type.",
   "validation.invalid_value": "Value not allowed.",
@@ -62,6 +66,10 @@ const ar: Record<MessageKey, string> = {
   "error.RATE_LIMITED": "تمت محاولات كثيرة. يرجى المحاولة بعد قليل.",
   "error.PASSWORD_BREACHED":
     "كلمة المرور هذه ظهرت في تسريب عام ولا يمكن استخدامها. يرجى اختيار كلمة مرور أخرى.",
+  "error.GATE_REQUIRED": "هذه اللوحة متاحة فقط عبر بوابة المالكين.",
+  "error.INVALID_MFA_CODE": "رمز التأكيد غير صالح أو منتهي الصلاحية.",
+  "error.SESSION_EXPIRED": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+  "error.STEP_UP_REQUIRED": "أكّد هذا الإجراء من هاتفك للمتابعة.",
   "error.INTERNAL_ERROR": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   "validation.invalid_type": "قيمة من نوع غير متوقع.",
   "validation.invalid_value": "قيمة غير مسموح بها.",

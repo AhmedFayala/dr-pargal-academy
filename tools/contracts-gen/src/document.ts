@@ -177,7 +177,14 @@ export function buildDocument(): Record<string, unknown> {
     }
     for (const [status, definition] of Object.entries(operation.responses)) {
       if (definition.errorCode && method.responses[status]) {
-        method.responses[status]["x-error-code"] = definition.errorCode;
+        const codes = Array.isArray(definition.errorCode)
+          ? definition.errorCode
+          : [definition.errorCode];
+        const [primary, ...rest] = codes;
+        method.responses[status]["x-error-code"] = primary;
+        if (rest.length > 0) {
+          method.responses[status]["x-error-codes"] = codes;
+        }
       }
     }
     if (operation.maxBodyBytes) {

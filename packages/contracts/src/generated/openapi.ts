@@ -302,8 +302,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Admin login with password and TOTP; sets the __Host session cookie. */
+        /** Step 1: verify email and password and return a five-minute mobile-confirmation challenge. */
         post: operations["adminLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 2: confirm the six-digit code, create the session and set the __Host cookie. */
+        post: operations["adminConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate the __Host cookie token and return a new in-memory access token. */
+        post: operations["adminRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/step-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a sensitive action with the mobile code; returns a one-use action-bound token. */
+        post: operations["adminStepUp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -358,7 +409,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "INTERNAL_ERROR";
+            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "GATE_REQUIRED" | "INVALID_MFA_CODE" | "SESSION_EXPIRED" | "STEP_UP_REQUIRED" | "INTERNAL_ERROR";
             messageKey: string;
             details?: components["schemas"]["ValidationIssue"][];
             requestId?: string;
@@ -559,21 +610,46 @@ export interface components {
         };
         /** @enum {string} */
         AdminEntitlementEventType: "grant" | "revoke";
+        AdminLoginResponse: {
+            challenge: string;
+            expiresIn: number;
+        };
+        AdminLoginRequest: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
         AdminSessionResponse: {
             admin: components["schemas"]["AdminProfile"];
+            accessToken: string;
             csrfToken: string;
+            expiresIn: number;
         };
         AdminProfile: {
             /** Format: uuid */
             id: string;
             /** Format: email */
             email: string;
+            name?: string;
         };
-        AdminLoginRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-            totpCode: string;
+        AdminConfirmRequest: {
+            challenge: string;
+            code: string;
+        };
+        AdminStepUpResponse: {
+            stepUpToken: string;
+            expiresIn: number;
+            /** @enum {string} */
+            action: "entitlement.grant" | "entitlement.revoke" | "student.disable" | "student.enable" | "payment.verify" | "payment.refund" | "course.create" | "course.publish" | "lesson.create" | "lesson.publish" | "plan.create" | "plan.change" | "report.export" | "owner.session.revoke" | "settings.security.update";
+        };
+        AdminStepUpRequest: {
+            code: string;
+            /** @enum {string} */
+            action: "entitlement.grant" | "entitlement.revoke" | "student.disable" | "student.enable" | "payment.verify" | "payment.refund" | "course.create" | "course.publish" | "lesson.create" | "lesson.publish" | "plan.create" | "plan.change" | "report.export" | "owner.session.revoke" | "settings.security.update";
+        };
+        AdminMeResponse: {
+            admin: components["schemas"]["AdminProfile"];
+            csrfToken: string;
         };
     };
     responses: never;
@@ -1529,7 +1605,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
+            /** @description The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1579,10 +1655,7 @@ export interface operations {
     adminLogin: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
-                "Idempotency-Key"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -1592,7 +1665,76 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Admin session established; cookie set; CSRF token returned. */
+            /** @description Challenge issued; no session exists yet. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLoginResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Email or password is incorrect. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Admin session established; cookie set; access and CSRF tokens returned. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1610,7 +1752,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Email, password, or TOTP is incorrect. */
+            /** @description The owner account is no longer eligible. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1619,8 +1761,154 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The same Idempotency-Key was reused with a different request body. */
-            409: {
+            /** @description The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The code is invalid, expired, replayed or the challenge is spent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminRefresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session rotated; a new cookie and access token are returned. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSessionResponse"];
+                };
+            };
+            /** @description The session is idle, revoked or past its absolute cap. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminStepUp: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Double-submit CSRF token from the admin session. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminStepUpRequest"];
+            };
+        };
+        responses: {
+            /** @description Step-up confirmed; the action may proceed once within five minutes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStepUpResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The code is invalid, expired or replayed. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1654,8 +1942,6 @@ export interface operations {
             header: {
                 /** @description Double-submit CSRF token from the admin session. */
                 "X-CSRF-Token": string;
-                /** @description Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT. */
-                "Idempotency-Key"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1678,17 +1964,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description CSRF token missing or invalid. */
+            /** @description The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description The same Idempotency-Key was reused with a different request body. */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1716,17 +1993,26 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Current admin session. */
+            /** @description Current admin identity and CSRF token. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminSessionResponse"];
+                    "application/json": components["schemas"]["AdminMeResponse"];
                 };
             };
             /** @description Access token missing, invalid, or expired. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03). */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
