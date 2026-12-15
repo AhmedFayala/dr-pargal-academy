@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import type postgres from "postgres";
-import type { ErrorCode, ValidationIssue } from "@dr-pargal/contracts";
+import type { ErrorCode, ErrorDetails } from "@dr-pargal/contracts";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   LIMITS,
@@ -36,7 +36,11 @@ export class AuthFailure extends Error {
     readonly options: {
       retryAfterSeconds?: number;
       reason?: RejectionReason;
-      details?: ValidationIssue[];
+      /**
+       * The field-level validation list, or the step-up detail object that names the
+       * action a sensitive request was missing (spec 0006 A-09).
+       */
+      details?: ErrorDetails;
     } = {},
   ) {
     super(code);

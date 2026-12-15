@@ -18,7 +18,8 @@
 | Token tests | **12 passed / 3 files** |
 | Old token source sha256 | `477e9b2cc09ba10e9250e8f6a1c3092f6db51a5eee0f9f70f85984df8344fa20` |
 | New token source sha256 | `28237d20533e3a4a13cdd825b76aa4d1d951b35c254401a9639d4fdf201f5a9b` |
-| Generated app CSS sha256 | `0ab5532910a86bc87bde3ec828494b756ec096f2126b0db18e1e22d172e67361` |
+| Generated app CSS sha256 (as merged in #39) | `0ab5532910a86bc87bde3ec828494b756ec096f2126b0db18e1e22d172e67361` |
+| Generated app CSS sha256 (after the 2026-12-15 invariant-prefix fix) | `05991ce18b1e390489bacffb9d692dc73afaa3e01f5d88a0c28a6e4c13311a35` |
 
 The generated CSS is committed at `apps/admin/src/styles/tokens.css` and a test asserts it is
 byte-identical to `renderTokensCss()` and carries the recorded hash.

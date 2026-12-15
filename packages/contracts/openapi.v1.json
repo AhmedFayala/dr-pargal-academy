@@ -116,11 +116,18 @@
             "pattern": "^error\\.[A-Z_]+$"
           },
           "details": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ValidationIssue"
-            },
-            "maxItems": 50
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ValidationIssue"
+                },
+                "maxItems": 50
+              },
+              {
+                "$ref": "#/components/schemas/StepUpRequiredDetail"
+              }
+            ]
           },
           "requestId": {
             "type": "string",
@@ -157,6 +164,26 @@
         "required": [
           "path",
           "code"
+        ],
+        "additionalProperties": false
+      },
+      "StepUpRequiredDetail": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "pattern": "^[a-z]+(?:\\.[a-z]+)+$"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "action"
         ],
         "additionalProperties": false
       },
@@ -1121,6 +1148,1423 @@
         "required": [
           "admin",
           "csrfToken"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOverviewResponse": {
+        "type": "object",
+        "properties": {
+          "kpis": {
+            "$ref": "#/components/schemas/AdminOverviewKpis"
+          },
+          "revenue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRevenueWeek"
+            },
+            "maxItems": 12
+          },
+          "latestPayments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPaymentSummary"
+            },
+            "maxItems": 10
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kpis",
+          "revenue",
+          "latestPayments",
+          "generatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOverviewKpis": {
+        "type": "object",
+        "properties": {
+          "activeStudents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeEntitlements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revenuePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "refundsPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "activeStudents",
+          "activeEntitlements",
+          "revenuePiastres",
+          "refundsPiastres"
+        ],
+        "additionalProperties": false
+      },
+      "AdminRevenueWeek": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currentPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "previousPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "weekStart",
+          "currentPiastres",
+          "previousPiastres"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPaymentSummary": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "studentName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseSlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "amountPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "failed",
+              "refunded",
+              "cancelled"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "paymob"
+            ]
+          },
+          "providerOrderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "orderId",
+          "userId",
+          "studentEmail",
+          "courseId",
+          "courseSlug",
+          "amountPiastres",
+          "currency",
+          "status",
+          "provider",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStudentListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminStudentSummary"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStudentSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "disabled"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "activeEntitlements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastOrderAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "createdAt",
+          "activeEntitlements",
+          "lastOrderAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStudentDetailResponse": {
+        "type": "object",
+        "properties": {
+          "student": {
+            "$ref": "#/components/schemas/AdminStudentSummary"
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementSummary"
+            },
+            "maxItems": 50
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPaymentSummary"
+            },
+            "maxItems": 25
+          }
+        },
+        "required": [
+          "student",
+          "entitlements",
+          "payments"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEntitlementGrantRequest": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "externalRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "courseId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEntitlementRevokeRequest": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "courseId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStudentStatusResponse": {
+        "type": "object",
+        "properties": {
+          "student": {
+            "$ref": "#/components/schemas/AdminStudentSummary"
+          }
+        },
+        "required": [
+          "student"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStudentStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPaymentListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPaymentSummary"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPaymentDetail": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/AdminPaymentSummary"
+          },
+          "student": {
+            "$ref": "#/components/schemas/AdminStudentSummary"
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementSummary"
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "payment",
+          "student",
+          "entitlements"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPaymentMutationResponse": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/AdminPaymentSummary"
+          },
+          "entitlementEvent": {
+            "$ref": "#/components/schemas/EntitlementEvent"
+          }
+        },
+        "required": [
+          "payment",
+          "entitlementEvent"
+        ],
+        "additionalProperties": false
+      },
+      "AdminRecordPaymentRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountPiastres": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "default": "EGP"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "userId",
+          "courseId",
+          "amountPiastres",
+          "reference",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminRefundRequest": {
+        "type": "object",
+        "properties": {
+          "amountPiastres": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "amountPiastres",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCourseListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCourseSummary"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUpcomingLesson"
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "upcoming"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCourseSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ]
+          },
+          "lessonCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "publishedLessonCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "status",
+          "lessonCount",
+          "publishedLessonCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminUpcomingLesson": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseSlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "lessonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "courseId",
+          "courseSlug",
+          "lessonId",
+          "titleAr",
+          "titleEn",
+          "position",
+          "durationSeconds"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCourseMutationResponse": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/AdminCourseSummary"
+          }
+        },
+        "required": [
+          "course"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCreateCourseRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCourseStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "archived"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCourseDetail": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/AdminCourseSummary"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminLesson"
+            },
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "course",
+          "lessons"
+        ],
+        "additionalProperties": false
+      },
+      "AdminLesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "titleAr",
+          "titleEn",
+          "position",
+          "durationSeconds",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminLessonMutationResponse": {
+        "type": "object",
+        "properties": {
+          "lesson": {
+            "$ref": "#/components/schemas/AdminLesson"
+          }
+        },
+        "required": [
+          "lesson"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCreateLessonRequest": {
+        "type": "object",
+        "properties": {
+          "titleAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "titleEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400,
+            "default": 0
+          }
+        },
+        "required": [
+          "titleAr",
+          "titleEn",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "AdminLessonStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPlanListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPlanSummary"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "access": {
+            "$ref": "#/components/schemas/AdminPlanAccess"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPlanSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pricePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseSlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "accessCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameAr",
+          "nameEn",
+          "pricePiastres",
+          "durationDays",
+          "courseId",
+          "courseSlug",
+          "status",
+          "accessCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPlanAccess": {
+        "type": "object",
+        "properties": {
+          "activeEntitlements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeStudents": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "activeEntitlements",
+          "activeStudents"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPlanMutationResponse": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/AdminPlanSummary"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "AdminCreatePlanRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pricePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "default": 0
+          },
+          "durationDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "slug",
+          "nameAr",
+          "nameEn",
+          "courseId"
+        ],
+        "additionalProperties": false
+      },
+      "AdminUpdatePlanRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "pricePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminReportsResponse": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/AdminReportRange"
+          },
+          "revenuePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "refundsPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "enrolments": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeStudents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportBucket"
+            },
+            "maxItems": 92
+          }
+        },
+        "required": [
+          "range",
+          "revenuePiastres",
+          "refundsPiastres",
+          "enrolments",
+          "activeStudents",
+          "buckets"
+        ],
+        "additionalProperties": false
+      },
+      "AdminReportRange": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "AdminReportBucket": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "revenuePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "refundsPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "enrolments": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "day",
+          "revenuePiastres",
+          "refundsPiastres",
+          "enrolments"
+        ],
+        "additionalProperties": false
+      },
+      "AdminSettingsResponse": {
+        "type": "object",
+        "properties": {
+          "owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOwner"
+            },
+            "maxItems": 2
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOwnerSession"
+            },
+            "maxItems": 50
+          },
+          "security": {
+            "$ref": "#/components/schemas/AdminSecurityState"
+          }
+        },
+        "required": [
+          "owners",
+          "sessions",
+          "security"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOwner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "disabled"
+            ]
+          },
+          "totpEnrolled": {
+            "type": "boolean"
+          },
+          "activeSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastSessionAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "totpEnrolled",
+          "activeSessions",
+          "lastSessionAt"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOwnerSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "absoluteExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "lastUsedAt",
+          "absoluteExpiresAt",
+          "revokedAt",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "AdminSecurityState": {
+        "type": "object",
+        "properties": {
+          "idleMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "absoluteHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "accessTokenMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "stepUpMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "csrfHeader": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "idleMinutes",
+          "absoluteHours",
+          "accessTokenMinutes",
+          "stepUpMinutes",
+          "csrfHeader"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOwnerSessionRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revokedSessions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ownerId",
+          "revokedSessions"
+        ],
+        "additionalProperties": false
+      },
+      "AdminOwnerSessionRevokeRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminAuditListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminAuditEntry"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "AdminAuditEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$"
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "user",
+              "admin",
+              "system"
+            ]
+          },
+          "actorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "actorEmail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 254,
+            "format": "email"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failure"
+            ]
+          },
+          "targetType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "targetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "actorType",
+          "actorId",
+          "actorEmail",
+          "action",
+          "outcome",
+          "targetType",
+          "targetId",
+          "requestId",
+          "createdAt"
         ],
         "additionalProperties": false
       }
@@ -2997,6 +4441,3193 @@
               }
             },
             "x-error-code": "GATE_REQUIRED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/overview": {
+      "get": {
+        "operationId": "adminOverview",
+        "summary": "Four KPI cards, twelve weeks of revenue (current against the previous twelve), and the latest payments.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "KPI window is the last 28 days; the chart carries twelve weeks ending with the current week, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/students": {
+      "get": {
+        "operationId": "adminListStudents",
+        "summary": "Searchable, status-filtered student list, paginated.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "active",
+                "disabled"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One bounded page of students, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStudentListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/students/{id}": {
+      "get": {
+        "operationId": "adminReadStudent",
+        "summary": "Student detail: profile, derived entitlements, and recent payments.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entitlements come from the derived ledger view; payments are the newest 25 orders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStudentDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "No such student.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/students/{id}/entitlements": {
+      "post": {
+        "operationId": "adminGrantEntitlement",
+        "summary": "Grant a course entitlement; a sensitive action that needs an entitlement.grant step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminEntitlementGrantRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementEvent"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The grant was appended to the ledger together with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "The student or the course does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/students/{id}/entitlements/revoke": {
+      "post": {
+        "operationId": "adminRevokeEntitlement",
+        "summary": "Revoke a course entitlement; a sensitive action that needs an entitlement.revoke step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminEntitlementRevokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementEvent"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The revoke was appended to the ledger together with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "The student or the course does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/students/{id}/status": {
+      "post": {
+        "operationId": "adminSetStudentStatus",
+        "summary": "Disable or re-enable a student account; the step-up action is student.disable or student.enable.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminStudentStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The student row was written with the requested status, in one transaction with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStudentStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such student.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/payments": {
+      "get": {
+        "operationId": "adminListPayments",
+        "summary": "Orders list with a status filter, paginated.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "paid",
+                "failed",
+                "refunded",
+                "cancelled"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One bounded page of orders, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaymentListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminRecordPayment",
+        "summary": "Record a manually verified transfer and grant the entitlement; needs a payment.verify step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRecordPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this payment; nothing was written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaymentMutationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The paid order, the granted entitlement and the audit row were written in one transaction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaymentMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "The student or the course does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/payments/{id}": {
+      "get": {
+        "operationId": "adminReadPayment",
+        "summary": "One order with its student and the student's entitlements.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The order, its student and the derived entitlements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaymentDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "No such order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/payments/{id}/refund": {
+      "post": {
+        "operationId": "adminRefundPayment",
+        "summary": "Refund a captured order in full, revoke the entitlement, and audit it; needs a payment.refund step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRefundRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this refund; nothing was written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaymentMutationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The order is refunded and the ledger carries the refund event with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaymentMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/courses": {
+      "get": {
+        "operationId": "adminListCourses",
+        "summary": "Courses list with a status filter, the publish queue, paginated.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "published",
+                "archived"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One bounded page of courses, newest first, plus the first unpublished lecture of each course (upcoming).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminCreateCourse",
+        "summary": "Create a course in draft; a sensitive action that needs a course.create step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateCourseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this course; nothing was written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseMutationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The course was created as a draft, in one transaction with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/courses/{id}/status": {
+      "post": {
+        "operationId": "adminSetCourseStatus",
+        "summary": "Publish or archive a course; a sensitive action that needs a course.publish step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCourseStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The course carries the requested status, written with its audit row in one transaction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such course.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/courses/{id}": {
+      "get": {
+        "operationId": "adminReadCourse",
+        "summary": "One course with its lectures ordered by position.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The course and its lectures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCourseDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "No such course.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/courses/{id}/lessons": {
+      "post": {
+        "operationId": "adminCreateLesson",
+        "summary": "Add a lecture to a course; a sensitive action that needs a lesson.create step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateLessonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this lecture; nothing was written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLessonMutationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The lecture was created as a draft, in one transaction with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLessonMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such course.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/lessons/{id}/status": {
+      "post": {
+        "operationId": "adminSetLessonStatus",
+        "summary": "Publish or unpublish a lecture; a sensitive action that needs a lesson.publish step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLessonStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The lecture carries the requested status, written with its audit row in one transaction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLessonMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such lecture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/plans": {
+      "get": {
+        "operationId": "adminListPlans",
+        "summary": "Plan catalog with a status filter and ledger-derived access counts, paginated.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "archived"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One bounded page of plans, newest first, plus the access totals derived from the entitlement ledger.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      },
+      "post": {
+        "operationId": "adminCreatePlan",
+        "summary": "Add a plan to the catalog; a sensitive action that needs a plan.create step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreatePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Idempotency-Key already produced this plan; nothing was written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanMutationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The plan was created, in one transaction with its audit row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such course.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/plans/{id}": {
+      "patch": {
+        "operationId": "adminUpdatePlan",
+        "summary": "Edit or archive a plan; a sensitive action that needs a plan.change step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdatePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The plan carries the patched fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/reports": {
+      "get": {
+        "operationId": "adminReports",
+        "summary": "Revenue, refunds, enrolments and active students for a bounded date range.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The range defaults to the last 30 days and is capped at 92 days, with one bucket per day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/reports/export.csv": {
+      "get": {
+        "operationId": "adminExportReportsCsv",
+        "summary": "CSV of the daily report buckets; a sensitive read that needs a report.export step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/csv attachment with one row per day in the range."
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/settings": {
+      "get": {
+        "operationId": "adminSettings",
+        "summary": "Owners, session policy, and the requesting owner's session list.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The two owners, the session policy, and the current owner's sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/admin/settings/owners/{id}/sessions/revoke": {
+      "post": {
+        "operationId": "adminRevokeOwnerSessions",
+        "summary": "Revoke every active session of one owner; a sensitive action that needs an owner.session.revoke step-up.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
+            },
+            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOwnerSessionRevokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The owner's sessions are revoked and the row is audited; revoking none answers 200 with zero.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOwnerSessionRevokeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN",
+              "STEP_UP_REQUIRED"
+            ]
+          },
+          "404": {
+            "description": "No such owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "The same Idempotency-Key was reused with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "IDEMPOTENCY_CONFLICT"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/audit": {
+      "get": {
+        "operationId": "adminAudit",
+        "summary": "The append-only audit log, newest first, paginated.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One bounded page of audit rows with the actor name resolved; reads are gated by the acting owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAuditListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
           },
           "500": {
             "description": "Unexpected server error.",

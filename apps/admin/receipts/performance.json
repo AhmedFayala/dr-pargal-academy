@@ -1,0 +1,437 @@
+{
+  "generatedBy": "tools/receipts/perf.mjs",
+  "build": {
+    "artifact": "apps/admin/dist",
+    "manifestEmitted": false,
+    "manifestNote": "no .vite/manifest.json in this build; the first route is derived from dist/index.html references and the assets directory listing",
+    "indexHtmlBytes": 1423,
+    "indexHtmlGzip": 656,
+    "referenced": [
+      "assets/index-DLXzTrMX.js",
+      "assets/style-Bu19f6AY.css"
+    ],
+    "assets": [
+      {
+        "file": "assets/index-DLXzTrMX.js",
+        "bytes": 449335,
+        "gzip6": 131066,
+        "gzip9": 130781,
+        "type": "js",
+        "firstRoute": true
+      },
+      {
+        "file": "assets/style-Bu19f6AY.css",
+        "bytes": 39367,
+        "gzip6": 7193,
+        "gzip9": 7154,
+        "type": "css",
+        "firstRoute": true
+      }
+    ],
+    "fontFacesInCss": 0,
+    "fontNote": "no @font-face and no font binary ship in this build: the type tokens name IBM Plex Sans Arabic and Inter, so the browser falls back to a system face. The font budget passes at 0 KB only in that sense and must not be read as 'fonts verified'."
+  },
+  "budgets": [
+    {
+      "metric": "route JS (gzip)",
+      "budgetKb": 180,
+      "measuredKb": 127.7,
+      "pass": true
+    },
+    {
+      "metric": "CSS (gzip)",
+      "budgetKb": 45,
+      "measuredKb": 7,
+      "pass": true
+    },
+    {
+      "metric": "fonts (first screen)",
+      "budgetKb": 220,
+      "measuredKb": 0,
+      "pass": true
+    },
+    {
+      "metric": "total first route (gzip)",
+      "budgetKb": 450,
+      "measuredKb": 135.3,
+      "pass": true
+    }
+  ],
+  "budgetsPass": true,
+  "probe": {
+    "profile": "390 x 844 (and a 1024 x 900 sensitivity control), deviceScaleFactor 1, 4x CPU throttling, headless software rasterisation; `Page.startScreencast` forces every frame to be rasterised and encoded, because without it headless Chromium scrolls on the compositor and rAF cadence is pure vsync",
+    "target": "p95 <= 16.7 ms target, <= 33.3 ms ceiling, no frame > 50 ms",
+    "method": "requestAnimationFrame deltas over a 4 s continuous scroll (26 px per frame); p95 = 95th percentile of the deltas; Performance.getMetrics task/layout/style/script deltas reported per run; 3 runs per page at 390, median p95",
+    "runsPerPage": 3,
+    "durationMs": 4000,
+    "pages": [
+      {
+        "page": "overview",
+        "path": "/",
+        "width": 390,
+        "runs": [
+          {
+            "run": 1,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 1632,
+            "taskMs": 179,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 53,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 2,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 1632,
+            "taskMs": 192,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 49,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 3,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 1632,
+            "taskMs": 226,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 53,
+            "compositorFrames": 0,
+            "layouts": 0
+          }
+        ],
+        "medianP95": 16.7,
+        "worstFrame": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      {
+        "page": "students",
+        "path": "/students",
+        "width": 390,
+        "runs": [
+          {
+            "run": 1,
+            "width": 390,
+            "frames": 241,
+            "p50": 16.7,
+            "p95": 16.8,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 5226,
+            "taskMs": 380,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 101,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 2,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 5226,
+            "taskMs": 283,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 66,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 3,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.8,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 5226,
+            "taskMs": 224,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 47,
+            "compositorFrames": 0,
+            "layouts": 0
+          }
+        ],
+        "medianP95": 16.8,
+        "worstFrame": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      {
+        "page": "overview-control",
+        "path": "/",
+        "width": 1024,
+        "runs": [
+          {
+            "run": 1,
+            "width": 1024,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.8,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 774,
+            "taskMs": 112,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 31,
+            "compositorFrames": 0,
+            "layouts": 0
+          }
+        ],
+        "medianP95": 16.8,
+        "worstFrame": 16.8,
+        "over33": 0,
+        "over50": 0,
+        "role": "sensitivity control — 1024 with screencast (frame forced)"
+      },
+      {
+        "page": "overview-control",
+        "path": "/",
+        "width": 1024,
+        "runs": [
+          {
+            "run": 1,
+            "width": 1024,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.8,
+            "worst": 33.3,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 774,
+            "taskMs": 270,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 55,
+            "compositorFrames": -5,
+            "layouts": 0
+          }
+        ],
+        "medianP95": 16.8,
+        "worstFrame": 33.3,
+        "over33": 0,
+        "over50": 0,
+        "role": "sensitivity control — 1024 without screencast (vsync only)"
+      }
+    ],
+    "raster": [
+      {
+        "page": "overview",
+        "width": 390,
+        "samplesMs": [
+          54.6,
+          69.3,
+          42.6,
+          68.9,
+          52.4
+        ],
+        "medianMs": 54.6
+      },
+      {
+        "page": "students",
+        "width": 390,
+        "samplesMs": [
+          60.8,
+          60.4,
+          65.6,
+          68.2,
+          66.2
+        ],
+        "medianMs": 65.6
+      },
+      {
+        "page": "overview-1024",
+        "width": 1024,
+        "samplesMs": [
+          132.4,
+          111.9,
+          114,
+          117,
+          116.6
+        ],
+        "medianMs": 116.6
+      }
+    ],
+    "required": [
+      {
+        "page": "overview",
+        "path": "/",
+        "width": 390,
+        "runs": [
+          {
+            "run": 1,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 1632,
+            "taskMs": 179,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 53,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 2,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 1632,
+            "taskMs": 192,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 49,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 3,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 1632,
+            "taskMs": 226,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 53,
+            "compositorFrames": 0,
+            "layouts": 0
+          }
+        ],
+        "medianP95": 16.7,
+        "worstFrame": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      {
+        "page": "students",
+        "path": "/students",
+        "width": 390,
+        "runs": [
+          {
+            "run": 1,
+            "width": 390,
+            "frames": 241,
+            "p50": 16.7,
+            "p95": 16.8,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 5226,
+            "taskMs": 380,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 101,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 2,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.7,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 5226,
+            "taskMs": 283,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 66,
+            "compositorFrames": 0,
+            "layouts": 0
+          },
+          {
+            "run": 3,
+            "width": 390,
+            "frames": 242,
+            "p50": 16.7,
+            "p95": 16.8,
+            "worst": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "over33Pct": 0,
+            "scrolledPx": 5226,
+            "taskMs": 224,
+            "layoutMs": 0,
+            "styleMs": 0,
+            "scriptMs": 47,
+            "compositorFrames": 0,
+            "layouts": 0
+          }
+        ],
+        "medianP95": 16.8,
+        "worstFrame": 16.8,
+        "over33": 0,
+        "over50": 0
+      }
+    ],
+    "pass": true
+  },
+  "lighthouse": {
+    "available": false,
+    "version": null,
+    "note": "`npx --no-install lighthouse` is not available: the package is not installed and this host is offline for npm. No Lighthouse score is reported.",
+    "stderr": "npm error npx canceled due to missing packages and no YES option: [\"lighthouse@13.8.0\"]\nnpm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-15T13_14_51_245Z-debug-0.log"
+  }
+}

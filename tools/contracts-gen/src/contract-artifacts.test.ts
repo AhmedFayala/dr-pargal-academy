@@ -119,13 +119,11 @@ describe("OpenAPI snapshot", () => {
         }
       }
     }
-    // STEP_UP_REQUIRED is declared now because the client's error union must be
-    // complete before the SPA is written, and its first endpoint (the sensitive
-    // admin mutations of spec 0006 §4) lands in the same increment. It is an
-    // explicit, reviewed reservation: the test fails the moment the list goes
-    // stale, because a reserved code that appears in the document is a failure
-    // here as well.
-    const RESERVED: ReadonlyArray<ErrorCode> = ["STEP_UP_REQUIRED"];
+    // STEP_UP_REQUIRED was reserved here while the SPA's error union was written
+    // ahead of its first endpoint. The sensitive admin mutations of spec 0006 §4
+    // now declare it on their 403, so the reservation is spent: the code appears in
+    // the document and must never be reserved again.
+    const RESERVED: ReadonlyArray<ErrorCode> = [];
     for (const code of RESERVED) {
       expect(codes.has(code), `${code} is documented and must leave RESERVED`).toBe(
         false,

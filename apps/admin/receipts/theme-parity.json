@@ -1,0 +1,200 @@
+{
+  "generatedBy": "tools/receipts/matrix.mjs",
+  "method": "light and dark rendered from the same build with prefers-color-scheme emulated and the theme preference left on 'system', so the component tree, the copy and the control glyphs are identical by construction; element order, text and bounding boxes compared",
+  "cells": [
+    {
+      "locale": "ar",
+      "width": 320,
+      "lightElements": 364,
+      "darkElements": 364,
+      "elementDelta": 0,
+      "lightHtmlElements": 302,
+      "darkHtmlElements": 302,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1134,
+        "dark": 1134
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "lightElements": 364,
+      "darkElements": 364,
+      "elementDelta": 0,
+      "lightHtmlElements": 302,
+      "darkHtmlElements": 302,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1150,
+        "dark": 1150
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "ar",
+      "width": 768,
+      "lightElements": 317,
+      "darkElements": 317,
+      "elementDelta": 0,
+      "lightHtmlElements": 255,
+      "darkHtmlElements": 255,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1031,
+        "dark": 1031
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "ar",
+      "width": 1024,
+      "lightElements": 317,
+      "darkElements": 317,
+      "elementDelta": 0,
+      "lightHtmlElements": 255,
+      "darkHtmlElements": 255,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1123,
+        "dark": 1123
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "lightElements": 317,
+      "darkElements": 317,
+      "elementDelta": 0,
+      "lightHtmlElements": 255,
+      "darkHtmlElements": 255,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1123,
+        "dark": 1123
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "en",
+      "width": 320,
+      "lightElements": 364,
+      "darkElements": 364,
+      "elementDelta": 0,
+      "lightHtmlElements": 302,
+      "darkHtmlElements": 302,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 984,
+        "dark": 984
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "lightElements": 364,
+      "darkElements": 364,
+      "elementDelta": 0,
+      "lightHtmlElements": 302,
+      "darkHtmlElements": 302,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1003,
+        "dark": 1003
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "en",
+      "width": 768,
+      "lightElements": 317,
+      "darkElements": 317,
+      "elementDelta": 0,
+      "lightHtmlElements": 255,
+      "darkHtmlElements": 255,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 911,
+        "dark": 911
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "en",
+      "width": 1024,
+      "lightElements": 317,
+      "darkElements": 317,
+      "elementDelta": 0,
+      "lightHtmlElements": 255,
+      "darkHtmlElements": 255,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1005,
+        "dark": 1005
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "lightElements": 317,
+      "darkElements": 317,
+      "elementDelta": 0,
+      "lightHtmlElements": 255,
+      "darkHtmlElements": 255,
+      "htmlElementDelta": 0,
+      "textIdentical": true,
+      "textLength": {
+        "light": 1005,
+        "dark": 1005
+      },
+      "maxDeltaPx": 0,
+      "worst": null,
+      "mismatches": [],
+      "mismatchCount": 0
+    }
+  ],
+  "maxDeltaPx": 0,
+  "allTextIdentical": true,
+  "allCountsEqual": true,
+  "pass": true
+}

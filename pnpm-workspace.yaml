@@ -23,6 +23,13 @@ catalog:
   zod: 4.6.7
   "@asteasolutions/zod-to-openapi": 9.1.0
   openapi-typescript: 7.13.0
+  # Admin dashboard (ADR-0024 §8): React 19 + Vite 7, no CSS framework.
+  react: 19.3.1
+  react-dom: 19.3.1
+  "@types/react": 19.3.2
+  "@types/react-dom": 19.3.0
+  vite: 7.3.8
+  "@vitejs/plugin-react": 5.2.0
 
 allowBuilds:
   esbuild: true
