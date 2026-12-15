@@ -19,3 +19,15 @@ export function useMediaQuery(query: string): boolean {
 export function useRecordCards(): boolean {
   return useMediaQuery("(max-width: 767px)");
 }
+
+/** Holds a value still for `delayMs`, so typing does not spend a request a keystroke. */
+export function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [settled, setSettled] = useState(value);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [value, delayMs]);
+
+  return settled;
+}

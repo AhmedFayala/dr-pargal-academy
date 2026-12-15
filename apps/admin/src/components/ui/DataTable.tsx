@@ -173,19 +173,30 @@ function RecordCard<T>({
   );
 }
 
-/** Pagination (#22): opaque cursors on the API, numbered pages in the UI. */
+/**
+ * Pagination (#22): opaque cursors on the API, "page n" in the UI.
+ *
+ * A cursor list knows the page it is on and whether another page follows; it does
+ * not know how many pages exist, so `pages` is optional and, when it is absent, the
+ * line reads the page number alone rather than a total the API never sent.
+ */
 export function Pagination({
   page,
   pages,
+  hasNext,
   onChange,
   disabled = false,
 }: {
   page: number;
-  pages: number;
+  pages?: number | undefined;
+  hasNext?: boolean | undefined;
   onChange(next: number): void;
   disabled?: boolean;
 }): ReactNode {
   const { t, locale } = useLocale();
+  const pageText = new Intl.NumberFormat(locale).format(page);
+  const atEnd = hasNext === undefined ? pages !== undefined && page >= pages : !hasNext;
+
   return (
     <nav className="pagination" aria-label={t("pagination.label")}>
       <Button
@@ -197,16 +208,18 @@ export function Pagination({
         {t("common.previous")}
       </Button>
       <p className="pagination__info">
-        {t("common.page", {
-          page: new Intl.NumberFormat(locale).format(page),
-          pages: new Intl.NumberFormat(locale).format(pages),
-        })}
+        {pages === undefined
+          ? t("common.pageNumber", { page: pageText })
+          : t("common.page", {
+              page: pageText,
+              pages: new Intl.NumberFormat(locale).format(pages),
+            })}
       </p>
       <Button
         variant="secondary"
         iconEnd="chevron-end"
         onClick={() => onChange(page + 1)}
-        disabled={disabled || page >= pages}
+        disabled={disabled || atEnd}
       >
         {t("common.next")}
       </Button>

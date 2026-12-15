@@ -5,6 +5,7 @@ import type { ApiError } from "../../lib/api";
 import type { PagedQueryState, QueryState } from "../../lib/query";
 import { useLocale } from "../../providers/LocaleProvider";
 import { Button } from "../ui/Button";
+import { Pagination } from "../ui/DataTable";
 import { Callout, EmptyState, Skeleton } from "../ui/Feedback";
 
 /**
@@ -97,5 +98,25 @@ export function DefList({
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * The pager of a cursor list: `next` walks the cursor the API last returned and
+ * `previous` unwinds the stack the hook kept. It is hidden while the list holds one
+ * page and no cursor to follow.
+ */
+export function ListPager<T>({ list }: { list: PagedQueryState<T> }): ReactNode {
+  if (list.page === 1 && !list.hasNext) return null;
+  return (
+    <Pagination
+      page={list.page}
+      hasNext={list.hasNext}
+      disabled={list.loading}
+      onChange={(next) => {
+        if (next > list.page) list.next();
+        else list.previous();
+      }}
+    />
   );
 }

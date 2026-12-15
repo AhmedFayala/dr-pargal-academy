@@ -4,9 +4,12 @@ import { FixedActionBar } from "../components/shell/FixedActionBar";
 import { PageHeader } from "../components/shell/PageHeader";
 import { FIXED_ACTIONS, sectionById, type SectionId } from "../components/shell/navigation";
 import { Link } from "../lib/router";
+import { nestedId } from "../lib/paths";
 import { useLocale } from "../providers/LocaleProvider";
 import { useToast } from "../providers/ToastProvider";
 import { OverviewSection } from "./Overview";
+import { StudentsSection } from "./Students";
+import { StudentDetailSection } from "./StudentDetail";
 
 /**
  * The route table of the dashboard. One section id plus the path decides the page;
@@ -24,6 +27,10 @@ export function SectionRoute({
   switch (sectionId) {
     case "overview":
       return <OverviewSection />;
+    case "students": {
+      const studentId = nestedId(path, "/students");
+      return studentId === null ? <StudentsSection /> : <StudentDetailSection id={studentId} />;
+    }
     default:
       return <SectionPlaceholder sectionId={sectionId} path={path} />;
   }
