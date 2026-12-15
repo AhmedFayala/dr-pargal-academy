@@ -92,7 +92,7 @@ compose build api worker
 if [ -f "$REPO/apps/admin/Dockerfile" ]; then
   docker build -f "$REPO/apps/admin/Dockerfile" -t "drpargal-admin:${IMAGE_TAG}" "$REPO"
   ADMIN_IMAGE_ID="$(docker image inspect "drpargal-admin:${IMAGE_TAG}" --format '{{.Id}}')"
-  ADMIN_CID="$(docker create "drpargal-admin:${IMAGE_TAG}")"
+  ADMIN_CID="$(docker create "drpargal-admin:${IMAGE_TAG}" /dist)"
   ADMIN_STAGE="$(mktemp -d "$(dirname "$ADMIN_ROOT")/admin.stage.XXXXXX")"
   docker cp "${ADMIN_CID}:/dist/." "$ADMIN_STAGE/"
   docker rm -v "$ADMIN_CID" >/dev/null
