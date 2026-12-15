@@ -1,6 +1,23 @@
-# Session Handover — Increment 6: section API, SPA, and dashboard deployed to staging behind the gate
+# Session Handover — Increment 6: owner enrolment prepared behind the gate (task 3 first half)
 
 **Date:** 2026-12-15 (task 2 close, Africa/Cairo).
+
+## 0.00000 Task 3 first half — owner enrolment prepared (2026-12-15, fifth session)
+
+| Item | State |
+|---|---|
+| `main` | `22e214ff2fcb905b234939cfe826cb9eaaf33fd1` — PR #49 squash-merged under owner approval of task 3 first half (ruleset bypass recorded) |
+| Deployed tag | `staging-2026.12.15.2` → `22e214f…`; previous `staging-2026.12.15.1` in receipt `20261215T151656Z`; health 200/200 |
+| Migration | `0007` applied on `dpa_stg` (8 migrations, 27 tables): `admin_enrolments` + own-row RLS + `admin_totp` pending grants |
+| Owner state | 1 active admin (owner fingerprint `31d6722c2d8f`, sentinel hash, no TOTP/session), 1 locked placeholder (fingerprint `12b35d6d6da4`, `admin/disabled`, no token); 1 open single-use enrolment row, token hashed, expires 30 min from issue |
+| Enrolment path | `POST /v1/admin/enrolment/{begin,complete}` behind the existing Access gate; owner sets own password and scans a locally rendered QR on `/enrol`; no session issued; audit `admin.enrolment.completed`; single-use atomic token |
+| Verification | Origin 403 `GATE_REQUIRED` without/with forged assertion; edge 10-variant unauth matrix blocked; gate 1 policy / 1 email / 0 service tokens; monitor 9/9; seed 12/3/9/4/21; pargal 200; staging 302; tests PR #49 all green |
+| Scope fence | No password set, no TOTP enrolled, Mohamed not enabled, gate unchanged, production untouched, seed untouched, no live acceptance mutations |
+| Evidence | `docs/verification/INCREMENT-6-ENROLMENT.md`; ADR-0025; spec 0007 |
+
+**Next (owner action, then task 4):** owner opens the gated enrolment link delivered in the
+session report, sets his own password, scans the QR and confirms the six-digit code, then signs
+in at `/signin`. Enrolment is not complete until he confirms; task 4 runs live acceptance after.
 
 ## 0.0000 Task 2 — staging deploy complete (2026-12-15, fourth session)
 
