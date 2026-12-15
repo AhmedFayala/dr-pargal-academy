@@ -4,6 +4,13 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — D1 approval and Increment 6 opened (2026-12-15, docs only)
+
+- `docs/design/D1-APPROVAL-2026-12-15.md`: owner approval of the D1 design system and the six rulings — four-destination bottom bar plus More, left-to-right chart time, four KPI cards plus chart plus table, centered desktop sign-in card, bronze as small touches, and the fixed mobile primary action only in sections with a repeated action; includes the implementation reading of each ruling.
+- `docs/adr/0024-admin-dashboard-surface.md`: the admin surface architecture — `dashboard.ahmedsaleh.pro` behind Cloudflare Access and an origin Access-JWT check, exactly two owners enforced in the database, two-step email/password + TOTP sign-in, `__Host-` refresh cookie with a 10-minute in-memory access token, 15-minute idle / 8-hour absolute, dedicated CSRF secret, one-time step-up, audit by name, migration 0006, and the React/Vite single component tree.
+- `docs/specs/0006-increment-6-admin-dashboard.md`: the Increment 6 build contract — seven sections, requirements, API surface, migration, acceptance criteria and evidence plan.
+- STATE and session handover record the approval; no code, token merge, migration or deploy in this PR.
+
 ### Added — D1 design round (2026-12-12, design system proposal; docs and evidence only)
 
 - `docs/design/D1-DISCUSSION-2026-12-12.md`: ten findings with evidence, rejected alternatives and decisions; real panel results, including the failed design-director route and the labelled substitute review.
