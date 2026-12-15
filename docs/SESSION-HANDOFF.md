@@ -1,6 +1,26 @@
-# Session Handover — Increment 6: owner enrolment prepared behind the gate (task 3 first half)
+# Session Handover — Increment 6: owner enrolment complete, task 4 checkpoint, F1 fixed
 
-**Date:** 2026-12-15 (task 2 close, Africa/Cairo).
+**Date:** 2026-12-15 (task 4 + F1 close, Africa/Cairo).
+
+## 0.000000 Task 4 checkpoint and F1 fix — live (2026-12-15, sixth session)
+
+| Item | State |
+|---|---|
+| `main` | `2aeddfb6e7d77d304711a5a05d6b6573292b27e8` — PR #52 squash-merged under owner approval for the F1 fix (ruleset bypass recorded); docs close-out follows in a docs PR |
+| Deployed tag | `staging-2026.12.15.3` → `2aeddfb…`; previous `staging-2026.12.15.2`; receipt `/srv/drpargal/staging/receipts/20261215T183003Z-staging-2026.12.15.3.json`; health live/ready 200/200; monitor 9/9, 0 alert_open, 0 consecutive failures (run 20:32:04 EET) |
+| Owner enrolment | **Completed by the owner** 2026-12-15T15:28:16Z: 1 active admin `31d6722c2d8f` (Argon2id, `password_changed_at` set, 1 confirmed sealed TOTP, step 18:16:00Z, 2 consumed enrolments, 0 open); 1 locked placeholder `12b35d6d6da4` (`admin/disabled`, sentinel hash, 0 TOTP/session/enrolment) |
+| Step-up checkpoint | Owner export `report.export` success **2026-12-15T18:16:33Z (20:16 Africa/Cairo)**, CSV 45 rows; audit refusal `step_up_required` 18:15:54Z → `admin.step_up` 18:16:33.549Z (target `report.export`) → export success 18:16:33.759Z; 1 `admin_step_ups` row, 300 s TTL consumed in 0.192 s; active session created 18:14:57Z; 2 sessions total (1 revoked) |
+| Task 4 result | Route-level live reads: all seven sections + details 200; negative step-up sweep 14 actions × 2 sweeps = 28 `STEP_UP_REQUIRED` refusals, no business state change; session probes idle 14m59s/15m01s and absolute 7h59m/8h01m passed as specified, synthetic sessions 0 remaining; static seven-section matrix 28/28 (light/dark × ar/en) PASS; **F1 found**: audit list returned 500 after four append-only refusal rows had `target_id=''` (ids 9, 11, 23, 25) |
+| F1 fix (PR #52) | Create paths (`payment.verify`, `course.create`) write `NULL` for a missing target; `insertAudit` normalises `""` → NULL; `listAudit` reads `nullif(target_id,'')` so legacy rows list as null; contract unchanged (`min(1).nullable()`), no audit rows edited or hidden, no migration |
+| F1 verification | Pre-fix regression target 3 failed / 27 passed; post-fix 30/30 in `sections.test.ts`; forced `pnpm check` 18/18 tasks, **332 tests / 40 files**; gitleaks 149 commits 0 leaks; semgrep 1 known MEDIUM (KI-30); trivy 0 vulns / 0 secrets (1 pre-existing HIGH DS-0002 on static-only `FROM scratch AS dist` admin Dockerfile, no runtime container); pnpm audit 1 moderate dev-only; shellcheck 17 scripts clean; CI verify/security/analyze/CodeQL green on head |
+| Live retest after deploy | `GET /v1/admin/audit?limit=100` **200: 37/37 DB rows returned** (all ids reconciled), four legacy rows ids 9/11/23/25 now `targetId: null` while DB still holds four empty strings and is untouched, export success row 36 visible, fresh refused `course.create` wrote row 37 with `target_id IS NULL` and appears in the list; seed unchanged 12 students (8/2/2) / 3 courses / 9 lessons (5 published) / 4 plans / 21 orders (15 paid) / 21 events / 11 active entitlements; gate 1 allow policy / 1 include `31d6722c2d8f` / 0 excludes / 0 requires / 0 service tokens; Mohamed locked; landing `pargal.ahmedsaleh.pro` 200 and `/admin` 404; synthetic sessions 0 remaining; real owner session unchanged |
+| Rollback | Previous tag `staging-2026.12.15.2` recorded in receipt `20261215T183003Z`; `DPA_DEPLOY_PREVIOUS=staging-2026.12.15.3 bash infra/scripts/deploy-staging.sh staging-2026.12.15.2`; no migration in this fix |
+| Scope fence | No step-up semantics, gate policy, owner accounts, seed content, or production change; task 5 visual review not started; owner credentials/TOTP never asked for, printed, or logged |
+| Evidence | `docs/verification/INCREMENT-6-TASK4-F1.md`; task 4 raw evidence `/root/.hermes/cache/scratch/dpa-task4/` (live-harness, F1 retest, visual matrix) |
+
+**What remains:** task 5 visual review has not started (owner decision); positive mutations across all
+sections remain live-unverified because every mutation needs a fresh owner step-up confirmation;
+remaining `docs/verification/INCREMENT-6.md` gaps stay open; production launch stays closed.
 
 ## 0.00000 Task 3 first half — owner enrolment prepared (2026-12-15, fifth session)
 
@@ -343,11 +363,11 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 
 ## 8. Cold-start checklist
 
-- [ ] Read AGENTS, STATE, this handover, ADR index (now through 0023), spec 0004.
-- [ ] `bash scripts/verify-state.sh` passes; deployed tag and health shown.
+- [ ] Read AGENTS, STATE, this handover, ADR index (now through 0025), spec 0006/0007.
+- [ ] `bash scripts/verify-state.sh` passes; deployed tag and health shown (`staging-2026.12.15.3`).
 - [ ] `systemctl list-timers 'drpargal-*'` shows six timers.
 - [ ] Bank recall returns the current facts.
-- [ ] Confirm `main` is `df3d03b` and PR #33 is merged.
+- [ ] Confirm `main` is `2aeddfb` (PR #52) and the docs close-out PR is merged.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup, issues,
       next action, signing fingerprint, storage bucket.
 
