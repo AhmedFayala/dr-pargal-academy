@@ -4,6 +4,13 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — D1 token extension (2026-12-15, `packages/design-tokens` 0.2.0)
+
+- The D1 dashboard layer: 31 colour roles, 115 root variables, 40 dark overrides and 75 theme-invariant variables; legacy nine semantic names remain as aliases over the approved palette.
+- `renderTokensCss()` and the committed `apps/admin/src/styles/tokens.css`, with a byte-identity and sha256 test.
+- 278-pair contrast matrix (139 per mode), 0 failures; 12 token tests across 3 files. Receipt `docs/verification/INCREMENT-6-TOKENS.md`.
+- No admin code, API, migration or deploy in this change.
+
 ### Changed — D1 review corrections and dispositions (2026-12-15, docs only)
 
 - Spec §7 now lists **36 components**, adding **BottomBar (#35)** and **FixedActionBar (#36)** with variants and required states, applying the two mobile components required by R-1 and R-6.
