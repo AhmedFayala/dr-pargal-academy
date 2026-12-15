@@ -4,6 +4,14 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — F1 audit list 500 after no-target refusal rows (2026-12-15, PR #52, tag `staging-2026.12.15.3`)
+
+- Create paths (`payment.verify`, `course.create`) now write `NULL`, never `""`, for a failure target that does not exist; `insertAudit` also normalises `""` to NULL.
+- `GET /v1/admin/audit` normalises legacy `target_id=''` rows to `null` on the read path (`nullif`); the strict contract (`min(1).nullable()`) is unchanged, no append-only audit row is edited or hidden, no migration.
+- Two DB-backed regression tests: a no-target refusal writes NULL and lists correctly; four legacy empty-target rows list as null while pagination returns every audit row and the database rows stay untouched. Pre-fix target file 3 failed / 27 passed; post-fix 30/30; forced `pnpm check` 18/18, **332 tests / 40 files**.
+- Live on staging: audit list 200 with 37/37 rows after a fresh refusal row 37 (NULL target); legacy rows 9/11/23/25 list as null; seed, gate, Mohamed placeholder and owner session unchanged; previous tag `staging-2026.12.15.2` recorded for rollback.
+- Evidence: `docs/verification/INCREMENT-6-TASK4-F1.md`.
+
 ### Added — gate-bound owner self-enrolment (2026-12-15, migration 0007 + enrolment API/SPA)
 
 - Migration `0007`: `admin_enrolments` (hashed single-use token, expiry, consumed_at) with own-row RLS; own-row insert/pending-secret grants on `admin_totp`. Applies from zero and re-runs as a no-op: 8 migrations, 27 tables.
