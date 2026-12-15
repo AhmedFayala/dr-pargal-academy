@@ -13,6 +13,7 @@ import { CourseDetailSection } from "./CourseDetail";
 import { PaymentsSection } from "./Payments";
 import { PaymentDetailSection } from "./PaymentDetail";
 import { PlansSection } from "./Plans";
+import { ReportsSection } from "./Reports";
 import { StudentsSection } from "./Students";
 import { StudentDetailSection } from "./StudentDetail";
 
@@ -46,6 +47,8 @@ export function SectionRoute({
     }
     case "plans":
       return <PlansSection />;
+    case "reports":
+      return <ReportsSection />;
     default:
       return <SectionPlaceholder sectionId={sectionId} path={path} />;
   }
