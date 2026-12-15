@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { openJson, sealJson } from "@dr-pargal/core";
 import {
   ADMIN_SENSITIVE_ACTIONS,
+  isPerActionSensitiveAction,
   type AdminSensitiveAction,
   type ErrorCode,
 } from "@dr-pargal/contracts";
@@ -15,6 +16,7 @@ import {
 import {
   ADMIN_ABSOLUTE_SECONDS,
   ADMIN_ACCESS_TOKEN_TTL_SECONDS,
+  ADMIN_ELEVATION_SECONDS,
   ADMIN_IDLE_SECONDS,
   ADMIN_LAST_USED_WRITE_SECONDS,
   ADMIN_MFA_MAX_ATTEMPTS,
@@ -70,6 +72,8 @@ export type AdminAuth = {
   csrfToken: string;
   sessionLastUsedAt: Date;
   absoluteExpiresAt: Date;
+  /** Routine elevation window end on this session, or null (ADR-0026). */
+  elevatedUntil: Date | null;
 };
 
 export type AdminSessionResult = {
@@ -481,6 +485,7 @@ export class AdminService {
       csrfToken: this.csrf(session.id),
       sessionLastUsedAt: session.last_used_at,
       absoluteExpiresAt: session.absolute_expires_at,
+      elevatedUntil: session.elevated_until ?? null,
     };
   }
 
@@ -557,13 +562,29 @@ export class AdminService {
     const burned = await store.setTotpStep(this.rt.sql, { userId: auth.userId, step });
     if (!burned) this.reject(422, "INVALID_MFA_CODE", "mfa_invalid");
 
+    // Routine confirmations open (or renew) the session-bound ten-minute
+    // elevation window; per-action confirmations keep the single-use token and
+    // never touch the window, so they cannot extend it (ADR-0026).
+    const routine = !isPerActionSensitiveAction(input.action);
     const stepUpToken = randomToken(32);
+    const expiresAt = new Date(
+      this.now() +
+        (routine ? ADMIN_ELEVATION_SECONDS : ADMIN_STEP_UP_TTL_SECONDS) * 1000,
+    );
+    if (routine) {
+      const opened = await store.openElevation(this.rt.sql, {
+        userId: auth.userId,
+        sessionId: auth.sessionId,
+        expiresAt: new Date(this.now() + ADMIN_ELEVATION_SECONDS * 1000),
+      });
+      if (!opened) this.sessionExpired("session_expired");
+    }
     await store.createStepUp(this.rt.sql, {
       userId: auth.userId,
       sessionId: auth.sessionId,
       action: input.action,
       tokenHash: opaqueTokenHash(stepUpToken),
-      expiresAt: new Date(this.now() + ADMIN_STEP_UP_TTL_SECONDS * 1000),
+      expiresAt,
     });
 
     await writeAudit(this.rt.sql, {
@@ -580,7 +601,7 @@ export class AdminService {
 
     return {
       stepUpToken,
-      expiresIn: ADMIN_STEP_UP_TTL_SECONDS,
+      expiresIn: routine ? ADMIN_ELEVATION_SECONDS : ADMIN_STEP_UP_TTL_SECONDS,
       action: input.action,
     };
   }
@@ -590,14 +611,31 @@ export class AdminService {
     action: SensitiveAction,
     token: string | undefined,
   ): Promise<void> {
-    if (!token) throw new AuthFailure(403, "STEP_UP_REQUIRED");
-    const ok = await store.consumeStepUp(this.rt.sql, {
-      userId: auth.userId,
-      sessionId: auth.sessionId,
-      action,
-      tokenHash: opaqueTokenHash(token),
-    });
-    if (!ok) throw new AuthFailure(403, "STEP_UP_REQUIRED");
+    // A presented token is always validated as the single-use action-bound token
+    // it is, even inside an open window: refusal behaviour and error shape stay
+    // identical to the previous semantics for both classes.
+    if (token) {
+      const ok = await store.consumeStepUp(this.rt.sql, {
+        userId: auth.userId,
+        sessionId: auth.sessionId,
+        action,
+        tokenHash: opaqueTokenHash(token),
+      });
+      if (!ok) throw new AuthFailure(403, "STEP_UP_REQUIRED");
+      return;
+    }
+    // Without a token only a routine action can proceed, and only inside this
+    // session's unexpired elevation window. Per-action actions always fail here
+    // inside an open window; the window is bound to the session row and is
+    // cleared by logout, idle revoke and session revocation.
+    if (
+      !isPerActionSensitiveAction(action) &&
+      auth.elevatedUntil !== null &&
+      auth.elevatedUntil.getTime() > this.now()
+    ) {
+      return;
+    }
+    throw new AuthFailure(403, "STEP_UP_REQUIRED");
   }
 
   // ------------------------------------------------------- first enrolment (ADR-0025)

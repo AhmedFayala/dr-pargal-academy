@@ -84,6 +84,39 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     return issued.stepUpToken;
   }
 
+  function sessionIdOf(s: Session): string {
+    const payload = JSON.parse(
+      Buffer.from(s.accessToken.split(".")[1]!, "base64url").toString("utf8"),
+    ) as { sid: string };
+    return payload.sid;
+  }
+
+  async function elevationOf(sid: string): Promise<Date | null> {
+    const rows = await h.ownerSql<{ elevated_until: Date | null }[]>`
+      select elevated_until from admin_sessions where id = ${sid}
+    `;
+    return rows[0]?.elevated_until ?? null;
+  }
+
+  /** Performs the real HTTP confirmation and returns the contract response. */
+  async function confirmStepUp(
+    s: Session,
+    action: SensitiveAction,
+  ): Promise<{ stepUpToken: string; expiresIn: number; action: string }> {
+    nowMs += 30_000;
+    const response = await app.request("/v1/admin/auth/step-up", {
+      method: "POST",
+      headers: authed(s, { "content-type": "application/json", "x-csrf-token": s.csrfToken }),
+      body: JSON.stringify({ action, code: codeAt(nowMs) }),
+    });
+    expect(response.status).toBe(200);
+    return (await response.json()) as {
+      stepUpToken: string;
+      expiresIn: number;
+      action: string;
+    };
+  }
+
   async function post(
     s: Session,
     path: string,
@@ -804,8 +837,24 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       headers: authed(s, { "content-type": "application/json", "x-csrf-token": s.csrfToken }),
       body: JSON.stringify({ pricePiastres: 175_000 }),
     });
-    expect(patched.status).toBe(403);
-    expect(((await patched.json()) as { error: string }).error).toBe("STEP_UP_REQUIRED");
+    // This session has an open routine window from plan.create above, so the
+    // windowless session is the one that proves a missing step-up is refused.
+    nowMs += 30_000;
+    const windowless = await session();
+    const refused = await app.request(`/v1/admin/plans/${plan.plan.id}`, {
+      method: "PATCH",
+      headers: authed(windowless, {
+        "content-type": "application/json",
+        "x-csrf-token": windowless.csrfToken,
+      }),
+      body: JSON.stringify({ pricePiastres: 175_000 }),
+    });
+    expect(refused.status).toBe(403);
+    expect(((await refused.json()) as { error: string }).error).toBe("STEP_UP_REQUIRED");
+    expect(patched.status).toBe(200);
+    expect(((await patched.json()) as { plan: { pricePiastres: number } }).plan.pricePiastres).toBe(
+      175_000,
+    );
 
     const withStepUp = await app.request(`/v1/admin/plans/${plan.plan.id}`, {
       method: "PATCH",
@@ -901,7 +950,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(body.sessions.some((item) => item.current)).toBe(true);
     expect(body.security.idleMinutes).toBe(15);
     expect(body.security.absoluteHours).toBe(8);
-    expect(body.security.stepUpMinutes).toBe(5);
+    expect(body.security.stepUpMinutes).toBe(10);
   });
 
   test("revoking an owner's sessions is audited and ends the session it revoked", async () => {
@@ -1106,5 +1155,253 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     const response = await failing.request("/v1/admin/overview");
     expect(response.status).toBe(403);
     expect(((await response.json()) as { error: string }).error).toBe("GATE_REQUIRED");
+  });
+
+  // ------------------------------------------- elevation window (owner ruling)
+
+  test("one routine confirmation opens a ten-minute window across the routine actions; per-action stays fresh and audited", async () => {
+    const s = await session();
+    const sid = sessionIdOf(s);
+    expect(await elevationOf(sid)).toBeNull();
+    const before = await h.ownerSql<{ max_id: string }[]>`
+      select coalesce(max(id), 0)::text as max_id from audit_log
+    `;
+    const beforeMax = before[0]!.max_id;
+
+    // 1. routine refused before any confirmation, with today's error shape.
+    const slugSuffix = uuid().replaceAll("-", "").slice(0, 12);
+    const courseSlug = `window-proof-${slugSuffix}`;
+    const refused = await post(
+      s,
+      "/v1/admin/courses",
+      { slug: courseSlug, title: "Window proof course" },
+      { key: newKey() },
+    );
+    expect(refused.status).toBe(403);
+    const refusedBody = (await refused.json()) as {
+      error: string;
+      messageKey: string;
+      details: { action: string; targetId?: string };
+    };
+    expect(refusedBody.error).toBe("STEP_UP_REQUIRED");
+    expect(refusedBody.messageKey).toBe("error.STEP_UP_REQUIRED");
+    expect(refusedBody.details.action).toBe("course.create");
+
+    // 2. one confirmation opens the ten-minute window.
+    const opened = await confirmStepUp(s, "course.create");
+    expect(opened.expiresIn).toBe(600);
+    expect(opened.action).toBe("course.create");
+    const windowExpiry = (await elevationOf(sid))!.getTime();
+    expect(windowExpiry).toBe(nowMs + 600_000);
+
+    // 3. every routine action succeeds inside that single window; only the
+    //    trigger request carries the confirmation token.
+    const createdCourse = await post(
+      s,
+      "/v1/admin/courses",
+      { slug: courseSlug, title: "Window proof course" },
+      { key: newKey(), stepUp: opened.stepUpToken },
+    );
+    expect(createdCourse.status).toBe(201);
+    const newCourseId = ((await createdCourse.json()) as { course: { id: string } }).course.id;
+
+    const published = await post(
+      s,
+      `/v1/admin/courses/${newCourseId}/status`,
+      { status: "published", reason: "window proof" },
+      { key: newKey() },
+    );
+    expect(published.status).toBe(200);
+
+    const lessonCreated = await post(
+      s,
+      `/v1/admin/courses/${newCourseId}/lessons`,
+      {
+        titleAr: "اختبار النافذة",
+        titleEn: "Window proof lesson",
+        position: 1,
+        durationSeconds: 60,
+      },
+      { key: newKey() },
+    );
+    expect(lessonCreated.status).toBe(201);
+    const lessonId = ((await lessonCreated.json()) as { lesson: { id: string } }).lesson.id;
+
+    const lessonPublished = await post(
+      s,
+      `/v1/admin/lessons/${lessonId}/status`,
+      { status: "published", reason: "window proof" },
+      { key: newKey() },
+    );
+    expect(lessonPublished.status).toBe(200);
+
+    const planCreated = await post(
+      s,
+      "/v1/admin/plans",
+      {
+        slug: `window-plan-${slugSuffix}`,
+        nameAr: "خطة النافذة",
+        nameEn: "Window proof plan",
+        pricePiastres: 10_000,
+        durationDays: 30,
+        courseId: newCourseId,
+      },
+      { key: newKey() },
+    );
+    expect(planCreated.status).toBe(201);
+    const planId = ((await planCreated.json()) as { plan: { id: string } }).plan.id;
+
+    const planPatched = await app.request(`/v1/admin/plans/${planId}`, {
+      method: "PATCH",
+      headers: authed(s, { "content-type": "application/json", "x-csrf-token": s.csrfToken }),
+      body: JSON.stringify({ pricePiastres: 12_000 }),
+    });
+    expect(planPatched.status).toBe(200);
+
+    const granted = await post(
+      s,
+      `/v1/admin/students/${studentId}/entitlements`,
+      { courseId: newCourseId, reason: "window proof" },
+      { key: newKey() },
+    );
+    expect(granted.status).toBe(201);
+
+    const revoked = await post(
+      s,
+      `/v1/admin/students/${studentId}/entitlements/revoke`,
+      { courseId: newCourseId, reason: "window proof" },
+      { key: newKey() },
+    );
+    expect(revoked.status).toBe(201);
+
+    const paid = await post(
+      s,
+      "/v1/admin/payments",
+      {
+        userId: studentId,
+        courseId: newCourseId,
+        amountPiastres: 10_000,
+        reference: "WINDOW-PROOF-REF",
+        reason: "window proof",
+      },
+      { key: newKey() },
+    );
+    expect(paid.status).toBe(201);
+
+    // The window was not extended by any of the routine actions inside it.
+    expect((await elevationOf(sid))?.getTime()).toBe(windowExpiry);
+
+    // 4. per-action actions are refused inside the open window without a fresh
+    //    confirmation, with the identical error envelope naming the action.
+    const exportRefused = await app.request("/v1/admin/reports/export.csv", {
+      headers: authed(s, { "x-csrf-token": s.csrfToken }),
+    });
+    expect(exportRefused.status).toBe(403);
+    const exportRefusedBody = (await exportRefused.json()) as {
+      error: string;
+      details: { action: string };
+    };
+    expect(exportRefusedBody.error).toBe("STEP_UP_REQUIRED");
+    expect(exportRefusedBody.details.action).toBe("report.export");
+
+    const refundRefused = await post(
+      s,
+      `/v1/admin/payments/${paidOrderId}/refund`,
+      { amountPiastres: 1_000, reason: "window proof refusal" },
+      { key: newKey() },
+    );
+    expect(refundRefused.status).toBe(403);
+    expect(((await refundRefused.json()) as { details: { action: string } }).details.action).toBe(
+      "payment.refund",
+    );
+
+    const disableRefused = await post(
+      s,
+      `/v1/admin/students/${studentId}/status`,
+      { status: "disabled", reason: "window proof refusal" },
+      { key: newKey() },
+    );
+    expect(disableRefused.status).toBe(403);
+    expect(((await disableRefused.json()) as { details: { action: string } }).details.action).toBe(
+      "student.disable",
+    );
+
+    const ownerRevokeRefused = await post(
+      s,
+      `/v1/admin/settings/owners/${owner.id}/sessions/revoke`,
+      { reason: "window proof refusal" },
+      { key: newKey() },
+    );
+    expect(ownerRevokeRefused.status).toBe(403);
+    expect(
+      ((await ownerRevokeRefused.json()) as { details: { action: string } }).details.action,
+    ).toBe("owner.session.revoke");
+
+    // 5. a per-action action is allowed with a fresh confirmation inside the
+    //    window, and consuming it does not extend the window.
+    const expiryBeforePerAction = (await elevationOf(sid))?.getTime();
+    const exportConfirmed = await confirmStepUp(s, "report.export");
+    expect(exportConfirmed.expiresIn).toBe(300);
+    const exported = await app.request("/v1/admin/reports/export.csv", {
+      headers: authed(s, {
+        "x-csrf-token": s.csrfToken,
+        "x-step-up-token": exportConfirmed.stepUpToken,
+      }),
+    });
+    expect(exported.status).toBe(200);
+    expect(exported.headers.get("content-type")).toContain("text/csv");
+    expect((await elevationOf(sid))?.getTime()).toBe(expiryBeforePerAction);
+
+    // 6. after the ten-minute window expires the routine action is refused.
+    nowMs = windowExpiry + 1_000;
+    const expired = await post(
+      s,
+      `/v1/admin/courses/${newCourseId}/status`,
+      { status: "archived", reason: "window expired" },
+      { key: newKey() },
+    );
+    expect(expired.status).toBe(403);
+    const expiredBody = (await expired.json()) as {
+      error: string;
+      details: { action: string };
+    };
+    expect(expiredBody.error).toBe("STEP_UP_REQUIRED");
+    expect(expiredBody.details.action).toBe("course.publish");
+
+    // 7. every allowed and refused attempt in both classes has an audit row under
+    //    the acting identity, reconciled against the mutations in this test.
+    const rows = await h.ownerSql<
+      Array<{ action: string; outcome: string; actor_id: string }>
+    >`
+      select action, outcome, actor_id
+        from audit_log
+       where id > ${beforeMax}::bigint
+       order by id
+    `;
+    const counts: Record<string, number> = {};
+    for (const row of rows) {
+      expect(row.actor_id).toBe(owner.id);
+      const key = `${row.action}:${row.outcome}`;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    expect(counts).toMatchObject({
+      "course.create:failure": 1,
+      "course.create:success": 1,
+      "course.publish:success": 1,
+      "course.publish:failure": 1,
+      "lesson.create:success": 1,
+      "lesson.publish:success": 1,
+      "plan.create:success": 1,
+      "plan.change:success": 1,
+      // The direct grant plus the ledger grant written by payment.verify.
+      "entitlement.grant:success": 2,
+      "entitlement.revoke:success": 1,
+      "payment.verify:success": 1,
+      "report.export:failure": 1,
+      "report.export:success": 1,
+      "payment.refund:failure": 1,
+      "student.disable:failure": 1,
+      "owner.session.revoke:failure": 1,
+    });
   });
 });

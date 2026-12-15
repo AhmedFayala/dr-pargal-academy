@@ -402,4 +402,145 @@ describe.skipIf(!adminUrl)("admin two-step auth and session policy", () => {
     expect(auth.csrfToken).toBe(session.csrfToken);
     expect(auth.absoluteExpiresAt.getTime()).toBeGreaterThan(nowMs);
   });
+
+  function sessionIdOf(accessToken: string): string {
+    const payload = JSON.parse(
+      Buffer.from(accessToken.split(".")[1]!, "base64url").toString("utf8"),
+    ) as { sid: string };
+    return payload.sid;
+  }
+
+  async function elevationOf(sid: string): Promise<Date | null> {
+    const rows = await h.ownerSql<{ elevated_until: Date | null }[]>`
+      select elevated_until from admin_sessions where id = ${sid}
+    `;
+    return rows[0]?.elevated_until ?? null;
+  }
+
+  test("a routine confirmation opens a ten-minute session-bound elevation window", async () => {
+    const first = await freshSession();
+    nowMs += 30_000;
+    const second = await freshSession();
+    const authFirst = await h.adminService.authenticate(first.accessToken, ctx());
+    const authSecond = await h.adminService.authenticate(second.accessToken, ctx());
+
+    nowMs += 30_000;
+    const issued = await h.adminService.stepUp(
+      authFirst,
+      { code: codeAt(nowMs), action: "payment.verify" },
+      ctx(),
+    );
+    expect(issued.expiresIn).toBe(600);
+
+    const firstSid = sessionIdOf(first.accessToken);
+    const secondSid = sessionIdOf(second.accessToken);
+    expect((await elevationOf(firstSid))?.getTime()).toBe(nowMs + 600_000);
+    expect(await elevationOf(secondSid)).toBeNull();
+
+    // The window authorises routine actions in the confirming session without a
+    // token, and never transfers to another session of the same owner.
+    const freshFirst = await h.adminService.authenticate(first.accessToken, ctx());
+    await expect(
+      h.adminService.requireStepUp(freshFirst, "payment.verify", undefined),
+    ).resolves.toBeUndefined();
+    await expect(
+      h.adminService.requireStepUp(authSecond, "payment.verify", undefined),
+    ).rejects.toMatchObject({ code: "STEP_UP_REQUIRED" });
+  });
+
+  test("a per-action confirmation never extends the routine window", async () => {
+    const session = await freshSession();
+    const sid = sessionIdOf(session.accessToken);
+    const auth0 = await h.adminService.authenticate(session.accessToken, ctx());
+    nowMs += 30_000;
+    const opened = await h.adminService.stepUp(
+      auth0,
+      { code: codeAt(nowMs), action: "entitlement.grant" },
+      ctx(),
+    );
+    expect(opened.expiresIn).toBe(600);
+    const openedAt = nowMs;
+    const windowExpiry = (await elevationOf(sid))?.getTime();
+    expect(windowExpiry).toBe(openedAt + 600_000);
+
+    nowMs += 30_000;
+    const auth1 = await h.adminService.authenticate(session.accessToken, ctx());
+    const perAction = await h.adminService.stepUp(
+      auth1,
+      { code: codeAt(nowMs), action: "payment.refund" },
+      ctx(),
+    );
+    expect(perAction.expiresIn).toBe(300);
+    await expect(
+      h.adminService.requireStepUp(auth1, "payment.refund", perAction.stepUpToken),
+    ).resolves.toBeUndefined();
+    expect((await elevationOf(sid))?.getTime()).toBe(windowExpiry);
+
+    // Past the original expiry the routine window is closed, even though the
+    // per-action confirmation and consumption happened inside it.
+    nowMs = openedAt + 600_000 + 1;
+    const auth2 = await h.adminService.authenticate(session.accessToken, ctx());
+    await expect(
+      h.adminService.requireStepUp(auth2, "entitlement.grant", undefined),
+    ).rejects.toMatchObject({ code: "STEP_UP_REQUIRED" });
+  });
+
+  test("idle lock and sign-out close the elevation window and a new session inherits nothing", async () => {
+    const first = await freshSession();
+    const firstSid = sessionIdOf(first.accessToken);
+    const auth0 = await h.adminService.authenticate(first.accessToken, ctx());
+    nowMs += 30_000;
+    await h.adminService.stepUp(
+      auth0,
+      { code: codeAt(nowMs), action: "lesson.create" },
+      ctx(),
+    );
+    expect(await elevationOf(firstSid)).not.toBeNull();
+
+    // Idle lock: a session past 15 minutes of inactivity is revoked and its
+    // window is cleared, even if the window timestamp were still in the future.
+    await h.ownerSql`
+      update admin_sessions
+         set last_used_at = ${new Date(nowMs - 15 * 60 * 1000 - 1000)}
+       where id = ${firstSid}
+    `;
+    await expect(
+      h.adminService.authenticate(first.accessToken, ctx()),
+    ).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+    const idleRow = await h.ownerSql<
+      { revoked_at: Date | null; elevated_until: Date | null }[]
+    >`select revoked_at, elevated_until from admin_sessions where id = ${firstSid}`;
+    expect(idleRow[0]?.revoked_at).not.toBeNull();
+    expect(idleRow[0]?.elevated_until).toBeNull();
+
+    // Sign-out: logout revokes the session and clears the window.
+    nowMs += 30_000;
+    const second = await freshSession();
+    const secondSid = sessionIdOf(second.accessToken);
+    const auth1 = await h.adminService.authenticate(second.accessToken, ctx());
+    nowMs += 30_000;
+    await h.adminService.stepUp(
+      auth1,
+      { code: codeAt(nowMs), action: "course.create" },
+      ctx(),
+    );
+    expect(await elevationOf(secondSid)).not.toBeNull();
+    await h.adminService.logout(auth1, ctx());
+    const outRow = await h.ownerSql<
+      { revoked_at: Date | null; elevated_until: Date | null }[]
+    >`select revoked_at, elevated_until from admin_sessions where id = ${secondSid}`;
+    expect(outRow[0]?.revoked_at).not.toBeNull();
+    expect(outRow[0]?.elevated_until).toBeNull();
+    await expect(
+      h.adminService.authenticate(second.accessToken, ctx()),
+    ).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+
+    // A new session starts without any window.
+    nowMs += 30_000;
+    const third = await freshSession();
+    const auth2 = await h.adminService.authenticate(third.accessToken, ctx());
+    await expect(
+      h.adminService.requireStepUp(auth2, "course.create", undefined),
+    ).rejects.toMatchObject({ code: "STEP_UP_REQUIRED" });
+  });
 });

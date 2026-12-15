@@ -1,6 +1,7 @@
 # ADR-0024: Admin dashboard surface — gate, two owners, two-step sign-in, session and step-up
 
-**Status:** Accepted — D1 approved and Increment 6 opened by the owner on 2026-12-15
+**Status:** Accepted — D1 approved and Increment 6 opened by the owner on 2026-12-15; §5 step-up
+semantics are amended by ADR-0026 (owner ruling 2026-12-15)
 **Date:** 2026-12-15
 **Deciders:** Ahmed (Lead Architect), Hermes
 **Implements:** D1 design system (`docs/design/D1-DESIGN-SYSTEM-2026-12-12.md`) and the six rulings

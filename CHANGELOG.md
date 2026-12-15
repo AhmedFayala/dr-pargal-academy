@@ -4,6 +4,13 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — step-up elevation window for routine section mutations (2026-12-15, ADR-0026, migration 0008)
+
+- Owner ruling recorded in ADR-0026 and spec 0006 §2.3a: one successful confirmation opens a ten-minute elevation window bound to the admin session for routine section mutations (`entitlement.grant`, `entitlement.revoke`, `payment.verify`, `course.create`, `course.publish`, `lesson.create`, `lesson.publish`, `plan.create`, `plan.change`). Per-action actions always need a fresh single-use confirmation even inside the window: `payment.refund`, `report.export`, `student.disable`, `student.enable` (ambiguous account-re-enable, held per-action), `settings.security.update`, `owner.session.revoke`.
+- `admin_sessions.elevated_until` (migration `0008`, grant `UPDATE (elevated_until)` to `dpa_app`; 9 migrations, 27 tables). `stepUp` for a routine action sets `now + 600 s` on the confirming session row and returns `expiresIn: 600`; per-action confirmation and consumption never write the column. `requireStepUp` accepts a routine action with no token only while the session window is open; a presented token is still validated and consumed exactly as before; the refusal envelope (`403 STEP_UP_REQUIRED`, `details.action`) is unchanged for both classes.
+- Window closes on expiry, logout, idle-lock revocation, reuse revocation, and `owner.session.revoke`; a new session starts with no window; another session of the same owner cannot use it. Settings `stepUpMinutes` reports 10.
+- Tests: routine refused before confirmation, allowed after one confirmation across all routine actions, per-action refused inside the window without fresh confirmation and allowed with it without extending the window, expiry, session binding, idle lock, sign-out, and audit rows for every allowed and refused attempt in both classes. Tool-target tests RED first (6 failed / 45 passed), then 51/51 admin API and 31/31 contracts; forced `pnpm check` **18/18 tasks, 338 tests / 40 files**; gitleaks 0 leaks, semgrep 1 known accepted KI-30, trivy 0 vulns/0 secrets + known static Dockerfile DS-0002, pnpm audit 1 moderate dev-only, shellcheck clean.
+
 ### Fixed — F1 audit list 500 after no-target refusal rows (2026-12-15, PR #52, tag `staging-2026.12.15.3`)
 
 - Create paths (`payment.verify`, `course.create`) now write `NULL`, never `""`, for a failure target that does not exist; `insertAudit` also normalises `""` to NULL.

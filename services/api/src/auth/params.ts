@@ -46,8 +46,16 @@ export const ADMIN_LAST_USED_WRITE_SECONDS = 60;
 export const ADMIN_MFA_TTL_SECONDS = 5 * 60;
 export const ADMIN_MFA_MAX_ATTEMPTS = 5;
 
-/** Step-up confirmation: 5 minutes, one action, single use. */
+/** Step-up confirmation: 5 minutes, one action, single use (per-action class). */
 export const ADMIN_STEP_UP_TTL_SECONDS = 5 * 60;
+
+/**
+ * Routine elevation window (owner ruling 2026-12-15, ADR-0026): one successful
+ * confirmation opens a 10-minute window bound to the admin session for the
+ * routine section mutations. It is fixed, never extended by any action, and is
+ * cleared by logout and the idle lock.
+ */
+export const ADMIN_ELEVATION_SECONDS = 10 * 60;
 
 /** Bounded wait for an Argon2id worker slot before a fast 429 (ADR-0017 item 8). */
 export const POOL_WAIT_MS = 250;

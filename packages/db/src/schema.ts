@@ -871,6 +871,8 @@ export const adminSessions = pgTable(
       withTimezone: true,
       mode: "date",
     }).notNull(),
+    /** Routine elevation window end (ADR-0026); cleared on revoke/logout/idle. */
+    elevatedUntil: timestamp("elevated_until", { withTimezone: true, mode: "date" }),
     revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
     reuseDetectedAt: timestamp("reuse_detected_at", {
       withTimezone: true,
