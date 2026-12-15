@@ -8,7 +8,7 @@ import { OverlayProvider } from "./providers/OverlayProvider";
 import { SessionProvider, useSession } from "./providers/SessionProvider";
 import { ThemeProvider } from "./providers/ThemeProvider";
 import { ToastProvider } from "./providers/ToastProvider";
-import { NotFoundRoute, SectionPlaceholder } from "./routes/Sections";
+import { NotFoundRoute, SectionRoute } from "./routes/Sections";
 import { SignInRoute } from "./routes/SignIn";
 
 /**
@@ -38,7 +38,7 @@ function Routed(): ReactNode {
   const section = sectionForPath(path);
   return (
     <AppShell currentId={section === null ? null : section.id}>
-      {section === null ? <NotFoundRoute /> : <SectionPlaceholder sectionId={section.id} />}
+      {section === null ? <NotFoundRoute /> : <SectionRoute sectionId={section.id} path={path} />}
     </AppShell>
   );
 }

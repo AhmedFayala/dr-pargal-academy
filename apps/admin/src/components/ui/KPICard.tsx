@@ -17,7 +17,7 @@ export function KPICard({
 }: {
   label: string;
   value: string;
-  meta?: string;
+  meta?: string | undefined;
   stale?: boolean;
   loading?: boolean;
 }): ReactNode {

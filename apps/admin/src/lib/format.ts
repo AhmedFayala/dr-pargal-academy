@@ -38,6 +38,28 @@ export function formatDay(locale: Locale, iso: string): string {
   });
 }
 
+/** A full timestamp (audit rows, session rows) in the locale's numbering system. */
+export function formatDateTime(locale: Locale, iso: string): string {
+  return formatDate(locale, new Date(iso), {
+    dateStyle: "short",
+    timeStyle: "short",
+    numberingSystem: numberingSystem(locale),
+  });
+}
+
+/** A lecture length, counted in whole minutes. */
+export function formatMinutes(locale: Locale, seconds: number): string {
+  return formatCount(locale, Math.round(seconds / 60));
+}
+
+/** A calendar date without a time, for a `YYYY-MM-DD` range value. */
+export function formatPlainDate(locale: Locale, iso: string): string {
+  return formatDate(locale, new Date(`${iso}T00:00:00Z`), {
+    dateStyle: "medium",
+    numberingSystem: numberingSystem(locale),
+  });
+}
+
 /** A countdown as m:ss with locale digits, for the last five minutes of a session. */
 export function formatCountdown(locale: Locale, remainingMs: number): string {
   const total = Math.max(0, Math.ceil(remainingMs / 1000));

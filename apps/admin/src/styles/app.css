@@ -2129,6 +2129,146 @@ html[lang="ar"] .signin-card__title {
   font-size: var(--text-caption);
 }
 
+/* -------------------------------------------------------------- sections ---- */
+
+/*
+ * Layout for the seven sections. Nothing here carries material (D1 §5.2): the glass
+ * surfaces stay the top bar, the sidebar, the modal and the sign-in card. Tables
+ * become record cards inside `DataTable`; these rules only set the page grid.
+ */
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.toolbar__grow {
+  flex: 1 1 260px;
+  min-inline-size: 200px;
+}
+
+.toolbar__field {
+  flex: 0 1 220px;
+}
+
+.page__back {
+  margin-block-end: var(--space-3);
+}
+
+.defs {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.defs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--c-border);
+}
+
+.defs__row:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+.defs__label {
+  color: var(--c-text-muted);
+  font-size: var(--text-small);
+}
+
+.defs__value {
+  font-weight: var(--weight-medium);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-data);
+  letter-spacing: var(--tracking-data);
+  overflow-wrap: anywhere;
+}
+
+.text-muted {
+  color: var(--c-text-muted);
+  font-size: var(--text-small);
+}
+
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .form__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.form__note {
+  color: var(--c-text-muted);
+  font-size: var(--text-small);
+}
+
 /* ------------------------------------------------------- reduced motion ---- */
 
 @media (prefers-reduced-motion: reduce) {

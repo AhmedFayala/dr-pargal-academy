@@ -6,17 +6,37 @@ import { FIXED_ACTIONS, sectionById, type SectionId } from "../components/shell/
 import { Link } from "../lib/router";
 import { useLocale } from "../providers/LocaleProvider";
 import { useToast } from "../providers/ToastProvider";
+import { OverviewSection } from "./Overview";
 
 /**
- * Section placeholders. This increment builds the shell, the primitives and the auth
- * flow; the seven sections' content arrives next. A placeholder states the section
- * title and one sentence — it never invents sample records (D1 §7.1 "Empty", §11.3).
- *
- * The four R-6 sections still carry their approved action, because the fixed-action
- * mechanism is part of this increment: the header button on desktop, the fixed bar
- * below 768 px, and one toast that says the action arrives with the content.
+ * The route table of the dashboard. One section id plus the path decides the page;
+ * the shell stays mounted across a section change (D1 §6.1). The placeholder is what
+ * a section shows until its own content lands: a title and one sentence, never
+ * invented sample records (D1 §7.1 "Empty", §11.3).
  */
-export function SectionPlaceholder({ sectionId }: { sectionId: SectionId }): ReactNode {
+export function SectionRoute({
+  sectionId,
+  path,
+}: {
+  sectionId: SectionId;
+  path: string;
+}): ReactNode {
+  switch (sectionId) {
+    case "overview":
+      return <OverviewSection />;
+    default:
+      return <SectionPlaceholder sectionId={sectionId} path={path} />;
+  }
+}
+
+export function SectionPlaceholder({
+  sectionId,
+  path,
+}: {
+  sectionId: SectionId;
+  path: string;
+}): ReactNode {
+  void path;
   const { t } = useLocale();
   const { push } = useToast();
   const section = sectionById(sectionId);
@@ -40,10 +60,6 @@ export function SectionPlaceholder({ sectionId }: { sectionId: SectionId }): Rea
       {label === null ? null : <FixedActionBar label={label} onClick={onAction} />}
     </>
   );
-}
-
-export function OverviewRoute(): ReactNode {
-  return <SectionPlaceholder sectionId="overview" />;
 }
 
 export function NotFoundRoute(): ReactNode {

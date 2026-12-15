@@ -144,6 +144,36 @@ const en = {
 
   "kpi.stale": "Not up to date",
 
+  // --------------------------------------------------------------- sections
+  // Shared strings for the seven sections. Numbers, dates and money go through the
+  // locale formatters, never through a template here.
+  "common.notAvailable": "Not available",
+  "common.pageNumber": "Page {page}",
+  "common.saved": "Saved",
+  "common.back": "Back",
+  "common.all": "All",
+  "common.edit": "Edit",
+  "common.reason": "Reason",
+  "common.reason.placeholder": "Why this change is recorded",
+  "common.amount": "Amount",
+  "common.date": "Date",
+  "common.minutes": "{minutes} min",
+  "common.hours": "{hours} h",
+  "common.yes": "Yes",
+  "common.no": "No",
+  "common.status": "Status",
+  "common.gap.title": "Not reported by the API",
+
+  "overview.sub": "Four key numbers, twelve weeks of revenue and the latest payments.",
+  "overview.generated": "Updated {time}",
+  "overview.kpi.activeStudents": "Active students",
+  "overview.kpi.revenue": "Revenue this month",
+  "overview.kpi.revenue.meta": "Refunds this month: {amount}",
+  "overview.kpi.pending": "Payments awaiting verification",
+  "overview.kpi.pending.gap": "The overview endpoint does not report this count yet.",
+  "overview.kpi.entitlements": "Active entitlements",
+  "payments.latest.title": "Latest payments",
+
   "auth.eyebrow": "Owner access",
   "auth.title": "Sign in",
   "auth.sub": "Enter your account details, then confirm from your phone.",
@@ -317,6 +347,34 @@ const ar: Record<MessageKey, string> = {
   "schedule.duration": "{minutes} دقيقة",
 
   "kpi.stale": "غير محدّث",
+
+  "common.notAvailable": "غير متاح",
+  "common.pageNumber": "صفحة {page}",
+  "common.saved": "تم الحفظ",
+  "common.back": "رجوع",
+  "common.all": "الكل",
+  "common.edit": "تعديل",
+  "common.reason": "السبب",
+  "common.reason.placeholder": "لماذا يُسجَّل هذا التغيير",
+  "common.amount": "المبلغ",
+  "common.date": "التاريخ",
+  "common.minutes": "{minutes} دقيقة",
+  "common.hours": "{hours} س",
+  "common.yes": "نعم",
+  "common.no": "لا",
+  "common.status": "الحالة",
+  "common.gap.title": "لا تُبلِغ عنه الواجهة البرمجية",
+
+  "overview.sub": "أربعة أرقام أساسية، واثنا عشر أسبوعاً من الإيرادات، وأحدث المدفوعات.",
+  "overview.generated": "آخر تحديث {time}",
+  "overview.kpi.activeStudents": "الطلاب النشطون",
+  "overview.kpi.revenue": "إيرادات هذا الشهر",
+  "overview.kpi.revenue.meta": "المبالغ المستردة هذا الشهر: {amount}",
+  "overview.kpi.pending": "مدفوعات بانتظار التحقق",
+  "overview.kpi.pending.gap":
+    "واجهة النظرة العامة لا تُبلِغ عن هذا العدد بعد، لذا لا يُعرض رقم؛ قائمة المدفوعات تُصفّى بحالة الانتظار.",
+  "overview.kpi.entitlements": "الوصولات النشطة",
+  "payments.latest.title": "أحدث المدفوعات",
 
   "auth.eyebrow": "دخول المالكين",
   "auth.title": "تسجيل الدخول",

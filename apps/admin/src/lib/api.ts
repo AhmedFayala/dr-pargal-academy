@@ -68,7 +68,13 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  /** Sends the CSRF header on a read: the CSV export is a sensitive action. */
+  csrf?: boolean;
+  accept?: string;
 };
+
+/** A file answer (the reports CSV) rather than JSON. */
+export type DownloadResult = { blob: Blob; filename: string | null };
 
 type AttemptState = {
   idempotencyKey: string | null;
@@ -140,7 +146,34 @@ export class AdminApi {
       replayed: false,
       stepUpToken: null,
     };
-    return this.attempt<T>(path, method, options, state);
+    return this.attempt<T>(path, method, options, state, (response) => this.read<T>(response));
+  }
+
+  /**
+   * A read that answers with a file: the reports CSV. It carries the CSRF token
+   * because the export is a sensitive action server-side, and it takes the same
+   * refresh and step-up path as every other request, so a 403 `STEP_UP_REQUIRED`
+   * opens the same modal and the request is replayed once with the token.
+   */
+  download(path: string): Promise<DownloadResult> {
+    const state: AttemptState = {
+      idempotencyKey: null,
+      refreshed: false,
+      replayed: false,
+      stepUpToken: null,
+    };
+    return this.attempt<DownloadResult>(
+      path,
+      "GET",
+      { csrf: true, accept: "text/csv" },
+      state,
+      async (response) => {
+        const blob = await response.blob();
+        const disposition = response.headers.get("content-disposition");
+        const match = disposition === null ? null : /filename="?([^";]+)"?/.exec(disposition);
+        return { blob, filename: match === null ? null : (match[1] ?? null) };
+      },
+    );
   }
 
   private async attempt<T>(
@@ -148,14 +181,17 @@ export class AdminApi {
     method: string,
     options: RequestOptions,
     state: AttemptState,
+    parse: (response: Response) => Promise<T>,
   ): Promise<T> {
-    const headers = new Headers({ accept: "application/json" });
+    const headers = new Headers({ accept: options.accept ?? "application/json" });
     const accessToken = this.bridge.accessToken();
     if (accessToken !== null) headers.set("authorization", `Bearer ${accessToken}`);
-    if (MUTATING.has(method)) {
+    if (MUTATING.has(method) || options.csrf === true) {
       const csrfToken = this.bridge.csrfToken();
       if (csrfToken !== null) headers.set(CSRF_HEADER, csrfToken);
-      if (state.idempotencyKey !== null) headers.set(IDEMPOTENCY_HEADER, state.idempotencyKey);
+    }
+    if (MUTATING.has(method) && state.idempotencyKey !== null) {
+      headers.set(IDEMPOTENCY_HEADER, state.idempotencyKey);
     }
     if (state.stepUpToken !== null) headers.set(STEP_UP_HEADER, state.stepUpToken);
 
@@ -167,7 +203,7 @@ export class AdminApi {
     if (options.signal !== undefined) init.signal = options.signal;
 
     const response = await fetch(`${this.baseUrl}${path}`, init);
-    if (response.ok) return this.read<T>(response);
+    if (response.ok) return parse(response);
 
     const error = await toApiError(response);
 
@@ -177,17 +213,19 @@ export class AdminApi {
         this.bridge.clearSession();
         throw error;
       }
-      return this.attempt<T>(path, method, options, { ...state, refreshed: true });
+      return this.attempt<T>(path, method, options, { ...state, refreshed: true }, parse);
     }
 
     if (error.code === "STEP_UP_REQUIRED" && error.stepUp !== undefined && !state.replayed) {
       const stepUpToken = await this.bridge.requestStepUp(error.stepUp);
       if (stepUpToken !== null) {
-        return this.attempt<T>(path, method, options, {
-          ...state,
-          replayed: true,
-          stepUpToken,
-        });
+        return this.attempt<T>(
+          path,
+          method,
+          options,
+          { ...state, replayed: true, stepUpToken },
+          parse,
+        );
       }
     }
 
@@ -257,8 +295,8 @@ export class AdminApi {
   }
 
   // ------------------------------------------------------------------- sections
-  // The section endpoints are typed by @dr-pargal/contracts and land with the
-  // section pages; the transport above is what they share.
+  // The typed section endpoints live in `sections.ts`; `get` and `mutate` are the
+  // two transport calls they are built from.
 
   get<T>(path: string, signal?: AbortSignal): Promise<T> {
     return this.request<T>(path, signal === undefined ? {} : { signal });
