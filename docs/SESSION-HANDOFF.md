@@ -1,11 +1,59 @@
-# Session Handover — Increment 6: tokens merged, admin auth in PR #42, SPA not started
+# Session Handover — Increment 6: auth merged, section API and SPA built, staging blocked
 
-**Date:** 2026-12-15 (second session, Africa/Cairo).
-**State of the board:** `main` is `0aa1579` (token layer). The admin auth foundation is **PR #42**,
-open, CI pending at close; the SPA sections, visual/performance verification and the staging deploy
-are **not started**.
+**Date:** 2026-12-15 (third session, Africa/Cairo).
+**State of the board:** `main` is `68e0d79` (admin auth foundation, PR #42 merged). The section API is
+**PR #43** (green, ready). The SPA, receipts and the 320 px fix are **PR #44** (stacked on #43, no CI
+until it targets `main`). The staging deploy is **blocked on owner actions** and nothing public was
+created.
 
-## 0.00 Current position (2026-12-15, second session)
+## 0.000 Current position (2026-12-15, third session)
+
+| Item | State |
+|---|---|
+| `main` | `68e0d79` — PR #42 squash-merged 2026-12-15T11:41:28Z after re-verifying 4/4 checks green on head `6e4ffa2` |
+| PR #42 checks | verify / security / analyze / CodeQL all SUCCESS; 17/17 turbo tasks; 283 tests in 10 suites + 9 i18n = 292 across 11 blocks, 38 files |
+| PR #43 (section API) | **Open, all 4 checks pass**; 24 non-auth operations (spec §4 has 24, not 23); API 120 tests / 12 files, sections.test.ts 28 DB-backed; `pnpm check` 18/18 tasks |
+| PR #44 (SPA) | **Open, stacked on #43**; seven sections, 131.07 kB gzip JS / 7.21 kB gzip CSS; typecheck, lint, boundaries, guards, i18n, contracts-gen green; `pnpm check` 18/18 |
+| Token defect | `invariantVariables()` emitted 75 names without `--` (invalid custom properties); fixed, artifact regenerated (`05991ce1…`), guard test added |
+| Receipts | `docs/verification/INCREMENT-6.md` + `apps/admin/receipts/` — 280 contrast pairs (0 failures), parity 0.00 px, 28 visual states |
+| 320 px overflow | Found (55 px RTL / 63 px LTR), fixed, re-measured 0 in all 28 states |
+| Staging deploy | **Not done — blocked** (see §0.000.2) |
+| Public launch | **Not authorised**, unchanged |
+
+### 0.000.1 What the next session does, in order
+
+1. Get owner approval for #43, merge it (protected-path check: none — no migration, no infra).
+2. Retarget #44 to `main`, let CI run on it, then merge.
+3. Close the remaining verification gaps named in `docs/verification/INCREMENT-6.md`: exercise
+   mutations and step-up against a live API (the API tests do this at the service layer; the SPA
+   wiring has never touched a live server), clock-inject the 15-minute idle and 8-hour absolute
+   bounds, and run a keyboard/screen-reader pass.
+4. Deploy to staging only after the two owner emails arrive (below).
+
+### 0.000.2 Staging deploy is blocked — exact evidence
+
+| Blocker | Evidence |
+|---|---|
+| `dashboard.ahmedsaleh.pro` has no DNS record | `dig +short dashboard.ahmedsaleh.pro @1.1.1.1` → empty |
+| Staging has no owner accounts | `select role,status,count(*) from public.users` on `dpa_stg` → only `student|pending|1` |
+| The two owner emails are not configured | `DPA_ADMIN_OWNER_EMAILS` is absent from `/etc/dr-pargal/secrets/staging.env` (keys listed) |
+| TOTP enrolment not done | spec 0006 §8 owner action; unchanged by this session |
+
+R-02 forbids app content before the Access policy exists, so no tunnel route, DNS record, Caddy rule
+or deploy was created. The dashboard has **no public surface** today.
+
+### 0.000.3 Environment facts that cost time to rediscover
+
+- `pnpm check` with a 900 s timeout is promoted to a background process; poll it with `process_manage`.
+- CI runs only on pull requests **targeting `main`** (`.github/workflows/ci.yml`), so a stacked PR
+  shows "no checks reported" until it is retargeted.
+- Staging Postgres has no `postgres` role; use `dpa_migrator` on database `dpa_stg`
+  (`docker exec drpargal-stg-postgres-1 psql -U dpa_migrator -d dpa_stg`).
+- The disposable cluster for tests is still `drpargal-dev-postgres-1` on `127.0.0.1:55432`
+  (`DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres`); without it the DB suites skip.
+- The receipts harness is `tools/receipts/run-all.sh`; `matrix.mjs` needs the built `apps/admin/dist`.
+
+## 0.00 Previous session position (2026-12-15, second session)
 
 | Item | State |
 |---|---|
