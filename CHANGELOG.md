@@ -4,6 +4,13 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — gate-bound owner self-enrolment (2026-12-15, migration 0007 + enrolment API/SPA)
+
+- Migration `0007`: `admin_enrolments` (hashed single-use token, expiry, consumed_at) with own-row RLS; own-row insert/pending-secret grants on `admin_totp`. Applies from zero and re-runs as a no-op: 8 migrations, 27 tables.
+- `POST /v1/admin/enrolment/begin` returns an `otpauth://` URI once under the existing Access-JWT gate; `POST /v1/admin/enrolment/complete` sets the owner's own password and confirms TOTP in one transaction (consumes the token, confirms `admin_totp`, writes `admin.enrolment.completed`). The gate exposes the verified email to the route; token ownership is bound to that owner; no session is issued.
+- `/enrol` SPA page renders the QR locally with `qrcode-generator@1.4.4` (MIT, pinned exact, zero deps); token travels in the URL fragment and request bodies only. `admin:provision` now only prepares rows and the single-use token (30-minute default) and never generates or prints a password or TOTP secret.
+- ADR-0025 supersedes the CLI-generated credential clause of ADR-0024 §2; spec 0007. No password set, no TOTP enrolled, gate unchanged.
+
 ### Added — Increment 6 admin auth foundation (2026-12-15, migration 0006 + admin API)
 
 - Migration `0006`: `admin_sessions`, `admin_step_ups`, `admin_totp`, `lessons`, `plans`, `audit_log.outcome`, the at-most-two-active-admins trigger (advisory-locked), RLS on the credential tables and the admin read policies. Applies from zero and re-runs as a no-op: 7 migrations, 26 tables.

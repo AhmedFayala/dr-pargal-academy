@@ -1,6 +1,7 @@
 import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
+import { Hono } from "hono";
 import { describe, expect, test } from "vitest";
-import { createAccessVerifier } from "./gate.js";
+import { accessEmailFrom, createAccessVerifier, createGateMiddleware } from "./gate.js";
 
 const TEAM = "example.cloudflareaccess.com";
 const AUD = "aud-tag-0123456789";
@@ -79,5 +80,40 @@ describe("Cloudflare Access gate", () => {
       token(privateKey, { aud: ["another", AUD] }),
     );
     expect(identity?.email).toBe(EMAIL);
+  });
+});
+
+describe("gate middleware", () => {
+  test("a verified assertion is exposed to the route and a missing one fails closed", async () => {
+    const app = new Hono();
+    app.use(
+      "*",
+      createGateMiddleware({
+        verifier: { verify: async (assertion) => (assertion === "signed" ? { email: EMAIL } : null) },
+      }),
+    );
+    app.post("/x", (c) => c.json({ email: accessEmailFrom(c) }));
+
+    const ok = await app.request("/x", { method: "POST", headers: { "cf-access-jwt-assertion": "signed" } });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ email: EMAIL });
+
+    const missing = await app.request("/x", { method: "POST" });
+    expect(missing.status).toBe(403);
+    expect(((await missing.json()) as { error: string }).error).toBe("GATE_REQUIRED");
+
+    const wrong = await app.request("/x", { method: "POST", headers: { "cf-access-jwt-assertion": "forged" } });
+    expect(wrong.status).toBe(403);
+  });
+
+  test("no verifier without the dev bypass fails closed and never reads the dev header", async () => {
+    const app = new Hono();
+    app.use("*", createGateMiddleware({ verifier: null }));
+    app.post("/x", (c) => c.json({ email: accessEmailFrom(c) }));
+    const response = await app.request("/x", {
+      method: "POST",
+      headers: { "x-dev-access-email": EMAIL },
+    });
+    expect(response.status).toBe(403);
   });
 });

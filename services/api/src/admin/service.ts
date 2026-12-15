@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
-import { openJson } from "@dr-pargal/core";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { openJson, sealJson } from "@dr-pargal/core";
 import {
   ADMIN_SENSITIVE_ACTIONS,
   type AdminSensitiveAction,
@@ -32,6 +32,26 @@ import { findUserByEmail, findUserById, writeAudit } from "../auth/store.js";
 import * as store from "./store.js";
 
 const ADMIN_AUDIENCE = "dr-pargal-admin";
+
+/** Sentinel password hash for an owner row whose password is not set yet. */
+export const OWNER_PENDING_PASSWORD_HASH = "!owner-enrolment-pending!";
+
+function base32Encode(buffer: Buffer): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0;
+  let value = 0;
+  let output = "";
+  for (const byte of buffer) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      output += alphabet[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) output += alphabet[(value << (5 - bits)) & 31];
+  return output;
+}
 
 export const SENSITIVE_ACTIONS = ADMIN_SENSITIVE_ACTIONS;
 
@@ -578,6 +598,149 @@ export class AdminService {
       tokenHash: opaqueTokenHash(token),
     });
     if (!ok) throw new AuthFailure(403, "STEP_UP_REQUIRED");
+  }
+
+  // ------------------------------------------------------- first enrolment (ADR-0025)
+
+  private async enrolmentOwner(gateEmail: string) {
+    const email = gateEmail.trim().toLowerCase();
+    if (!email || !this.isOwner(email)) return null;
+    const user = await findUserByEmail(this.rt.sql, email);
+    if (!user || user.role !== "admin" || user.status !== "active") return null;
+    if (user.email.trim().toLowerCase() !== email) return null;
+    return user;
+  }
+
+  private rejectEnrolment(reason: "token_invalid" | "mfa_invalid" | "password_breached"): never {
+    this.log({ level: "warn", msg: "admin_enrolment_rejected", reason });
+    if (reason === "mfa_invalid") {
+      throw new AuthFailure(422, "INVALID_MFA_CODE", { reason });
+    }
+    if (reason === "password_breached") {
+      throw new AuthFailure(422, "PASSWORD_BREACHED", { reason });
+    }
+    throw new AuthFailure(403, "FORBIDDEN");
+  }
+
+  async beginEnrolment(
+    input: { token: string },
+    gateEmail: string,
+    ctx: RequestContext,
+  ): Promise<{ totpUri: string }> {
+    await this.enforce([
+      { policy: LIMITS.loginIp, value: ctx.ip ?? "unknown" },
+      { policy: LIMITS.loginAccount, value: gateEmail.trim().toLowerCase() },
+    ]);
+    const user = await this.enrolmentOwner(gateEmail);
+    if (!user) this.rejectEnrolment("token_invalid");
+
+    const row = await store.findEnrolmentForUser(this.rt.sql, {
+      userId: user.id,
+      tokenHash: opaqueTokenHash(input.token),
+    });
+    if (!row || row.consumed_at !== null || row.expires_at.getTime() <= this.now()) {
+      this.rejectEnrolment("token_invalid");
+    }
+    if (user.password_hash !== OWNER_PENDING_PASSWORD_HASH) {
+      this.rejectEnrolment("token_invalid");
+    }
+    const existing = await store.readTotpState(this.rt.sql, user.id);
+    if (existing && existing.confirmed_at !== null) {
+      this.rejectEnrolment("token_invalid");
+    }
+
+    const secret = base32Encode(randomBytes(20));
+    const stored = await store.upsertPendingTotp(this.rt.sql, {
+      userId: user.id,
+      secretEnc: sealJson(this.kek(), { secret }, `admin_totp:${user.id}`),
+    });
+    if (!stored) this.rejectEnrolment("token_invalid");
+
+    const label = encodeURIComponent(`Dr. Pargal Academy:${user.email}`);
+    const issuer = encodeURIComponent("Dr. Pargal Academy");
+    return {
+      totpUri: `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`,
+    };
+  }
+
+  async completeEnrolment(
+    input: { token: string; password: string; code: string },
+    gateEmail: string,
+    ctx: RequestContext,
+  ): Promise<{ status: "enrolled" }> {
+    const user = await this.enrolmentOwner(gateEmail);
+    if (!user) this.rejectEnrolment("token_invalid");
+    await this.enforce([
+      { policy: LIMITS.loginIp, value: ctx.ip ?? "unknown" },
+      { policy: LIMITS.adminConfirmAccount, value: user.id },
+    ]);
+
+    const row = await store.findEnrolmentForUser(this.rt.sql, {
+      userId: user.id,
+      tokenHash: opaqueTokenHash(input.token),
+    });
+    if (!row || row.consumed_at !== null || row.expires_at.getTime() <= this.now()) {
+      this.rejectEnrolment("token_invalid");
+    }
+    if (user.password_hash !== OWNER_PENDING_PASSWORD_HASH) {
+      this.rejectEnrolment("token_invalid");
+    }
+    const totp = await store.readTotpState(this.rt.sql, user.id);
+    if (!totp || totp.confirmed_at !== null) this.rejectEnrolment("token_invalid");
+
+    let secret: string | null = null;
+    try {
+      const opened = openJson(this.kek(), totp.secret_enc, `admin_totp:${user.id}`);
+      secret = typeof opened.secret === "string" ? opened.secret : null;
+    } catch {
+      this.log({ level: "error", msg: "admin_totp_unseal_failed" });
+      this.rejectEnrolment("token_invalid");
+    }
+    if (!secret) this.rejectEnrolment("token_invalid");
+
+    const step = matchTotpCounter(secret, input.code, { now: this.now() });
+    if (step === null) this.rejectEnrolment("mfa_invalid");
+
+    const breach = await this.rt.breach.isBreached(input.password);
+    if (breach.unavailable) {
+      this.log({ level: "warn", msg: "admin_enrolment_rejected", reason: "breach_check_unavailable" });
+    } else if (breach.breached) {
+      this.rejectEnrolment("password_breached");
+    }
+
+    let passwordHash: string;
+    try {
+      passwordHash = await this.rt.hasher.hash(input.password);
+    } catch {
+      this.log({ level: "warn", msg: "admin_enrolment_rejected", reason: "pool_saturated" });
+      throw new AuthFailure(429, "RATE_LIMITED", { retryAfterSeconds: 1, reason: "pool_saturated" });
+    }
+
+    const at = new Date(this.now());
+    let applied = false;
+    try {
+      applied = await store.completeEnrolmentAtomic(this.rt.sql, {
+        userId: user.id,
+        enrolmentId: row.id,
+        passwordHash,
+        step,
+        at,
+        audit: { requestId: ctx.requestId, ip: ctx.ip, userAgent: ctx.userAgent },
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        (error.message === "admin_totp_pending_missing" ||
+          error.message === "admin_enrolment_owner_missing")
+      ) {
+        this.rejectEnrolment("token_invalid");
+      }
+      throw error;
+    }
+    if (!applied) this.rejectEnrolment("token_invalid");
+
+    this.log({ level: "info", msg: "admin_enrolment_completed" });
+    return { status: "enrolled" };
   }
 
   /** Used by the dashboard routes that write audit rows. */

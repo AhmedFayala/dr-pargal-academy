@@ -1151,6 +1151,76 @@
         ],
         "additionalProperties": false
       },
+      "AdminEnrolmentBeginResponse": {
+        "type": "object",
+        "properties": {
+          "totpUri": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "totpUri"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEnrolmentBeginRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEnrolmentCompleteResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "enrolled"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEnrolmentCompleteRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "token",
+          "password",
+          "code"
+        ],
+        "additionalProperties": false
+      },
       "AdminOverviewResponse": {
         "type": "object",
         "properties": {
@@ -4454,6 +4524,183 @@
             "x-error-code": "INTERNAL_ERROR"
           }
         }
+      }
+    },
+    "/v1/admin/enrolment/begin": {
+      "post": {
+        "operationId": "adminEnrolmentBegin",
+        "summary": "First enrolment step: validate the gate-bound single-use token and return the TOTP URI once.",
+        "tags": [
+          "admin"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminEnrolmentBeginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enrolment token accepted; the TOTP URI is shown once over the gated channel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEnrolmentBeginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/enrolment/complete": {
+      "post": {
+        "operationId": "adminEnrolmentComplete",
+        "summary": "First enrolment final step: set the owner's own password and confirm the TOTP secret; consumes the token once.",
+        "tags": [
+          "admin"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminEnrolmentCompleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Owner enrolment completed; the token is consumed and a session is not created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminEnrolmentCompleteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "422": {
+            "description": "The six-digit code is invalid, or the chosen password is known-compromised.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INVALID_MFA_CODE",
+            "x-error-codes": [
+              "INVALID_MFA_CODE",
+              "PASSWORD_BREACHED"
+            ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
       }
     },
     "/v1/admin/overview": {

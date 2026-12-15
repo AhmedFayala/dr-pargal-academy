@@ -2309,3 +2309,27 @@ html[lang="ar"] .signin-card__title {
     animation-iteration-count: infinite !important;
   }
 }
+
+
+/* Owner first enrolment (ADR-0025). The QR uses a fixed dark-on-light pair so
+   camera scanners decode it identically in both dashboard themes. */
+.enrol-qr {
+  width: min(100%, 240px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  padding: var(--space-2);
+}
+.enrol-qr__bg { fill: #FFFFFF; }
+.enrol-qr__fg { fill: #101010; }
+.enrol-secret {
+  margin: 0;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.08em;
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}

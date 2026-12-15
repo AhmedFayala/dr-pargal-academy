@@ -105,9 +105,10 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
   // ------------------------------------------------------------------- boot
   const bootRef = useRef<Promise<boolean> | null>(null);
   const onSignInRoute = path === "/signin";
+  const onEnrolRoute = path === "/enrol";
 
   useEffect(() => {
-    if (onSignInRoute || status !== "checking") return;
+    if (onSignInRoute || onEnrolRoute || status !== "checking") return;
     if (bootRef.current === null) bootRef.current = api.refresh();
     let active = true;
     void bootRef.current.then((restored) => {
@@ -122,7 +123,7 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
     return () => {
       active = false;
     };
-  }, [api, onSignInRoute, status]);
+  }, [api, onSignInRoute, onEnrolRoute, status]);
 
   const lock = useCallback(
     (reason: LockReason | null): void => {
