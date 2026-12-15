@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
-"""Provision the staging Cloudflare Tunnel, Access application, and DNS record.
+"""Provision the staging Cloudflare Tunnel, Access applications, and DNS records.
 
-Order is deliberate: Access application before DNS, so the hostname is never
-publicly reachable without the gate. Idempotent; never touches another project's
-tunnel. Prints only identifiers and status, never a credential.
+The staging tunnel carries two hostnames through its one loopback origin:
+`staging.ahmedsaleh.pro` (the API surface) and `dashboard.ahmedsaleh.pro` (the
+admin dashboard behind its own Access application). Order is deliberate: Access
+applications before DNS, so a hostname is never publicly reachable without its
+gate. Idempotent; never touches another project's tunnel. Prints only
+identifiers, fingerprints and status, never a credential or an email address.
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 API = "https://api.cloudflare.com/client/v4"
-HOSTNAME = "staging.ahmedsaleh.pro"
+STAGING_HOSTNAME = "staging.ahmedsaleh.pro"
+DASHBOARD_HOSTNAME = "dashboard.ahmedsaleh.pro"
 TUNNEL_NAME = "drpargal-stg-ingress"
 ZONE_ID = "54b60d8f9cb079b9a56db5088413c224"
 ENV_FILE = Path(os.environ.get("HERMES_HOME", "/root/.hermes")) / ".env"
@@ -37,7 +43,7 @@ def read_env(path: Path) -> dict[str, str]:
     return values
 
 
-def api(token: str, method: str, path: str, body: dict | None = None) -> dict:
+def api(token: str, method: str, path: str, body: dict | None = None) -> Any:
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = urllib.request.Request(
         API + path,
@@ -56,14 +62,31 @@ def api(token: str, method: str, path: str, body: dict | None = None) -> dict:
     return payload["result"]
 
 
-def owner_email_from_existing_apps(token: str, account: str) -> str | None:
-    apps = api(token, "GET", f"/accounts/{account}/access/apps?per_page=100")
+def email_fingerprint(email: str) -> str:
+    return hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()[:12]
+
+
+def single_allow_email(app: dict) -> str | None:
+    """Returns the one allow-listed email of a dashboard-shaped app, else None."""
+    policies = app.get("policies", [])
+    if len(policies) != 1 or policies[0].get("decision") != "allow":
+        return None
+    includes = policies[0].get("include", [])
+    if len(includes) != 1:
+        return None
+    email = (includes[0].get("email") or {}).get("email")
+    return email.strip().lower() if email else None
+
+
+def owner_email_from_app(apps: list[dict], hostname: str) -> str | None:
     for app in apps:
+        if app.get("domain") != hostname:
+            continue
         for policy in app.get("policies", []):
             for include in policy.get("include", []):
                 email = (include.get("email") or {}).get("email")
                 if email:
-                    return email
+                    return email.strip().lower()
     return None
 
 
@@ -118,7 +141,11 @@ credentials-file: {credentials_path}
 metrics: 127.0.0.1:0
 
 ingress:
-  - hostname: {HOSTNAME}
+  - hostname: {STAGING_HOSTNAME}
+    service: {ORIGIN}
+    originRequest:
+      connectTimeout: 10s
+  - hostname: {DASHBOARD_HOSTNAME}
     service: {ORIGIN}
     originRequest:
       connectTimeout: 10s
@@ -134,30 +161,71 @@ ingress:
     os.replace(tmp, CONFIG_FILE)
     os.chmod(CONFIG_FILE, 0o600)
 
-    # 3. Access application before DNS.
+    # 3. Access applications before DNS.
     apps = api(token, "GET", f"/accounts/{account}/access/apps?per_page=100")
-    app = next((item for item in apps if item.get("domain") == HOSTNAME), None)
-    owner_email = args.owner_email or owner_email_from_existing_apps(token, account)
-    if app is None:
-        if not owner_email:
-            raise SystemExit("no existing Access allow policy to copy; pass --owner-email")
+    owner_email = (
+        args.owner_email.strip().lower()
+        if args.owner_email
+        else owner_email_from_app(apps, STAGING_HOSTNAME)
+    )
+    if not owner_email:
+        raise SystemExit("no existing staging Access allow policy to copy; pass --owner-email")
+
+    staging_app = next((item for item in apps if item.get("domain") == STAGING_HOSTNAME), None)
+    if staging_app is None:
+        raise SystemExit("staging Access application does not exist; refusing to invent its policy")
+    allowed = [
+        include.get("email", {}).get("email", "").strip().lower()
+        for policy in staging_app.get("policies", [])
+        if policy.get("decision") == "allow"
+        for include in policy.get("include", [])
+        if include.get("email")
+    ]
+    if owner_email not in allowed:
+        raise SystemExit("existing staging Access application does not allow the owner; refusing to modify it")
+
+    # Browser preflights carry no Access credentials; let them reach the origin so
+    # the API's exact-origin CORS answer is the gate. Authentication still applies
+    # to every non-preflight request.
+    if not staging_app.get("options_preflight_bypass"):
+        staging_app = api(
+            token,
+            "PUT",
+            f"/accounts/{account}/access/apps/{staging_app['id']}",
+            {
+                "name": staging_app["name"],
+                "domain": staging_app["domain"],
+                "type": staging_app["type"],
+                "session_duration": staging_app.get("session_duration", "24h"),
+                "allowed_idps": staging_app.get("allowed_idps", []),
+                "auto_redirect_to_identity": staging_app.get("auto_redirect_to_identity", False),
+                "http_only_cookie_attribute": staging_app.get("http_only_cookie_attribute", True),
+                "skip_interstitial": staging_app.get("skip_interstitial", False),
+                "options_preflight_bypass": True,
+                "policies": staging_app.get("policies", []),
+            },
+        )
+
+    dashboard_app = next((item for item in apps if item.get("domain") == DASHBOARD_HOSTNAME), None)
+    if dashboard_app is None:
         idps = api(token, "GET", f"/accounts/{account}/access/identity_providers")
         idp = next((item for item in idps if item.get("type") == "onetimepin"), None)
         if idp is None:
             raise SystemExit("no one-time PIN identity provider exists on the account")
-        app = api(
+        dashboard_app = api(
             token,
             "POST",
             f"/accounts/{account}/access/apps",
             {
-                "name": "Dr. Pargal Academy staging",
-                "domain": HOSTNAME,
+                "name": "Dr. Pargal Academy dashboard",
+                "domain": DASHBOARD_HOSTNAME,
                 "type": "self_hosted",
                 "session_duration": "24h",
                 "allowed_idps": [idp["id"]],
                 "auto_redirect_to_identity": True,
                 "http_only_cookie_attribute": True,
                 "skip_interstitial": True,
+                "options_preflight_bypass": False,
                 "policies": [
                     {
                         "name": "Owner OTP Allow",
@@ -168,59 +236,44 @@ ingress:
             },
         )
     else:
-        allowed = [
-            include.get("email", {}).get("email")
-            for policy in app.get("policies", [])
-            if policy.get("decision") == "allow"
-            for include in policy.get("include", [])
-        ]
-        if owner_email and owner_email not in allowed:
-            raise SystemExit("existing Access application does not allow the owner; refusing to modify it")
+        existing = single_allow_email(dashboard_app)
+        if existing != owner_email:
+            raise SystemExit(
+                "existing dashboard Access application does not admit exactly the owner; refusing to modify it"
+            )
 
-    # Browser preflights carry no Access credentials; let them reach the origin so
-    # the API's exact-origin CORS answer is the gate. Authentication still applies
-    # to every non-preflight request.
-    if not app.get("options_preflight_bypass"):
-        app = api(
-            token,
-            "PUT",
-            f"/accounts/{account}/access/apps/{app['id']}",
-            {
-                "name": app["name"],
-                "domain": app["domain"],
-                "type": app["type"],
-                "session_duration": app.get("session_duration", "24h"),
-                "allowed_idps": app.get("allowed_idps", []),
-                "auto_redirect_to_identity": app.get("auto_redirect_to_identity", False),
-                "http_only_cookie_attribute": app.get("http_only_cookie_attribute", True),
-                "skip_interstitial": app.get("skip_interstitial", False),
-                "options_preflight_bypass": True,
-                "policies": app.get("policies", []),
-            },
-        )
-
-    # 4. DNS record, only after the gate exists.
-    records = api(token, "GET", f"/zones/{ZONE_ID}/dns_records?name={HOSTNAME}&per_page=100")
-    record = next((item for item in records if item.get("name") == HOSTNAME), None)
+    # 4. DNS records, only after the gates exist.
     expected = f"{tunnel_id}.cfargotunnel.com"
-    if record is None:
-        record = api(
-            token,
-            "POST",
-            f"/zones/{ZONE_ID}/dns_records",
-            {
-                "type": "CNAME",
-                "name": "staging",
-                "content": expected,
-                "proxied": True,
-                "ttl": 1,
-                "comment": "Dr. Pargal Academy staging via drpargal-stg-ingress",
-            },
-        )
-    elif record.get("content") != expected or not record.get("proxied"):
-        raise SystemExit(
-            f"existing DNS record for {HOSTNAME} does not point at {expected} (proxied); refusing to overwrite"
-        )
+    records_out: dict[str, dict] = {}
+    for hostname, comment in (
+        (STAGING_HOSTNAME, "Dr. Pargal Academy staging via drpargal-stg-ingress"),
+        (DASHBOARD_HOSTNAME, "Dr. Pargal Academy dashboard via drpargal-stg-ingress"),
+    ):
+        records = api(token, "GET", f"/zones/{ZONE_ID}/dns_records?name={hostname}&per_page=100")
+        record = next((item for item in records if item.get("name") == hostname), None)
+        if record is None:
+            record = api(
+                token,
+                "POST",
+                f"/zones/{ZONE_ID}/dns_records",
+                {
+                    "type": "CNAME",
+                    "name": hostname.split(".")[0],
+                    "content": expected,
+                    "proxied": True,
+                    "ttl": 1,
+                    "comment": comment,
+                },
+            )
+        elif record.get("content") != expected or not record.get("proxied"):
+            raise SystemExit(
+                f"existing DNS record for {hostname} does not point at {expected} (proxied); refusing to overwrite"
+            )
+        records_out[hostname] = {
+            "id": record["id"],
+            "content": record["content"],
+            "proxied": record["proxied"],
+        }
 
     print(
         json.dumps(
@@ -228,8 +281,23 @@ ingress:
                 "tunnel": {"id": tunnel_id, "name": TUNNEL_NAME, "created": created},
                 "credentials": {"path": str(credentials_path), "mode": oct(credentials_path.stat().st_mode & 0o777)},
                 "config": {"path": str(CONFIG_FILE), "mode": oct(CONFIG_FILE.stat().st_mode & 0o777)},
-                "access_app": {"id": app["id"], "domain": app["domain"], "policies": len(app.get("policies", []))},
-                "dns_record": {"id": record["id"], "content": record["content"], "proxied": record["proxied"]},
+                "owner_fingerprint": email_fingerprint(owner_email),
+                "access": {
+                    "staging": {
+                        "id": staging_app["id"],
+                        "domain": staging_app["domain"],
+                        "policies": len(staging_app.get("policies", [])),
+                        "options_preflight_bypass": staging_app.get("options_preflight_bypass"),
+                    },
+                    "dashboard": {
+                        "id": dashboard_app["id"],
+                        "domain": dashboard_app["domain"],
+                        "aud": dashboard_app.get("aud"),
+                        "policies": len(dashboard_app.get("policies", [])),
+                        "options_preflight_bypass": dashboard_app.get("options_preflight_bypass"),
+                    },
+                },
+                "dns_records": records_out,
             },
             indent=2,
         )
