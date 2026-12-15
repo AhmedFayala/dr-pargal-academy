@@ -603,6 +603,7 @@ export const auditLog = pgTable(
     actorType: text("actor_type").notNull(),
     actorId: uuid("actor_id"),
     action: text("action").notNull(),
+    outcome: text("outcome").notNull().default("success"),
     targetType: text("target_type"),
     targetId: text("target_id"),
     requestId: text("request_id"),
@@ -621,6 +622,8 @@ export const auditLog = pgTable(
       sql`${t.actorType} in ('user','admin','system')`,
     ),
     check("audit_log_action_ck", sql`length(${t.action}) between 1 and 120`),
+    check("audit_log_outcome_ck", sql`${t.outcome} in ('success','failure')`),
+    index("audit_log_action_time_idx").on(t.action, t.createdAt.desc()),
   ],
 );
 
@@ -707,7 +710,7 @@ export const authTokens = pgTable(
     uniqueIndex("auth_tokens_hash_uq").on(t.kind, t.tokenHash),
     check(
       "auth_tokens_kind_ck",
-      sql`${t.kind} in ('email_verification','password_reset')`,
+      sql`${t.kind} in ('email_verification','password_reset','admin_mfa')`,
     ),
     check("auth_tokens_hash_ck", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check(
@@ -773,6 +776,171 @@ export const rateLimitBuckets = pgTable(
     check(
       "rate_limit_buckets_hash_ck",
       sql`${t.subjectHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Increment 6 — admin dashboard data (ADR-0024)
+// ---------------------------------------------------------------------------
+
+/** Course lectures. One row per positioned lesson; the media asset stays out of scope. */
+export const lessons = pgTable(
+  "lessons",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "restrict" }),
+    titleAr: text("title_ar").notNull(),
+    titleEn: text("title_en").notNull(),
+    position: integer("position").notNull(),
+    durationSeconds: integer("duration_seconds").notNull().default(0),
+    status: text("status").notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("lessons_course_position_uq").on(t.courseId, t.position),
+    index("lessons_course_idx").on(t.courseId, t.position),
+    check("lessons_position_ck", sql`${t.position} > 0`),
+    check("lessons_duration_ck", sql`${t.durationSeconds} >= 0`),
+    check("lessons_status_ck", sql`${t.status} in ('draft','published')`),
+    check("lessons_title_ar_ck", sql`length(${t.titleAr}) between 1 and 200`),
+    check("lessons_title_en_ck", sql`length(${t.titleEn}) between 1 and 200`),
+  ],
+);
+
+/** Catalog plans. The entitlement ledger remains the only access state. */
+export const plans = pgTable(
+  "plans",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    slug: text("slug").notNull(),
+    nameAr: text("name_ar").notNull(),
+    nameEn: text("name_en").notNull(),
+    pricePiastres: bigint("price_piastres", { mode: "number" }).notNull().default(0),
+    durationDays: integer("duration_days"),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "restrict" }),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("plans_slug_uq").on(t.slug),
+    index("plans_course_idx").on(t.courseId),
+    check("plans_slug_ck", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("plans_price_ck", sql`${t.pricePiastres} >= 0`),
+    check(
+      "plans_duration_ck",
+      sql`${t.durationDays} is null or ${t.durationDays} > 0`,
+    ),
+    check("plans_status_ck", sql`${t.status} in ('active','archived')`),
+    check("plans_name_ar_ck", sql`length(${t.nameAr}) between 1 and 160`),
+    check("plans_name_en_ck", sql`length(${t.nameEn}) between 1 and 160`),
+  ],
+);
+
+/** Cookie-backed admin sessions. The refresh token is stored only as SHA-256. */
+export const adminSessions = pgTable(
+  "admin_sessions",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    previousHash: text("previous_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    absoluteExpiresAt: timestamp("absolute_expires_at", {
+      withTimezone: true,
+      mode: "date",
+    }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+    reuseDetectedAt: timestamp("reuse_detected_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    ip: inet("ip"),
+    userAgent: text("user_agent"),
+  },
+  (t) => [
+    uniqueIndex("admin_sessions_token_uq").on(t.tokenHash),
+    index("admin_sessions_user_idx").on(t.userId, t.createdAt.desc()),
+    check("admin_sessions_hash_ck", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      "admin_sessions_prev_hash_ck",
+      sql`${t.previousHash} is null or ${t.previousHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
+);
+
+/** Encrypted TOTP secret per owner. `secret_enc` is AES-256-GCM under DPA_KEY_KEK. */
+export const adminTotp = pgTable(
+  "admin_totp",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    secretEnc: jsonb("secret_enc").notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true, mode: "date" }),
+    lastUsedStep: bigint("last_used_step", { mode: "number" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "admin_totp_step_ck",
+      sql`${t.lastUsedStep} is null or ${t.lastUsedStep} >= 0`,
+    ),
+  ],
+);
+
+/** One-time step-up tokens, bound to session and action. */
+export const adminStepUps = pgTable(
+  "admin_step_ups",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => adminSessions.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true, mode: "date" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("admin_step_ups_token_uq").on(t.tokenHash),
+    index("admin_step_ups_session_idx").on(t.sessionId, t.createdAt.desc()),
+    check("admin_step_ups_hash_ck", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
+    check(
+      "admin_step_ups_action_ck",
+      sql`${t.action} ~ '^[a-z]+(\\.[a-z]+)+$' and length(${t.action}) <= 120`,
     ),
   ],
 );
