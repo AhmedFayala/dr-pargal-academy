@@ -1,8 +1,8 @@
 # Project State
 
 **Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is merged as `df3d03b` via PR #33 under owner approval and deployed as `staging-2026.12.11.3`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, both backup warm-ups, and the monitor alert path are observed; 22/22 tunnel smoke and nine monitor signals green; received Authentication-Results remain unverified (no inbox access).** **D1 is approved (2026-12-15) with the six rulings recorded in `docs/design/D1-APPROVAL-2026-12-15.md`; Increment 6 code is merged — tokens `0aa1579` (PR #39), admin auth foundation `68e0d79` (PR #42), section API `457840f` (PR #43), SPA `75b6a12` (PR #44) — and task 2 deployed it to staging behind a single-owner Access gate as `staging-2026.12.15.1` (`d9607a9…`) with a removable synthetic seed; owner provisioning and TOTP enrolment remain task 3 and nothing is public.**
-**Last updated:** 2026-12-15 (task 2 staging deploy complete — tag `staging-2026.12.15.1` (`d9607a9…`); dashboard behind single-owner Access gate; synthetic seed verified; owner provisioning/TOTP is task 3, Africa/Cairo).
-**Deployed application:** staging only — API at `https://staging.ahmedsaleh.pro` and admin dashboard at `https://dashboard.ahmedsaleh.pro` (single-owner Cloudflare Access gate), from tag `staging-2026.12.15.1`.
+**Last updated:** 2026-12-15 (task 3 first half — owner enrolment prepared on `staging-2026.12.15.2` (`22e214f…`), migration 0007, ADR-0025; active owner 1, locked placeholder 1, open single-use enrolment token 1; owner action pending, enrolment not complete, Africa/Cairo).
+**Deployed application:** staging only — API at `https://staging.ahmedsaleh.pro` and admin dashboard at `https://dashboard.ahmedsaleh.pro` (single-owner Cloudflare Access gate), from tag `staging-2026.12.15.2`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
 
@@ -80,7 +80,7 @@ Increment numbers are stable; the order is the ruling.
 | Error envelope | `error` code + `messageKey` + validation issue codes; `ar`/`en` coverage test | 2026-12-10 |
 | Toolchain | Node 26.12.0, pnpm 12.15.0, TypeScript 6.0.3, Hono 4.13.24, Drizzle 0.45.4, drizzle-kit 0.31.11, PostgreSQL 18.7; contracts add zod 4.6.7, zod-to-openapi 9.1.0, openapi-typescript 7.13.0 (generator TS 5.9.3) | 2026-12-10 |
 | Test suite | **263 tests** across the workspace (email 34, api 71, worker 24, core 32, contracts 29, db 24, contracts-gen 17, config 12, i18n 9, guards 7, design-tokens 4; worker count includes compiled-dist duplicates; DB leg runs with `DPA_TEST_ADMIN_URL`) | 2026-12-11 |
-| Database | 21 tables + `entitlement_access` view; 6 forward-only migrations (`0005` adds the email attempt ledger, provider daily counters, and circuit health); schema `7ea3314c…` (pre-0005); migration `0004` `ca92f5d3…`; migration `0005` applied from zero in a scratch database | 2026-12-11 |
+| Database | 27 tables + `entitlement_access` view; 8 forward-only migrations (`0007` adds `admin_enrolments` and pending-enrolment grants); applies from zero and re-runs as a no-op | 2026-12-15 |
 | Database roles | `dpa_owner` NOLOGIN; `dpa_migrator`, `dpa_app`, `dpa_readonly` LOGIN; none superuser/BYPASSRLS | 2026-12-10 |
 | RLS | Enabled on **9** user-subject tables (7 + `auth_sessions`, `auth_tokens`); 24 policies; audit `unprotected_user_data_tables=0`; denial matrix 21 DB tests | 2026-12-10 |
 | Entitlement ledger | Append-only; `seq` is a database-assigned identity total order; app `INSERT`/`SELECT` only; trigger blocks UPDATE/DELETE for owner (`23001`); cross-subject writes only through `app.append_entitlement` | 2026-12-10 |
@@ -92,7 +92,7 @@ Increment numbers are stable; the order is the ruling.
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
 | Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
-| Staging deploy | Tag `staging-2026.12.15.1` (`d9607a9…`); previous `staging-2026.12.11.3` in final receipt `20261215T145218Z`; dashboard behind single-owner gate; live/ready 200; staging smoke 22/22; monitor 9/9 ok; synthetic seed 12 students / 3 courses / 9 lessons / 4 plans / 21 orders; owner rows 0 | 2026-12-15 |
+| Staging deploy | Tag `staging-2026.12.15.2` (`22e214f…`); previous `staging-2026.12.15.1` in receipt `20261215T151656Z`; migration 0007 (8 migrations, 27 tables); active owner 1 (sentinel hash, no TOTP), locked placeholder 1 (disabled, no token); 1 open enrolment token; live/ready 200; monitor 9/9 ok; seed 12/3/9/4/21 intact | 2026-12-15 |
 | Backups | `pg_dump -Fc` every 6 h via `drpargal-backup.timer` (UTC 00:15/06:15/12:15/18:15, `Persistent=true`); restic S3 to R2 `dpa-backup`; retention 7 six-hourly / 4 weekly / 6 monthly with `--group-by ''`; secrets in every snapshot | 2026-12-11 |
 | Backup status signal | `/var/lib/dr-pargal-backup/status.json` (`last_success_epoch`, snapshot id, dump SHA-256, retention); `drpargal-backup-age` fails past 7 h | 2026-12-11 |
 | Git bundle | `git bundle --all` daily via `drpargal-gitbundle.timer` (03:30 UTC), verified, restic tag `git-bundle`; retention 7 daily / 4 weekly / 6 monthly | 2026-12-11 |
@@ -263,18 +263,17 @@ Increment 6 is open; it may implement mobile navigation now.
 
 ## Phase 1 — next actions
 
-**Immediate (Increment 6 — admin dashboard; staging deploy complete, task 3 next):**
+**Immediate (Increment 6 — admin dashboard; task 3 first half prepared, owner action pending):**
 
-1. Task 2 deployed tag `staging-2026.12.15.1` (`d9607a9…`): `dashboard.ahmedsaleh.pro` behind a
-   single-owner Cloudflare Access application (owner alert email only), section API and SPA
-   served from the same loopback origin, synthetic seed present (12 students / 3 courses /
-   9 lessons / 4 plans / 21 orders), rollback proven to `staging-2026.12.11.3`.
-2. Task 3 (separate owner approval): owner provisioning, password + TOTP enrolment, and the
-   authenticated owner flow. Mohamed's placeholder stays non-deliverable and has no gate access
-   until his real address arrives.
-3. Remaining code-side verification gaps: exercise mutations and step-up against a live API,
-   clock-inject the 15-minute idle and 8-hour absolute bounds, and run a keyboard/screen-reader
-   pass — see `docs/verification/INCREMENT-6.md`.
+1. Task 3 first half deployed `staging-2026.12.15.2` (`22e214f…`): one active owner row (sentinel
+   hash, no TOTP/session), Mohamed locked as `admin/disabled` on the `.invalid` placeholder, one
+   single-use gate-bound enrolment token (30 min, hashed). ADR-0025, spec 0007; evidence
+   `docs/verification/INCREMENT-6-ENROLMENT.md`.
+2. Owner action: open the gated `/enrol` link delivered in the session report, set his own
+   password, scan the QR and confirm the code; then sign in. Enrolment is not complete until he
+   confirms; verification runs after that. Mohamed stays locked with no gate access.
+3. Task 4 after owner confirmation: authenticated owner flow, live mutations/step-up, 15-minute
+   idle / 8-hour absolute probes, and the remaining `docs/verification/INCREMENT-6.md` gaps.
 4. Public launch stays closed.
 
 **Immediate (Increment 12 — email transport, deployed):**
@@ -303,8 +302,8 @@ Increment 6 is open; it may implement mobile navigation now.
 | Item | Owner action | Gates |
 |---|---|---|
 | D1 design approval | **Closed 2026-12-15** — six rulings recorded | Increment 6 |
-| Dashboard owner onboarding | Task 3: owner provisioning, password + TOTP enrolment. Gate admits the owner alert email only; Mohamed placeholder stays non-deliverable with no gate access | Owner sign-in; Mohamed onboarding |
-| Owner TOTP enrolment | Scan the provisioning URI on the owner phone; keep the recovery record offline | First live sign-in |
+| Dashboard owner onboarding | Task 3 first half prepared 2026-12-15: owner row + gate-bound single-use link; owner sets his own password and scans the QR in the gated `/enrol` page. Gate admits the owner alert email only; Mohamed placeholder locked/disabled with no token or gate access | Owner sign-in; task 4 |
+| Owner TOTP enrolment | Open the gated enrolment link, set own password, scan the QR on the owner phone; keep the recovery record offline | First live sign-in |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
 | K3 physical-device leg | Start the phone bridge or attach a low-end and mid-range Android device | Phase 3 acceptance |
