@@ -17,6 +17,9 @@ COMPOSE="$REPO/infra/compose/compose.stg.yml"
 RECEIPTS="$BASE/receipts"
 ACTION="${DPA_DEPLOY_ACTION:-deploy}"
 PREVIOUS_TAG="${DPA_DEPLOY_PREVIOUS:-}"
+ADMIN_ROOT="/srv/admin"
+ADMIN_IMAGE_ID=""
+ADMIN_INDEX_SHA=""
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "managed secret store missing: $ENV_FILE (run provision-staging-secrets.py)" >&2
@@ -86,10 +89,27 @@ compose() {
 
 echo "deploying $TAG ($SHA) as $IMAGE_TAG"
 compose build api worker
+if [ -f "$REPO/apps/admin/Dockerfile" ]; then
+  docker build -f "$REPO/apps/admin/Dockerfile" -t "drpargal-admin:${IMAGE_TAG}" "$REPO"
+  ADMIN_IMAGE_ID="$(docker image inspect "drpargal-admin:${IMAGE_TAG}" --format '{{.Id}}')"
+  ADMIN_CID="$(docker create "drpargal-admin:${IMAGE_TAG}")"
+  ADMIN_STAGE="$(mktemp -d "$(dirname "$ADMIN_ROOT")/admin.stage.XXXXXX")"
+  docker cp "${ADMIN_CID}:/dist/." "$ADMIN_STAGE/"
+  docker rm -v "$ADMIN_CID" >/dev/null
+  install -d -m 0755 "$ADMIN_ROOT"
+  rsync -a --delete --chmod=D0755,F0644 "$ADMIN_STAGE/" "$ADMIN_ROOT/"
+  rm -rf "$ADMIN_STAGE"
+  ADMIN_INDEX_SHA="$(sha256sum "$ADMIN_ROOT/index.html" | cut -d' ' -f1)"
+else
+  echo "admin build skipped: tag has no apps/admin/Dockerfile"
+fi
 compose up -d --wait --wait-timeout 120 postgres
 python3 "$REPO/infra/scripts/apply-staging-roles.py" --compose "$COMPOSE" --env-file "$ENV_FILE"
 compose --profile tools run --rm migrate
 compose up -d --wait --wait-timeout 240
+# Compose does not recreate a container for a bind-mounted config file edit; the
+# edge must reload the Caddyfile from the freshly checked-out tag explicitly.
+compose up -d --wait --wait-timeout 60 --force-recreate caddy
 
 health() {
   local path="$1"
@@ -98,16 +118,40 @@ health() {
   printf '%s' "$code"
 }
 
+dashboard_health() {
+  local path="$1"
+  local code
+  code="$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: dashboard.ahmedsaleh.pro' "http://127.0.0.1:18080${path}")"
+  printf '%s' "$code"
+}
+
 live="$(health /health/live)"
 ready="$(health /health/ready)"
+dashboard_live=""
+dashboard_index=""
+if [ -n "$ADMIN_IMAGE_ID" ]; then
+  dashboard_live="$(dashboard_health /health/live)"
+  dashboard_index="$(dashboard_health /)"
+fi
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-  if [ "$live" = "200" ] && [ "$ready" = "200" ]; then break; fi
+  if [ "$live" = "200" ] && [ "$ready" = "200" ] \
+    && { [ -z "$ADMIN_IMAGE_ID" ] || { [ "$dashboard_live" = "200" ] && [ "$dashboard_index" = "200" ]; }; }; then
+    break
+  fi
   sleep 2
   live="$(health /health/live)"
   ready="$(health /health/ready)"
+  if [ -n "$ADMIN_IMAGE_ID" ]; then
+    dashboard_live="$(dashboard_health /health/live)"
+    dashboard_index="$(dashboard_health /)"
+  fi
 done
 if [ "$live" != "200" ] || [ "$ready" != "200" ]; then
   echo "health check failed after deploy: live=$live ready=$ready" >&2
+  exit 1
+fi
+if [ -n "$ADMIN_IMAGE_ID" ] && { [ "$dashboard_live" != "200" ] || [ "$dashboard_index" != "200" ]; }; then
+  echo "dashboard health check failed after deploy: live=$dashboard_live index=$dashboard_index" >&2
   exit 1
 fi
 
@@ -127,19 +171,20 @@ WORKER_IMAGE_ID="$(docker image inspect "drpargal-worker:${IMAGE_TAG}" --format 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 RECEIPT="$RECEIPTS/${STAMP}-${TAG}.json"
 
-python3 - "$RECEIPT" "$TAG" "$SHA" "$IMAGE_TAG" "$API_IMAGE_ID" "$WORKER_IMAGE_ID" "$live" "$ready" "$ACTION" "$PREVIOUS_TAG" <<'PY'
+python3 - "$RECEIPT" "$TAG" "$SHA" "$IMAGE_TAG" "$API_IMAGE_ID" "$WORKER_IMAGE_ID" "$live" "$ready" "$ACTION" "$PREVIOUS_TAG" "$ADMIN_IMAGE_ID" "$ADMIN_INDEX_SHA" <<'PY'
 import json
 import sys
 from datetime import datetime, timezone
 
-path, tag, sha, image_tag, api_id, worker_id, live, ready, action, previous = sys.argv[1:]
+path, tag, sha, image_tag, api_id, worker_id, live, ready, action, previous, admin_id, index_sha = sys.argv[1:]
 json.dump(
     {
         "action": action,
         "tag": tag,
         "commit": sha,
         "image_tag": image_tag,
-        "images": {"api": api_id, "worker": worker_id},
+        "images": {"api": api_id, "worker": worker_id, "admin": admin_id or None},
+        "static": {"index_sha256": index_sha or None},
         "health": {"live": int(live), "ready": int(ready)},
         "previous_tag": previous or None,
         "deployed_at": datetime.now(timezone.utc).isoformat(),

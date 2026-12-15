@@ -71,6 +71,14 @@ check "deploy refuses lightweight tags" grep -q 'lightweight tag' infra/scripts/
 check "deploy verifies readiness" grep -q '/health/ready' infra/scripts/deploy-staging.sh
 check "rollback records previous tag" grep -q 'DPA_DEPLOY_PREVIOUS' infra/scripts/rollback-staging.sh
 
+# Dashboard surface (ADR-0024 §1).
+check "caddy dashboard host route" grep -q 'dashboard.ahmedsaleh.pro' "$CADDY"
+check "caddy SPA fallback" grep -q 'try_files {path} /index.html' "$CADDY"
+check "caddy admin static mount" grep -q '/srv/admin:/srv/admin:ro' "$COMPOSE"
+check "provisioning covers dashboard hostname" grep -q 'DASHBOARD_HOSTNAME' infra/scripts/provision-staging-ingress.py
+check "deploy builds admin bundle" grep -q 'apps/admin/Dockerfile' infra/scripts/deploy-staging.sh
+check "dashboard smoke gates path variants" grep -q 'path-as-is' infra/scripts/smoke-dashboard.sh
+
 # Access before DNS.
 access_line="$(grep -n 'access/apps' infra/scripts/provision-staging-ingress.py | head -1 | cut -d: -f1)"
 dns_line="$(grep -n 'dns_records' infra/scripts/provision-staging-ingress.py | head -1 | cut -d: -f1)"

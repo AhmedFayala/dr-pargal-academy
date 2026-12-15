@@ -1,6 +1,6 @@
 # Staging edge for the loopback origin behind the Cloudflare Tunnel.
 # TLS terminates at Cloudflare; this listener is plain HTTP on 127.0.0.1:18080.
-# Contract: ADR-0019.
+# Contract: ADR-0019; dashboard host routing and static SPA: ADR-0024 §1.
 
 {
 	admin off
@@ -17,14 +17,54 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		Cross-Origin-Opener-Policy "same-origin"
 		Cross-Origin-Resource-Policy "same-origin"
-		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
 		-Server
 	}
 
-	reverse_proxy api:3000 {
-		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
-		header_up X-Forwarded-Proto https
+	@dashboard host dashboard.ahmedsaleh.pro
+
+	handle @dashboard {
+		handle /v1/* {
+			reverse_proxy api:3000 {
+				header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+				header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+				header_up X-Forwarded-Proto https
+			}
+		}
+
+		handle /health/* {
+			reverse_proxy api:3000 {
+				header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+				header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+				header_up X-Forwarded-Proto https
+			}
+		}
+
+		# Fingerprinted Vite assets may be cached indefinitely; index.html stays
+		# no-store so a deploy is picked up on the next navigation.
+		handle /assets/* {
+			header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-AZQcZ0kxwfkEjQWHW5socD+mIwD0foVSHO9zBz2RAfU='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+			header Cache-Control "public, max-age=31536000, immutable"
+			root * /srv/admin
+			file_server
+		}
+
+		handle {
+			header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-AZQcZ0kxwfkEjQWHW5socD+mIwD0foVSHO9zBz2RAfU='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+			header Cache-Control "no-store"
+			root * /srv/admin
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
+	# staging.ahmedsaleh.pro and the loopback health probes keep the API-only behaviour.
+	handle {
+		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+		reverse_proxy api:3000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
 	}
 
 	log {
