@@ -35,7 +35,7 @@ export type AuditRecord = {
   action: string;
   outcome: "success" | "failure";
   targetType: string;
-  targetId: string;
+  targetId: string | null;
   requestId: string;
   ip: string | null;
   userAgent: string | null;
@@ -48,11 +48,14 @@ export type AuditRecord = {
  */
 export async function insertAudit(tx: Tx, audit: AuditRecord): Promise<void> {
   const details = { actorEmail: audit.actorEmail, ...audit.details };
+  // A failure with no target is NULL, never an empty string: the contract's targetId
+  // is non-empty-or-null, and audit rows are append-only so a bad value cannot be fixed.
+  const targetId = audit.targetId === "" ? null : audit.targetId;
   await tx`
     insert into audit_log (actor_type, actor_id, action, outcome, target_type,
                            target_id, request_id, ip, user_agent, details)
     values ('admin', ${audit.actorId}, ${audit.action}, ${audit.outcome},
-            ${audit.targetType}, ${audit.targetId}, ${audit.requestId},
+            ${audit.targetType}, ${targetId}, ${audit.requestId},
             ${audit.ip}, ${audit.userAgent}, ${tx.json(details as never)})
   `;
 }
@@ -789,7 +792,7 @@ export async function listAudit(
 ): Promise<AuditPageRow[]> {
   return sql<AuditPageRow[]>`
     select id::text as id, actor_type, actor_id, actor_email, action, outcome,
-           target_type, target_id, request_id, created_at
+           target_type, nullif(target_id, '') as target_id, request_id, created_at
       from app.admin_audit_page(
         ${input.actorId},
         ${input.limit},

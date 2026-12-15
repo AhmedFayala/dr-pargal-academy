@@ -171,6 +171,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
 
   async function auditRows(action: string): Promise<
     Array<{
+      id: string;
       outcome: string;
       target_id: string | null;
       target_type: string | null;
@@ -179,7 +180,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     }>
   > {
     return h.ownerSql`
-      select outcome, target_id, target_type, actor_id, details
+      select id::text as id, outcome, target_id, target_type, actor_id, details
         from audit_log
        where action = ${action}
        order by id desc
@@ -331,9 +332,11 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(body.error).toBe("STEP_UP_REQUIRED");
     expect(body.details.action).toBe("payment.verify");
 
-    // The refusal is audited as a failed attempt, and nothing was written.
+    // The refusal is audited as a failed attempt with no target yet, which is NULL —
+    // never an empty string — and nothing was written.
     const failures = (await auditRows("payment.verify")).filter((row) => row.outcome === "failure");
     expect(failures.length).toBeGreaterThan(0);
+    expect(failures[0]?.target_id).toBeNull();
     const orders = await h.ownerSql<{ count: string }[]>`
       select count(*)::text as count from orders where provider_order_id = 'transfer-1'
     `;
@@ -954,6 +957,83 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     const page2 = (await second.json()) as { items: Array<{ id: string }> };
     expect(page2.items).toHaveLength(2);
     expect(Number(page2.items[0]!.id)).toBeLessThan(Number(page1.items[0]!.id));
+  });
+
+  test("a refusal with no target writes NULL and the audit list returns it", async () => {
+    const s = await session();
+    const response = await post(
+      s,
+      "/v1/admin/courses",
+      { slug: `refusal-${uuid().replaceAll("-", "").slice(0, 12)}`, title: "Refused course" },
+      { key: newKey() },
+    );
+    expect(response.status).toBe(403);
+    const body = (await response.json()) as {
+      error: string;
+      details: { action?: string; targetId?: string };
+    };
+    expect(body.error).toBe("STEP_UP_REQUIRED");
+    expect(body.details.action).toBe("course.create");
+    expect(body.details.targetId).toBeUndefined();
+
+    const rows = await auditRows("course.create");
+    const failure = rows.find((row) => row.outcome === "failure");
+    expect(failure?.target_id).toBeNull();
+
+    const listed = await app.request("/v1/admin/audit?limit=100", { headers: authed(s) });
+    expect(listed.status).toBe(200);
+    const listBody = (await listed.json()) as {
+      items: Array<{ id: string; action: string; outcome: string; targetId: string | null }>;
+    };
+    const item = listBody.items.find((entry) => entry.id === failure?.id);
+    expect(item).toMatchObject({ action: "course.create", outcome: "failure", targetId: null });
+  });
+
+  test("legacy empty targets are normalised to null and every audit row is listed", async () => {
+    const s = await session();
+    const legacyIds: string[] = [];
+    for (const action of ["payment.verify", "course.create", "payment.verify", "course.create"]) {
+      const rows = await h.ownerSql<{ id: string }[]>`
+        insert into audit_log (actor_type, actor_id, action, outcome, target_type, target_id, request_id)
+        values ('admin', ${owner.id}, ${action}, 'failure', 'legacy', '', ${`legacy-${uuid()}`})
+        returning id::text as id
+      `;
+      legacyIds.push(rows[0]!.id);
+    }
+
+    const items: Array<{ id: string; targetId: string | null }> = [];
+    let cursor: string | null = null;
+    do {
+      const query = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+      const response = await app.request(`/v1/admin/audit?limit=50${query}`, {
+        headers: authed(s),
+      });
+      expect(response.status).toBe(200);
+      const page = (await response.json()) as {
+        items: Array<{ id: string; targetId: string | null }>;
+        nextCursor: string | null;
+      };
+      items.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+
+    const total = await h.ownerSql<{ count: string }[]>`
+      select count(*)::text as count from audit_log
+    `;
+    expect(items).toHaveLength(Number(total[0]?.count));
+    expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
+    for (const item of items) {
+      expect(item.targetId === null || item.targetId.length > 0).toBe(true);
+    }
+    for (const id of legacyIds) {
+      expect(items.find((item) => item.id === id)?.targetId).toBeNull();
+    }
+
+    // The append-only legacy rows are untouched in the database; only the read is normalised.
+    const untouched = await h.ownerSql<{ count: string }[]>`
+      select count(*)::text as count from audit_log where target_id = ''
+    `;
+    expect(untouched[0]?.count).toBe("4");
   });
 
   // ------------------------------------------------------- authorization failures
