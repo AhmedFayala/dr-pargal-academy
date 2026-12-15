@@ -1,0 +1,504 @@
+{
+  "generatedBy": "tools/receipts/motion.mjs",
+  "source": "apps/admin/src/styles/app.css",
+  "durationsFromTokens": {
+    "--motion-instant": 0,
+    "--motion-micro": 90,
+    "--motion-fast": 140,
+    "--motion-base": 180,
+    "--motion-enter": 240,
+    "--motion-exit": 160,
+    "--motion-drawer": 280,
+    "--motion-page": 320
+  },
+  "limits": {
+    "maxDurationMs": 320,
+    "allowedTransitionProperties": [
+      "background-color",
+      "border-color",
+      "color",
+      "opacity",
+      "transform",
+      "fill",
+      "stroke",
+      "outline-color",
+      "box-shadow"
+    ],
+    "allowedAnimatedProperties": [
+      "transform",
+      "opacity"
+    ]
+  },
+  "transitions": [
+    {
+      "selector": ".skip-link",
+      "context": "",
+      "line": 108,
+      "property": "transform",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "transform var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".menu__item",
+      "context": "",
+      "line": 327,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".nav-item",
+      "context": "",
+      "line": 402,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".bottombar__item",
+      "context": "@media (max-width: 767px)",
+      "line": 476,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".btn",
+      "context": "",
+      "line": 615,
+      "property": "background-color",
+      "durationMs": 90,
+      "durationFrom": "--motion-micro",
+      "raw": "background-color var(--motion-micro) var(--ease-standard)"
+    },
+    {
+      "selector": ".btn",
+      "context": "",
+      "line": 615,
+      "property": "border-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "border-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".btn",
+      "context": "",
+      "line": 615,
+      "property": "color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".icon-btn",
+      "context": "",
+      "line": 723,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".lang-toggle",
+      "context": "",
+      "line": 755,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".table tbody tr",
+      "context": "",
+      "line": 944,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".tab",
+      "context": "",
+      "line": 1056,
+      "property": "color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".field__control",
+      "context": "",
+      "line": 1089,
+      "property": "border-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "border-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".choice__input--switch",
+      "context": "",
+      "line": 1241,
+      "property": "background-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "background-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".tooltip__bubble",
+      "context": "",
+      "line": 1765,
+      "property": "opacity",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "opacity var(--motion-fast) var(--ease-standard)"
+    }
+  ],
+  "animations": [
+    {
+      "selector": ".btn__spinner, .search__spinner",
+      "context": "",
+      "line": 699,
+      "name": "spin",
+      "durationMs": 900,
+      "durationFrom": "literal",
+      "iterations": "infinite",
+      "raw": "spin 900ms linear infinite"
+    },
+    {
+      "selector": ".modal",
+      "context": "",
+      "line": 1319,
+      "name": "modal-enter",
+      "durationMs": 240,
+      "durationFrom": "--motion-enter",
+      "iterations": "1",
+      "raw": "modal-enter var(--motion-enter) var(--ease-enter)"
+    },
+    {
+      "selector": ".drawer--end",
+      "context": "",
+      "line": 1370,
+      "name": "drawer-in-end",
+      "durationMs": 280,
+      "durationFrom": "--motion-drawer",
+      "iterations": "1",
+      "raw": "drawer-in-end var(--motion-drawer) var(--ease-emphasized)"
+    },
+    {
+      "selector": ".drawer--start",
+      "context": "",
+      "line": 1375,
+      "name": "drawer-in-start",
+      "durationMs": 280,
+      "durationFrom": "--motion-drawer",
+      "iterations": "1",
+      "raw": "drawer-in-start var(--motion-drawer) var(--ease-emphasized)"
+    },
+    {
+      "selector": ".overlay-layer--closing .modal",
+      "context": "",
+      "line": 1408,
+      "name": "modal-exit",
+      "durationMs": 160,
+      "durationFrom": "--motion-exit",
+      "iterations": "1",
+      "raw": "modal-exit var(--motion-exit) var(--ease-exit) forwards"
+    },
+    {
+      "selector": ".overlay-layer--closing .drawer--end",
+      "context": "",
+      "line": 1412,
+      "name": "drawer-out-end",
+      "durationMs": 160,
+      "durationFrom": "--motion-exit",
+      "iterations": "1",
+      "raw": "drawer-out-end var(--motion-exit) var(--ease-exit) forwards"
+    },
+    {
+      "selector": ".overlay-layer--closing .drawer--start",
+      "context": "",
+      "line": 1416,
+      "name": "drawer-out-start",
+      "durationMs": 160,
+      "durationFrom": "--motion-exit",
+      "iterations": "1",
+      "raw": "drawer-out-start var(--motion-exit) var(--ease-exit) forwards"
+    },
+    {
+      "selector": ".toast",
+      "context": "",
+      "line": 1551,
+      "name": "toast-in",
+      "durationMs": 180,
+      "durationFrom": "--motion-base",
+      "iterations": "1",
+      "raw": "toast-in var(--motion-base) var(--ease-enter)"
+    }
+  ],
+  "keyframes": [
+    {
+      "name": "spin",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "modal-enter",
+      "properties": [
+        "opacity",
+        "transform"
+      ]
+    },
+    {
+      "name": "modal-exit",
+      "properties": [
+        "opacity",
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-in-end",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-out-end",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-in-end-rtl",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-out-end-rtl",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-in-start",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-out-start",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-in-start-rtl",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "drawer-out-start-rtl",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "toast-in",
+      "properties": [
+        "opacity",
+        "transform"
+      ]
+    }
+  ],
+  "reducedMotion": {
+    "blockPresent": true,
+    "zeroesAnimationDuration": true,
+    "zeroesTransitionDuration": true,
+    "stopsIteration": true,
+    "scrollBehaviorAuto": true,
+    "resetsTransforms": true,
+    "spinnerExceptionDocumented": true,
+    "source": "*,\n  *::before,\n  *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n\n  .modal,\n  .drawer,\n  .toast,\n  .skip-link {\n    transform: none !important;\n  }\n\n  .btn__spinner,\n  .search__spinner {\n    animation-duration: 900ms !important;\n    animation-iteration-count: infinite !important;\n  }"
+  },
+  "summary": {
+    "transitions": 14,
+    "animations": 8,
+    "infiniteAnimations": [
+      ".btn__spinner, .search__spinner spin 900ms"
+    ],
+    "maxTransitionMs": 140,
+    "maxAnimationMs": 280,
+    "distinctProperties": [
+      "background-color",
+      "border-color",
+      "color",
+      "opacity",
+      "transform"
+    ]
+  },
+  "runtime": [
+    {
+      "label": "More sheet",
+      "width": 390,
+      "locale": "ar",
+      "reduce": false,
+      "opened": true,
+      "count": 1,
+      "animations": [
+        {
+          "kind": "CSSAnimation",
+          "name": "drawer-in-end-rtl",
+          "duration": 280,
+          "iterations": 1,
+          "properties": [
+            "transform"
+          ],
+          "target": "drawer drawer--end"
+        }
+      ],
+      "drawerPresent": true,
+      "drawerTransform": "matrix(1, 0, 0, 1, -320, 0)"
+    },
+    {
+      "label": "More sheet",
+      "width": 390,
+      "locale": "ar",
+      "reduce": true,
+      "opened": true,
+      "count": 1,
+      "animations": [
+        {
+          "kind": "CSSAnimation",
+          "name": "drawer-in-end-rtl",
+          "duration": 0.01,
+          "iterations": 1,
+          "properties": [
+            "transform"
+          ],
+          "target": "drawer drawer--end"
+        }
+      ],
+      "drawerPresent": true,
+      "drawerTransform": "none"
+    },
+    {
+      "label": "Navigation drawer",
+      "width": 768,
+      "locale": "en",
+      "reduce": false,
+      "opened": true,
+      "count": 1,
+      "animations": [
+        {
+          "kind": "CSSAnimation",
+          "name": "drawer-in-start",
+          "duration": 280,
+          "iterations": 1,
+          "properties": [
+            "transform"
+          ],
+          "target": "drawer drawer--start"
+        }
+      ],
+      "drawerPresent": true,
+      "drawerTransform": "matrix(1, 0, 0, 1, -320, 0)"
+    },
+    {
+      "label": "Navigation drawer",
+      "width": 768,
+      "locale": "en",
+      "reduce": true,
+      "opened": true,
+      "count": 1,
+      "animations": [
+        {
+          "kind": "CSSAnimation",
+          "name": "drawer-in-start",
+          "duration": 0.01,
+          "iterations": 1,
+          "properties": [
+            "transform"
+          ],
+          "target": "drawer drawer--start"
+        }
+      ],
+      "drawerPresent": true,
+      "drawerTransform": "none"
+    },
+    {
+      "label": "Control hover",
+      "width": 1024,
+      "locale": "en",
+      "reduce": false,
+      "opened": true,
+      "target": "btn btn--primary",
+      "count": 5,
+      "animations": [
+        {
+          "kind": "CSSTransition",
+          "name": "background-color",
+          "duration": 90,
+          "iterations": 1,
+          "properties": [
+            "backgroundColor"
+          ],
+          "target": "btn btn--primary"
+        },
+        {
+          "kind": "CSSTransition",
+          "name": "border-bottom-color",
+          "duration": 140,
+          "iterations": 1,
+          "properties": [
+            "borderBottomColor"
+          ],
+          "target": "btn btn--primary"
+        },
+        {
+          "kind": "CSSTransition",
+          "name": "border-left-color",
+          "duration": 140,
+          "iterations": 1,
+          "properties": [
+            "borderLeftColor"
+          ],
+          "target": "btn btn--primary"
+        },
+        {
+          "kind": "CSSTransition",
+          "name": "border-right-color",
+          "duration": 140,
+          "iterations": 1,
+          "properties": [
+            "borderRightColor"
+          ],
+          "target": "btn btn--primary"
+        },
+        {
+          "kind": "CSSTransition",
+          "name": "border-top-color",
+          "duration": 140,
+          "iterations": 1,
+          "properties": [
+            "borderTopColor"
+          ],
+          "target": "btn btn--primary"
+        }
+      ],
+      "drawerPresent": false,
+      "drawerTransform": null
+    }
+  ],
+  "runtimeProblems": [],
+  "runtimeNotes": [
+    "Control hover: 5 transitions on 1 element(s) — one shorthand expands: background-color 90ms, border-bottom-color 140ms, border-left-color 140ms, border-right-color 140ms, border-top-color 140ms"
+  ],
+  "failures": [],
+  "pass": true
+}

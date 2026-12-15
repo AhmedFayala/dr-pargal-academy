@@ -1,0 +1,2588 @@
+{
+  "generatedBy": "tools/receipts/contrast.mjs",
+  "source": "apps/admin/src/styles/tokens.css",
+  "method": "WCAG 2.1 relative luminance; translucent layers composited source-over",
+  "tokens": {
+    "rootDeclarations": 115,
+    "darkOverrides": 40,
+    "totalDeclarations": 155,
+    "uniqueNames": 115
+  },
+  "thresholds": {
+    "text": 4.5,
+    "largeText": 3,
+    "ui": 3,
+    "decorative": null
+  },
+  "modes": [
+    {
+      "mode": "light",
+      "counts": {
+        "text": 121,
+        "ui": 19,
+        "decorative": 3,
+        "total": 143,
+        "nonDecorative": 140,
+        "failures": 0
+      },
+      "glassSweep": {
+        "stops": [
+          {
+            "alpha": 0.68,
+            "worstRatio": 5.29,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.7,
+            "worstRatio": 5.31,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.72,
+            "worstRatio": 5.33,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.74,
+            "worstRatio": 5.35,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.76,
+            "worstRatio": 5.36,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.78,
+            "worstRatio": 5.38,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.8,
+            "worstRatio": 5.4,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.82,
+            "worstRatio": 5.42,
+            "worstRole": "c-accent"
+          },
+          {
+            "alpha": 0.84,
+            "worstRatio": 5.43,
+            "worstRole": "c-accent"
+          }
+        ],
+        "worst": {
+          "alpha": 0.68,
+          "worstRatio": 5.29,
+          "worstRole": "c-accent"
+        },
+        "publishedClaim": 5.29
+      },
+      "worstText": {
+        "pair": "c-accent on modal/overlay/bg",
+        "ratio": 4.6,
+        "threshold": 4.5
+      },
+      "worstUi": {
+        "pair": "c-border-control on bg",
+        "ratio": 4.22,
+        "threshold": 3
+      },
+      "worstDecorative": {
+        "pair": "c-border on bg",
+        "ratio": 1.31
+      },
+      "failures": [],
+      "pairs": [
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "bg",
+          "ratio": 15.98,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "surface",
+          "ratio": 17.25,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "surface-raised",
+          "ratio": 17.55,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "tint",
+          "ratio": 14.79,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel/page",
+          "ratio": 16.89,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 16.55,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 16.48,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel-strong/page",
+          "ratio": 17.26,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 17.04,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 16.99,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "modal/overlay/bg",
+          "ratio": 14.24,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "primary-soft",
+          "ratio": 14.69,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "success-soft",
+          "ratio": 15.29,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "warning-soft",
+          "ratio": 15.33,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "danger-soft",
+          "ratio": 14.89,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "bg",
+          "ratio": 5.81,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "surface",
+          "ratio": 6.27,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "surface-raised",
+          "ratio": 6.38,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "tint",
+          "ratio": 5.37,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel/page",
+          "ratio": 6.14,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 6.02,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 5.99,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel-strong/page",
+          "ratio": 6.27,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 6.19,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 6.17,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "modal/overlay/bg",
+          "ratio": 5.18,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "primary-soft",
+          "ratio": 5.34,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "success-soft",
+          "ratio": 5.56,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "warning-soft",
+          "ratio": 5.57,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "danger-soft",
+          "ratio": 5.41,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "bg",
+          "ratio": 7.49,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "surface",
+          "ratio": 8.08,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "surface-raised",
+          "ratio": 8.22,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "tint",
+          "ratio": 6.93,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel/page",
+          "ratio": 7.91,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 7.76,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 7.72,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel-strong/page",
+          "ratio": 8.09,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 7.98,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 7.96,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "modal/overlay/bg",
+          "ratio": 6.67,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "primary-soft",
+          "ratio": 6.88,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "success-soft",
+          "ratio": 7.17,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "warning-soft",
+          "ratio": 7.18,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "danger-soft",
+          "ratio": 6.98,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "bg",
+          "ratio": 5.17,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "surface",
+          "ratio": 5.58,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "surface-raised",
+          "ratio": 5.67,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "tint",
+          "ratio": 4.78,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel/page",
+          "ratio": 5.46,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 5.35,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 5.33,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel-strong/page",
+          "ratio": 5.58,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 5.51,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 5.49,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "modal/overlay/bg",
+          "ratio": 4.6,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "primary-soft",
+          "ratio": 4.75,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "success-soft",
+          "ratio": 4.94,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "warning-soft",
+          "ratio": 4.96,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "danger-soft",
+          "ratio": 4.81,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "bg",
+          "ratio": 5.91,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "surface",
+          "ratio": 6.38,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "surface-raised",
+          "ratio": 6.49,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "success-soft",
+          "ratio": 5.66,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "bg",
+          "ratio": 6.3,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "surface",
+          "ratio": 6.8,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "surface-raised",
+          "ratio": 6.92,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "warning-soft",
+          "ratio": 6.05,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "bg",
+          "ratio": 6.99,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "surface",
+          "ratio": 7.55,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "surface-raised",
+          "ratio": 7.68,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "danger-soft",
+          "ratio": 6.51,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary-text",
+          "bg": "primary",
+          "ratio": 8.22,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary-text",
+          "bg": "primary-hover",
+          "ratio": 10.17,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary-text",
+          "bg": "primary-pressed",
+          "ratio": 12.64,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-on-brand",
+          "bg": "brand-panel",
+          "ratio": 9.61,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-on-brand-muted",
+          "bg": "brand-panel",
+          "ratio": 6.86,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "#FFFFFF (glyph)",
+          "bg": "video-scrim over white frame",
+          "ratio": 5.74,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "D1 §5.1 #5"
+        },
+        {
+          "kind": "text",
+          "fg": "#FFFFFF (glyph)",
+          "bg": "video-scrim over black frame",
+          "ratio": 21,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "D1 §5.1 #5"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "55% tint over surface-raised",
+          "ratio": 16,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "55% tint over surface-raised",
+          "ratio": 5.81,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "55% tint over surface-raised",
+          "ratio": 7.5,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "55% tint over surface-raised",
+          "ratio": 5.17,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "55% tint over surface-raised",
+          "ratio": 5.92,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "55% tint over surface-raised",
+          "ratio": 6.31,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "55% tint over surface-raised",
+          "ratio": 7,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 15.71,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 5.71,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 7.36,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 5.08,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 5.81,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 6.2,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 6.87,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 15.87,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 5.77,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 7.44,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 5.13,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 5.87,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 6.26,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 6.94,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "80% tint over surface-raised",
+          "ratio": 15.32,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "80% tint over surface-raised",
+          "ratio": 5.57,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "80% tint over surface-raised",
+          "ratio": 7.18,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "80% tint over surface-raised",
+          "ratio": 4.95,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "80% tint over surface-raised",
+          "ratio": 5.66,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "80% tint over surface-raised",
+          "ratio": 6.04,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "80% tint over surface-raised",
+          "ratio": 6.7,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 15.2,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 5.52,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 7.12,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 4.91,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 5.62,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 5.99,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 6.65,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 15.26,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 5.55,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 7.15,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 4.94,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 5.64,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 6.02,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 6.68,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "ui",
+          "fg": "c-border-control",
+          "bg": "bg",
+          "ratio": 4.22,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-border-control",
+          "bg": "surface",
+          "ratio": 4.56,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-border-control",
+          "bg": "surface-raised",
+          "ratio": 4.63,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "bg",
+          "ratio": 7.49,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "surface",
+          "ratio": 8.08,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "surface-raised",
+          "ratio": 8.22,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "tint",
+          "ratio": 6.93,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "primary-soft",
+          "ratio": 6.88,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "glass-panel/page",
+          "ratio": 7.91,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "glass-panel-strong/page",
+          "ratio": 8.09,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "modal/overlay/bg",
+          "ratio": 6.67,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus-on-primary",
+          "bg": "primary",
+          "ratio": 8.22,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus-on-primary",
+          "bg": "primary-hover",
+          "ratio": 10.17,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus-on-primary",
+          "bg": "primary-pressed",
+          "ratio": 12.64,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-1",
+          "bg": "bg",
+          "ratio": 7.49,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-1",
+          "bg": "surface",
+          "ratio": 8.08,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-2",
+          "bg": "bg",
+          "ratio": 5.17,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-2",
+          "bg": "surface",
+          "ratio": 5.58,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-primary",
+          "bg": "track",
+          "ratio": 6,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "decorative",
+          "fg": "c-border",
+          "bg": "bg",
+          "ratio": 1.31,
+          "threshold": null,
+          "pass": null,
+          "note": "divider, no state meaning; WCAG 1.4.11 does not apply (D1 §3.2)"
+        },
+        {
+          "kind": "decorative",
+          "fg": "c-border",
+          "bg": "surface",
+          "ratio": 1.42,
+          "threshold": null,
+          "pass": null,
+          "note": "divider, no state meaning; WCAG 1.4.11 does not apply (D1 §3.2)"
+        },
+        {
+          "kind": "decorative",
+          "fg": "c-border",
+          "bg": "surface-raised",
+          "ratio": 1.44,
+          "threshold": null,
+          "pass": null,
+          "note": "divider, no state meaning; WCAG 1.4.11 does not apply (D1 §3.2)"
+        }
+      ]
+    },
+    {
+      "mode": "dark",
+      "counts": {
+        "text": 121,
+        "ui": 19,
+        "decorative": 3,
+        "total": 143,
+        "nonDecorative": 140,
+        "failures": 0
+      },
+      "glassSweep": {
+        "stops": [
+          {
+            "alpha": 0.68,
+            "worstRatio": 6.57,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.7,
+            "worstRatio": 6.58,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.72,
+            "worstRatio": 6.59,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.74,
+            "worstRatio": 6.59,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.76,
+            "worstRatio": 6.6,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.78,
+            "worstRatio": 6.61,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.8,
+            "worstRatio": 6.62,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.82,
+            "worstRatio": 6.62,
+            "worstRole": "c-danger"
+          },
+          {
+            "alpha": 0.84,
+            "worstRatio": 6.63,
+            "worstRole": "c-danger"
+          }
+        ],
+        "worst": {
+          "alpha": 0.68,
+          "worstRatio": 6.57,
+          "worstRole": "c-danger"
+        },
+        "publishedClaim": 5.29
+      },
+      "worstText": {
+        "pair": "#FFFFFF (glyph) on video-scrim over white frame",
+        "ratio": 5.74,
+        "threshold": 4.5
+      },
+      "worstUi": {
+        "pair": "c-border-control on surface-raised",
+        "ratio": 4.59,
+        "threshold": 3
+      },
+      "worstDecorative": {
+        "pair": "c-border on surface-raised",
+        "ratio": 1.27
+      },
+      "failures": [],
+      "pairs": [
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "bg",
+          "ratio": 17.19,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "surface",
+          "ratio": 16.05,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "surface-raised",
+          "ratio": 14.62,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "tint",
+          "ratio": 16,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel/page",
+          "ratio": 16.37,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 15.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 15.83,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel-strong/page",
+          "ratio": 15.07,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 14.43,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 14.71,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "modal/overlay/bg",
+          "ratio": 15.37,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "primary-soft",
+          "ratio": 14.79,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "success-soft",
+          "ratio": 14.61,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "warning-soft",
+          "ratio": 14.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "danger-soft",
+          "ratio": 15.47,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "bg",
+          "ratio": 7.41,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "surface",
+          "ratio": 6.92,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "surface-raised",
+          "ratio": 6.3,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "tint",
+          "ratio": 6.9,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel/page",
+          "ratio": 7.05,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 6.64,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 6.82,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel-strong/page",
+          "ratio": 6.5,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 6.22,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 6.34,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "modal/overlay/bg",
+          "ratio": 6.63,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "primary-soft",
+          "ratio": 6.38,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "success-soft",
+          "ratio": 6.3,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "warning-soft",
+          "ratio": 6.21,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "danger-soft",
+          "ratio": 6.67,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "bg",
+          "ratio": 9.41,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "surface",
+          "ratio": 8.79,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "surface-raised",
+          "ratio": 8.01,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "tint",
+          "ratio": 8.76,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel/page",
+          "ratio": 8.96,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 8.43,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 8.67,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel-strong/page",
+          "ratio": 8.25,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 7.9,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 8.06,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "modal/overlay/bg",
+          "ratio": 8.42,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "primary-soft",
+          "ratio": 8.1,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "success-soft",
+          "ratio": 8,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "warning-soft",
+          "ratio": 7.88,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "danger-soft",
+          "ratio": 8.47,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "bg",
+          "ratio": 9.03,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "surface",
+          "ratio": 8.43,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "surface-raised",
+          "ratio": 7.68,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "tint",
+          "ratio": 8.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel/page",
+          "ratio": 8.6,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 8.09,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 8.31,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel-strong/page",
+          "ratio": 7.91,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 7.58,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 7.73,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "modal/overlay/bg",
+          "ratio": 8.07,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "primary-soft",
+          "ratio": 7.77,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "success-soft",
+          "ratio": 7.67,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "warning-soft",
+          "ratio": 7.56,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "danger-soft",
+          "ratio": 8.13,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "bg",
+          "ratio": 9.82,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "surface",
+          "ratio": 9.17,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "surface-raised",
+          "ratio": 8.35,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "success-soft",
+          "ratio": 8.34,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "bg",
+          "ratio": 11.12,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "surface",
+          "ratio": 10.38,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "surface-raised",
+          "ratio": 9.46,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "warning-soft",
+          "ratio": 9.31,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "bg",
+          "ratio": 7.16,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "surface",
+          "ratio": 6.69,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "surface-raised",
+          "ratio": 6.09,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "danger-soft",
+          "ratio": 6.45,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary-text",
+          "bg": "primary",
+          "ratio": 8.44,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary-text",
+          "bg": "primary-hover",
+          "ratio": 10.13,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary-text",
+          "bg": "primary-pressed",
+          "ratio": 11.3,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-on-brand",
+          "bg": "brand-panel",
+          "ratio": 15.04,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-on-brand-muted",
+          "bg": "brand-panel",
+          "ratio": 7.91,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "#FFFFFF (glyph)",
+          "bg": "video-scrim over white frame",
+          "ratio": 5.74,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "D1 §5.1 #5"
+        },
+        {
+          "kind": "text",
+          "fg": "#FFFFFF (glyph)",
+          "bg": "video-scrim over black frame",
+          "ratio": 21,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "D1 §5.1 #5"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "55% tint over surface-raised",
+          "ratio": 15.4,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "55% tint over surface-raised",
+          "ratio": 6.64,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "55% tint over surface-raised",
+          "ratio": 8.43,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "55% tint over surface-raised",
+          "ratio": 8.08,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "55% tint over surface-raised",
+          "ratio": 8.79,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "55% tint over surface-raised",
+          "ratio": 9.96,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "55% tint over surface-raised",
+          "ratio": 6.41,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 16.17,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 6.97,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 8.85,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 8.49,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 9.23,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 10.46,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "55% tint over glass-panel/page",
+          "ratio": 6.74,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 15.59,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 6.72,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 8.54,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 8.19,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 8.9,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 10.08,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "55% tint over glass-panel-strong/page",
+          "ratio": 6.49,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "80% tint over surface-raised",
+          "ratio": 15.73,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "80% tint over surface-raised",
+          "ratio": 6.78,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "80% tint over surface-raised",
+          "ratio": 8.62,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "80% tint over surface-raised",
+          "ratio": 8.26,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "80% tint over surface-raised",
+          "ratio": 8.99,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "80% tint over surface-raised",
+          "ratio": 10.18,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "80% tint over surface-raised",
+          "ratio": 6.55,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 16.07,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 6.93,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 8.8,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 8.44,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 9.18,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 10.4,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "80% tint over glass-panel/page",
+          "ratio": 6.7,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 15.82,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 6.82,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-primary",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 8.66,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-accent",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 8.31,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 9.04,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 10.23,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "80% tint over glass-panel-strong/page",
+          "ratio": 6.59,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "hover state, D1 §7.1"
+        },
+        {
+          "kind": "ui",
+          "fg": "c-border-control",
+          "bg": "bg",
+          "ratio": 5.4,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-border-control",
+          "bg": "surface",
+          "ratio": 5.04,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-border-control",
+          "bg": "surface-raised",
+          "ratio": 4.59,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "bg",
+          "ratio": 9.41,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "surface",
+          "ratio": 8.79,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "surface-raised",
+          "ratio": 8.01,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "tint",
+          "ratio": 8.76,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "primary-soft",
+          "ratio": 8.1,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "glass-panel/page",
+          "ratio": 8.96,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "glass-panel-strong/page",
+          "ratio": 8.25,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus",
+          "bg": "modal/overlay/bg",
+          "ratio": 8.42,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus-on-primary",
+          "bg": "primary",
+          "ratio": 8.44,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus-on-primary",
+          "bg": "primary-hover",
+          "ratio": 10.13,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-focus-on-primary",
+          "bg": "primary-pressed",
+          "ratio": 11.3,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-1",
+          "bg": "bg",
+          "ratio": 9.41,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-1",
+          "bg": "surface",
+          "ratio": 8.79,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-2",
+          "bg": "bg",
+          "ratio": 9.03,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-chart-2",
+          "bg": "surface",
+          "ratio": 8.43,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-primary",
+          "bg": "track",
+          "ratio": 7.32,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "decorative",
+          "fg": "c-border",
+          "bg": "bg",
+          "ratio": 1.49,
+          "threshold": null,
+          "pass": null,
+          "note": "divider, no state meaning; WCAG 1.4.11 does not apply (D1 §3.2)"
+        },
+        {
+          "kind": "decorative",
+          "fg": "c-border",
+          "bg": "surface",
+          "ratio": 1.39,
+          "threshold": null,
+          "pass": null,
+          "note": "divider, no state meaning; WCAG 1.4.11 does not apply (D1 §3.2)"
+        },
+        {
+          "kind": "decorative",
+          "fg": "c-border",
+          "bg": "surface-raised",
+          "ratio": 1.27,
+          "threshold": null,
+          "pass": null,
+          "note": "divider, no state meaning; WCAG 1.4.11 does not apply (D1 §3.2)"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "pairs": 280,
+    "perMode": [
+      140,
+      140
+    ],
+    "decorativeMeasured": 6,
+    "failures": 0
+  },
+  "exemptions": [
+    "Disabled controls: 45% opacity (D1 §7.1). WCAG 1.4.3 explicitly exempts inactive components; not counted and not used elsewhere.",
+    "`track` is never a text background (D1 §5.2); the progress fill `primary` on `track` is measured at 3:1 instead.",
+    "`border` is a divider with no state meaning; WCAG 1.4.11 does not apply. Measured and reported as decorative.",
+    "Large text (>= 24 px, or >= 18.66 px bold) may use 3:1. No pair in this matrix needed that allowance: every text pair clears 4.5:1."
+  ],
+  "publishedComparison": {
+    "published": "278 pairs (139 per mode), 0 failures — D1 §10.1",
+    "measured": 280,
+    "difference": 2,
+    "explanation": "The published 278 comes from the prototype's `contrast.mjs`, which is not in this repository (D1 §5.5). This receipt re-derives the matrix from the rules in the approved contract instead of re-running that script, so the count is whatever the rules enumerate: see `enumeration` for exactly which roles are placed on which surfaces, and the difference note in docs/verification/INCREMENT-6.md."
+  }
+}
