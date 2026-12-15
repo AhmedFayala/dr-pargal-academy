@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Dr. Pargal Academy</title>
+    <script>
+      // Pre-paint appearance: the app owns theme and locale, but the first frame must
+      // not flash the wrong appearance. Only the two persisted preferences are read.
+      (function () {
+        try {
+          var theme = localStorage.getItem("dpa.admin.theme");
+          var locale = localStorage.getItem("dpa.admin.locale");
+          var root = document.documentElement;
+          var resolved =
+            theme === "light" || theme === "dark"
+              ? theme
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          root.setAttribute("data-theme", resolved);
+          if (locale === "ar" || locale === "en") {
+            root.setAttribute("lang", locale);
+            root.setAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+          }
+        } catch (error) {
+          void error;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
