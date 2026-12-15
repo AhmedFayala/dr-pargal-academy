@@ -12,6 +12,7 @@ import { CoursesSection } from "./Courses";
 import { CourseDetailSection } from "./CourseDetail";
 import { PaymentsSection } from "./Payments";
 import { PaymentDetailSection } from "./PaymentDetail";
+import { PlansSection } from "./Plans";
 import { StudentsSection } from "./Students";
 import { StudentDetailSection } from "./StudentDetail";
 
@@ -43,6 +44,8 @@ export function SectionRoute({
       const courseId = nestedId(path, "/courses");
       return courseId === null ? <CoursesSection /> : <CourseDetailSection id={courseId} />;
     }
+    case "plans":
+      return <PlansSection />;
     default:
       return <SectionPlaceholder sectionId={sectionId} path={path} />;
   }
