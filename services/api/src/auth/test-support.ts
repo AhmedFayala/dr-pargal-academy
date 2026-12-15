@@ -8,6 +8,8 @@ import { createHasher, keyId } from "./crypto.js";
 import { createBreachCheck, createLimiter } from "./limiter.js";
 import { AuthService, type AuthRuntime } from "./service.js";
 import type { Runtime } from "./runtime.js";
+import { AdminService } from "../admin/service.js";
+import { createGateMiddleware } from "../admin/gate.js";
 import { generateKeyPairSync } from "node:crypto";
 
 const migrationsFolder = fileURLToPath(new URL("../../../../packages/db/migrations", import.meta.url));
@@ -27,6 +29,7 @@ export type Harness = {
   runtime: Runtime;
   authRuntime: AuthRuntime;
   service: AuthService;
+  adminService: AdminService;
   close(): Promise<void>;
 };
 
@@ -93,6 +96,15 @@ export async function createHarness(adminUrl: string): Promise<Harness> {
   };
 
   const service = new AuthService(runtime);
+  const adminCsrfSecret = Buffer.from(
+    "test-csrf-secret-32-bytes-long-value!",
+    "utf8",
+  ).subarray(0, 32);
+  const adminService = new AdminService(runtime, {
+    csrfSecret: adminCsrfSecret,
+    allowedOwnerEmails: ["admin@example.test", "owner2@example.test"],
+    readClaims: (token, audience) => service.readClaims(token, audience),
+  });
   const fullRuntime: Runtime = {
     sql,
     service,
@@ -101,6 +113,10 @@ export async function createHarness(adminUrl: string): Promise<Harness> {
     limiter,
     breach,
     signing: runtime.signing,
+    admin: {
+      service: adminService,
+      gate: createGateMiddleware({ verifier: null, devBypass: true }),
+    },
     trustedProxyCidrs: ["172.28.0.0/24"],
     close: async () => {
       await sql.end({ timeout: 5 });
@@ -115,6 +131,7 @@ export async function createHarness(adminUrl: string): Promise<Harness> {
     runtime: fullRuntime,
     authRuntime: runtime,
     service,
+    adminService,
     close: async () => {
       await sql.end({ timeout: 5 });
       await ownerSql.end({ timeout: 5 });

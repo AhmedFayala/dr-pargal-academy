@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "admin:provision": "node scripts/provision-owner.mjs"
   },
   "dependencies": {
     "@dr-pargal/config": "workspace:*",

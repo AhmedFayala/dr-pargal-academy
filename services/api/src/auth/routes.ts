@@ -5,7 +5,6 @@ import type { Context } from "hono";
 import type { ZodType } from "zod";
 import {
   AcceptedResponseSchema,
-  AdminLoginRequestSchema,
   ConsentAcceptRequestSchema,
   EmailResendRequestSchema,
   EmailVerificationRequestSchema,
@@ -23,7 +22,7 @@ import { jwksDocument, sha256Hex } from "./crypto.js";
 import { isTrustedProxy } from "@dr-pargal/core";
 import { requestIdFor } from "../logging.js";
 import { globalAuthBucket, TokenBucket } from "./limiter.js";
-import { AuthFailure, csrfTokenFor, type RequestContext, type SessionResult } from "./service.js";
+import { AuthFailure, type RequestContext, type SessionResult } from "./service.js";
 import type { Runtime } from "./runtime.js";
 import * as store from "./store.js";
 
@@ -130,14 +129,6 @@ export function createAuthRoutes(
 
   /** Global admission cap before any handler work (ADR-0017 item 5). */
   app.use("/v1/auth/*", async (c, next) => {
-    if (!authBucket.tryTake()) {
-      c.header("Retry-After", "1");
-      return c.json(errorResponse("RATE_LIMITED", { requestId: requestId(c) }), 429);
-    }
-    await next();
-  });
-
-  app.use("/v1/admin/auth/*", async (c, next) => {
     if (!authBucket.tryTake()) {
       c.header("Retry-After", "1");
       return c.json(errorResponse("RATE_LIMITED", { requestId: requestId(c) }), 429);
@@ -352,65 +343,7 @@ export function createAuthRoutes(
     },
   );
 
-  // ---------------------------------------------------------------------- admin
-
-  app.post(
-    "/v1/admin/auth/login",
-    bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400) }),
-    async (c) => {
-      const input = await parseBody(c, AdminLoginRequestSchema);
-      const headerDevice = c.req.header("x-device-id");
-      const deviceId = headerDevice && /^[0-9a-f-]{36}$/i.test(headerDevice) ? headerDevice : crypto.randomUUID();
-      const result = await svc.adminLogin(
-        {
-          email: input.email,
-          password: input.password,
-          totp: input.totpCode,
-          device: { deviceId, platform: "android" },
-        },
-        context(c, rt.trustedProxyCidrs),
-      );
-
-      // ADR-0014 item 8: __Host- prefix, Secure, HttpOnly, SameSite=Strict, Path=/,
-      // no Domain attribute. The cookie carries the refresh token, never the access token.
-      const maxAge = 24 * 60 * 60;
-      c.header(
-        "set-cookie",
-        `__Host-dpa_admin=${result.session.tokens.refreshToken}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${maxAge}`,
-      );
-      return c.json(
-        {
-          admin: { id: result.session.user.id, email: result.session.user.email },
-          csrfToken: result.csrfToken,
-        } as never,
-        200,
-      );
-    },
-  );
-
-  app.get("/v1/admin/auth/me", async (c) => {
-    const claims = svc.readClaims(bearer(c), "dr-pargal-admin");
-    const result = await svc.me(claims);
-    return c.json(
-      {
-        admin: { id: result.user.id, email: result.user.email },
-        csrfToken: csrfTokenFor(svc.csrfSecret, claims.sid),
-      } as never,
-      200,
-    );
-  });
-
-  app.post("/v1/admin/auth/logout", async (c) => {
-    const claims = svc.readClaims(bearer(c), "dr-pargal-admin");
-    const presented = c.req.header("x-csrf-token");
-    const expected = csrfTokenFor(svc.csrfSecret, claims.sid);
-    if (!presented || presented !== expected) {
-      return c.json(errorResponse("FORBIDDEN", { requestId: requestId(c) }), 403);
-    }
-    await svc.adminLogout(claims);
-    c.header("set-cookie", "__Host-dpa_admin=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0");
-    return c.body(null, 204);
-  });
+  // The admin auth surface is mounted from ./admin/routes.ts under the gate (ADR-0024).
 
   app.onError((error, c) => {
     if (error instanceof AuthFailure) return failure(c, error);

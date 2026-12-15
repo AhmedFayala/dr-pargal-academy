@@ -36,6 +36,19 @@ export const RESET_MAX_ATTEMPTS = 5;
 /** Idempotency records live 24 hours (ADR-0013 item 8). */
 export const IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60;
 
+/** Admin session policy (ADR-0024): 10-minute access, 15-minute idle, 8-hour absolute. */
+export const ADMIN_ACCESS_TOKEN_TTL_SECONDS = 10 * 60;
+export const ADMIN_IDLE_SECONDS = 15 * 60;
+export const ADMIN_ABSOLUTE_SECONDS = 8 * 60 * 60;
+export const ADMIN_LAST_USED_WRITE_SECONDS = 60;
+
+/** Mobile-confirmation challenge: 5 minutes, five attempts, single use. */
+export const ADMIN_MFA_TTL_SECONDS = 5 * 60;
+export const ADMIN_MFA_MAX_ATTEMPTS = 5;
+
+/** Step-up confirmation: 5 minutes, one action, single use. */
+export const ADMIN_STEP_UP_TTL_SECONDS = 5 * 60;
+
 /** Bounded wait for an Argon2id worker slot before a fast 429 (ADR-0017 item 8). */
 export const POOL_WAIT_MS = 250;
 
@@ -72,6 +85,9 @@ export const LIMITS = {
   refreshIp: { scope: "refresh:ip", limit: 300, windowSeconds: 3600, burst: 300 },
   apiUser: { scope: "api:user", limit: 300, windowSeconds: 60, burst: 100 },
   apiIp: { scope: "api:ip", limit: 600, windowSeconds: 60, burst: 300 },
+  adminConfirmAccount: { scope: "admin:confirm", limit: 10, windowSeconds: 900, burst: 10 },
+  adminStepUpSession: { scope: "admin:stepup", limit: 10, windowSeconds: 900, burst: 10 },
+  adminApiUser: { scope: "admin:api", limit: 600, windowSeconds: 60, burst: 200 },
 } as const satisfies Record<string, LimitPolicy>;
 
 /** The policy set shape, so tests and callers may override values without widening the literals. */
@@ -102,6 +118,9 @@ export const REJECTION_REASONS = [
   "password_breached",
   "pool_saturated",
   "breach_check_unavailable",
+  "session_expired",
+  "mfa_invalid",
+  "step_up_required",
 ] as const;
 
 export type RejectionReason = (typeof REJECTION_REASONS)[number];

@@ -13,7 +13,7 @@ import { rateSubject } from "../auth/crypto.js";
 import { LIMITS, type LimitPolicies } from "../auth/params.js";
 import { bearer, context, failure, parseBody, requestId } from "../auth/routes.js";
 import type { Runtime } from "../auth/runtime.js";
-import { AuthFailure, csrfTokenFor } from "../auth/service.js";
+import { AuthFailure } from "../auth/service.js";
 import { EntitlementService } from "./service.js";
 
 /** Same bound as `idempotency_records.key`: printable, no whitespace, 16–128 characters. */
@@ -102,14 +102,12 @@ export function createEntitlementRoutes(
         return c.json(errorResponse("RATE_LIMITED", { requestId: requestId(c) }), 429);
       }
 
-      const claims = rt.service.readClaims(bearer(c), "dr-pargal-admin");
-
-      // Double-submit CSRF, bound to the session id (ADR-0014 item 9). Same shape as logout.
-      const presented = c.req.header("x-csrf-token");
-      const expected = csrfTokenFor(rt.service.csrfSecret, claims.sid);
-      if (!presented || presented !== expected) {
-        return c.json(errorResponse("FORBIDDEN", { requestId: requestId(c) }), 403);
+      const ctx = context(c, rt.trustedProxyCidrs);
+      if (!rt.admin) {
+        return c.json(errorResponse("NOT_FOUND", { requestId: requestId(c) }), 404);
       }
+      const auth = await rt.admin.service.authenticate(bearer(c), ctx);
+      rt.admin.service.assertCsrf(auth, c.req.header("x-csrf-token"));
 
       const key = c.req.header("idempotency-key");
       if (!key || !IDEMPOTENCY_KEY.test(key)) {
@@ -119,9 +117,8 @@ export function createEntitlementRoutes(
       }
 
       const input = await parseBody(c, AdminEntitlementAppendRequestSchema);
-      const ctx = context(c, rt.trustedProxyCidrs);
       const result = await svc.appendAdmin({
-        actorId: claims.sub,
+        actorId: auth.userId,
         userId: input.userId,
         courseId: input.courseId,
         eventType: input.eventType,

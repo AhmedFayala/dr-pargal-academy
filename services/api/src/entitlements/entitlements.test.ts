@@ -6,7 +6,8 @@ import { deriveEntitlement } from "@dr-pargal/core";
 import { createApp } from "../app.js";
 import { totpCode } from "../auth/crypto.js";
 import { TokenBucket } from "../auth/limiter.js";
-import { createHarness, fixturePassword, uuid, type Harness } from "../auth/test-support.js";
+import { createHarness, fixturePassword, TEST_KEK, uuid, type Harness } from "../auth/test-support.js";
+import { sealJson } from "@dr-pargal/core";
 import { EntitlementService } from "./service.js";
 
 const adminUrl = process.env.DPA_TEST_ADMIN_URL;
@@ -33,7 +34,10 @@ async function seedUser(
   const id = rows[0]!.id;
   if (input.totpSecret) {
     await h.ownerSql`
-      update users set totp_secret = ${input.totpSecret}, totp_enabled_at = now() where id = ${id}
+      insert into admin_totp (user_id, secret_enc, confirmed_at)
+      values (${id}, ${h.ownerSql.json(
+        sealJson(TEST_KEK, { secret: input.totpSecret }, `admin_totp:${id}`),
+      )}, now())
     `;
   }
   return { id, email: input.email, password: input.password };
@@ -51,7 +55,6 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
   let app: ReturnType<typeof createApp>;
   let svc: EntitlementService;
   let admin: SeededUser;
-  let support: SeededUser;
   let studentA: SeededUser;
   let studentB: SeededUser;
   let adminToken = "";
@@ -65,17 +68,16 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
   const ctx = () => ({ ip: "10.0.0.1", userAgent: "vitest", requestId: uuid() });
 
   async function adminSession(user: SeededUser): Promise<{ token: string; csrf: string }> {
-    const counter = Math.floor(Date.now() / 1000 / 30);
-    const login = await h.service.adminLogin(
-      {
-        email: user.email,
-        password: user.password,
-        totp: totpCode(TOTP_SECRET, counter),
-        device: { deviceId: uuid(), platform: "android" },
-      },
+    const login = await h.adminService.login(
+      { email: user.email, password: user.password },
       ctx(),
     );
-    return { token: login.session.tokens.accessToken, csrf: login.csrfToken };
+    const counter = Math.floor(Date.now() / 1000 / 30);
+    const confirmed = await h.adminService.confirm(
+      { challenge: login.challenge, code: totpCode(TOTP_SECRET, counter) },
+      ctx(),
+    );
+    return { token: confirmed.accessToken, csrf: confirmed.csrfToken };
   }
 
   function appendRequest(
@@ -155,7 +157,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
       password: fixturePassword("admin"),
       totpSecret: TOTP_SECRET,
     });
-    support = await seedUser(h, {
+    await seedUser(h, {
       email: "support@example.test",
       role: "support",
       password: fixturePassword("support"),
@@ -173,7 +175,10 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
     });
 
     ({ token: adminToken, csrf: adminCsrf } = await adminSession(admin));
-    ({ token: supportToken, csrf: supportCsrf } = await adminSession(support));
+    // A support user cannot obtain an admin session under the two-owner model;
+    // the append path is refused before any ledger write.
+    supportToken = "not-a-valid-admin-token";
+    supportCsrf = "";
 
     const session = await h.service.login(
       {
@@ -261,7 +266,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
       csrf: supportCsrf,
       key: `k-${uuid()}`,
     });
-    expect(asSupport.status).toBe(403);
+    expect(asSupport.status).toBe(401);
 
     const noCsrf = await appendRequest(body, { csrf: null, key: `k-${uuid()}` });
     expect(noCsrf.status).toBe(403);

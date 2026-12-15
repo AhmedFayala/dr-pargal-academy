@@ -199,7 +199,11 @@ export function rawPublicKey(publicKey: KeyObject): string {
 }
 
 export function signAccessToken(
-  claims: Omit<AccessTokenClaims, "iat" | "exp" | "jti"> & { jti?: string; now?: number },
+  claims: Omit<AccessTokenClaims, "iat" | "exp" | "jti"> & {
+    jti?: string;
+    now?: number;
+    ttlSeconds?: number;
+  },
   key: SigningKey,
 ): string {
   const now = claims.now ?? Math.floor(Date.now() / 1000);
@@ -209,7 +213,7 @@ export function signAccessToken(
     sub: claims.sub,
     sid: claims.sid,
     iat: now,
-    exp: now + ACCESS_TOKEN_TTL_SECONDS,
+    exp: now + (claims.ttlSeconds ?? ACCESS_TOKEN_TTL_SECONDS),
     jti: claims.jti ?? randomUUID(),
   };
   const header = { alg: "EdDSA", typ: "JWT", kid: key.kid };
@@ -348,17 +352,26 @@ export function safeEqual(a: string, b: string): boolean {
   );
 }
 
+export function matchTotpCounter(
+  secretBase32: string,
+  code: string,
+  options: { now?: number; window?: number } = {},
+): number | null {
+  if (!/^\d{6}$/.test(code)) return null;
+  const now = options.now ?? Date.now();
+  const window = options.window ?? 1;
+  const counter = Math.floor(now / 1000 / 30);
+  for (let drift = -window; drift <= window; drift += 1) {
+    const candidate = counter + drift;
+    if (safeEqual(totpCode(secretBase32, candidate), code)) return candidate;
+  }
+  return null;
+}
+
 export function verifyTotp(
   secretBase32: string,
   code: string,
   options: { now?: number; window?: number } = {},
 ): boolean {
-  if (!/^\d{6}$/.test(code)) return false;
-  const now = options.now ?? Date.now();
-  const window = options.window ?? 1;
-  const counter = Math.floor(now / 1000 / 30);
-  for (let drift = -window; drift <= window; drift += 1) {
-    if (safeEqual(totpCode(secretBase32, counter + drift), code)) return true;
-  }
-  return false;
+  return matchTotpCounter(secretBase32, code, options) !== null;
 }
