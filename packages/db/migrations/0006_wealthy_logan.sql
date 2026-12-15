@@ -193,6 +193,9 @@ DECLARE
   active_admins integer;
 BEGIN
   IF NEW.role = 'admin' AND NEW.status = 'active' THEN
+    -- Count under a transaction-scoped advisory lock: without it two concurrent
+    -- inserts each count the same committed set and a third active admin commits.
+    PERFORM pg_advisory_xact_lock(hashtext('app.enforce_admin_limit'));
     SELECT count(*) INTO active_admins
       FROM public.users
      WHERE role = 'admin' AND status = 'active' AND id <> NEW.id;
@@ -237,7 +240,11 @@ AS $$
          s.reuse_detected_at, u.email, u.role, u.status, u.display_name
     FROM public.admin_sessions AS s
     JOIN public.users AS u ON u.id = s.user_id
-   WHERE s.token_hash = p_hash
+   -- A superseded token must still resolve to its session: that is what lets the
+   -- service treat a replay as reuse and revoke the family (spec 0006 A-05). The
+   -- current token wins when both match.
+   WHERE s.token_hash = p_hash OR s.previous_hash = p_hash
+   ORDER BY (s.token_hash = p_hash) DESC
    LIMIT 1
 $$;--> statement-breakpoint
 REVOKE ALL ON FUNCTION app.admin_session_by_refresh(text) FROM PUBLIC;--> statement-breakpoint

@@ -294,7 +294,10 @@ export class AdminService {
     });
     if (!consumed) this.reject(422, "INVALID_MFA_CODE", "mfa_invalid");
 
-    await store.setTotpStep(this.rt.sql, { userId: user.id, step });
+    const burned = await store.setTotpStep(this.rt.sql, { userId: user.id, step });
+    // The read-then-write guard above is only the fast path; this is the
+    // authority. A concurrent confirm with the same code loses here.
+    if (!burned) this.reject(422, "INVALID_MFA_CODE", "mfa_invalid");
 
     const refreshToken = randomToken(32);
     const sessionId = await store.createSession(this.rt.sql, {
@@ -531,7 +534,8 @@ export class AdminService {
     if (totp.last_used_step !== null && step <= totp.last_used_step) {
       this.reject(422, "INVALID_MFA_CODE", "mfa_invalid");
     }
-    await store.setTotpStep(this.rt.sql, { userId: auth.userId, step });
+    const burned = await store.setTotpStep(this.rt.sql, { userId: auth.userId, step });
+    if (!burned) this.reject(422, "INVALID_MFA_CODE", "mfa_invalid");
 
     const stepUpToken = randomToken(32);
     await store.createStepUp(this.rt.sql, {

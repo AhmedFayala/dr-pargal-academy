@@ -140,15 +140,24 @@ export async function readTotpState(
   return rows[0] ?? null;
 }
 
+/**
+ * Burns the matched TOTP step. This is a compare-and-swap, not a write: the row
+ * is updated only when the step is strictly newer, so two concurrent confirms
+ * presenting the same six-digit code cannot both mint a session (spec 0006 A-03).
+ * Returns false when the step was already used.
+ */
 export async function setTotpStep(
   sql: postgres.Sql,
   input: { userId: string; step: number },
-): Promise<void> {
-  await withSubject(sql, input.userId, (tx) => tx`
+): Promise<boolean> {
+  const rows = await withSubject(sql, input.userId, (tx) => tx<{ user_id: string }[]>`
     update admin_totp
        set last_used_step = ${input.step}, updated_at = now()
      where user_id = ${input.userId}
+       and (last_used_step is null or last_used_step < ${input.step})
+     returning user_id
   `);
+  return rows.length === 1;
 }
 
 export async function createSession(

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { sealJson } from "@dr-pargal/core";
 import { createApp } from "../app.js";
-import { totpCode } from "../auth/crypto.js";
+import { opaqueTokenHash, totpCode } from "../auth/crypto.js";
 import { TokenBucket } from "../auth/limiter.js";
 import {
   createHarness,
@@ -159,6 +159,21 @@ describe.skipIf(!adminUrl)("admin two-step auth and session policy", () => {
     expect(((await replay.json()) as { error: string }).error).toBe("INVALID_MFA_CODE");
   });
 
+  test("concurrent confirms with the same code mint exactly one session", async () => {
+    // The step guard is a compare-and-swap, not a read-then-write: without the
+    // CAS two requests that read the same last_used_step both pass (spec 0006 A-03).
+    const first = await login();
+    const second = await login();
+    const a = (await first.json()) as { challenge: string };
+    const b = (await second.json()) as { challenge: string };
+    const code = codeAt(nowMs);
+    const [left, right] = await Promise.all([
+      confirm(a.challenge, code),
+      confirm(b.challenge, code),
+    ]);
+    expect([left.status, right.status].sort()).toEqual([200, 422]);
+  });
+
   test("wrong codes are bounded by the challenge attempt limit", async () => {
     const first = await login();
     const { challenge } = (await first.json()) as { challenge: string };
@@ -186,6 +201,23 @@ describe.skipIf(!adminUrl)("admin two-step auth and session policy", () => {
       headers: { cookie: pair(session.cookie) },
     });
     expect(replay.status).toBe(401);
+
+    // A replay is theft, not a stale cookie: the family is revoked and the
+    // rotated token that the thief did not get stops working (spec 0006 A-05).
+    const hash = opaqueTokenHash(pair(session.cookie).replace("__Host-dpa_admin=", ""));
+    const rows = await h.ownerSql<
+      { revoked_at: Date | null; reuse_detected_at: Date | null }[]
+    >`select revoked_at, reuse_detected_at from admin_sessions where token_hash = ${hash}
+        or previous_hash = ${hash}`;
+    expect(rows.length).toBe(1);
+    expect(rows[0]?.reuse_detected_at).not.toBeNull();
+    expect(rows[0]?.revoked_at).not.toBeNull();
+
+    const afterRevocation = await app.request("/v1/admin/auth/refresh", {
+      method: "POST",
+      headers: { cookie: pair(rotated) },
+    });
+    expect(afterRevocation.status).toBe(401);
   });
 
   test("the idle bound is 15 minutes and is enforced on refresh", async () => {
