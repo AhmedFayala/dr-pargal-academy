@@ -13,8 +13,8 @@
       "htmlElementDelta": 0,
       "textIdentical": true,
       "textLength": {
-        "light": 1150,
-        "dark": 1150
+        "light": 1134,
+        "dark": 1134
       },
       "maxDeltaPx": 0,
       "worst": null,
@@ -108,8 +108,8 @@
       "htmlElementDelta": 0,
       "textIdentical": true,
       "textLength": {
-        "light": 1003,
-        "dark": 1003
+        "light": 984,
+        "dark": 984
       },
       "maxDeltaPx": 0,
       "worst": null,

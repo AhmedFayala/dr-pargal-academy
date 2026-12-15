@@ -41,67 +41,18 @@
       "cell": "overview/light/ar",
       "width": 320,
       "viewport": {
-        "width": 375,
-        "height": 990,
+        "width": 320,
+        "height": 844,
         "dpr": 1
       },
       "lang": "ar",
       "dir": "rtl",
       "theme": "light",
-      "scrollWidth": 375,
+      "scrollWidth": 320,
       "clientWidth": 320,
-      "overflow": 55,
-      "offenders": [
-        {
-          "tag": "div",
-          "cls": "",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "div",
-          "cls": "shell",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "div",
-          "cls": "shell__main",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "header",
-          "cls": "topbar",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "div",
-          "cls": "topbar__start",
-          "left": 222.8,
-          "right": 363
-        },
-        {
-          "tag": "span",
-          "cls": "topbar__menu",
-          "left": 315,
-          "right": 363
-        },
-        {
-          "tag": "button",
-          "cls": "icon-btn.icon-btn--quiet",
-          "left": 315,
-          "right": 363
-        },
-        {
-          "tag": "svg",
-          "cls": "",
-          "left": 329,
-          "right": 349
-        }
-      ],
-      "offenderCount": 79,
+      "overflow": 0,
+      "offenders": [],
+      "offenderCount": 0,
       "targets": 9,
       "minTarget": 48,
       "smallTargets": [],
@@ -152,7 +103,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-320.png",
-      "screenshotBytes": 75023,
+      "screenshotBytes": 73885,
       "consoleErrors": []
     },
     {
@@ -485,67 +436,18 @@
       "cell": "overview/light/en",
       "width": 320,
       "viewport": {
-        "width": 383,
-        "height": 1011,
+        "width": 320,
+        "height": 844,
         "dpr": 1
       },
       "lang": "en",
       "dir": "ltr",
       "theme": "light",
-      "scrollWidth": 383,
+      "scrollWidth": 320,
       "clientWidth": 320,
-      "overflow": 63,
-      "offenders": [
-        {
-          "tag": "div",
-          "cls": "topbar__end",
-          "left": 176.3,
-          "right": 382.7
-        },
-        {
-          "tag": "button",
-          "cls": "lang-toggle.topbar__control",
-          "left": 232.3,
-          "right": 326.7
-        },
-        {
-          "tag": "div",
-          "cls": "topbar__account",
-          "left": 334.7,
-          "right": 382.7
-        },
-        {
-          "tag": "button",
-          "cls": "avatar-button",
-          "left": 334.7,
-          "right": 382.7
-        },
-        {
-          "tag": "span",
-          "cls": "avatar",
-          "left": 342.7,
-          "right": 374.7
-        },
-        {
-          "tag": "nav",
-          "cls": "bottombar",
-          "left": 0,
-          "right": 383
-        },
-        {
-          "tag": "ul",
-          "cls": "bottombar__list",
-          "left": 0,
-          "right": 383
-        },
-        {
-          "tag": "li",
-          "cls": "bottombar__cell",
-          "left": 306.4,
-          "right": 383
-        }
-      ],
-      "offenderCount": 13,
+      "overflow": 0,
+      "offenders": [],
+      "offenderCount": 0,
       "targets": 9,
       "minTarget": 48,
       "smallTargets": [],
@@ -596,7 +498,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-320.png",
-      "screenshotBytes": 81236,
+      "screenshotBytes": 78965,
       "consoleErrors": []
     },
     {
@@ -929,67 +831,18 @@
       "cell": "overview/dark/ar",
       "width": 320,
       "viewport": {
-        "width": 375,
-        "height": 990,
+        "width": 320,
+        "height": 844,
         "dpr": 1
       },
       "lang": "ar",
       "dir": "rtl",
       "theme": "dark",
-      "scrollWidth": 375,
+      "scrollWidth": 320,
       "clientWidth": 320,
-      "overflow": 55,
-      "offenders": [
-        {
-          "tag": "div",
-          "cls": "",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "div",
-          "cls": "shell",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "div",
-          "cls": "shell__main",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "header",
-          "cls": "topbar",
-          "left": 55,
-          "right": 375
-        },
-        {
-          "tag": "div",
-          "cls": "topbar__start",
-          "left": 222.8,
-          "right": 363
-        },
-        {
-          "tag": "span",
-          "cls": "topbar__menu",
-          "left": 315,
-          "right": 363
-        },
-        {
-          "tag": "button",
-          "cls": "icon-btn.icon-btn--quiet",
-          "left": 315,
-          "right": 363
-        },
-        {
-          "tag": "svg",
-          "cls": "",
-          "left": 329,
-          "right": 349
-        }
-      ],
-      "offenderCount": 79,
+      "overflow": 0,
+      "offenders": [],
+      "offenderCount": 0,
       "targets": 9,
       "minTarget": 48,
       "smallTargets": [],
@@ -1040,7 +893,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-320.png",
-      "screenshotBytes": 69831,
+      "screenshotBytes": 70887,
       "consoleErrors": []
     },
     {
@@ -1373,67 +1226,18 @@
       "cell": "overview/dark/en",
       "width": 320,
       "viewport": {
-        "width": 383,
-        "height": 1011,
+        "width": 320,
+        "height": 844,
         "dpr": 1
       },
       "lang": "en",
       "dir": "ltr",
       "theme": "dark",
-      "scrollWidth": 383,
+      "scrollWidth": 320,
       "clientWidth": 320,
-      "overflow": 63,
-      "offenders": [
-        {
-          "tag": "div",
-          "cls": "topbar__end",
-          "left": 176.3,
-          "right": 382.7
-        },
-        {
-          "tag": "button",
-          "cls": "lang-toggle.topbar__control",
-          "left": 232.3,
-          "right": 326.7
-        },
-        {
-          "tag": "div",
-          "cls": "topbar__account",
-          "left": 334.7,
-          "right": 382.7
-        },
-        {
-          "tag": "button",
-          "cls": "avatar-button",
-          "left": 334.7,
-          "right": 382.7
-        },
-        {
-          "tag": "span",
-          "cls": "avatar",
-          "left": 342.7,
-          "right": 374.7
-        },
-        {
-          "tag": "nav",
-          "cls": "bottombar",
-          "left": 0,
-          "right": 383
-        },
-        {
-          "tag": "ul",
-          "cls": "bottombar__list",
-          "left": 0,
-          "right": 383
-        },
-        {
-          "tag": "li",
-          "cls": "bottombar__cell",
-          "left": 306.4,
-          "right": 383
-        }
-      ],
-      "offenderCount": 13,
+      "overflow": 0,
+      "offenders": [],
+      "offenderCount": 0,
       "targets": 9,
       "minTarget": 48,
       "smallTargets": [],
@@ -1484,7 +1288,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-320.png",
-      "screenshotBytes": 77607,
+      "screenshotBytes": 75807,
       "consoleErrors": []
     },
     {
@@ -2168,16 +1972,7 @@
       "consoleErrors": []
     }
   ],
-  "failures": [
-    "overview/light/ar @320: horizontal overflow 55px",
-    "overview/light/ar @320: 79 element(s) cross the viewport edge",
-    "overview/light/en @320: horizontal overflow 63px",
-    "overview/light/en @320: 13 element(s) cross the viewport edge",
-    "overview/dark/ar @320: horizontal overflow 55px",
-    "overview/dark/ar @320: 79 element(s) cross the viewport edge",
-    "overview/dark/en @320: horizontal overflow 63px",
-    "overview/dark/en @320: 13 element(s) cross the viewport edge"
-  ],
+  "failures": [],
   "notes": [
     "overview/light/ar @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":106.6,\"h\":41.9,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":106.6,\"h\":41.9,\"shell\":null}]",
     "overview/light/ar @390: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
@@ -2212,5 +2007,5 @@
     "overview/dark/en @1440: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"Search\",\"w\":338,\"h\":25.1,\"shell\":{\"w\":380,\"h\":48}}]",
     "overview/dark/en @1440: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]"
   ],
-  "pass": false
+  "pass": true
 }

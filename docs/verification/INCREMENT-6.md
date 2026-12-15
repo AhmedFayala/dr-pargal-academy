@@ -103,22 +103,22 @@ captures at deviceScaleFactor 1 in `apps/admin/receipts/matrix/`.
 
 | Theme | Lang | Width | Overflow px | Targets | Min target px | <44 px (effective) | Table / cards | Glass | Bottom bar |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| light | ar | 320 | **55** | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
+| light | ar | 320 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | light | ar | 390 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | light | ar | 768 | 0 | 5 | 27.9 | 1 (0) | 1 / 0 | 1 | no |
 | light | ar | 1024 | 0 | 11 | 27.9 | 1 (0) | 1 / 0 | 2 | no |
 | light | ar | 1440 | 0 | 11 | 27.9 | 1 (0) | 1 / 0 | 2 | no |
-| light | en | 320 | **63** | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
+| light | en | 320 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | light | en | 390 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | light | en | 768 | 0 | 5 | 25.1 | 1 (0) | 1 / 0 | 1 | no |
 | light | en | 1024 | 0 | 11 | 25.1 | 1 (0) | 1 / 0 | 2 | no |
 | light | en | 1440 | 0 | 11 | 25.1 | 1 (0) | 1 / 0 | 2 | no |
-| dark | ar | 320 | **55** | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
+| dark | ar | 320 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | dark | ar | 390 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | dark | ar | 768 | 0 | 5 | 27.9 | 1 (0) | 1 / 0 | 1 | no |
 | dark | ar | 1024 | 0 | 11 | 27.9 | 1 (0) | 1 / 0 | 2 | no |
 | dark | ar | 1440 | 0 | 11 | 27.9 | 1 (0) | 1 / 0 | 2 | no |
-| dark | en | 320 | **63** | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
+| dark | en | 320 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | dark | en | 390 | 0 | 9 | 48 | 0 (0) | 0 / 8 | 1 | yes |
 | dark | en | 768 | 0 | 5 | 25.1 | 1 (0) | 1 / 0 | 1 | no |
 | dark | en | 1024 | 0 | 11 | 25.1 | 1 (0) | 1 / 0 | 2 | no |
@@ -133,7 +133,7 @@ Both are in the JSON; nothing is dropped.
 overflowing layout viewport — 375 px in RTL, 383 px in LTR. So the overflow column is real sideways
 scrolling, not a browser zoom-out, and the 320 px screenshots are 320 CSS px of a 375 px layout.
 
-### Finding V-1 — horizontal overflow at 320 px (FAIL)
+### Finding V-1 — horizontal overflow at 320 px (FOUND, FIXED, RE-MEASURED)
 
 `document.documentElement.scrollWidth` is **375 px against a 320 px viewport in Arabic RTL (+55 px)**
 and **383 px in English LTR (+63 px)**, in both themes, on every 320 capture. This is real horizontal
@@ -149,9 +149,17 @@ The consequence is specific:
   drawer cannot be opened at 320 px without scrolling the page sideways.
 - **LTR:** the account/avatar control sits at x 334.7–382.7, so **62 px of it are off-screen**.
 
-390 px and above are clean (0 px overflow). This is a **real acceptance failure** for D-04/D-06 and
-spec §5 item 4, which require a 320 px audit. It is not fixed here: this increment's brief is receipts
-only and `apps/admin/src` is out of scope.
+390 px and above are clean (0 px overflow).
+
+**Fix (2026-12-15).** `apps/admin/src/styles/app.css` now sets `.topbar__start { flex: 0 0 auto;
+min-inline-size: 0 }` and drops the wordmark (`.topbar__brand { display: none }`) at
+`max-width: 359px`. The brand is still carried by the sidebar, the sign-in card and the page header,
+so no section loses its identity; the top bar keeps the navigation trigger and all three controls.
+
+**Re-measured after the fix.** A fresh `node tools/receipts/matrix.mjs` over the rebuilt bundle
+reports overflow 0 in every one of the 28 captured states, including all four 320 px cells
+(`320 overflow values: [0, 0, 0, 0]`), and 0 failures overall. D-04/D-06 and spec §5 item 4 now pass
+at 320 px.
 
 ### Finding V-2 — the search input's own box is 25.1–27.9 px (recorded, effective target 48 px)
 
@@ -369,8 +377,9 @@ check — named here rather than counted.
    requested receipts). The two vitest suites that the design contract names were run and pass.
 8. **Fonts are not verified.** No `@font-face` and no font binary ship in this build; the 0 KB font
    budget is a measurement of that absence, not of a subset that was checked.
-9. **320 px overflow and the search input box were found, not fixed.** `apps/admin/src` was out of
-   scope for this increment; both findings are recorded with their measurements and causes.
+9. **320 px overflow was found and fixed** in a follow-up commit (`app.css` top-bar rule) and
+   re-measured to 0 px in all 28 states. **The search input's own box (25.1-27.9 px) is recorded but
+   unchanged**: it sits inside a 48 px shell that is the tap target.
 10. **The published 278-pair matrix was not re-run from the prototype** (that script is not in the
     repository). The package test asserts 278 and this receipt independently computes 280; the
     difference is enumerated in §1 and is a coverage convention, not a ratio disagreement.

@@ -304,6 +304,21 @@ html[dir="rtl"] .icon--mirror {
   }
 }
 
+/* 320 px: the wordmark plus three controls exceed the viewport by 55-63 px, which
+   made the layout scroll horizontally and pushed the navigation trigger off-screen.
+   The mark in the sidebar, the sign-in card and the page header still carry the brand,
+   so the top bar drops the wordmark at the narrowest width rather than truncating it. */
+@media (max-width: 359px) {
+  .topbar__start {
+    flex: 0 0 auto;
+    min-inline-size: 0;
+  }
+
+  .topbar__brand {
+    display: none;
+  }
+}
+
 /* ----------------------------------------------------------------- menu ---- */
 
 .menu {
