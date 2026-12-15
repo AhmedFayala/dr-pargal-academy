@@ -1,13 +1,27 @@
-# Session Handover — Increment 6: section API and SPA merged, staging blocked
+# Session Handover — Increment 6: section API, SPA, and dashboard deployed to staging behind the gate
 
-**Date:** 2026-12-15 (close of third session, Africa/Cairo).
-**State of the board:** `main` is `75b6a12` (PR #44 SPA merged, after PR #43 section API at `457840f`;
-admin auth foundation PR #42 at `68e0d79`; token layer PR #39 at `0aa1579`). This handover PR #45
-records the merged reality. The staging deploy remains **blocked on owner actions**: no DNS record,
-zero owner rows, no owner emails configured, TOTP enrolment outstanding. Nothing public was created;
-no deploy, DNS record, owner account, or seed data was created in this session.
+**Date:** 2026-12-15 (task 2 close, Africa/Cairo).
 
-## 0.000 Current position (2026-12-15, close of third session)
+## 0.0000 Task 2 — staging deploy complete (2026-12-15, fourth session)
+
+| Item | State |
+|---|---|
+| `main` | `d9607a9` (PR #46 infra at `c3a0f09` + PR #47 scratch-image fix), descendant of `73efe2c` |
+| Deployed tag | `staging-2026.12.15.1` → `d9607a98ffad438743990c525f64af814393dad7`; previous `staging-2026.12.11.3` (`df3d03b…`) |
+| Final receipt | `/srv/drpargal/staging/receipts/20261215T145218Z-staging-2026.12.15.1.json` — api/worker/admin image ids, static index sha256 `4f34f868…`, health 200/200, `previous_tag=staging-2026.12.11.3` |
+| Dashboard hostname | `dashboard.ahmedsaleh.pro` proxied CNAME → `drpargal-stg-ingress` (`23306e9b…`), record id `da416210…`; one Access app `91500ada…` with one allow policy, owner alert email only (fingerprint `31d6722c2d8f`) |
+| Tunnel/config | `/etc/cloudflared/drpargal-stg.yml` carries staging + dashboard → `http://127.0.0.1:18080`; sha256 `e5620f01…`; zero-gap connector swap; 4 QUIC connections |
+| Rollback | Proven: rollback receipt `20261215T145148Z` (`action=rollback`, health 200/200, dashboard 404 under old tag), then redeployed final tag `20261215T145218Z`; backups in `/root/.hermes/backups/drpargal-inc6-deploy-20261215T144513Z/` |
+| Synthetic seed | 12 students (`@demo.invalid`, `[SYNTHETIC TEST]`), 3 courses, 9 lessons, 4 plans, 21 orders, 21 entitlement events; markered `app_config.synthetic_demo_seed`; idempotent; remove+re-seed proven; owners 0 |
+| Verification | unauth 18 path/case/encoded variants blocked at edge; service-token health 200/200 + origin gate 403 `GATE_REQUIRED`; 7 sections × light/dark × ar/en = 28/28 render cells; staging smoke 22/22; pargal 200; UFW unchanged; monitor 9/9 ok |
+| Scope fence | No owner account, no TOTP, Mohamed placeholder only (no gate access), no production change, no charge; task 3 not started |
+
+**Next (task 3, separate owner approval):** owner provisioning (`admin:provision-owner`), owner
+password + TOTP enrolment, authenticated owner flow through the gate, mutation/step-up smoke, and
+the 15-minute idle / 8-hour absolute staging probes. Full evidence:
+`docs/verification/INCREMENT-6-DEPLOY.md`.
+
+## 0.000 Previous position — close of third session (2026-12-15)
 
 | Item | State |
 |---|---|

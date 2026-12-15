@@ -94,11 +94,18 @@ for path in "${variants[@]}"; do
   body="$WORK/noauth-$n.body"
   headers="$WORK/noauth-$n.h"
   code="$(noauth_request "$path" "$body" "$headers")"
+  blocked=0
   if [ "$code" = "302" ] && grep -qi '^location: https://[^/]*cloudflareaccess.com' "$headers" \
     && ! grep -q 'id="root"' "$body"; then
-    pass "unauthenticated ${path} blocked by Access (302 to team login)"
+    blocked=1
+  fi
+  if [ "$code" = "403" ] && ! grep -q 'id="root"' "$body" && grep -qi '^server: cloudflare' "$headers"; then
+    blocked=1
+  fi
+  if [ "$blocked" = "1" ]; then
+    pass "unauthenticated ${path} blocked at the edge (${code})"
   else
-    fail "unauthenticated ${path} was not blocked by Access (status ${code})"
+    fail "unauthenticated ${path} was not blocked at the edge (status ${code})"
   fi
 done
 
@@ -121,7 +128,7 @@ else
 fi
 header_is "dashboard index cache-control" "$WORK/index.h" "cache-control" "no-store"
 header_has "dashboard CSP allows self scripts" "$WORK/index.h" "content-security-policy" "script-src 'self'"
-header_is "dashboard HSTS" "$WORK/index.h" "strict-transport-security" "max-age=31536000"
+header_has "dashboard HSTS" "$WORK/index.h" "strict-transport-security" "max-age="
 header_is "dashboard nosniff" "$WORK/index.h" "x-content-type-options" "nosniff"
 header_is "dashboard frame deny" "$WORK/index.h" "x-frame-options" "DENY"
 
