@@ -1,8 +1,8 @@
 # Project State
 
-**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is merged as `df3d03b` via PR #33 under owner approval and deployed as `staging-2026.12.11.3`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, both backup warm-ups, and the monitor alert path are observed; 22/22 tunnel smoke and nine monitor signals green; received Authentication-Results remain unverified (no inbox access).** **D1 is approved (2026-12-15) with the six rulings recorded in `docs/design/D1-APPROVAL-2026-12-15.md`; Increment 6 code is merged — tokens `0aa1579` (PR #39), admin auth foundation `68e0d79` (PR #42), section API `457840f` (PR #43), SPA `75b6a12` (PR #44) — while the staging deploy remains blocked (no DNS record, zero owner rows, no owner emails configured, TOTP enrolment outstanding) and nothing public was created.**
-**Last updated:** 2026-12-15 (tokens `0aa1579`; admin auth `68e0d79` PR #42; section API `457840f` PR #43; SPA `75b6a12` PR #44; staging deploy blocked, Africa/Cairo).
-**Deployed application:** staging only — `https://staging.ahmedsaleh.pro`, behind Cloudflare Access, from tag `staging-2026.12.11.3`. The dashboard is not deployed yet.
+**Phase:** Phase 1 in progress — Increment 3 merged as `35fdcb9` (PR #11); ADR-0017 merged as `2b4d5d5` (PR #14); Increment 4 (auth) merged as `f506570` (PR #15); Increment 5 (entitlement ledger) merged as `4608385` (PR #18); **Increment 7 (staging ingress) merged as `4d1fe3a3df3b8231214053f1760d6f717747e723` via PR #20 under owner approval.** **Increment 8 (backups and restore drill) is merged as `fee7e2764851d729413fa1244f7c3a6cfb7a46f1` via PR #22 under owner approval.** **Increment 9 (monitoring and email alerting) is merged as `eebc7bf5985928eec68ac01865f0b4043049df92` via PR #24 under owner approval (ruleset bypass, recorded).** **Increment 10 (Phase 1 exit gate) is merged as `f712f18` via PR #26 under owner approval (conditional; ruleset bypass, recorded).** **Increment 11 (security hardening, KI-46–KI-49) is merged as `3c8efe3` via PR #27 under owner approval and deployed as `staging-2026.12.11.2`; security acceptance is effective (gate §16).** **Increment 12 (multi-provider email transport) is merged as `df3d03b` via PR #33 under owner approval and deployed as `staging-2026.12.11.3`; ADR-0023 is owner-ratified and accepted; live Resend and Mailjet sends, the forced-failure drill, both backup warm-ups, and the monitor alert path are observed; 22/22 tunnel smoke and nine monitor signals green; received Authentication-Results remain unverified (no inbox access).** **D1 is approved (2026-12-15) with the six rulings recorded in `docs/design/D1-APPROVAL-2026-12-15.md`; Increment 6 code is merged — tokens `0aa1579` (PR #39), admin auth foundation `68e0d79` (PR #42), section API `457840f` (PR #43), SPA `75b6a12` (PR #44) — and task 2 deployed it to staging behind a single-owner Access gate as `staging-2026.12.15.1` (`d9607a9…`) with a removable synthetic seed; owner provisioning and TOTP enrolment remain task 3 and nothing is public.**
+**Last updated:** 2026-12-15 (task 2 staging deploy complete — tag `staging-2026.12.15.1` (`d9607a9…`); dashboard behind single-owner Access gate; synthetic seed verified; owner provisioning/TOTP is task 3, Africa/Cairo).
+**Deployed application:** staging only — API at `https://staging.ahmedsaleh.pro` and admin dashboard at `https://dashboard.ahmedsaleh.pro` (single-owner Cloudflare Access gate), from tag `staging-2026.12.15.1`.
 **Repository:** https://github.com/AhmedFayala/dr-pargal-academy (public).
 **Current handover:** `docs/SESSION-HANDOFF.md`.
 
@@ -60,6 +60,7 @@ Increment numbers are stable; the order is the ruling.
 | Brand site hostname | `pargal.ahmedsaleh.pro` **canonical**, proxied CNAME → tunnel `bf47c098…`, origin `127.0.0.1:8080`; `bergel.ahmedsaleh.pro` retired 2026-12-11 (NXDOMAIN, rule and Access app removed) | 2026-12-11 |
 | Arabic brand | Short form (UI/logo) `د. برجل اكاديمي`; full form (legal) `أكاديمية الدكتور برجل` | 2026-12-11 |
 | Staging hostname | `staging.ahmedsaleh.pro` live behind Cloudflare Access; tunnel `drpargal-stg-ingress` (`23306e9b…`), 4 QUIC connections | 2026-12-10 |
+| Dashboard hostname | `dashboard.ahmedsaleh.pro` proxied CNAME → same `drpargal-stg-ingress` tunnel and loopback origin; Access app `91500ada…` with one allow policy (owner alert email only); tag `staging-2026.12.15.1` | 2026-12-15 |
 | Android package | `pro.ahmedsaleh.drpargal` (no production APK yet) | 2026-12-10 |
 | Signing key | RSA 4096; SHA-256 `B0:42:FD:DD:D2:02:E7:1F:BB:8D:DA:96:AD:D3:F9:95:B6:06:84:CF:20:F9:B1:4F:CF:6B:A1:BB:AF:DB:89:01` | 2026-12-10 |
 | Signing custody | Encrypted keystore `/etc/dr-pargal/keys/drpargal-release.p12.enc`; off-host R2 copy; owner-transfer copy; **two offline copies pending owner** | 2026-12-10 |
@@ -91,13 +92,13 @@ Increment numbers are stable; the order is the ruling.
 | UI guard | `tools/guards` rejects hex colors and raw user-facing strings in `apps/**`; canary proven | 2026-12-10 |
 | Alert destination | Approved for Increment 9; held privately outside the repository | 2026-12-10 |
 | Staging runtime | Compose `drpargal-stg`; Caddy `127.0.0.1:18080`, API/worker/Postgres unpublished; caps per ADR-0003; units enabled | 2026-12-10 |
-| Staging deploy | Tag `staging-2026.12.11.3` (`df3d03b…`); previous `staging-2026.12.11.2` in the receipt `20261211T155431Z-staging-2026.12.11.3.json`; live/ready 200; 22/22 tunnel smoke; worker `transport=chain`; nine monitor signals green | 2026-12-11 |
+| Staging deploy | Tag `staging-2026.12.15.1` (`d9607a9…`); previous `staging-2026.12.11.3` in final receipt `20261215T145218Z`; dashboard behind single-owner gate; live/ready 200; staging smoke 22/22; monitor 9/9 ok; synthetic seed 12 students / 3 courses / 9 lessons / 4 plans / 21 orders; owner rows 0 | 2026-12-15 |
 | Backups | `pg_dump -Fc` every 6 h via `drpargal-backup.timer` (UTC 00:15/06:15/12:15/18:15, `Persistent=true`); restic S3 to R2 `dpa-backup`; retention 7 six-hourly / 4 weekly / 6 monthly with `--group-by ''`; secrets in every snapshot | 2026-12-11 |
 | Backup status signal | `/var/lib/dr-pargal-backup/status.json` (`last_success_epoch`, snapshot id, dump SHA-256, retention); `drpargal-backup-age` fails past 7 h | 2026-12-11 |
 | Git bundle | `git bundle --all` daily via `drpargal-gitbundle.timer` (03:30 UTC), verified, restic tag `git-bundle`; retention 7 daily / 4 weekly / 6 monthly | 2026-12-11 |
 | Restore drill | Scratch-DB restore, 19/19 tables row-count + checksum equal, 24/24 RLS policies, secrets restored, `restic check` + `--read-data` clean, corrupted dump rejected, 23.5 s vs 14,400 s RTO | 2026-12-11 |
 | R2 usage | Account 4,461,861,334 B = 41.55 % of the 10 GiB free tier; `dpa-backup` 873,925 B (25 objects); restic raw 854,827 B across 12 snapshots | 2026-12-11 |
-| Production ingress | None. `staging.ahmedsaleh.pro` is the only live hostname and is Access-gated. | 2026-12-10 |
+| Production ingress | None. `staging.ahmedsaleh.pro` and `dashboard.ahmedsaleh.pro` are the live staging hostnames and both are Access-gated. | 2026-12-15 |
 | Structured logs | JSON line per request with `x-request-id`; two-sided redaction (secret keys, JWT, Bearer, `xkeysib-`, PEM, DSN, email local part); query string and headers never logged; 19 tests | 2026-12-11 |
 | Log rotation | `json-file` 10 MB × 3 on all five staging services (ADR-0009) | 2026-12-11 |
 | Health monitor | `drpargal-monitor.timer` every 2 min; 8 signals; 3 consecutive failures; 6-hour re-notify; state `/var/lib/dr-pargal-monitor/state.json`, ledger `alerts.jsonl` | 2026-12-11 |
@@ -252,7 +253,7 @@ Increment 6 is open; it may implement mobile navigation now.
 | 3 | Database, roles, migrations | **Merged in PR #11 as `35fdcb9`** | 14 tables + view; 4 roles; RLS on 7 tables; 3 migrations; `docs/verification/INCREMENT-3.md` |
 | 4 | Auth (no birth date) | **Merged as `f506570` (PR #15)** | ADR-0011/0013/0014/0017; 129 tests; attack suite: 100 attempts blocked at 6, timing Δ0.0–0.5 ms after equalising the unknown-account path; `docs/verification/INCREMENT-4.md` |
 | 5 | Entitlement ledger | **Merged as `4608385` (PR #18)** | `0004` seq + append function; admin grant/revoke; derived reads; reconciliation CLI; 149 tests; `docs/verification/INCREMENT-5.md` |
-| 6 | Admin dashboard | **Code merged; staging deploy blocked.** Tokens `0aa1579` (PR #39); admin auth foundation `68e0d79` (PR #42); section API `457840f` (PR #43); SPA `75b6a12` (PR #44). Staging deploy not done: no DNS record, zero owner rows, no owner emails configured, TOTP enrolment outstanding | `docs/verification/INCREMENT-6-TOKENS.md`; `docs/verification/INCREMENT-6-ADMIN-FOUNDATION.md`; `docs/verification/INCREMENT-6.md` |
+| 6 | Admin dashboard | **Deployed to staging behind the gate (task 2).** Tokens `0aa1579`; admin auth `68e0d79`; section API `457840f`; SPA `75b6a12`; deploy tag `staging-2026.12.15.1` (`d9607a9…`). Dashboard UI + section API live on `dashboard.ahmedsaleh.pro` behind a single-owner Access gate; synthetic seed present; owner provisioning/TOTP is task 3 | `docs/verification/INCREMENT-6-TOKENS.md`; `docs/verification/INCREMENT-6-ADMIN-FOUNDATION.md`; `docs/verification/INCREMENT-6.md`; `docs/verification/INCREMENT-6-DEPLOY.md` |
 | 7 | Staging ingress (`staging.ahmedsaleh.pro`) | **Merged as `4d1fe3a3…` via PR #20** | Tag `staging-2026.12.10.4`; 22/22 HTTPS smoke; rollback receipt; `docs/verification/INCREMENT-7.md`; ADR-0019 |
 | 8 | Backups + restore drill | **Merged as `fee7e27` via PR #22** | 5 units/scripts + guard; 8 `staging-db` + 4 `git-bundle` snapshots; drill receipt `drill-20261211T054059Z`; `docs/verification/INCREMENT-8.md`; ADR-0020 |
 | 9 | Monitoring + email alerting | **Merged as `eebc7bf` via PR #24 under owner approval** | 8 signals live; 8 forced-failure + recovery transcripts; 46 guard assertions; 228 tests; `docs/verification/INCREMENT-9.md`; ADR-0021. Brevo live send and DNS authentication close at Increment 10 on the owner key |
@@ -262,18 +263,18 @@ Increment 6 is open; it may implement mobile navigation now.
 
 ## Phase 1 — next actions
 
-**Immediate (Increment 6 — admin dashboard; code merged, staging deploy blocked):**
+**Immediate (Increment 6 — admin dashboard; staging deploy complete, task 3 next):**
 
-1. Merged: token layer `0aa1579` (PR #39), admin auth foundation `68e0d79` (PR #42), section API
-   `457840f` (PR #43), SPA `75b6a12` (PR #44). Checks green at each merge; owner approval and
-   ruleset bypass recorded in each PR.
-2. Remaining code-side verification gaps: exercise mutations and step-up against a live API,
+1. Task 2 deployed tag `staging-2026.12.15.1` (`d9607a9…`): `dashboard.ahmedsaleh.pro` behind a
+   single-owner Cloudflare Access application (owner alert email only), section API and SPA
+   served from the same loopback origin, synthetic seed present (12 students / 3 courses /
+   9 lessons / 4 plans / 21 orders), rollback proven to `staging-2026.12.11.3`.
+2. Task 3 (separate owner approval): owner provisioning, password + TOTP enrolment, and the
+   authenticated owner flow. Mohamed's placeholder stays non-deliverable and has no gate access
+   until his real address arrives.
+3. Remaining code-side verification gaps: exercise mutations and step-up against a live API,
    clock-inject the 15-minute idle and 8-hour absolute bounds, and run a keyboard/screen-reader
    pass — see `docs/verification/INCREMENT-6.md`.
-3. Staging deploy is a separate owner-approved task and remains blocked: two owner emails for the
-   Access policy and provisioning, TOTP enrolment on the owner phone, and a `dashboard.ahmedsaleh.pro`
-   DNS record. No deploy, tunnel route, Caddy rule, DNS record, owner account, or seed data was
-   created.
 4. Public launch stays closed.
 
 **Immediate (Increment 12 — email transport, deployed):**
@@ -290,7 +291,7 @@ Increment 6 is open; it may implement mobile navigation now.
 
 1. **Increment 11 is merged (`3c8efe3`) and live on `staging-2026.12.11.2`; security acceptance is effective.** Evidence: `docs/verification/INCREMENT-11.md`, gate §16, deploy receipt `20261211T074734Z`.
 2. **D1 is approved (2026-12-15).** The approval and six rulings are `docs/design/D1-APPROVAL-2026-12-15.md`; the architecture is ADR-0024 and the build contract is spec 0006.
-3. **Increment 6 code is merged** (tokens `0aa1579`, admin auth `68e0d79`, section API `457840f`, SPA `75b6a12`); staging deploy remains blocked and awaits separate owner authorization.
+3. **Increment 6 is deployed to staging behind the gate** (task 2 complete, tag `staging-2026.12.15.1`, commit `d9607a9…`); owner provisioning and TOTP enrolment remain task 3.
 4. **Brevo is absent as a chain entry, not a missing transport.** When an account + API key exist, add `DPA_BREVO_API_KEY` and include `brevo` in `DPA_EMAIL_PROVIDER_ORDER`; no `DPA_EMAIL_TRANSPORT` change is needed. The DKIM/SPF records and received-header evidence follow the same path as Resend and Mailjet.
 5. Increment 6 delivered the TOTP enrolment seam, the `__Host-` cookie, CSRF, step-up, the gate, and the seven sections; owner TOTP enrolment remains an owner action for live sign-in.
 6. Keep production launch, public student ingress, and payment charging closed.
@@ -302,7 +303,7 @@ Increment 6 is open; it may implement mobile navigation now.
 | Item | Owner action | Gates |
 |---|---|---|
 | D1 design approval | **Closed 2026-12-15** — six rulings recorded | Increment 6 |
-| Two owner emails | Provide the two owner email addresses for the Access allow policy and owner provisioning | Dashboard live sign-in; gate policy |
+| Dashboard owner onboarding | Task 3: owner provisioning, password + TOTP enrolment. Gate admits the owner alert email only; Mohamed placeholder stays non-deliverable with no gate access | Owner sign-in; Mohamed onboarding |
 | Owner TOTP enrolment | Scan the provisioning URI on the owner phone; keep the recovery record offline | First live sign-in |
 | Strix static review | Start the local LLM endpoint or authorize an alternative; stay within `--max-budget 1.00 --max-turns 8` | Phase 1 exit gate |
 | K1 Egyptian-network leg | Run one presigned PUT/GET from an Egyptian connection | Phase 2 acceptance |
