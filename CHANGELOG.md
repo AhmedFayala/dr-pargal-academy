@@ -4,6 +4,13 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Changed — D1 review corrections and dispositions (2026-12-15, docs only)
+
+- Spec §7 now lists **36 components**, adding **BottomBar (#35)** and **FixedActionBar (#36)** with variants and required states, applying the two mobile components required by R-1 and R-6.
+- Spec §10.2 now requires **chart time left-to-right in both directions** (R-2): plot container `dir="ltr"`, earliest point at the left, labels localized, no mirroring; the pre-ruling "charts mirrored" line is removed.
+- The approval record §4 records both corrections; §5 dispositions the two MEDIUM findings — PageHeader primary action versus FixedActionBar (one primary per section at any breakpoint) and the Arabic bottom-bar labels (proposed `نظرة عامة`, `الطلاب`, `المدفوعات`, `الكورسات`, `المزيد` / Overview, Students, Payments, Courses, More).
+- No owner ruling is changed; R-1 to R-6 remain exactly as recorded.
+
 ### Added — D1 approval and Increment 6 opened (2026-12-15, docs only)
 
 - `docs/design/D1-APPROVAL-2026-12-15.md`: owner approval of the D1 design system and the six rulings — four-destination bottom bar plus More, left-to-right chart time, four KPI cards plus chart plus table, centered desktop sign-in card, bronze as small touches, and the fixed mobile primary action only in sections with a repeated action; includes the implementation reading of each ruling.
