@@ -62,9 +62,14 @@ export function useApiQuery<T>(
   return { data: state.data, error: state.error, loading: state.loading, reload };
 }
 
-export type PagedQueryState<T> = {
+/** The shape every paginated section response has, whatever else it carries. */
+export type PageOf<T> = { items: T[]; nextCursor: string | null };
+
+export type PagedQueryState<T, P extends PageOf<T> = PageOf<T>> = {
   items: T[];
   nextCursor: string | null;
+  /** The whole page: the courses list also carries its publish queue. */
+  payload: P | null;
   loading: boolean;
   error: ApiError | null;
   /** Page 1 is 1; the stack of cursors is what "previous" walks back through. */
@@ -82,42 +87,36 @@ export type PagedQueryState<T> = {
  * count: `hasNext` is known, the number of pages beyond it is not. `key` carries the
  * filters, and a change to it drops the cursor stack back to the first page.
  */
-export function usePagedList<T>(
+export function usePagedList<T, P extends PageOf<T> = PageOf<T>>(
   key: string,
-  load: (
-    cursor: string | null,
-    signal: AbortSignal,
-  ) => Promise<{ items: T[]; nextCursor: string | null }>,
-): PagedQueryState<T> {
+  load: (cursor: string | null, signal: AbortSignal) => Promise<P>,
+): PagedQueryState<T, P> {
   const loadRef = useRef(load);
   loadRef.current = load;
   const [pages, setPages] = useState<{ key: string; cursors: string[] }>({ key, cursors: [] });
   const [nonce, setNonce] = useState(0);
   const [state, setState] = useState<{
-    items: T[];
-    nextCursor: string | null;
+    payload: P | null;
     loading: boolean;
     error: ApiError | null;
-  }>({ items: [], nextCursor: null, loading: true, error: null });
+  }>({ payload: null, loading: true, error: null });
 
   const cursors = pages.key === key ? pages.cursors : [];
   const cursor = cursors.length === 0 ? null : (cursors[cursors.length - 1] ?? null);
   const nextCursorRef = useRef<string | null>(null);
-  nextCursorRef.current = state.nextCursor;
+  nextCursorRef.current = state.payload === null ? null : state.payload.nextCursor;
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
     setState((previous) => ({ ...previous, loading: true, error: null }));
     loadRef.current(cursor, controller.signal).then(
-      (page) => {
-        if (active) {
-          setState({ items: page.items, nextCursor: page.nextCursor, loading: false, error: null });
-        }
+      (payload) => {
+        if (active) setState({ payload, loading: false, error: null });
       },
       (cause: unknown) => {
         if (!active || controller.signal.aborted) return;
-        setState({ items: [], nextCursor: null, loading: false, error: toApiError(cause) });
+        setState({ payload: null, loading: false, error: toApiError(cause) });
       },
     );
     return () => {
@@ -148,12 +147,13 @@ export function usePagedList<T>(
   }, [key]);
 
   return {
-    items: state.items,
-    nextCursor: state.nextCursor,
+    items: state.payload === null ? [] : state.payload.items,
+    nextCursor: state.payload === null ? null : state.payload.nextCursor,
+    payload: state.payload,
     loading: state.loading,
     error: state.error,
     page: cursors.length + 1,
-    hasNext: state.nextCursor !== null,
+    hasNext: nextCursorRef.current !== null,
     next,
     previous,
     reload,
