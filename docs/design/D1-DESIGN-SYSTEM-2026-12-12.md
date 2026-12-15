@@ -320,7 +320,7 @@ only if it is explicitly out of the record-card rule and approved.
 
 ## 7. Component inventory and states
 
-34 components. Every component is one implementation; variants are props, not forks.
+36 components. Every component is one implementation; variants are props, not forks.
 
 | # | Component | Variants / sizes | Required states |
 |---|---|---|---|
@@ -358,6 +358,23 @@ only if it is explicitly out of the record-card rule and approved.
 | 32 | Skeleton | text / card / table | default, reduced-motion |
 | 33 | InlineBanner | info / warning / danger | default, dismiss |
 | 34 | VideoControls | glass | default, hover, focus, playing, buffering |
+| 35 | BottomBar | 4 destinations + More; phone only (<768) | default, current, pressed, focus, More-open; safe-area inset; hidden ≥768 |
+| 36 | FixedActionBar | labelled primary action; phone only (<768) | default, pressed, focus, disabled, loading; hidden when a modal or the More sheet is open |
+
+The two mobile components are the 2026-12-15 rulings, not variants of existing components:
+
+- **BottomBar (#35)** is the R-1 four-destination bar plus More. It is not a second sidebar: the
+  destination list is the same list the sidebar and the More sheet read, so the surfaces cannot
+  drift. It is absent at 768 px and above.
+- **FixedActionBar (#36)** is the R-6 fixed labelled action. It exists only on the four sections
+  listed in the approval record §3.6 (Students, Payments, Courses & lectures, Subscriptions &
+  plans) and is absent on Overview, Reports and Settings.
+- On a section with a FixedActionBar, it is the only primary action below 768 px; PageHeader's
+  primary action is hidden there. On a section without one, PageHeader keeps its action where one
+  exists, and the `mobile icon-action` variant is allowed only for a read-only or secondary action.
+  No section shows two primary actions at the same breakpoint (approval record §5, M-1).
+- §6.2's drawer-only mobile navigation line is superseded by the approval record §4 (R-1); the
+  drawer remains the More sheet and the desktop/tablet sidebar mode.
 
 ### 7.1 Global state rules
 
@@ -502,7 +519,10 @@ is 278 pairs. The method is the same as `glass.test.mjs` in the landing token su
 - **Screen reader:** one `h1` per page; landmarks; table `caption`; status text + icon (not colour
   alone); `aria-live="polite"` for save/refresh; `aria-busy` for loading.
 - **Zoom:** 200% text zoom and 320 px width must not lose content; table cards stack.
-- **RTL:** logical properties only; directional icons mirrored; charts mirrored; numerals isolated.
+- **RTL:** logical properties only; directional icons mirrored; numerals isolated. **Chart time is
+  left-to-right in both directions (R-2):** the plot container is `dir="ltr"`, the earliest point
+  sits at the left and the latest at the right; axis labels, legends, currency and dates stay
+  localized. The plot is never mirrored.
 - **Reduced motion/transparency:** both preferences honoured by CSS; the opaque fallback is tested.
 - **Manual checks pending:** TalkBack/VoiceOver pass, axe/Lighthouse accessibility, 200% zoom,
   320 px. These are Increment 6 acceptance items, not claims of this round.
