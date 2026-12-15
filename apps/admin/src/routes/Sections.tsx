@@ -8,6 +8,8 @@ import { nestedId } from "../lib/paths";
 import { useLocale } from "../providers/LocaleProvider";
 import { useToast } from "../providers/ToastProvider";
 import { OverviewSection } from "./Overview";
+import { PaymentsSection } from "./Payments";
+import { PaymentDetailSection } from "./PaymentDetail";
 import { StudentsSection } from "./Students";
 import { StudentDetailSection } from "./StudentDetail";
 
@@ -30,6 +32,10 @@ export function SectionRoute({
     case "students": {
       const studentId = nestedId(path, "/students");
       return studentId === null ? <StudentsSection /> : <StudentDetailSection id={studentId} />;
+    }
+    case "payments": {
+      const orderId = nestedId(path, "/payments");
+      return orderId === null ? <PaymentsSection /> : <PaymentDetailSection id={orderId} />;
     }
     default:
       return <SectionPlaceholder sectionId={sectionId} path={path} />;
