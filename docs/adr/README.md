@@ -27,6 +27,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0021 | Monitoring, structured logs, and email alerting | Accepted — merged as `eebc7bf` via PR #24 |
 | 0022 | Authenticated API rate limiting and sealed outbox parameters | Accepted — merged as `3c8efe3` via PR #27 |
 | 0023 | Multi-provider transactional email with ordered failover | Accepted — owner-ratified 2026-12-11; merged via PR #33 |
+| 0024 | Admin dashboard surface — gate, two owners, two-step sign-in, session and step-up | Accepted — D1 approved and Increment 6 opened by the owner 2026-12-15 |
 
 Template:
 

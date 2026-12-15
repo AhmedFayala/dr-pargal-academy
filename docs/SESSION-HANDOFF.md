@@ -1,22 +1,17 @@
-# Session Handover — Increment 12 email transport merged and live; received-header evidence next
+# Session Handover — D1 approved; Increment 6 (admin dashboard) open
 
-**Date:** 2026-12-11, Increment 12 close-out (Africa/Cairo).
-**State of the board:** Increment 11 is **merged** as `3c8efe3` (PR #27) and **live on
-`staging-2026.12.11.2`**. Increment 12 (multi-provider email transport) is **merged as `df3d03b`**
-via PR #33 under owner approval and **live on `staging-2026.12.11.3`**: ADR-0023 (owner-ratified and
-accepted), migration `0005`, the `@dr-pargal/email` chain, the monitor's ninth signal, and the
-weekly backup warm-up timer. The full forced gate is green. **The keys are sealed; live Resend and
-Mailjet sends, the forced-failure drill, both warm-up runs, and the monitor alert path are observed;
-22/22 tunnel smoke and nine monitor signals green. Received-header authentication is unverified
-(no inbox access).**
-**Next session starts with:** the owner's D1 decisions — the six open items in
-`docs/design/D1-DISCUSSION-2026-12-12.md` §8.6/§13.3; mobile navigation is the gate for Increment 6.
-Gmail inbox access remains the open Increment 12 evidence item.
+**Date:** 2026-12-15, D1 approval recorded (Africa/Cairo).
+**State of the board:** Increment 12 is merged as `df3d03b` and live on `staging-2026.12.11.3`.
+**D1 is approved** with the six rulings in `docs/design/D1-APPROVAL-2026-12-15.md`; **Increment 6 is
+open**. The first code PR is the token extension; then migration 0006 + admin API, the admin SPA, and
+the staging deploy behind the gate. Public launch stays closed.
+**Next session starts with:** the token extension in `packages/design-tokens`, then the admin API and
+schema. Owner actions for live sign-in: the two owner emails and TOTP enrolment.
 **Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
 
 | Item | State |
 |---|---|
-| `main` | `df3d03b` (Increment 12 merge) |
+| `main` | `b53aef2` (D1 delivery record) |
 | Increment 11 | Merged as `3c8efe3`; live on `staging-2026.12.11.2` |
 | Increment 12 | **Merged as `df3d03b` via PR #33; live on `staging-2026.12.11.3`**; ADR-0023 accepted (owner-ratified) |
 | Full gate | 17/17 tasks, 263 tests, exit 0 (`TURBO_FORCE=true pnpm check`, `DPA_TEST_ADMIN_URL` set) |
@@ -25,7 +20,28 @@ Gmail inbox access remains the open Increment 12 evidence item.
 | Deployed tag | `staging-2026.12.11.3` = `df3d03b`; receipt `20261211T155431Z`; previous `staging-2026.12.11.2` |
 | Staging | units active; loopback 200/200; 22/22 tunnel smoke; nine monitor signals green |
 | Known issues | 55 entries; KI-02/KI-03 narrowed to unread received headers; live sends accepted |
-| D1 design | **Proposal committed 2026-12-12:** discussion + specification; 278/278 contrast, 0.00 px parity; six owner decisions open; no dashboard code |
+| D1 design | **Approved 2026-12-15:** six rulings recorded; ADR-0024; spec 0006; Increment 6 open |
+| Dashboard | Not deployed yet; `dashboard.ahmedsaleh.pro` is the target, gate only |
+
+## 0.0 D1 approval and Increment 6 opened (2026-12-15)
+
+The owner approved the D1 specification as the design system and ruled the six open items:
+four-destination bottom bar plus More; chart time left to right; overview of four KPI cards plus
+chart plus table; centered desktop sign-in card only; bronze as small touches; and the mobile
+primary action fixed only in sections with a repeated action.
+
+| Item | State |
+|---|---|
+| Approval record | `docs/design/D1-APPROVAL-2026-12-15.md` — the six rulings and the implementation reading |
+| Architecture | `docs/adr/0024-admin-dashboard-surface.md` — gate, two owners, two-step TOTP, session, step-up, audit, data, front end |
+| Build contract | `docs/specs/0006-increment-6-admin-dashboard.md` — seven sections, API, migration 0006, acceptance and evidence |
+| Sequence | docs (this PR) → tokens → API/DB → SPA → staging deploy behind the gate |
+| Public launch | **Not authorised**; the dashboard is staging behind the gate only |
+| Owner actions | Two owner emails for the Access policy and provisioning; TOTP enrolment on the owner phone |
+
+The build must not re-open the six rulings. The D1 documents remain the visual contract; the
+approval record is the delta where a ruling changed the proposal (chart mirroring, overview Today
+panel, drawer-only mobile navigation, split sign-in, mobile action).
 
 ## 0.1 Increment 12 — multi-provider email transport (merged and live)
 
