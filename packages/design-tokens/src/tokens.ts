@@ -281,17 +281,13 @@ export function themeVariables(mode: ThemeMode): Record<string, string> {
   return variables;
 }
 
-/** The 75 theme-invariant variables. */
+/** The 75 theme-invariant variables, keyed with the leading `--`. */
 export function invariantVariables(): Record<string, string> {
-  return {
-    ...MATERIAL,
-    ...SPACE,
-    ...RADIUS,
-    ...TYPE,
-    ...MOTION,
-    ...LAYOUT,
-    ...STACKING,
-  };
+  const variables: Record<string, string> = {};
+  for (const group of [MATERIAL, SPACE, RADIUS, TYPE, MOTION, LAYOUT, STACKING]) {
+    for (const [name, value] of Object.entries(group)) variables[`--${name}`] = value;
+  }
+  return variables;
 }
 
 /** Every variable the dashboard layer defines: 115 in the light root. */

@@ -1,0 +1,1230 @@
+{
+  "generatedBy": "tools/receipts/rulings.mjs",
+  "dataLabel": "SYNTHETIC — stub /v1",
+  "sections": [
+    {
+      "section": "overview",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "نظرة عامة",
+      "url": "/",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "نظرة عامة",
+      "kpiCount": 4,
+      "kpiValues": [
+        "١٨",
+        "‏٢٤٬١٥٠ ج.م.‏",
+        "غير متاح",
+        "٣١"
+      ],
+      "sampleMoney": "المبالغ المستردة هذا الشهر: ‏١٬٢٠٠ ج.م.‏",
+      "recordCards": 8,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": {
+        "dir": "ltr",
+        "firstPointLeftOfLast": true
+      },
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "chart__swatch",
+            "chart__swatch--previous"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "overview",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Overview",
+      "url": "/",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Overview",
+      "kpiCount": 4,
+      "kpiValues": [
+        "18",
+        "EGP 24,150",
+        "Not available",
+        "31"
+      ],
+      "sampleMoney": "Refunds this month: EGP 1,200",
+      "recordCards": 8,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": {
+        "dir": "ltr",
+        "firstPointLeftOfLast": true
+      },
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "chart__swatch",
+            "chart__swatch--previous"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "students",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "الطلاب",
+      "url": "/students",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الطلاب",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 25,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "منح وصول",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "students",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Students",
+      "url": "/students",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Students",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 25,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "Grant access",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "payments",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "المدفوعات",
+      "url": "/payments",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "المدفوعات",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 25,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "تسجيل دفعة",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "payments",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Payments",
+      "url": "/payments",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Payments",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 25,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "Record a payment",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "courses",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "الكورسات والمحاضرات",
+      "url": "/courses",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الكورسات والمحاضرات",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 6,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "إضافة كورس",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "courses",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Courses & lectures",
+      "url": "/courses",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Courses & lectures",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 6,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "Add a course",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "plans",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "الاشتراكات والخطط",
+      "url": "/plans",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الاشتراكات والخطط",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 4,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "إضافة خطة",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "plans",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Subscriptions & plans",
+      "url": "/plans",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Subscriptions & plans",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 4,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [
+        {
+          "label": "Add a plan",
+          "rect": {
+            "top": 720,
+            "height": 48
+          }
+        }
+      ],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "reports",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "التقارير",
+      "url": "/reports",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "التقارير",
+      "kpiCount": 4,
+      "kpiValues": [
+        "‏٢٧٬٠٠٠ ج.م.‏",
+        "‏١٬٣٥٠ ج.م.‏",
+        "٤٣",
+        "١٨"
+      ],
+      "sampleMoney": null,
+      "recordCards": 30,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "reports",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Reports",
+      "url": "/reports",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Reports",
+      "kpiCount": 4,
+      "kpiValues": [
+        "EGP 27,000",
+        "EGP 1,350",
+        "43",
+        "18"
+      ],
+      "sampleMoney": null,
+      "recordCards": 30,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "settings",
+      "width": 390,
+      "locale": "ar",
+      "expectedTitle": "الإعدادات",
+      "url": "/settings",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الإعدادات",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 30,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "settings",
+      "width": 390,
+      "locale": "en",
+      "expectedTitle": "Settings",
+      "url": "/settings",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Settings",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 30,
+      "tablesVisible": 0,
+      "bottomBarVisible": true,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 1,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "bottombar__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    {
+      "section": "overview",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "نظرة عامة",
+      "url": "/",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "نظرة عامة",
+      "kpiCount": 4,
+      "kpiValues": [
+        "١٨",
+        "‏٢٤٬١٥٠ ج.م.‏",
+        "غير متاح",
+        "٣١"
+      ],
+      "sampleMoney": "المبالغ المستردة هذا الشهر: ‏١٬٢٠٠ ج.م.‏",
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": {
+        "dir": "ltr",
+        "firstPointLeftOfLast": true
+      },
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "chart__swatch",
+            "chart__swatch--previous"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "overview",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Overview",
+      "url": "/",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Overview",
+      "kpiCount": 4,
+      "kpiValues": [
+        "18",
+        "EGP 24,150",
+        "Not available",
+        "31"
+      ],
+      "sampleMoney": "Refunds this month: EGP 1,200",
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": {
+        "dir": "ltr",
+        "firstPointLeftOfLast": true
+      },
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        },
+        {
+          "classes": [
+            "chart__swatch",
+            "chart__swatch--previous"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "students",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "الطلاب",
+      "url": "/students",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الطلاب",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "students",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Students",
+      "url": "/students",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Students",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "payments",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "المدفوعات",
+      "url": "/payments",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "المدفوعات",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "payments",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Payments",
+      "url": "/payments",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Payments",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "courses",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "الكورسات والمحاضرات",
+      "url": "/courses",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الكورسات والمحاضرات",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "courses",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Courses & lectures",
+      "url": "/courses",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Courses & lectures",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "plans",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "الاشتراكات والخطط",
+      "url": "/plans",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الاشتراكات والخطط",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "plans",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Subscriptions & plans",
+      "url": "/plans",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Subscriptions & plans",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "reports",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "التقارير",
+      "url": "/reports",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "التقارير",
+      "kpiCount": 4,
+      "kpiValues": [
+        "‏٢٧٬٠٠٠ ج.م.‏",
+        "‏١٬٣٥٠ ج.م.‏",
+        "٤٣",
+        "١٨"
+      ],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "reports",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Reports",
+      "url": "/reports",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Reports",
+      "kpiCount": 4,
+      "kpiValues": [
+        "EGP 27,000",
+        "EGP 1,350",
+        "43",
+        "18"
+      ],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 1,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": true,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "settings",
+      "width": 1440,
+      "locale": "ar",
+      "expectedTitle": "الإعدادات",
+      "url": "/settings",
+      "lang": "ar",
+      "dir": "rtl",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "الإعدادات",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 3,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    {
+      "section": "settings",
+      "width": 1440,
+      "locale": "en",
+      "expectedTitle": "Settings",
+      "url": "/settings",
+      "lang": "en",
+      "dir": "ltr",
+      "theme": "light",
+      "h1Count": 1,
+      "h1Text": "Settings",
+      "kpiCount": 0,
+      "kpiValues": [],
+      "sampleMoney": null,
+      "recordCards": 0,
+      "tablesVisible": 3,
+      "bottomBarVisible": false,
+      "fixedActions": [],
+      "pageHeaderAction": false,
+      "chart": null,
+      "glass": 2,
+      "bronze": [
+        {
+          "classes": [
+            "nav-item__indicator"
+          ],
+          "property": "background-color",
+          "text": ""
+        }
+      ],
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  ],
+  "signIn": [
+    {
+      "width": 358,
+      "locale": "ar",
+      "height": 605,
+      "left": 16,
+      "right": 16,
+      "centered": true,
+      "viewport": 390,
+      "text": "د. برجل اكاديمي حسب النظام الإنجليزية دخول المالكين تسجيل الدخول أدخل بيانات حسابك، ثم أكّد الدخول من هاتفك. ١ الحساب ٢ التأكيد البريد الإلكتروني كلمة المرور بعد كلمة المرور: تأكيد على هاتفك. متابعة قفل تلقائي بعد ١٥ دقيقة من الخمول · الحد الأقصى للجلسة ٨ ساعات. © ٢٠٢٦ أكاديمية الدكتور برجل · جميع الحقوق محفوظة"
+    },
+    {
+      "width": 358,
+      "locale": "en",
+      "height": 626,
+      "left": 16,
+      "right": 16,
+      "centered": true,
+      "viewport": 390,
+      "text": "Dr. Pargal Academy System Arabic Owner access Sign in Enter your account details, then confirm from your phone. 1 Account 2 Confirmation Email Password After your password: confirmation on your phone. Continue Locks automatically after 15 minutes of inactivity · session maximum 8 hours. © 2026 Dr. Pargal Academy · All rights reserved"
+    },
+    {
+      "width": 480,
+      "locale": "ar",
+      "height": 583,
+      "left": 480,
+      "right": 480,
+      "centered": true,
+      "viewport": 1440,
+      "text": "د. برجل اكاديمي حسب النظام الإنجليزية دخول المالكين تسجيل الدخول أدخل بيانات حسابك، ثم أكّد الدخول من هاتفك. ١ الحساب ٢ التأكيد البريد الإلكتروني كلمة المرور بعد كلمة المرور: تأكيد على هاتفك. متابعة قفل تلقائي بعد ١٥ دقيقة من الخمول · الحد الأقصى للجلسة ٨ ساعات. © ٢٠٢٦ أكاديمية الدكتور برجل · جميع الحقوق محفوظة"
+    },
+    {
+      "width": 480,
+      "locale": "en",
+      "height": 583,
+      "left": 480,
+      "right": 480,
+      "centered": true,
+      "viewport": 1440,
+      "text": "Dr. Pargal Academy System Arabic Owner access Sign in Enter your account details, then confirm from your phone. 1 Account 2 Confirmation Email Password After your password: confirmation on your phone. Continue Locks automatically after 15 minutes of inactivity · session maximum 8 hours. © 2026 Dr. Pargal Academy · All rights reserved"
+    }
+  ],
+  "bronzeAllowlist": [
+    "brand__mark",
+    "nav-item__indicator",
+    "nav__indicator",
+    "nav-item__bar",
+    "bottombar__indicator",
+    "page-header__rule",
+    "chart__swatch--previous",
+    "chart__line--previous"
+  ],
+  "failures": [],
+  "pass": true
+}

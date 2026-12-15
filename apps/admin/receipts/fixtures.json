@@ -1,0 +1,83 @@
+{
+  "generatedBy": "tools/receipts/verify-fixtures.mjs",
+  "dataLabel": "SYNTHETIC — no student data, no real e-mail address (RFC 2606 .invalid)",
+  "checked": 15,
+  "failures": 0,
+  "rows": [
+    {
+      "schema": "AdminSessionResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminMeResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminLoginResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminStepUpResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminOverviewResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminStudentListResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminStudentDetailResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminPaymentListResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminPaymentDetail",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminCourseListResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminCourseDetail",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminPlanListResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminReportsResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminSettingsResponse",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "schema": "AdminAuditListResponse",
+      "ok": true,
+      "issues": []
+    }
+  ]
+}
