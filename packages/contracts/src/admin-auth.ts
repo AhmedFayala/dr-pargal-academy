@@ -8,6 +8,27 @@ import { EmailSchema, PasswordSchema, strictObject, UuidSchema } from "./primiti
  * memory by the dashboard.
  */
 
+export const ADMIN_PER_ACTION_ACTIONS = [
+  "payment.refund",
+  "student.disable",
+  "student.enable",
+  "report.export",
+  "owner.session.revoke",
+  "settings.security.update",
+] as const;
+
+export const ADMIN_ROUTINE_ACTIONS = [
+  "entitlement.grant",
+  "entitlement.revoke",
+  "payment.verify",
+  "course.create",
+  "course.publish",
+  "lesson.create",
+  "lesson.publish",
+  "plan.create",
+  "plan.change",
+] as const;
+
 export const ADMIN_SENSITIVE_ACTIONS = [
   "entitlement.grant",
   "entitlement.revoke",
@@ -27,6 +48,14 @@ export const ADMIN_SENSITIVE_ACTIONS = [
 ] as const;
 
 export type AdminSensitiveAction = (typeof ADMIN_SENSITIVE_ACTIONS)[number];
+export type AdminPerActionAction = (typeof ADMIN_PER_ACTION_ACTIONS)[number];
+export type AdminRoutineAction = (typeof ADMIN_ROUTINE_ACTIONS)[number];
+
+export function isPerActionSensitiveAction(
+  action: AdminSensitiveAction,
+): action is AdminPerActionAction {
+  return (ADMIN_PER_ACTION_ACTIONS as readonly string[]).includes(action);
+}
 
 export const AdminSensitiveActionSchema = z.enum(ADMIN_SENSITIVE_ACTIONS);
 

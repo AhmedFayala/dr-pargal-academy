@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 import type { components } from "./generated/openapi.js";
 import {
+  ADMIN_PER_ACTION_ACTIONS,
+  ADMIN_ROUTINE_ACTIONS,
+  ADMIN_SENSITIVE_ACTIONS,
   AcceptedResponseSchema,
   AdminConfirmRequestSchema,
   AdminLoginRequestSchema,
@@ -31,6 +34,7 @@ import {
   VALIDATION_ISSUE_CODES,
   errorMessageKey,
   errorResponse,
+  isPerActionSensitiveAction,
   toValidationIssues,
 } from "./index.js";
 
@@ -468,6 +472,48 @@ describe("idempotency and bounds", () => {
       expect(operation.maxBodyBytes, operation.operationId).toBeLessThanOrEqual(
         65536,
       );
+    }
+  });
+
+  test("every sensitive action is classified exactly once, routine or per-action", () => {
+    const routine = [...ADMIN_ROUTINE_ACTIONS];
+    const perAction = [...ADMIN_PER_ACTION_ACTIONS];
+    expect(new Set([...routine, ...perAction]).size).toBe(
+      ADMIN_SENSITIVE_ACTIONS.length,
+    );
+    expect([...routine, ...perAction].sort()).toEqual(
+      [...ADMIN_SENSITIVE_ACTIONS].sort(),
+    );
+    for (const action of ADMIN_SENSITIVE_ACTIONS) {
+      expect(isPerActionSensitiveAction(action)).toBe(
+        (ADMIN_PER_ACTION_ACTIONS as readonly string[]).includes(action),
+      );
+    }
+  });
+
+  test("the ruler-named per-action classes are fixed", () => {
+    for (const action of [
+      "payment.refund",
+      "report.export",
+      "student.disable",
+      "settings.security.update",
+      "owner.session.revoke",
+      "student.enable",
+    ]) {
+      expect(isPerActionSensitiveAction(action as never)).toBe(true);
+    }
+    for (const action of [
+      "entitlement.grant",
+      "entitlement.revoke",
+      "payment.verify",
+      "course.create",
+      "course.publish",
+      "lesson.create",
+      "lesson.publish",
+      "plan.create",
+      "plan.change",
+    ]) {
+      expect(isPerActionSensitiveAction(action as never)).toBe(false);
     }
   });
 

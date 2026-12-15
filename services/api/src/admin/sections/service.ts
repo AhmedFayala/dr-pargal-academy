@@ -54,8 +54,8 @@ import { AuthFailure, type RequestContext } from "../../auth/service.js";
 import {
   ADMIN_ABSOLUTE_SECONDS,
   ADMIN_ACCESS_TOKEN_TTL_SECONDS,
+  ADMIN_ELEVATION_SECONDS,
   ADMIN_IDLE_SECONDS,
-  ADMIN_STEP_UP_TTL_SECONDS,
 } from "../../auth/params.js";
 import { decodeCursor, paginate } from "./pagination.js";
 import * as store from "./store.js";
@@ -816,7 +816,7 @@ export class AdminSectionsService {
         idleMinutes: ADMIN_IDLE_SECONDS / 60,
         absoluteHours: ADMIN_ABSOLUTE_SECONDS / 3600,
         accessTokenMinutes: ADMIN_ACCESS_TOKEN_TTL_SECONDS / 60,
-        stepUpMinutes: ADMIN_STEP_UP_TTL_SECONDS / 60,
+        stepUpMinutes: ADMIN_ELEVATION_SECONDS / 60,
         csrfHeader: "X-CSRF-Token",
       },
     });

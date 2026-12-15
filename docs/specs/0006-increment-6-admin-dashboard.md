@@ -51,7 +51,7 @@ upload/transcode UI, legal review, SMS delivery, owner self-service registration
 | A-06 | Idle lock at 15 minutes of inactivity, enforced server-side | Clock-injected test: request at 14:59 passes, 15:01 fails |
 | A-07 | Absolute cap at 8 hours regardless of activity | Clock-injected test |
 | A-08 | CSRF: dedicated `DPA_CSRF_SECRET`, HMAC over session id, `timingSafeEqual`, required on every state change | Missing/wrong token 403; correct token 200 |
-| A-09 | Step-up required for the named sensitive actions; token bound to session + action, 5 minutes, single use | Replay, expiry and action-mismatch tests |
+| A-09 | Step-up required for the named sensitive actions; per-action actions need a fresh single-use 5-minute action-bound token, and one routine confirmation opens a 10-minute session-bound elevation window (ADR-0026) | Replay, expiry, action-mismatch, window expiry, session binding, idle/sign-out closure, per-action-inside-window tests |
 | A-10 | Logout revokes the session and clears the cookie | Test and smoke |
 
 ### 2.3 Sections
@@ -68,6 +68,38 @@ upload/transcode UI, legal review, SMS delivery, owner self-service registration
 
 Every sensitive action writes `audit_log` in the same transaction and shows the action name in the
 step-up modal and the audit list.
+
+### 2.3a Step-up classes and elevation window (ADR-0026, owner ruling 2026-12-15)
+
+One successful confirmation opens a ten-minute elevation window bound to the session for **routine**
+section mutations; **per-action** actions always need a fresh single-use action-bound confirmation
+inside the window as well, and consuming one never extends the window. The refusal error shape
+(`403 STEP_UP_REQUIRED`, `details.action`, optional `targetId`) and the audit contract are identical
+for both classes.
+
+| Action | Class | Reason |
+|---|---|---|
+| `payment.refund` | per-action | Refunds — named by the ruling. |
+| `report.export` | per-action | Data export — named by the ruling. |
+| `student.disable` | per-action | Disabling accounts — named by the ruling. |
+| `student.enable` | per-action | Account re-enable is the inverse of disabling; ambiguous, held per-action. |
+| `settings.security.update` | per-action | Settings and security changes — named by the ruling. |
+| `owner.session.revoke` | per-action | Settings/security control (owner session revocation). |
+| `entitlement.grant` | routine | Students-section ledger mutation; reversible by revoke. |
+| `entitlement.revoke` | routine | Students-section ledger mutation; reversible by grant. |
+| `payment.verify` | routine | Payments-section manual transfer verification; refunds are the per-action money action. |
+| `course.create` | routine | Courses-section catalogue mutation (draft). |
+| `course.publish` | routine | Courses-section status mutation; reversible to archived. |
+| `lesson.create` | routine | Courses-section lecture mutation. |
+| `lesson.publish` | routine | Courses-section lecture status mutation. |
+| `plan.create` | routine | Subscriptions/plans-section catalogue mutation. |
+| `plan.change` | routine | Subscriptions/plans-section catalogue edit; reversible. |
+
+Window rules: `admin_sessions.elevated_until = now + 600 s` set on the confirming session row by a
+successful routine confirmation (migration 0008); a request with no step-up token is allowed for a
+routine action only while that session's window is open; per-action actions never use the window; a
+presented token is still validated and consumed as before; logout, idle-lock revocation, reuse
+detection, and `owner.session.revoke` clear the column; a new session starts with no window.
 
 ### 2.4 Design and i18n
 

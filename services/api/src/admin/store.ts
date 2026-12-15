@@ -34,6 +34,7 @@ export type AdminSessionRow = {
   created_at: Date;
   last_used_at: Date;
   absolute_expires_at: Date;
+  elevated_until?: Date | null;
   revoked_at: Date | null;
   reuse_detected_at: Date | null;
   email?: string;
@@ -202,7 +203,7 @@ export async function findSessionById(
 ): Promise<AdminSessionRow | null> {
   const rows = await withSubject(sql, input.userId, (tx) => tx<AdminSessionRow[]>`
     select id, user_id, token_hash, previous_hash, created_at, last_used_at,
-           absolute_expires_at, revoked_at, reuse_detected_at
+           absolute_expires_at, elevated_until, revoked_at, reuse_detected_at
       from admin_sessions
      where id = ${input.sessionId} and user_id = ${input.userId}
   `);
@@ -249,7 +250,8 @@ export async function revokeSession(
 ): Promise<void> {
   await withSubject(sql, input.userId, (tx) => tx`
     update admin_sessions
-       set revoked_at = coalesce(revoked_at, ${input.at})
+       set revoked_at = coalesce(revoked_at, ${input.at}),
+           elevated_until = null
      where id = ${input.sessionId} and user_id = ${input.userId}
   `);
 }
@@ -261,9 +263,31 @@ export async function flagReuse(
 ): Promise<void> {
   await withSubject(sql, session.user_id, (tx) => tx`
     update admin_sessions
-       set reuse_detected_at = ${at}, revoked_at = ${at}
+       set reuse_detected_at = ${at},
+           revoked_at = ${at},
+           elevated_until = null
      where id = ${session.id} and user_id = ${session.user_id}
   `);
+}
+
+/**
+ * Opens (or refreshes with a newer confirmation) the routine elevation window
+ * on one session row. Bound to the session by construction; false means the
+ * session was revoked or does not belong to the actor.
+ */
+export async function openElevation(
+  sql: postgres.Sql,
+  input: { userId: string; sessionId: string; expiresAt: Date },
+): Promise<boolean> {
+  const rows = await withSubject(sql, input.userId, (tx) => tx<{ id: string }[]>`
+    update admin_sessions
+       set elevated_until = ${input.expiresAt}
+     where id = ${input.sessionId}
+       and user_id = ${input.userId}
+       and revoked_at is null
+    returning id
+  `);
+  return rows.length === 1;
 }
 
 export async function createStepUp(

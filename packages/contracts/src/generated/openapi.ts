@@ -353,7 +353,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm a sensitive action with the mobile code; returns a one-use action-bound token. */
+        /** Confirm a sensitive action with the mobile code; opens a ten-minute routine window or returns a one-use action-bound token. */
         post: operations["adminStepUp"];
         delete?: never;
         options?: never;
@@ -2611,7 +2611,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Step-up confirmed; the action may proceed once within five minutes. */
+            /** @description Step-up confirmed; routine actions may proceed in this session for ten minutes, or the per-action token may proceed once within five minutes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3158,7 +3158,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3261,7 +3261,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3355,7 +3355,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3525,7 +3525,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3704,7 +3704,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3874,7 +3874,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3959,7 +3959,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4138,7 +4138,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4232,7 +4232,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4402,7 +4402,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4494,7 +4494,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4640,7 +4640,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4772,7 +4772,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action. */
+            /** @description The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, the step-up token is missing, expired, already consumed or bound to a different action, or a routine action has no open elevation window for this session. */
             403: {
                 headers: {
                     [name: string]: unknown;

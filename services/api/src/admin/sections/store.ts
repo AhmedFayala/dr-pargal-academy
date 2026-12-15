@@ -764,7 +764,8 @@ export async function listOwnerSessions(
 export async function revokeOwnerSessions(tx: Tx, ownerId: string): Promise<number> {
   const rows = await tx<{ id: string }[]>`
     update admin_sessions
-       set revoked_at = coalesce(revoked_at, now())
+       set revoked_at = coalesce(revoked_at, now()),
+           elevated_until = null
      where user_id = ${ownerId} and revoked_at is null
     returning id
   `;

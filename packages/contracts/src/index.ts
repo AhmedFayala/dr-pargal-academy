@@ -10,6 +10,8 @@ export {
 } from "./app-config.js";
 
 export {
+  ADMIN_PER_ACTION_ACTIONS,
+  ADMIN_ROUTINE_ACTIONS,
   ADMIN_SENSITIVE_ACTIONS,
   AdminConfirmRequestSchema,
   AdminEnrolmentBeginRequestSchema,
@@ -25,6 +27,7 @@ export {
   AdminSessionResponseSchema,
   AdminStepUpRequestSchema,
   AdminStepUpResponseSchema,
+  isPerActionSensitiveAction,
   type AdminConfirmRequest,
   type AdminEnrolmentBeginRequest,
   type AdminEnrolmentBeginResponse,
@@ -33,7 +36,9 @@ export {
   type AdminLoginRequest,
   type AdminLoginResponse,
   type AdminMeResponse,
+  type AdminPerActionAction,
   type AdminProfile,
+  type AdminRoutineAction,
   type AdminSensitiveAction,
   type AdminSessionResponse,
   type AdminStepUpRequest,

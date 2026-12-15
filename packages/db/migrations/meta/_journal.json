@@ -57,6 +57,13 @@
       "when": 1797347274910,
       "tag": "0007_owner_enrolment",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797371503057,
+      "tag": "0008_glorious_switch",
+      "breakpoints": true
     }
   ]
 }
