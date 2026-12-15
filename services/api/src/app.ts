@@ -8,6 +8,7 @@ import {
 import { nullLogger, type Logger } from "@dr-pargal/core";
 import { createAuthRoutes } from "./auth/routes.js";
 import { createAdminRoutes } from "./admin/routes.js";
+import { createAdminSectionRoutes } from "./admin/sections/routes.js";
 import { createEntitlementRoutes } from "./entitlements/routes.js";
 import { logUnhandledError, requestLogging } from "./logging.js";
 import type { TokenBucket } from "./auth/limiter.js";
@@ -71,7 +72,7 @@ export function createApp(options: AppOptions = {}): Hono {
         c.header(
           "access-control-allow-headers",
           c.req.header("access-control-request-headers") ??
-            "content-type,authorization,idempotency-key,x-device-id,x-csrf-token,x-request-id",
+            "content-type,authorization,idempotency-key,x-step-up-token,x-device-id,x-csrf-token,x-request-id",
         );
         c.header("access-control-max-age", "600");
         return c.body(null, 204);
@@ -123,6 +124,14 @@ export function createApp(options: AppOptions = {}): Hono {
       app.route(
         "/",
         createAdminRoutes(options.runtime, options.runtime.admin.service, {
+          ...(options.buckets ? { buckets: options.buckets } : {}),
+        }),
+      );
+      // The seven dashboard sections (spec 0006 §4). Mounted after the auth routes
+      // and carrying the same gate, session and CSRF rules.
+      app.route(
+        "/",
+        createAdminSectionRoutes(options.runtime, options.runtime.admin.service, {
           ...(options.buckets ? { buckets: options.buckets } : {}),
         }),
       );

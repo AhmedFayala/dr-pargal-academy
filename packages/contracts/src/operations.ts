@@ -39,6 +39,49 @@ import {
   EntitlementReadResponseSchema,
 } from "./entitlements.js";
 import { ErrorResponseSchema, type ErrorCode } from "./errors.js";
+import {
+  AdminAuditListQuerySchema,
+  AdminAuditListResponseSchema,
+  AdminCourseDetailSchema,
+  AdminCoursesListQuerySchema,
+  AdminCourseListResponseSchema,
+  AdminCourseMutationResponseSchema,
+  AdminCourseParamsSchema,
+  AdminCourseStatusRequestSchema,
+  AdminCreateCourseRequestSchema,
+  AdminCreateLessonRequestSchema,
+  AdminCreatePlanRequestSchema,
+  AdminEntitlementGrantRequestSchema,
+  AdminEntitlementRevokeRequestSchema,
+  AdminLessonMutationResponseSchema,
+  AdminLessonParamsSchema,
+  AdminLessonStatusRequestSchema,
+  AdminOverviewResponseSchema,
+  AdminOwnerParamsSchema,
+  AdminOwnerSessionRevokeRequestSchema,
+  AdminOwnerSessionRevokeResponseSchema,
+  AdminPaymentDetailSchema,
+  AdminPaymentListResponseSchema,
+  AdminPaymentMutationResponseSchema,
+  AdminPaymentParamsSchema,
+  AdminPaymentsListQuerySchema,
+  AdminPlanListResponseSchema,
+  AdminPlanMutationResponseSchema,
+  AdminPlanParamsSchema,
+  AdminPlansListQuerySchema,
+  AdminRecordPaymentRequestSchema,
+  AdminRefundRequestSchema,
+  AdminReportsQuerySchema,
+  AdminReportsResponseSchema,
+  AdminSettingsResponseSchema,
+  AdminStudentDetailResponseSchema,
+  AdminStudentListResponseSchema,
+  AdminStudentParamsSchema,
+  AdminStudentStatusRequestSchema,
+  AdminStudentStatusResponseSchema,
+  AdminStudentsListQuerySchema,
+  AdminUpdatePlanRequestSchema,
+} from "./admin-sections.js";
 import { HealthReadyResponseSchema, HealthResponseSchema } from "./health.js";
 
 export type OperationTag =
@@ -128,6 +171,22 @@ const GATE = error(
 const GATE_OR_FORBIDDEN = errors(
   ["GATE_REQUIRED", "FORBIDDEN"],
   "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+);
+
+/**
+ * A sensitive operation (spec 0006 §2.3). The step-up token is bound to one action,
+ * single use and five minutes long; the 403 body names the action in
+ * `details.action`, so the dashboard can open the confirmation modal for it.
+ */
+const GATE_OR_FORBIDDEN_OR_STEP_UP = errors(
+  ["GATE_REQUIRED", "FORBIDDEN", "STEP_UP_REQUIRED"],
+  "The gate refused the request, the caller is not an active owner, the X-CSRF-Token header is missing or invalid, or the step-up token is missing, expired, already consumed or bound to a different action.",
+);
+
+/** Every admin read authenticates the session; an idle or revoked one fails closed. */
+const ADMIN_SESSION_UNAUTHORIZED = errors(
+  ["UNAUTHORIZED", "SESSION_EXPIRED"],
+  "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
 );
 
 export const OPERATIONS: OperationDefinition[] = [
@@ -584,6 +643,600 @@ export const OPERATIONS: OperationDefinition[] = [
       200: { description: "Current admin identity and CSRF token.", schema: AdminMeResponseSchema },
       401: UNAUTHORIZED,
       403: GATE,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------ 1. overview (spec 0006 §2.3)
+
+  {
+    method: "get",
+    path: "/v1/admin/overview",
+    operationId: "adminOverview",
+    summary:
+      "Four KPI cards, twelve weeks of revenue (current against the previous twelve), and the latest payments.",
+    tags: ["admin"],
+    security: "admin",
+    responses: {
+      200: {
+        description:
+          "KPI window is the last 28 days; the chart carries twelve weeks ending with the current week, oldest first.",
+        schema: AdminOverviewResponseSchema,
+      },
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------------- 2. students
+
+  {
+    method: "get",
+    path: "/v1/admin/students",
+    operationId: "adminListStudents",
+    summary: "Searchable, status-filtered student list, paginated.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminStudentsListQuerySchema },
+    responses: {
+      200: {
+        description: "One bounded page of students, newest first.",
+        schema: AdminStudentListResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/admin/students/{id}",
+    operationId: "adminReadStudent",
+    summary: "Student detail: profile, derived entitlements, and recent payments.",
+    tags: ["admin"],
+    security: "admin",
+    request: { params: AdminStudentParamsSchema },
+    responses: {
+      200: {
+        description:
+          "Entitlements come from the derived ledger view; payments are the newest 25 orders.",
+        schema: AdminStudentDetailResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      404: error("NOT_FOUND", "No such student."),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/students/{id}/entitlements",
+    operationId: "adminGrantEntitlement",
+    summary:
+      "Grant a course entitlement; a sensitive action that needs an entitlement.grant step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminEntitlementGrantRequestSchema, params: AdminStudentParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The grant was appended to the ledger together with its audit row.",
+        schema: EntitlementEventSchema,
+      },
+      200: {
+        description:
+          "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
+        schema: EntitlementEventSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "The student or the course does not exist."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/students/{id}/entitlements/revoke",
+    operationId: "adminRevokeEntitlement",
+    summary:
+      "Revoke a course entitlement; a sensitive action that needs an entitlement.revoke step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminEntitlementRevokeRequestSchema, params: AdminStudentParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The revoke was appended to the ledger together with its audit row.",
+        schema: EntitlementEventSchema,
+      },
+      200: {
+        description:
+          "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
+        schema: EntitlementEventSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "The student or the course does not exist."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/students/{id}/status",
+    operationId: "adminSetStudentStatus",
+    summary:
+      "Disable or re-enable a student account; the step-up action is student.disable or student.enable.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminStudentStatusRequestSchema, params: AdminStudentParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      200: {
+        description: "The student row was written with the requested status, in one transaction with its audit row.",
+        schema: AdminStudentStatusResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such student."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------------- 3. payments
+
+  {
+    method: "get",
+    path: "/v1/admin/payments",
+    operationId: "adminListPayments",
+    summary: "Orders list with a status filter, paginated.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminPaymentsListQuerySchema },
+    responses: {
+      200: {
+        description: "One bounded page of orders, newest first.",
+        schema: AdminPaymentListResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/admin/payments/{id}",
+    operationId: "adminReadPayment",
+    summary: "One order with its student and the student's entitlements.",
+    tags: ["admin"],
+    security: "admin",
+    request: { params: AdminPaymentParamsSchema },
+    responses: {
+      200: { description: "The order, its student and the derived entitlements.", schema: AdminPaymentDetailSchema },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      404: error("NOT_FOUND", "No such order."),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/payments",
+    operationId: "adminRecordPayment",
+    summary:
+      "Record a manually verified transfer and grant the entitlement; needs a payment.verify step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminRecordPaymentRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description:
+          "The paid order, the granted entitlement and the audit row were written in one transaction.",
+        schema: AdminPaymentMutationResponseSchema,
+      },
+      200: {
+        description: "The Idempotency-Key already produced this payment; nothing was written.",
+        schema: AdminPaymentMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "The student or the course does not exist."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/payments/{id}/refund",
+    operationId: "adminRefundPayment",
+    summary:
+      "Refund a captured order in full, revoke the entitlement, and audit it; needs a payment.refund step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminRefundRequestSchema, params: AdminPaymentParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The order is refunded and the ledger carries the refund event with its audit row.",
+        schema: AdminPaymentMutationResponseSchema,
+      },
+      200: {
+        description: "The Idempotency-Key already produced this refund; nothing was written.",
+        schema: AdminPaymentMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such order."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------------- 4. courses and lectures
+
+  {
+    method: "get",
+    path: "/v1/admin/courses",
+    operationId: "adminListCourses",
+    summary: "Courses list with a status filter, the publish queue, paginated.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminCoursesListQuerySchema },
+    responses: {
+      200: {
+        description:
+          "One bounded page of courses, newest first, plus the first unpublished lecture of each course (upcoming).",
+        schema: AdminCourseListResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/courses",
+    operationId: "adminCreateCourse",
+    summary: "Create a course in draft; a sensitive action that needs a course.create step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminCreateCourseRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The course was created as a draft, in one transaction with its audit row.",
+        schema: AdminCourseMutationResponseSchema,
+      },
+      200: {
+        description: "The Idempotency-Key already produced this course; nothing was written.",
+        schema: AdminCourseMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/courses/{id}/status",
+    operationId: "adminSetCourseStatus",
+    summary: "Publish or archive a course; a sensitive action that needs a course.publish step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminCourseStatusRequestSchema, params: AdminCourseParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      200: {
+        description: "The course carries the requested status, written with its audit row in one transaction.",
+        schema: AdminCourseMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such course."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/admin/courses/{id}",
+    operationId: "adminReadCourse",
+    summary: "One course with its lectures ordered by position.",
+    tags: ["admin"],
+    security: "admin",
+    request: { params: AdminCourseParamsSchema },
+    responses: {
+      200: { description: "The course and its lectures.", schema: AdminCourseDetailSchema },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      404: error("NOT_FOUND", "No such course."),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/courses/{id}/lessons",
+    operationId: "adminCreateLesson",
+    summary: "Add a lecture to a course; a sensitive action that needs a lesson.create step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminCreateLessonRequestSchema, params: AdminCourseParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The lecture was created as a draft, in one transaction with its audit row.",
+        schema: AdminLessonMutationResponseSchema,
+      },
+      200: {
+        description: "The Idempotency-Key already produced this lecture; nothing was written.",
+        schema: AdminLessonMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such course."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/lessons/{id}/status",
+    operationId: "adminSetLessonStatus",
+    summary: "Publish or unpublish a lecture; a sensitive action that needs a lesson.publish step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminLessonStatusRequestSchema, params: AdminLessonParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      200: {
+        description: "The lecture carries the requested status, written with its audit row in one transaction.",
+        schema: AdminLessonMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such lecture."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------------- 5. subscriptions and plans
+
+  {
+    method: "get",
+    path: "/v1/admin/plans",
+    operationId: "adminListPlans",
+    summary: "Plan catalog with a status filter and ledger-derived access counts, paginated.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminPlansListQuerySchema },
+    responses: {
+      200: {
+        description:
+          "One bounded page of plans, newest first, plus the access totals derived from the entitlement ledger.",
+        schema: AdminPlanListResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/plans",
+    operationId: "adminCreatePlan",
+    summary: "Add a plan to the catalog; a sensitive action that needs a plan.create step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminCreatePlanRequestSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      201: {
+        description: "The plan was created, in one transaction with its audit row.",
+        schema: AdminPlanMutationResponseSchema,
+      },
+      200: {
+        description: "The Idempotency-Key already produced this plan; nothing was written.",
+        schema: AdminPlanMutationResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such course."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "patch",
+    path: "/v1/admin/plans/{id}",
+    operationId: "adminUpdatePlan",
+    summary: "Edit or archive a plan; a sensitive action that needs a plan.change step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminUpdatePlanRequestSchema, params: AdminPlanParamsSchema },
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    // A PATCH carries absolute values, so repeating it is a no-op: the resource is
+    // left in the same state and no second effect exists to de-duplicate.
+    noIdempotencyKeyReason:
+      "A plan patch writes absolute field values, so replaying the same body is a no-op by construction and no replay record is needed.",
+    responses: {
+      200: { description: "The plan carries the patched fields.", schema: AdminPlanMutationResponseSchema },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such plan."),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------------- 6. reports
+
+  {
+    method: "get",
+    path: "/v1/admin/reports",
+    operationId: "adminReports",
+    summary: "Revenue, refunds, enrolments and active students for a bounded date range.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminReportsQuerySchema },
+    responses: {
+      200: {
+        description:
+          "The range defaults to the last 30 days and is capped at 92 days, with one bucket per day.",
+        schema: AdminReportsResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/admin/reports/export.csv",
+    operationId: "adminExportReportsCsv",
+    summary: "CSV of the daily report buckets; a sensitive read that needs a report.export step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminReportsQuerySchema },
+    requiresCsrf: true,
+    responses: {
+      200: { description: "text/csv attachment with one row per day in the range." },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------------- 7. settings and audit
+
+  {
+    method: "get",
+    path: "/v1/admin/settings",
+    operationId: "adminSettings",
+    summary: "Owners, session policy, and the requesting owner's session list.",
+    tags: ["admin"],
+    security: "admin",
+    responses: {
+      200: {
+        description: "The two owners, the session policy, and the current owner's sessions.",
+        schema: AdminSettingsResponseSchema,
+      },
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/settings/owners/{id}/sessions/revoke",
+    operationId: "adminRevokeOwnerSessions",
+    summary:
+      "Revoke every active session of one owner; a sensitive action that needs an owner.session.revoke step-up.",
+    tags: ["admin"],
+    security: "admin",
+    request: { body: AdminOwnerSessionRevokeRequestSchema, params: AdminOwnerParamsSchema },
+    idempotencyKey: true,
+    maxBodyBytes: BODY_SMALL,
+    requiresCsrf: true,
+    responses: {
+      200: {
+        description: "The owner's sessions are revoked and the row is audited; revoking none answers 200 with zero.",
+        schema: AdminOwnerSessionRevokeResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN_OR_STEP_UP,
+      404: error("NOT_FOUND", "No such owner."),
+      409: IDEMPOTENCY,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/admin/audit",
+    operationId: "adminAudit",
+    summary: "The append-only audit log, newest first, paginated.",
+    tags: ["admin"],
+    security: "admin",
+    request: { query: AdminAuditListQuerySchema },
+    responses: {
+      200: {
+        description:
+          "One bounded page of audit rows with the actor name resolved; reads are gated by the acting owner.",
+        schema: AdminAuditListResponseSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },
