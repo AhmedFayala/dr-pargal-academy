@@ -1,6 +1,26 @@
-# Session Handover — Increment 6: owner enrolment complete, task 4 checkpoint, F1 fixed
+# Session Handover — Increment 6: task 5 step-up elevation window live, owner checkpoint prepared
 
-**Date:** 2026-12-15 (task 4 + F1 close, Africa/Cairo).
+**Date:** 2026-12-15 (task 5, Africa/Cairo).
+
+## 0.0000000 Task 5 — step-up elevation window live (2026-12-15, seventh session)
+
+| Item | State |
+|---|---|
+| `main` | `69af18ddeeea271a5e3e12b6b502c3939160fa5c` — PR #54 squash-merged under owner approval (ruleset bypass recorded); docs close-out follows in a docs PR |
+| Deployed tag | `staging-2026.12.15.4` → `69af18d…`; previous `staging-2026.12.15.3`; receipt `/srv/drpargal/staging/receipts/20261215T215753Z-staging-2026.12.15.4.json`; health live/ready 200/200; monitor 9/9, 0 `alert_open`, 0 consecutive failures (run 23:58:02 EET); edge staging/dashboard 302 |
+| Ruling recorded | ADR-0026 (`docs/adr/0026-step-up-elevation-window.md`) + spec 0006 §2.3a: 9 routine actions (`entitlement.grant`, `entitlement.revoke`, `payment.verify`, `course.create`, `course.publish`, `lesson.create`, `lesson.publish`, `plan.create`, `plan.change`) share a 10-minute session-bound window after one confirmation; 6 per-action actions (`payment.refund`, `report.export`, `student.disable`, `student.enable` ambiguous→per-action, `settings.security.update`, `owner.session.revoke`) always need fresh single-use confirmation and never extend the window |
+| Implementation | Migration `0008` (9 migrations, 27 tables): `admin_sessions.elevated_until timestamptz NULL` + column UPDATE grant to `dpa_app`; routine step-up sets `now + 600 s` on the session row; `requireStepUp` allows a routine action without token only while this session's window is open; per-action inside window refused with identical `403 STEP_UP_REQUIRED`; presented tokens still single-use/action-bound/5 min; window cleared on logout, idle-lock revoke, reuse revoke, owner session revoke; new session starts empty; `stepUpMinutes` reports 10 |
+| Tests / gates | RED 6 failed / 45 passed → targeted 51/51 admin + 31/31 contracts; forced `pnpm check` 18/18 tasks, **338 tests / 40 files** (api 135/13, email 34/4, contracts 31/1, core 32/5, db 24/1, worker 24/6, contracts-gen 17/2, config 12/1, design-tokens 13/3, i18n 9/1, guards 7/3); gitleaks 153 commits 0 leaks; semgrep 1 known KI-30; trivy 0 vulns/0 secrets + known static DS-0002; pnpm audit 1 moderate dev-only; shellcheck clean; CI verify/security/analyze/CodeQL green on head `5392bcd…` |
+| Live proof (synthetic only) | Deployed API code in-process + staging DB, temporary synthetic identity `synthetic.stepup.proof@demo.invalid` (fingerprint `e66da4596954`, deleted; not an owner account, not admitted by deployed allowlist/gate) + 2 synthetic sessions: **36/36 checks PASS** — routine refused before confirmation → 403; one confirmation `expiresIn 600`, TTL 600 s; all 9 routine actions across sections inside the single window (first with token, rest no header) with read-backs (course published + lesson published, plan 13000, payment paid 12345, entitlements, export CSV header); per-action `report.export` refused inside window 403, allowed with fresh confirmation 200 `expiresIn 300`, window unchanged; second session refused 403; audit delta 16/16 rows reconciled in DB and audit list (list 68→84, 84/84 returned); seed restored counts/states equal; zero temporary artefacts (`synthetic_users 0, proof_sessions 0, synthetic_totp 0, synthetic_stepups 0, temp courses/lessons/plans/orders/events 0, proof idempotency 0, rate_limit_delta 0`); real owner sessions unchanged; Mohamed locked; owner untouched; gate 1 allow/1 include `31d6722c2d8f`/0 service tokens; production none |
+| Audit note | Audit table now 84 rows = 37 baseline + 47 synthetic-identity evidence rows from three harness runs (attempt 1: 15 rows after a harness-only missing-CSRF-header defect; attempt 2: 16 rows, only a stale hard-coded `37` assertion failed; final: 16 rows, 36/36 pass). Append-only; no audit row edited/deleted; all synthetic rows stay as evidence |
+| Checkpoint | Prepared for the owner (verification doc §8): sign in → Courses → Add a course (`course.create`, confirm once) → open course → Add a lecture (`lesson.create`, no modal, window open) → Reports → Export CSV (`report.export`, modal appears again inside window, fresh code, CSV downloads); optional expiry check after 10 min; audit list rows under his email |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.15.4 bash infra/scripts/deploy-staging.sh staging-2026.12.15.3`; migration 0008 additive column `.3` code ignores (drop column only if desired) |
+| Scope fence | Only step-up semantics + proof; no gate policy, owner account, seed content permanent change, idle/absolute session rule, or production change; task 5 visual review not started; owner credentials/TOTP never asked for, printed, or logged |
+| Evidence | `docs/verification/INCREMENT-6-TASK5-STEPUP.md`; raw proof `/root/.hermes/cache/scratch/stepup-live-proof-final.out.json`, harness `stepup-live-proof.mjs`, gates `stepup-check.log`, deploy `stepup-deploy.log` |
+
+**What remains:** owner browser checkpoint (steps prepared); task 5 visual review has not started
+(owner decision); remaining `docs/verification/INCREMENT-6.md` gaps stay open; production launch
+stays closed.
 
 ## 0.000000 Task 4 checkpoint and F1 fix — live (2026-12-15, sixth session)
 
@@ -363,11 +383,11 @@ Retained in the `hermes-myai` bank under `project:dr-pargal-academy` (one fact p
 
 ## 8. Cold-start checklist
 
-- [ ] Read AGENTS, STATE, this handover, ADR index (now through 0025), spec 0006/0007.
-- [ ] `bash scripts/verify-state.sh` passes; deployed tag and health shown (`staging-2026.12.15.3`).
+- Read AGENTS, STATE, this handover, ADR index (now through 0026), spec 0006/0007.
+- [ ] `bash scripts/verify-state.sh` passes; deployed tag and health shown (`staging-2026.12.15.4`).
 - [ ] `systemctl list-timers 'drpargal-*'` shows six timers.
 - [ ] Bank recall returns the current facts.
-- [ ] Confirm `main` is `2aeddfb` (PR #52) and the docs close-out PR is merged.
+- [ ] Confirm `main` is `69af18d` (PR #54) and the docs close-out PR is merged.
 - [ ] Situation report covers phase, deployed SHA, health, migration count, decisions, backup, issues,
       next action, signing fingerprint, storage bucket.
 
