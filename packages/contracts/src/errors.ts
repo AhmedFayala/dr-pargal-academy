@@ -54,10 +54,38 @@ export const ValidationIssueSchema = strictObject({
 
 export type ValidationIssue = z.infer<typeof ValidationIssueSchema>;
 
+/**
+ * A 403 STEP_UP_REQUIRED body names the action the server refused in
+ * `details.action`, so the dashboard opens the confirmation modal for that exact
+ * action instead of asking a generic "are you sure?" (spec 0006 A-09, ADR-0024 §5).
+ */
+export const StepUpRequiredDetailSchema = strictObject({
+  action: z
+    .string()
+    .min(3)
+    .max(120)
+    .regex(/^[a-z]+(?:\.[a-z]+)+$/),
+  targetId: z.string().min(1).max(128).optional(),
+}).meta({ id: "StepUpRequiredDetail" });
+
+export type StepUpRequiredDetail = z.infer<typeof StepUpRequiredDetailSchema>;
+
+/**
+ * The error envelope's `details` is either the field-level validation list or the
+ * step-up detail object. Both are complete by construction; nothing else fits, and
+ * a client can tell them apart on the error code.
+ */
+export const ErrorDetailsSchema = z.union([
+  z.array(ValidationIssueSchema).max(50),
+  StepUpRequiredDetailSchema,
+]);
+
+export type ErrorDetails = z.infer<typeof ErrorDetailsSchema>;
+
 export const ErrorResponseSchema = strictObject({
   error: ErrorCodeSchema,
   messageKey: z.string().min(1).max(80).regex(/^error\.[A-Z_]+$/),
-  details: z.array(ValidationIssueSchema).max(50).optional(),
+  details: ErrorDetailsSchema.optional(),
   requestId: z.string().min(1).max(64).optional(),
 }).meta({ id: "ErrorResponse" });
 
@@ -70,7 +98,7 @@ export function errorMessageKey(code: ErrorCode): `error.${ErrorCode}` {
 /** Build the one error envelope the API returns. The message is never inlined. */
 export function errorResponse(
   code: ErrorCode,
-  options?: { details?: ValidationIssue[]; requestId?: string },
+  options?: { details?: ErrorDetails; requestId?: string },
 ): ErrorResponse {
   return {
     error: code,
