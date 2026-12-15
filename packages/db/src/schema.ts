@@ -944,3 +944,28 @@ export const adminStepUps = pgTable(
     ),
   ],
 );
+
+/**
+ * Single-use, short-lived, gate-bound first-enrolment links (ADR-0025). Only the
+ * SHA-256 of the one-time token is stored; the token itself never appears at rest.
+ */
+export const adminEnrolments = pgTable(
+  "admin_enrolments",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true, mode: "date" }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("admin_enrolments_token_uq").on(t.tokenHash),
+    index("admin_enrolments_user_idx").on(t.userId, t.createdAt.desc()),
+    check("admin_enrolments_hash_ck", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
+  ],
+);

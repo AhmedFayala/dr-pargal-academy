@@ -434,6 +434,8 @@ describe("idempotency and bounds", () => {
     "adminRefresh",
     "adminStepUp",
     "adminLogout",
+    "adminEnrolmentBegin",
+    "adminEnrolmentComplete",
   ]);
 
   test("every business POST accepts an Idempotency-Key and documents IDEMPOTENCY_CONFLICT", () => {

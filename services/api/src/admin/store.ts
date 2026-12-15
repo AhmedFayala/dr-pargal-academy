@@ -307,6 +307,124 @@ export async function consumeStepUp(
   return rows.length === 1;
 }
 
+// ------------------------------------------------------- first enrolment (ADR-0025)
+
+export type EnrolmentRow = {
+  id: string;
+  user_id: string;
+  token_hash: string;
+  expires_at: Date;
+  consumed_at: Date | null;
+};
+
+export async function findEnrolmentForUser(
+  sql: postgres.Sql,
+  input: { userId: string; tokenHash: string },
+): Promise<EnrolmentRow | null> {
+  const rows = await withSubject(sql, input.userId, (tx) => tx<EnrolmentRow[]>`
+    select id, user_id, token_hash, expires_at, consumed_at
+      from admin_enrolments
+     where user_id = ${input.userId} and token_hash = ${input.tokenHash}
+  `);
+  return rows[0] ?? null;
+}
+
+/**
+ * Stores a pending (unconfirmed) TOTP secret. A confirmed row is never replaced;
+ * returns false so the caller refuses to re-enrol an owner who already finished.
+ */
+export async function upsertPendingTotp(
+  sql: postgres.Sql,
+  input: { userId: string; secretEnc: unknown },
+): Promise<boolean> {
+  return withSubject(sql, input.userId, async (tx) => {
+    const existing = await tx<{ confirmed_at: Date | null }[]>`
+      select confirmed_at from admin_totp where user_id = ${input.userId} for update
+    `;
+    if (existing.length === 0) {
+      await tx`
+        insert into admin_totp (user_id, secret_enc, confirmed_at)
+        values (${input.userId}, ${tx.json(input.secretEnc as never)}, null)
+      `;
+      return true;
+    }
+    if (existing[0]!.confirmed_at !== null) return false;
+    await tx`
+      update admin_totp
+         set secret_enc = ${tx.json(input.secretEnc as never)},
+             last_used_step = null,
+             updated_at = now()
+       where user_id = ${input.userId} and confirmed_at is null
+    `;
+    return true;
+  });
+}
+
+/**
+ * Completes enrolment in one transaction: consumes the one-time token
+ * conditionally, confirms the pending TOTP row with the matched step, sets the
+ * owner's own password hash and writes the audit row. False means the token was
+ * already used, expired, or the pending TOTP row vanished — nothing is written.
+ */
+export async function completeEnrolmentAtomic(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    enrolmentId: string;
+    passwordHash: string;
+    step: number;
+    at: Date;
+    audit: {
+      requestId?: string;
+      ip?: string | null;
+      userAgent?: string | null;
+    };
+  },
+): Promise<boolean> {
+  return withSubject(sql, input.userId, async (tx) => {
+    const consumed = await tx<{ id: string }[]>`
+      update admin_enrolments
+         set consumed_at = now()
+       where id = ${input.enrolmentId}
+         and user_id = ${input.userId}
+         and consumed_at is null
+         and expires_at > now()
+       returning id
+    `;
+    if (consumed.length === 0) return false;
+
+    const totp = await tx<{ user_id: string }[]>`
+      update admin_totp
+         set confirmed_at = now(),
+             last_used_step = ${input.step},
+             updated_at = now()
+       where user_id = ${input.userId} and confirmed_at is null
+       returning user_id
+    `;
+    if (totp.length === 0) throw new Error("admin_totp_pending_missing");
+
+    const user = await tx<{ id: string }[]>`
+      update users
+         set password_hash = ${input.passwordHash},
+             password_changed_at = ${input.at},
+             email_verified_at = coalesce(email_verified_at, ${input.at}),
+             updated_at = ${input.at}
+       where id = ${input.userId} and role = 'admin' and status = 'active'
+       returning id
+    `;
+    if (user.length === 0) throw new Error("admin_enrolment_owner_missing");
+
+    await tx`
+      insert into audit_log (actor_type, actor_id, action, outcome, target_type, target_id,
+                             request_id, ip, user_agent)
+      values ('admin', ${input.userId}, 'admin.enrolment.completed', 'success', 'user',
+              ${input.userId}, ${input.audit.requestId ?? null}, ${input.audit.ip ?? null},
+              ${input.audit.userAgent ?? null})
+    `;
+    return true;
+  });
+}
+
 export type AuditRow = {
   id: string;
   actor_type: string;

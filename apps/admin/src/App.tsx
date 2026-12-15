@@ -8,6 +8,7 @@ import { OverlayProvider } from "./providers/OverlayProvider";
 import { SessionProvider, useSession } from "./providers/SessionProvider";
 import { ThemeProvider } from "./providers/ThemeProvider";
 import { ToastProvider } from "./providers/ToastProvider";
+import { EnrolRoute } from "./routes/Enrol";
 import { NotFoundRoute, SectionRoute } from "./routes/Sections";
 import { SignInRoute } from "./routes/SignIn";
 
@@ -21,11 +22,13 @@ function Routed(): ReactNode {
   const { status } = useSession();
   const { t } = useLocale();
   const onSignIn = path === "/signin";
+  const onEnrol = path === "/enrol";
 
   useEffect(() => {
-    if (!onSignIn && status === "anonymous") navigate("/signin", { replace: true });
-  }, [onSignIn, status, navigate]);
+    if (!onSignIn && !onEnrol && status === "anonymous") navigate("/signin", { replace: true });
+  }, [onSignIn, onEnrol, status, navigate]);
 
+  if (onEnrol) return <EnrolRoute />;
   if (onSignIn) return <SignInRoute />;
   if (status !== "active") {
     return (

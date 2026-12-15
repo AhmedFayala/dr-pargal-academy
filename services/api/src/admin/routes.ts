@@ -3,6 +3,10 @@ import { bodyLimit } from "hono/body-limit";
 import { getCookie, setCookie } from "hono/cookie";
 import {
   AdminConfirmRequestSchema,
+  AdminEnrolmentBeginRequestSchema,
+  AdminEnrolmentBeginResponseSchema,
+  AdminEnrolmentCompleteRequestSchema,
+  AdminEnrolmentCompleteResponseSchema,
   AdminLoginRequestSchema,
   AdminMeResponseSchema,
   AdminSessionResponseSchema,
@@ -14,6 +18,7 @@ import { globalAuthBucket, TokenBucket } from "../auth/limiter.js";
 import { context, failure, parseBody, requestId } from "../auth/routes.js";
 import type { Runtime } from "../auth/runtime.js";
 import { AuthFailure } from "../auth/service.js";
+import { accessEmailFrom } from "./gate.js";
 import type { AdminAuth, AdminService, AdminSessionResult } from "./service.js";
 
 const ADMIN_COOKIE = "__Host-dpa_admin";
@@ -60,6 +65,12 @@ export function createAdminRoutes(
 
   const authenticate = async (c: Parameters<typeof context>[0]): Promise<AdminAuth> =>
     svc.authenticate(accessToken(c), context(c, rt.trustedProxyCidrs));
+
+  const gateEmail = (c: Parameters<typeof context>[0]): string => {
+    const email = accessEmailFrom(c as unknown as { get(key: string): unknown });
+    if (email === null) throw new AuthFailure(403, "GATE_REQUIRED");
+    return email;
+  };
 
   // ------------------------------------------------------------- step 1: login
 
@@ -124,6 +135,49 @@ export function createAdminRoutes(
       200,
     );
   });
+
+  // ------------------------------------------------ first enrolment (ADR-0025)
+  // Both routes sit under the same /v1/admin gate middleware; the verified Access
+  // identity is required and the token must belong to that owner. The response is
+  // never cached and never logs the token, URI, code or password.
+
+  app.post(
+    "/v1/admin/enrolment/begin",
+    bodyLimit({
+      maxSize: 4 * 1024,
+      onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400),
+    }),
+    async (c) => {
+      if (!authBucket.tryTake()) {
+        c.header("Retry-After", "1");
+        return c.json(errorResponse("RATE_LIMITED", { requestId: requestId(c) }), 429);
+      }
+      const email = gateEmail(c);
+      const input = await parseBody(c, AdminEnrolmentBeginRequestSchema);
+      const result = await svc.beginEnrolment(input, email, context(c, rt.trustedProxyCidrs));
+      c.header("cache-control", "no-store");
+      return c.json(AdminEnrolmentBeginResponseSchema.parse(result), 200);
+    },
+  );
+
+  app.post(
+    "/v1/admin/enrolment/complete",
+    bodyLimit({
+      maxSize: 4 * 1024,
+      onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400),
+    }),
+    async (c) => {
+      if (!authBucket.tryTake()) {
+        c.header("Retry-After", "1");
+        return c.json(errorResponse("RATE_LIMITED", { requestId: requestId(c) }), 429);
+      }
+      const email = gateEmail(c);
+      const input = await parseBody(c, AdminEnrolmentCompleteRequestSchema);
+      const result = await svc.completeEnrolment(input, email, context(c, rt.trustedProxyCidrs));
+      c.header("cache-control", "no-store");
+      return c.json(AdminEnrolmentCompleteResponseSchema.parse(result), 200);
+    },
+  );
 
   app.post("/v1/admin/auth/step-up", async (c) => {
     const auth = await authenticate(c);

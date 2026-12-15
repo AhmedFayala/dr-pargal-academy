@@ -173,10 +173,22 @@ export type GateOptions = {
   devBypass?: boolean;
 };
 
+/** The verified Access identity is exposed to downstream handlers under this key. */
+export const ACCESS_EMAIL_KEY = "accessEmail";
+
+/** Reads the identity the gate proved. Null when the request did not pass it. */
+export function accessEmailFrom(c: { get(key: string): unknown }): string | null {
+  const value = c.get(ACCESS_EMAIL_KEY);
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
 export function createGateMiddleware(options: GateOptions): MiddlewareHandler {
   const devBypass = options.devBypass === true && process.env.NODE_ENV !== "production";
   return async (c, next) => {
     if (options.verifier === null && devBypass) {
+      // Test-only identity header; the production branch below never reads it.
+      const devEmail = c.req.header("x-dev-access-email")?.trim().toLowerCase();
+      if (devEmail) c.set(ACCESS_EMAIL_KEY as never, devEmail);
       await next();
       return;
     }
@@ -196,6 +208,7 @@ export function createGateMiddleware(options: GateOptions): MiddlewareHandler {
     if (!identity) {
       return c.json(errorResponse("GATE_REQUIRED", { requestId: requestId(c) }), 403);
     }
+    c.set(ACCESS_EMAIL_KEY as never, identity.email);
     await next();
   };
 }

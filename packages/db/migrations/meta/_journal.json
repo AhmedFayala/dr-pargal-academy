@@ -50,6 +50,13 @@
       "when": 1797322788633,
       "tag": "0006_wealthy_logan",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797347274910,
+      "tag": "0007_owner_enrolment",
+      "breakpoints": true
     }
   ]
 }

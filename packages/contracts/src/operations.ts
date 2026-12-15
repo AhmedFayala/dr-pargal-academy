@@ -1,6 +1,10 @@
 import { z } from "zod";
 import {
   AdminConfirmRequestSchema,
+  AdminEnrolmentBeginRequestSchema,
+  AdminEnrolmentBeginResponseSchema,
+  AdminEnrolmentCompleteRequestSchema,
+  AdminEnrolmentCompleteResponseSchema,
   AdminLoginRequestSchema,
   AdminLoginResponseSchema,
   AdminMeResponseSchema,
@@ -643,6 +647,57 @@ export const OPERATIONS: OperationDefinition[] = [
       200: { description: "Current admin identity and CSRF token.", schema: AdminMeResponseSchema },
       401: UNAUTHORIZED,
       403: GATE,
+      500: INTERNAL,
+    },
+  },
+
+  {
+    method: "post",
+    path: "/v1/admin/enrolment/begin",
+    operationId: "adminEnrolmentBegin",
+    summary:
+      "First enrolment step: validate the gate-bound single-use token and return the TOTP URI once.",
+    tags: ["admin"],
+    security: "none",
+    request: { body: AdminEnrolmentBeginRequestSchema },
+    maxBodyBytes: BODY_SMALL,
+    noIdempotencyKeyReason:
+      "Each begin call issues a fresh pending TOTP secret, so repeating it is intentional and a stored replay would put a secret at rest.",
+    responses: {
+      200: {
+        description: "Enrolment token accepted; the TOTP URI is shown once over the gated channel.",
+        schema: AdminEnrolmentBeginResponseSchema,
+      },
+      400: VALIDATION,
+      403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "post",
+    path: "/v1/admin/enrolment/complete",
+    operationId: "adminEnrolmentComplete",
+    summary:
+      "First enrolment final step: set the owner's own password and confirm the TOTP secret; consumes the token once.",
+    tags: ["admin"],
+    security: "none",
+    request: { body: AdminEnrolmentCompleteRequestSchema },
+    maxBodyBytes: BODY_SMALL,
+    noIdempotencyKeyReason:
+      "The enrolment token is single-use and consumed atomically; a replay is refused by the token itself.",
+    responses: {
+      200: {
+        description: "Owner enrolment completed; the token is consumed and a session is not created.",
+        schema: AdminEnrolmentCompleteResponseSchema,
+      },
+      400: VALIDATION,
+      403: GATE_OR_FORBIDDEN,
+      422: errors(
+        ["INVALID_MFA_CODE", "PASSWORD_BREACHED"],
+        "The six-digit code is invalid, or the chosen password is known-compromised.",
+      ),
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },

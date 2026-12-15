@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EmailSchema, strictObject, UuidSchema } from "./primitives.js";
+import { EmailSchema, PasswordSchema, strictObject, UuidSchema } from "./primitives.js";
 
 /**
  * Admin surface contracts (ADR-0024). Sign-in is two steps: password, then the
@@ -89,3 +89,41 @@ export const AdminStepUpResponseSchema = strictObject({
 }).meta({ id: "AdminStepUpResponse" });
 
 export type AdminStepUpResponse = z.infer<typeof AdminStepUpResponseSchema>;
+
+/**
+ * First enrolment (ADR-0025). The one-time token lives in the URL fragment and is
+ * only ever sent in a request body; the gate must admit the owner before either
+ * endpoint answers. The TOTP URI is returned once over the gated channel and is
+ * never logged, stored, or echoed by any other response.
+ */
+export const AdminEnrolmentTokenSchema = z
+  .string()
+  .min(32)
+  .max(128)
+  .regex(/^[A-Za-z0-9_-]+$/);
+
+export const AdminEnrolmentBeginRequestSchema = strictObject({
+  token: AdminEnrolmentTokenSchema,
+}).meta({ id: "AdminEnrolmentBeginRequest" });
+
+export type AdminEnrolmentBeginRequest = z.infer<typeof AdminEnrolmentBeginRequestSchema>;
+
+export const AdminEnrolmentBeginResponseSchema = strictObject({
+  totpUri: z.string().min(20).max(512).startsWith("otpauth://totp/"),
+}).meta({ id: "AdminEnrolmentBeginResponse" });
+
+export type AdminEnrolmentBeginResponse = z.infer<typeof AdminEnrolmentBeginResponseSchema>;
+
+export const AdminEnrolmentCompleteRequestSchema = strictObject({
+  token: AdminEnrolmentTokenSchema,
+  password: PasswordSchema,
+  code: z.string().regex(/^\d{6}$/),
+}).meta({ id: "AdminEnrolmentCompleteRequest" });
+
+export type AdminEnrolmentCompleteRequest = z.infer<typeof AdminEnrolmentCompleteRequestSchema>;
+
+export const AdminEnrolmentCompleteResponseSchema = strictObject({
+  status: z.literal("enrolled"),
+}).meta({ id: "AdminEnrolmentCompleteResponse" });
+
+export type AdminEnrolmentCompleteResponse = z.infer<typeof AdminEnrolmentCompleteResponseSchema>;
