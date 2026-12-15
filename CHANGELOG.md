@@ -8,7 +8,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 - Spec §7 now lists **36 components**, adding **BottomBar (#35)** and **FixedActionBar (#36)** with variants and required states, applying the two mobile components required by R-1 and R-6.
 - Spec §10.2 now requires **chart time left-to-right in both directions** (R-2): plot container `dir="ltr"`, earliest point at the left, labels localized, no mirroring; the pre-ruling "charts mirrored" line is removed.
-- The approval record §4 records both corrections; §5 dispositions the two MEDIUM findings — PageHeader primary action versus FixedActionBar (one primary per section at any breakpoint) and the Arabic bottom-bar labels (proposed `نظرة عامة`, `الطلاب`, `المدفوعات`, `الكورسات`, `المزيد` / Overview, Students, Payments, Courses, More).
+- The approval record §4 records both corrections; §5 dispositions the two MEDIUM findings — PageHeader primary action versus FixedActionBar (one primary per section at any breakpoint) and the Arabic bottom-bar labels (proposed `نظرة عامة`, `الطلاب`, `المدفوعات`, `الكورسات`, `المزيد` / Overview, Students, Payments, Courses, More; RTL icon and active-indicator mirroring confirmed).
 - No owner ruling is changed; R-1 to R-6 remain exactly as recorded.
 
 ### Added — D1 approval and Increment 6 opened (2026-12-15, docs only)

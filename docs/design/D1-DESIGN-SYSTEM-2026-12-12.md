@@ -370,9 +370,9 @@ The two mobile components are the 2026-12-15 rulings, not variants of existing c
   listed in the approval record §3.6 (Students, Payments, Courses & lectures, Subscriptions &
   plans) and is absent on Overview, Reports and Settings.
 - On a section with a FixedActionBar, it is the only primary action below 768 px; PageHeader's
-  primary action is hidden there. On a section without one, PageHeader keeps its action where one
-  exists, and the `mobile icon-action` variant is allowed only for a read-only or secondary action.
-  No section shows two primary actions at the same breakpoint (approval record §5, M-1).
+  primary action is hidden there. On Overview, Reports and Settings, PageHeader keeps its action
+  where one exists (Overview has none); the `mobile icon-action` variant remains allowed there. No
+  section shows two primary actions at the same breakpoint (approval record §5, M-1).
 - §6.2's drawer-only mobile navigation line is superseded by the approval record §4 (R-1); the
   drawer remains the More sheet and the desktop/tablet sidebar mode.
 
