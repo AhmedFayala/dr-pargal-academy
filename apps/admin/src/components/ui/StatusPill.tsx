@@ -54,16 +54,21 @@ export type StatusKey =
   | "status.draft"
   | "status.published"
   | "status.archived"
+  | "status.success"
+  | "status.failure"
   | "status.muted";
 
 export function StatusLabel({ statusKey }: { statusKey: StatusKey }): ReactNode {
   const { t } = useLocale();
   const tone: PillTone =
-    statusKey === "status.paid" || statusKey === "status.active" || statusKey === "status.published"
+    statusKey === "status.paid" ||
+    statusKey === "status.active" ||
+    statusKey === "status.published" ||
+    statusKey === "status.success"
       ? "paid"
       : statusKey === "status.pending" || statusKey === "status.draft"
         ? "pending"
-        : statusKey === "status.failed"
+        : statusKey === "status.failed" || statusKey === "status.failure"
           ? "failed"
           : "muted";
   return <StatusPill tone={tone} label={t(statusKey)} />;

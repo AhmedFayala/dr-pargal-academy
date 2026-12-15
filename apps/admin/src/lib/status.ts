@@ -1,4 +1,5 @@
 import {
+  AUDIT_OUTCOMES,
   COURSE_STATUSES,
   LESSON_STATUSES,
   ORDER_STATUSES,
@@ -19,6 +20,7 @@ export type StudentStatusValue = (typeof STUDENT_STATUSES)[number];
 export type CourseStatusValue = (typeof COURSE_STATUSES)[number];
 export type LessonStatusValue = (typeof LESSON_STATUSES)[number];
 export type PlanStatusValue = (typeof PLAN_STATUSES)[number];
+export type AuditOutcomeValue = (typeof AUDIT_OUTCOMES)[number];
 
 export function orderStatusKey(status: OrderStatusValue): StatusKey {
   return `status.${status}`;
@@ -38,4 +40,9 @@ export function lessonStatusKey(status: LessonStatusValue): StatusKey {
 
 export function planStatusKey(status: PlanStatusValue): StatusKey {
   return `status.${status}`;
+}
+
+/** The two outcomes of an audit row. */
+export function auditOutcomeKey(outcome: AuditOutcomeValue): StatusKey {
+  return `status.${outcome}`;
 }
