@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { components } from "./generated/openapi.js";
 import {
   AcceptedResponseSchema,
+  AdminConfirmRequestSchema,
   AdminLoginRequestSchema,
   AdminSessionResponseSchema,
   AppConfigQuerySchema,
@@ -225,16 +226,26 @@ describe("entitlement and admin contracts", () => {
     ).toBe(true);
   });
 
-  test("admin login requires a six-digit TOTP", () => {
+  test("admin login is email + password; the code belongs to the confirm step", () => {
     const base = {
       email: "admin@example.com",
       password: "admin password",
     };
+    expect(AdminLoginRequestSchema.safeParse(base).success).toBe(true);
     expect(
       AdminLoginRequestSchema.safeParse({ ...base, totpCode: "123456" }).success,
+    ).toBe(false);
+    expect(
+      AdminConfirmRequestSchema.safeParse({
+        challenge: "c".repeat(43),
+        code: "123456",
+      }).success,
     ).toBe(true);
     expect(
-      AdminLoginRequestSchema.safeParse({ ...base, totpCode: "12345" }).success,
+      AdminConfirmRequestSchema.safeParse({
+        challenge: "c".repeat(43),
+        code: "12345",
+      }).success,
     ).toBe(false);
   });
 
@@ -244,7 +255,9 @@ describe("entitlement and admin contracts", () => {
         id: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8d",
         email: "admin@example.com",
       },
+      accessToken: "a".repeat(64),
       csrfToken: "c".repeat(48),
+      expiresIn: 600,
     };
     expect(AdminSessionResponseSchema.safeParse(fixture).success).toBe(true);
   });
@@ -410,8 +423,25 @@ describe("reset token and email code separation", () => {
 });
 
 describe("idempotency and bounds", () => {
-  test("every POST accepts an Idempotency-Key and documents IDEMPOTENCY_CONFLICT", () => {
-    const posts = OPERATIONS.filter((operation) => operation.method === "post");
+  // Admin sign-in issues or consumes one-time credentials (challenge, TOTP,
+  // rotated cookie, step-up token). Storing a replayable response would put a
+  // credential at rest, so these four POSTs are deliberately not idempotent;
+  // the single-use token is the replay defense. Every business POST still carries
+  // an Idempotency-Key.
+  const ONE_TIME_ADMIN_POSTS = new Set([
+    "adminLogin",
+    "adminConfirm",
+    "adminRefresh",
+    "adminStepUp",
+    "adminLogout",
+  ]);
+
+  test("every business POST accepts an Idempotency-Key and documents IDEMPOTENCY_CONFLICT", () => {
+    const posts = OPERATIONS.filter(
+      (operation) =>
+        operation.method === "post" &&
+        !ONE_TIME_ADMIN_POSTS.has(operation.operationId),
+    );
     expect(posts.length).toBeGreaterThan(0);
     for (const operation of posts) {
       expect(operation.idempotencyKey, operation.operationId).toBe(true);

@@ -102,6 +102,10 @@
               "IDEMPOTENCY_CONFLICT",
               "RATE_LIMITED",
               "PASSWORD_BREACHED",
+              "GATE_REQUIRED",
+              "INVALID_MFA_CODE",
+              "SESSION_EXPIRED",
+              "STEP_UP_REQUIRED",
               "INTERNAL_ERROR"
             ]
           },
@@ -914,40 +918,23 @@
           "revoke"
         ]
       },
-      "AdminSessionResponse": {
+      "AdminLoginResponse": {
         "type": "object",
         "properties": {
-          "admin": {
-            "$ref": "#/components/schemas/AdminProfile"
-          },
-          "csrfToken": {
+          "challenge": {
             "type": "string",
             "minLength": 32,
-            "maxLength": 256
-          }
-        },
-        "required": [
-          "admin",
-          "csrfToken"
-        ],
-        "additionalProperties": false
-      },
-      "AdminProfile": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
+            "maxLength": 512
           },
-          "email": {
-            "type": "string",
-            "maxLength": 254,
-            "format": "email"
+          "expiresIn": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 900
           }
         },
         "required": [
-          "id",
-          "email"
+          "challenge",
+          "expiresIn"
         ],
         "additionalProperties": false
       },
@@ -963,16 +950,177 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "AdminSessionResponse": {
+        "type": "object",
+        "properties": {
+          "admin": {
+            "$ref": "#/components/schemas/AdminProfile"
           },
-          "totpCode": {
+          "accessToken": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4096
+          },
+          "csrfToken": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 256
+          },
+          "expiresIn": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "admin",
+          "accessToken",
+          "csrfToken",
+          "expiresIn"
+        ],
+        "additionalProperties": false
+      },
+      "AdminProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "AdminConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 512
+          },
+          "code": {
             "type": "string",
             "pattern": "^\\d{6}$"
           }
         },
         "required": [
-          "email",
-          "password",
-          "totpCode"
+          "challenge",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStepUpResponse": {
+        "type": "object",
+        "properties": {
+          "stepUpToken": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 512
+          },
+          "expiresIn": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 900
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "entitlement.grant",
+              "entitlement.revoke",
+              "student.disable",
+              "student.enable",
+              "payment.verify",
+              "payment.refund",
+              "course.create",
+              "course.publish",
+              "lesson.create",
+              "lesson.publish",
+              "plan.create",
+              "plan.change",
+              "report.export",
+              "owner.session.revoke",
+              "settings.security.update"
+            ]
+          }
+        },
+        "required": [
+          "stepUpToken",
+          "expiresIn",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "AdminStepUpRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "entitlement.grant",
+              "entitlement.revoke",
+              "student.disable",
+              "student.enable",
+              "payment.verify",
+              "payment.refund",
+              "course.create",
+              "course.publish",
+              "lesson.create",
+              "lesson.publish",
+              "plan.create",
+              "plan.change",
+              "report.export",
+              "owner.session.revoke",
+              "settings.security.update"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "AdminMeResponse": {
+        "type": "object",
+        "properties": {
+          "admin": {
+            "$ref": "#/components/schemas/AdminProfile"
+          },
+          "csrfToken": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "admin",
+          "csrfToken"
         ],
         "additionalProperties": false
       }
@@ -2302,7 +2450,7 @@
             "x-error-code": "UNAUTHORIZED"
           },
           "403": {
-            "description": "The caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2310,7 +2458,11 @@
                 }
               }
             },
-            "x-error-code": "FORBIDDEN"
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
           },
           "404": {
             "description": "The user or the course does not exist.",
@@ -2363,23 +2515,11 @@
     "/v1/admin/auth/login": {
       "post": {
         "operationId": "adminLogin",
-        "summary": "Admin login with password and TOTP; sets the __Host session cookie.",
+        "summary": "Step 1: verify email and password and return a five-minute mobile-confirmation challenge.",
         "tags": [
           "admin"
         ],
         "security": [],
-        "parameters": [
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
-            },
-            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2392,7 +2532,95 @@
         },
         "responses": {
           "200": {
-            "description": "Admin session established; cookie set; CSRF token returned.",
+            "description": "Challenge issued; no session exists yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Email or password is incorrect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INVALID_CREDENTIALS"
+          },
+          "403": {
+            "description": "The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/auth/confirm": {
+      "post": {
+        "operationId": "adminConfirm",
+        "summary": "Step 2: confirm the six-digit code, create the session and set the __Host cookie.",
+        "tags": [
+          "admin"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Admin session established; cookie set; access and CSRF tokens returned.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2413,7 +2641,7 @@
             "x-error-code": "VALIDATION_ERROR"
           },
           "401": {
-            "description": "Email, password, or TOTP is incorrect.",
+            "description": "The owner account is no longer eligible.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2423,8 +2651,8 @@
             },
             "x-error-code": "INVALID_CREDENTIALS"
           },
-          "409": {
-            "description": "The same Idempotency-Key was reused with a different request body.",
+          "403": {
+            "description": "The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2432,7 +2660,204 @@
                 }
               }
             },
-            "x-error-code": "IDEMPOTENCY_CONFLICT"
+            "x-error-code": "GATE_REQUIRED"
+          },
+          "422": {
+            "description": "The code is invalid, expired, replayed or the challenge is spent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INVALID_MFA_CODE"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/auth/refresh": {
+      "post": {
+        "operationId": "adminRefresh",
+        "summary": "Rotate the __Host cookie token and return a new in-memory access token.",
+        "tags": [
+          "admin"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Session rotated; a new cookie and access token are returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session is idle, revoked or past its absolute cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "SESSION_EXPIRED"
+          },
+          "403": {
+            "description": "The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/admin/auth/step-up": {
+      "post": {
+        "operationId": "adminStepUp",
+        "summary": "Confirm a sensitive action with the mobile code; returns a one-use action-bound token.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "description": "Double-submit CSRF token from the admin session."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminStepUpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Step-up confirmed; the action may proceed once within five minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStepUpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "422": {
+            "description": "The code is invalid, expired or replayed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INVALID_MFA_CODE"
           },
           "429": {
             "description": "Too many attempts; retry after the indicated delay.",
@@ -2482,16 +2907,6 @@
               "minLength": 32
             },
             "description": "Double-submit CSRF token from the admin session."
-          },
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9._~-]{16,128}$"
-            },
-            "description": "Optional. The same key with the same body within 24 hours returns the stored response; a different body returns 409 IDEMPOTENCY_CONFLICT."
           }
         ],
         "responses": {
@@ -2510,7 +2925,7 @@
             "x-error-code": "UNAUTHORIZED"
           },
           "403": {
-            "description": "CSRF token missing or invalid.",
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2518,18 +2933,11 @@
                 }
               }
             },
-            "x-error-code": "FORBIDDEN"
-          },
-          "409": {
-            "description": "The same Idempotency-Key was reused with a different request body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "x-error-code": "IDEMPOTENCY_CONFLICT"
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
           },
           "500": {
             "description": "Unexpected server error.",
@@ -2559,11 +2967,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Current admin session.",
+            "description": "Current admin identity and CSRF token.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminSessionResponse"
+                  "$ref": "#/components/schemas/AdminMeResponse"
                 }
               }
             }
@@ -2578,6 +2986,17 @@
               }
             },
             "x-error-code": "UNAUTHORIZED"
+          },
+          "403": {
+            "description": "The Cloudflare Access assertion is missing, invalid or expired; the gate refuses the request before authentication (ADR-0024 R-03).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED"
           },
           "500": {
             "description": "Unexpected server error.",

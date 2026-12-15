@@ -4,6 +4,16 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — Increment 6 admin auth foundation (2026-12-15, migration 0006 + admin API)
+
+- Migration `0006`: `admin_sessions`, `admin_step_ups`, `admin_totp`, `lessons`, `plans`, `audit_log.outcome`, the at-most-two-active-admins trigger (advisory-locked), RLS on the credential tables and the admin read policies. Applies from zero and re-runs as a no-op: 7 migrations, 26 tables.
+- Two-step sign-in: email + password returns a five-minute challenge; the six-digit TOTP creates the session, sets `__Host-dpa_admin` and returns a 10-minute admin-audience access token held in memory only. TOTP step burn is a compare-and-swap; a replayed rotated refresh token is treated as reuse and revokes the family.
+- Idle 15 minutes and absolute 8 hours enforced server-side; CSRF with a dedicated secret; one-use action-bound step-up tokens.
+- The Access gate is mounted once on `/v1/admin/*` before the routes, so it covers the entitlement router too. Fails closed.
+- Contracts: a status documents every cause it can carry (`x-error-code` + `x-error-codes`); a POST either declares an `Idempotency-Key` or records why not.
+- Full forced gate 17/17 tasks, **283 tests** in 10 suites; evidence `docs/verification/INCREMENT-6-ADMIN-FOUNDATION.md`, including the adversarial review and its dispositions.
+- No SPA section work, no deploy, no public launch.
+
 ### Added — D1 token extension (2026-12-15, `packages/design-tokens` 0.2.0)
 
 - The D1 dashboard layer: 31 colour roles, 115 root variables, 40 dark overrides and 75 theme-invariant variables; legacy nine semantic names remain as aliases over the approved palette.

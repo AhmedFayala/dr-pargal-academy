@@ -194,3 +194,51 @@ Migration `0004_*.sql` adds `entitlement_events.seq` (identity), rebuilds the de
 The app role still cannot `SELECT` another user's ledger row: the function returns only the row it
 wrote or the replayed row for the key it presented. The reporting role keeps its read-all policy.
 
+
+## Increment 6 additions — the admin surface (ADR-0024)
+
+Migration `0006_*.sql` adds five tables (`lessons`, `plans`, `admin_sessions`, `admin_totp`,
+`admin_step_ups`), `audit_log.outcome`, the two-owner trigger, admin read policies on the
+user-subject tables, and three definer seams.
+
+### Grants
+
+| Table | `dpa_app` | `dpa_readonly` |
+|---|---|---|
+| `courses` | `SELECT`, `INSERT`; `UPDATE` on title/status/updated_at | `SELECT` |
+| `lessons` | `SELECT`, `INSERT`; `UPDATE` on the lesson columns | `SELECT` |
+| `plans` | `SELECT`, `INSERT`; `UPDATE` on the plan columns | `SELECT` |
+| `orders` | `SELECT`, `INSERT`; `UPDATE` on status/updated_at | — |
+| `admin_sessions` | `SELECT`, `INSERT`; `UPDATE` on token_hash/previous_hash/last_used_at/revoked_at/reuse_detected_at | — |
+| `admin_totp` | `SELECT`; `UPDATE` on last_used_step/updated_at | — |
+| `admin_step_ups` | `SELECT`, `INSERT`; `UPDATE` on consumed_at | — |
+| `audit_log` | `INSERT` only, as before; reads go through `app.admin_audit_page` | `SELECT` |
+
+`DELETE` remains ungranted everywhere. The audit trigger still blocks UPDATE/DELETE for every role.
+
+### RLS
+
+`admin_sessions`, `admin_totp` and `admin_step_ups` are RLS-enabled with own-row policies
+(`user_id = app.current_user_id()`); each owner sees only its own credential rows. The
+user-subject tables gain an admin read policy whose predicate is `app.is_current_admin()`, a
+definer function that reads the acting user's role and status from the database. No token claim can
+satisfy it. `users` and `orders` also gain an admin UPDATE policy; the column grants still limit
+what an UPDATE may change, and no grant includes `role`.
+
+The two-owner invariant is a `BEFORE INSERT OR UPDATE OF role, status` trigger on `users`: a third
+active `admin` raises SQLSTATE `23514` (`admin_limit_reached`). It is enforced below the API and
+below any future code path.
+
+### Pre-auth and gated seams
+
+| Function | Why it exists | What it can do | What it cannot do |
+|---|---|---|---|
+| `app.admin_session_by_refresh(text)` | Refresh presents only the cookie hash; no subject exists | Return one session row plus the owner's email/role/status | Read by anything other than the exact hash |
+| `app.admin_totp_secret(uuid)` | The confirm step must read the sealed secret before a session exists | Return the sealed JSON for one user id | Return a plaintext secret; the caller decrypts with the KEK |
+| `app.is_current_admin()` | RLS predicate for admin reads | Return a boolean for the acting user | Read or write data |
+| `app.admin_audit_page(uuid, integer, bigint)` | Audit is write-only for the app role | Return a page of audit rows when the actor is an active owner | Return rows to a non-owner, or mutate anything |
+| `app.enforce_admin_limit()` | Trigger body for the two-owner rule | Count active owners and raise | Read or change rows itself |
+
+All are `SECURITY DEFINER`, owned by the migrator, with a pinned `search_path`, revoked from
+`PUBLIC`, and granted only to `dpa_app`. The TOTP secret is stored as AES-256-GCM ciphertext under
+`DPA_KEY_KEK` with AAD `admin_totp:<user id>`; a database or backup reader sees no usable secret.

@@ -1,27 +1,52 @@
-# Session Handover — D1 approved; Increment 6 (admin dashboard) open
+# Session Handover — Increment 6: tokens merged, admin auth in PR #42, SPA not started
 
-**Date:** 2026-12-15, D1 approval recorded (Africa/Cairo).
-**State of the board:** Increment 12 is merged as `df3d03b` and live on `staging-2026.12.11.3`.
-**D1 is approved** with the six rulings in `docs/design/D1-APPROVAL-2026-12-15.md`; **Increment 6 is
-open**. The first code PR is the token extension; then migration 0006 + admin API, the admin SPA, and
-the staging deploy behind the gate. Public launch stays closed.
-**Next session starts with:** the token extension in `packages/design-tokens`, then the admin API and
-schema. Owner actions for live sign-in: the two owner emails and TOTP enrolment.
-**Brand ruling closed:** O-1 is closed — short form `د. برجل اكاديمي`, full form `أكاديمية الدكتور برجل` (see §0).
+**Date:** 2026-12-15 (second session, Africa/Cairo).
+**State of the board:** `main` is `0aa1579` (token layer). The admin auth foundation is **PR #42**,
+open, CI pending at close; the SPA sections, visual/performance verification and the staging deploy
+are **not started**.
+
+## 0.00 Current position (2026-12-15, second session)
 
 | Item | State |
 |---|---|
-| `main` | `b53aef2` (D1 delivery record) |
-| Increment 11 | Merged as `3c8efe3`; live on `staging-2026.12.11.2` |
-| Increment 12 | **Merged as `df3d03b` via PR #33; live on `staging-2026.12.11.3`**; ADR-0023 accepted (owner-ratified) |
-| Full gate | 17/17 tasks, 263 tests, exit 0 (`TURBO_FORCE=true pnpm check`, `DPA_TEST_ADMIN_URL` set) |
-| Email chain | Resend primary → Mailjet backup → Brevo third; 34 email tests + 18 worker tests |
-| Email keys | **Sealed** in `/etc/dr-pargal/secrets/email.env` 0600; Resend `2eb339b1…`, Mailjet key `a5cf9a15…`, secret `f1badabf…`; staging bundle shredded |
-| Deployed tag | `staging-2026.12.11.3` = `df3d03b`; receipt `20261211T155431Z`; previous `staging-2026.12.11.2` |
-| Staging | units active; loopback 200/200; 22/22 tunnel smoke; nine monitor signals green |
-| Known issues | 55 entries; KI-02/KI-03 narrowed to unread received headers; live sends accepted |
-| D1 design | **Approved 2026-12-15:** six rulings recorded; ADR-0024; spec 0006; Increment 6 open |
-| Dashboard | Not deployed yet; `dashboard.ahmedsaleh.pro` is the target, gate only |
+| `main` | `0aa1579` — D1 token layer merged (PR #39) |
+| PR #39 (tokens) | **Merged** as `0aa1579`; CHANGELOG conflict resolved against #40/#41; verify, security, analyze, CodeQL green on head `06623ab` |
+| PR #42 (admin auth foundation) | **Open**, head `1f8bc98`; local gate 17/17 tasks, 283 tests, exit 0. Owner approval required (`packages/db/migrations/`) |
+| Migration 0006 | Applies from zero (7 migrations, 26 tables, 12 policy tables) and re-runs as a no-op — db suite |
+| Adversarial review | Returned block with 2 HIGH findings; both reproduced and fixed; dispositions in `docs/verification/INCREMENT-6-ADMIN-FOUNDATION.md` |
+| Deferred findings | KI-60 (audit in the action's transaction), KI-61 (failed-password penalty parity), KI-62 (gate JWKS timeout / negative cache / dev fail-open) |
+| SPA sections | **Not started** — seven sections per spec 0006 §2.3 |
+| Visual/contrast/performance receipts | **Not started** |
+| Staging deploy `dashboard.ahmedsaleh.pro` | **Not started**; gate only, no public launch |
+| Owner actions | Two owner emails for the Access policy; TOTP enrolment on the owner phone |
+
+### What the next session does, in order
+
+1. Read `docs/verification/INCREMENT-6-ADMIN-FOUNDATION.md` before touching the admin API: it lists
+   the deferred findings with their KI numbers and the unverified items.
+2. Confirm PR #42's CI is green on its head and the owner has approved; merge, then build the
+   section API on `main`.
+3. Section API: the 23 operations of spec 0006 §4 that are not auth (students, payments, courses,
+   lessons, plans, reports, settings, audit), each list paginated, each mutation writing `audit_log`
+   in the same transaction (KI-60), and `x-step-up-token` enforced via `requireStepUp` on the
+   sensitive ones (review finding 6).
+4. SPA: one component tree, light/dark, Arabic/English, bottom bar + More at 390, LTR chart time,
+   4 KPI + chart + table, centred sign-in card, bronze only in the four allowed places, fixed
+   primary action only on the four sections of the approval record §3.6.
+5. Receipts: 278 contrast pairs, 8-cell visual matrix, parity, performance budgets, then the
+   staging deploy behind the gate.
+6. When the sections land, delete the `STEP_UP_REQUIRED` reservation in
+   `tools/contracts-gen/src/contract-artifacts.test.ts` — the test fails until you do, by design.
+
+### Environment facts that cost time to rediscover
+
+- The disposable Postgres is `drpargal-dev-postgres-1` on `127.0.0.1:55432` (trust auth). Export
+  `DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres` or the DB and admin suites skip and
+  the counts look deceptively small.
+- `pnpm check` runs naming, docs, staging, backup and monitor guards first; a guard failure aborts
+  before the build.
+- `&&` and `2>&1` work in the terminal tool as of this session (an older note claiming `&` is
+  rejected is stale; verify before relying on either claim).
 
 ## 0.0 D1 approval and Increment 6 opened (2026-12-15)
 

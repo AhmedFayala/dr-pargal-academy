@@ -7,6 +7,7 @@ import {
 } from "@dr-pargal/contracts";
 import { nullLogger, type Logger } from "@dr-pargal/core";
 import { createAuthRoutes } from "./auth/routes.js";
+import { createAdminRoutes } from "./admin/routes.js";
 import { createEntitlementRoutes } from "./entitlements/routes.js";
 import { logUnhandledError, requestLogging } from "./logging.js";
 import type { TokenBucket } from "./auth/limiter.js";
@@ -106,11 +107,26 @@ export function createApp(options: AppOptions = {}): Hono {
   });
 
   if (options.runtime) {
+    // The Access gate covers the whole /v1/admin surface (ADR-0024 R-02/R-03),
+    // including the entitlement mutations mounted by their own router. It is
+    // registered before the routes so every admin path passes it, and it fails
+    // closed: there is no fallback to an open sign-in.
+    if (options.runtime.admin) {
+      app.use("/v1/admin/*", options.runtime.admin.gate);
+    }
     app.route("/", createAuthRoutes(options.runtime, options.buckets));
     app.route(
       "/",
       createEntitlementRoutes(options.runtime, options.buckets, options.apiLimits),
     );
+    if (options.runtime.admin) {
+      app.route(
+        "/",
+        createAdminRoutes(options.runtime, options.runtime.admin.service, {
+          ...(options.buckets ? { buckets: options.buckets } : {}),
+        }),
+      );
+    }
   }
 
   app.notFound((c) => c.json(errorResponse("NOT_FOUND"), 404));

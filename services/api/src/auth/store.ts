@@ -572,6 +572,7 @@ export async function writeAudit(
     actorType: "user" | "admin" | "system";
     actorId: string | null;
     action: string;
+    outcome?: "success" | "failure";
     targetType?: string;
     targetId?: string;
     requestId?: string;
@@ -581,9 +582,10 @@ export async function writeAudit(
   },
 ): Promise<void> {
   await sql`
-    insert into audit_log (actor_type, actor_id, action, target_type, target_id,
+    insert into audit_log (actor_type, actor_id, action, outcome, target_type, target_id,
                            request_id, ip, user_agent, details)
     values (${input.actorType}, ${input.actorId}, ${input.action},
+            ${input.outcome ?? "success"},
             ${input.targetType ?? null}, ${input.targetId ?? null},
             ${input.requestId ?? null}, ${input.ip ?? null}, ${input.userAgent ?? null},
             ${input.details ? jsonParam(sql, input.details) : null})
