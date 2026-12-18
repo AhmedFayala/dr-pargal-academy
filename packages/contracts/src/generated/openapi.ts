@@ -480,6 +480,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/students/{id}/subscription-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote a subscription or upgrade for one student and plan using the same rule the mutation applies. */
+        get: operations["adminSubscriptionQuote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/students/{id}/entitlements": {
         parameters: {
             query?: never;
@@ -489,7 +506,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Grant a course entitlement; a sensitive action that needs an entitlement.grant step-up. */
+        /** Grant a plan subscription; a sensitive action that needs an entitlement.grant step-up. Upgrades, renewals and deductions follow ADR-0027. */
         post: operations["adminGrantEntitlement"];
         delete?: never;
         options?: never;
@@ -541,7 +558,7 @@ export interface paths {
         /** Orders list with a status filter, paginated. */
         get: operations["adminListPayments"];
         put?: never;
-        /** Record a manually verified transfer and grant the entitlement; needs a payment.verify step-up. */
+        /** Record a manually verified transfer and subscribe the student to a plan; needs a payment.verify step-up. The server computes the upgrade deduction. */
         post: operations["adminRecordPayment"];
         delete?: never;
         options?: never;
@@ -803,7 +820,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "GATE_REQUIRED" | "INVALID_MFA_CODE" | "SESSION_EXPIRED" | "STEP_UP_REQUIRED" | "INTERNAL_ERROR";
+            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "GATE_REQUIRED" | "INVALID_MFA_CODE" | "SESSION_EXPIRED" | "STEP_UP_REQUIRED" | "PLAN_CHANGE_NOT_ALLOWED" | "INTERNAL_ERROR";
             messageKey: string;
             details?: components["schemas"]["ValidationIssue"][] | components["schemas"]["StepUpRequiredDetail"];
             requestId?: string;
@@ -1005,6 +1022,8 @@ export interface components {
             eventType: components["schemas"]["AdminEntitlementEventType"];
             reason: string;
             externalRef?: string;
+            /** Format: uuid */
+            planId?: string;
         };
         /** @enum {string} */
         AdminEntitlementEventType: "grant" | "revoke";
@@ -1129,9 +1148,51 @@ export interface components {
             entitlements: components["schemas"]["EntitlementSummary"][];
             payments: components["schemas"]["AdminPaymentSummary"][];
         };
+        AdminSubscriptionQuote: {
+            /** @enum {string} */
+            action: "new" | "renewal" | "upgrade";
+            /** Format: uuid */
+            planBeforeId: string | null;
+            /** Format: uuid */
+            planAfterId: string;
+            planBefore: components["schemas"]["AdminPlanRef"];
+            planAfter: components["schemas"]["AdminPlanRef"];
+            durationDays: number | null;
+            remainingDays: number;
+            deductedPiastres: number;
+            amountDuePiastres: number;
+            /** Format: date-time */
+            newExpiry: string | null;
+        };
+        AdminPlanRef: {
+            /** Format: uuid */
+            id: string;
+            nameAr: string;
+            nameEn: string;
+        } | null;
+        AdminEntitlementGrantResponse: {
+            entitlementEvent: components["schemas"]["EntitlementEvent"];
+            subscription: components["schemas"]["AdminSubscriptionRecord"];
+        };
+        AdminSubscriptionRecord: {
+            /** @enum {string} */
+            action: "new" | "renewal" | "upgrade";
+            /** Format: uuid */
+            planBeforeId: string | null;
+            /** Format: uuid */
+            planAfterId: string;
+            durationDays: number | null;
+            amountPaidPiastres: number;
+            deductedPiastres: number;
+            remainingDays: number;
+            /** Format: date-time */
+            newExpiry: string | null;
+        };
         AdminEntitlementGrantRequest: {
             /** Format: uuid */
             courseId: string;
+            /** Format: uuid */
+            planId: string;
             reason: string;
             externalRef?: string;
         };
@@ -1157,20 +1218,27 @@ export interface components {
             student: components["schemas"]["AdminStudentSummary"];
             entitlements: components["schemas"]["EntitlementSummary"][];
         };
-        AdminPaymentMutationResponse: {
+        AdminRecordPaymentResponse: {
             payment: components["schemas"]["AdminPaymentSummary"];
             entitlementEvent: components["schemas"]["EntitlementEvent"];
+            subscription: components["schemas"]["AdminSubscriptionRecord"];
         };
         AdminRecordPaymentRequest: {
             /** Format: uuid */
             userId: string;
             /** Format: uuid */
             courseId: string;
+            /** Format: uuid */
+            planId: string;
             amountPiastres: number;
             /** @default EGP */
             currency: string;
             reference: string;
             reason: string;
+        };
+        AdminPaymentMutationResponse: {
+            payment: components["schemas"]["AdminPaymentSummary"];
+            entitlementEvent: components["schemas"]["EntitlementEvent"];
         };
         AdminRefundRequest: {
             amountPiastres: number;
@@ -2356,7 +2424,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The user or the course does not exist. */
+            /** @description The user, course or plan does not exist. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2365,7 +2433,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The same Idempotency-Key was reused with a different request body. */
+            /** @description Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3104,6 +3172,93 @@ export interface operations {
             };
         };
     };
+    adminSubscriptionQuote: {
+        parameters: {
+            query: {
+                planId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan transition and exact piastre amounts; a refused transition is 409 PLAN_CHANGE_NOT_ALLOWED. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionQuote"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such student or plan. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A downgrade, equal-duration plan change, or any change from a lifetime plan is refused while the subscription is active. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     adminGrantEntitlement: {
         parameters: {
             query?: never;
@@ -3130,7 +3285,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EntitlementEvent"];
+                    "application/json": components["schemas"]["AdminEntitlementGrantResponse"];
                 };
             };
             /** @description The grant was appended to the ledger together with its audit row. */
@@ -3139,7 +3294,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EntitlementEvent"];
+                    "application/json": components["schemas"]["AdminEntitlementGrantResponse"];
                 };
             };
             /** @description Request failed schema validation. */
@@ -3169,7 +3324,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The student or the course does not exist. */
+            /** @description The student, course or plan does not exist. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -3178,7 +3333,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The same Idempotency-Key was reused with a different request body. */
+            /** @description Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3498,16 +3653,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminPaymentMutationResponse"];
+                    "application/json": components["schemas"]["AdminRecordPaymentResponse"];
                 };
             };
-            /** @description The paid order, the granted entitlement and the audit row were written in one transaction. */
+            /** @description The paid order, the subscribed entitlement, the subscription record and the audit row were written in one transaction. */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminPaymentMutationResponse"];
+                    "application/json": components["schemas"]["AdminRecordPaymentResponse"];
                 };
             };
             /** @description Request failed schema validation. */
@@ -3537,7 +3692,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The student or the course does not exist. */
+            /** @description The student, course or plan does not exist. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -3546,7 +3701,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The same Idempotency-Key was reused with a different request body. */
+            /** @description Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED). */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -1,0 +1,244 @@
+# Increment 6 — subscription upgrade rule, number labels, and small UI fixes (2026-12-18)
+
+**Scope:** three parts agreed with the owner for the staging dashboard behind the existing
+Access gate: Part 1 subscription upgrade rule and per-plan counting; Part 2 number labels with
+separate meanings; Part 3 small display and ease items. Staging only, synthetic data only, no
+production, no gate or owner-account change, no seed removal, no step-up classification or
+session-rule change.
+
+Each part lands as its own pull request on `main`; the merged set is deployed to staging by an
+annotated tag with the previous tag recorded as rollback, then re-verified live.
+
+## 0. Starting state and staging counts (2026-12-18, read-only, OBSERVED)
+
+| Item | Observed value | Evidence |
+|---|---|---|
+| Repository `main` | `8981926b87760f3706712027409b38a16f8ed3f1`, clean working tree | `git status --short --branch`, `git log -1` |
+| Deployed staging tag | `staging-2026.12.18.1` → `cb69e3e` | `bash scripts/verify-state.sh` (PASS) |
+| Deployed admin build | `/srv/admin/index.html` sha256 `00ebc628…` (byte-identical to `apps/admin/dist/index.html` of `main`) | `sha256sum` |
+| Users | 15: students 13 (active 8, pending 3, disabled 2), admins 2 (1 active owner, 1 locked placeholder) | `dpa_stg` read via `dpa_migrator` |
+| Catalog | courses 3, lessons 9 (5 published), plans 4 (3 active, 1 archived) | same |
+| Orders | 21: paid 15, pending 2, failed 1, refunded 2, cancelled 1 | same |
+| Entitlement ledger | 21 events: 18 grant, 2 refund, 1 revoke; `entitlement_access` rows with `has_access = true`: **11** | same |
+| Audit / sessions | audit_log 86 (max id 86); admin_sessions 4 (1 active, 2 revoked, 1 expired-unrevoked) | same |
+| Seed marker | `synthetic_demo_seed` present, marker `SYNTHETIC_TEST_DATA`, version 1, removable | `app_config` |
+| Per-plan API `accessCount` | term 7, lifetime 3, physics (archived) 1, monthly 7 → **sum 18** | deployed section service in-process read (read-only) |
+| Access totals | Overview KPI activeStudents **8**, activeEntitlements **11**; plans access activeEntitlements **11**, activeStudents **10** | same read |
+| Current code order | Courses page rows and all course selectors: Geometry Basics, Physics Lab, Foundations of Mathematics | headless probe of the built SPA against the staging snapshot, 1440 × four theme×language cells |
+
+The read-only staging snapshot used for the probes is
+`/root/.hermes/cache/scratch/dpa-ui-fixes/staging-snapshot-20261218b.json` (captured by calling the
+deployed `/app/services/api/dist/admin/sections/service.js` in the API container with the active
+owner as RLS read subject; no writes, no session, no credential). The baseline probe is
+`/root/.hermes/cache/scratch/dpa-round2/before-probe.json` with screenshots in
+`/root/.hermes/cache/scratch/dpa-round2/baseline-shots/` (84 records).
+
+---
+
+## Part 1 — Subscription upgrade rule
+
+### 1.1 Investigation: how subscription, entitlement, expiry, and per-plan counting work today
+
+**No subscription entity, plan association, or expiry exists in the current model (SOURCE-DERIVED).**
+
+| Layer | What exists today | Evidence |
+|---|---|---|
+| Entitlement ledger | `entitlement_events` is append-only per `(user_id, course_id)` with `event_type` in `grant/revoke/refund/chargeback`, `seq` total order, idempotency unique key. No `plan_id`, no `expires_at`, no duration, no amount. | `packages/db/migrations/0000_plain_carmella_unuscione.sql` lines 107–123; `packages/db/migrations/0004_bored_skaar.sql`; `packages/db/src/schema.ts` lines 260–323 |
+| Derived access | `entitlement_access` = `DISTINCT ON (user_id, course_id)` latest event by `seq DESC`; `has_access = (event_type = 'grant')`. Time plays no role. | `packages/db/migrations/0004_bored_skaar.sql` lines 16–27 |
+| Orders | `orders` records `user_id`, `course_id`, `amount_piastres`, status, provider, reference — no `plan_id`. | `packages/db/src/schema.ts` lines 325–361 |
+| Plans | `plans` is a catalog only (`slug`, names, `price_piastres`, `duration_days` nullable for open-ended, `course_id`, `status`); nothing references it. | `packages/db/migrations/0006_wealthy_logan.sql` lines 58–75 |
+| Record payment | Creates one paid order for `(user, course)` with the operator-entered amount, appends one `grant` event; no plan selected, no expiry, no deduction. | `services/api/src/admin/sections/service.ts` lines 355–402, 460–501; `services/api/src/admin/sections/store.ts` lines 322–342 |
+| Grant access | Appends one course-level `grant` (or `revoke`) through `app.append_entitlement`; no plan. | `services/api/src/admin/sections/routes.ts` lines 146–178, 553–607; `services/api/src/entitlements/service.ts` lines 110–165 |
+| Per-plan count | `planSummary` counts `entitlement_access` rows for the plan's **course** (`e.course_id = p.course_id and e.has_access`), so every plan on one course shows the same course-level count and the sum exceeds the number of active accesses. | `services/api/src/admin/sections/store.ts` lines 553–562 |
+| Expiry contract | `expiresAt` is nullable in `EntitlementSummary`/`EntitlementReadResponse` but both services hardcode `null`. ADR-0018 deferred expiry explicitly: `expiresAt` stays `null` in Phase 1; a future expiry feature is a new event type or a new column with its own ADR. | `services/api/src/entitlements/service.ts` lines 66–95; `services/api/src/admin/sections/service.ts` lines 251–256, 301–308; `docs/adr/0018-entitlement-ledger-derivation-and-admin-append.md` lines 102, 118–119 |
+
+**Live staging evidence (OBSERVED, 2026-12-18):** the deployed section service returns per-plan
+`accessCount` **7** for the monthly plan and **7** for the term plan (both on course 01), **3** for
+lifetime (course 02), **1** for the archived physics plan (course 03): sum **18** against **11**
+active access rows. The per-plan truth in the seed is recoverable: each of the 11 active access
+rows has a latest `grant` event whose `external_ref` is a paid order, and the order amount matches
+exactly one plan of the same course (monthly 5, term 2, lifetime 3, physics 1).
+
+**Conflict check against the owner's rules.**
+
+- Rules 1, 2, 4, 6 and 7 do not conflict with the ledger's append-only, derived-access model: one
+  active access per `(user, course)` is exactly the existing view shape, and the operation can be
+  recorded as one planned `grant` event plus audit rows in the same transaction.
+- Rules 1–5 need plan association, a paid-value snapshot, duration days, expiry, deduction and
+  remaining-days fields on the grant event — fields the Phase 1 ledger deliberately does not have.
+  This is the extension ADR-0018 anticipated ("a new column with its own ADR"), not a model
+  conflict. The decision, rejected alternatives, rounding rule, and backfill consequence are
+  recorded in **ADR-0027** and **spec 0008**.
+- **Legacy-access ruling (owner 2026-12-18).** Legacy grant events get their plan from the
+  same-course order amount, and because they predate expiry they must not lose access because
+  of the migration: `expires_at = now() + plan.duration_days`, i.e. a full purchased duration
+  counted from the migration day (lifetime stays open-ended). The earlier `occurred_at` basis
+  was rejected after the first rehearsal showed it would drop 3 of 11 active seed accesses
+  (11 → 8, students 10 → 7); grandfathering them open-ended was also rejected because a
+  finite monthly/term plan would never expire. Rehearsal on a clone of staging's pre-0010
+  dump with the ruling applied: **before 11 active accesses / 10 active students → after
+  11 active accesses / 10 active students** (no access lost); per-plan counts monthly **5** /
+  term **2** / lifetime **3** / physics **1** = **11**; 18/18 grants plan-assigned, 0
+  non-grants with plan; a legacy monthly grant shows expiry 30 days from migration day;
+  append-only trigger re-enabled (`O`). No seed row is deleted; the seed marker and row
+  counts are unchanged.
+
+### 1.2 Design decisions (recorded; details in ADR-0027 and spec 0008)
+
+- **Source of truth stays the ledger.** New columns on `entitlement_events`:
+  `plan_id`, `plan_duration_days` (snapshot), `amount_paid_piastres` (cash received for this
+  operation), `deducted_piastres`, `remaining_days`, `previous_plan_id`, `expires_at`. A `grant`
+  requires a plan (`CHECK`); a grant is active while `expires_at IS NULL OR expires_at > now()`.
+- **Duration and value are snapshotted at purchase**, so a later plan price change never changes
+  the deduction basis. The value paid for a subscription is `amount_paid_piastres +
+  deducted_piastres`: the new plan was paid for with cash plus the credit carried from the
+  previous plan, so a later upgrade credits the full consideration rather than only the cash
+  difference.
+- **Whole remaining days are rounded up in the student's favour** (a started day counts as a
+  whole remaining day), and the deducted value is rounded up to the whole piastre in the
+  student's favour with integer arithmetic. `amount due = max(0, new plan price − deducted)`.
+- **Transitions:** no active subscription (absent, revoked, or expired) → new subscription, no
+  deduction, expiry `now + duration` (or open-ended); same plan → renewal, expiry
+  `current expiry + duration`; longer plan (same course) or any finite plan → lifetime → upgrade,
+  expiry `now + new duration` (lifetime open-ended), deduction from the current plan; shorter
+  plan or different plan of equal duration during an active subscription → refused, waits for
+  expiry; lifetime → anything → refused ("no upgrade from lifetime"); plan of another course →
+  new subscription by construction (the current subscription is looked up per course).
+- **One atomic, idempotent operation:** existing `Idempotency-Key` + `idempotency_records` +
+  ledger unique key; a per-`(student, course)` transaction-scoped advisory lock serializes
+  concurrent requests so two quotes cannot both see the same current plan. Payment uses the
+  existing `payment.verify` routine step-up; grant uses `entitlement.grant`; classification
+  unchanged.
+- **Per-plan count** = count of active `entitlement_access` rows whose current `plan_id` equals
+  the plan (distinct students on that plan); every active access has one plan, so the counts sum
+  to active accesses.
+- **UI:** Record payment and Grant access dialogs select a plan of the chosen course; the payment
+  dialog shows the server-computed quote (action, plan before/after, remaining days, deducted
+  value, amount due) and the API recomputes and rejects any mismatched amount. A read-only quote
+  endpoint (`GET /v1/admin/students/:id/subscription-quote?planId=…`) shares the exact pure rule
+  function with the mutation path.
+
+### 1.3 Implementation and verification
+
+**Implemented (Part 1 only; no Part 2 labels, no Part 3 items, no staging deploy):**
+
+- Migration `packages/db/migrations/0010_subscription_upgrade.sql` (journal idx 10):
+  new ledger columns `plan_id`, `plan_duration_days`, `amount_paid_piastres`,
+  `deducted_piastres`, `remaining_days`, `previous_plan_id`, `expires_at`; check constraints
+  require a plan on grants and tie finite duration to expiry; legacy backfill maps each grant
+  to its same-course order plan (or sole course plan), starts finite expiry at migration day
+  (`now() + duration_days`), fails loudly on an unmappable grant, and re-enables the
+  append-only trigger on both paths; `entitlement_access` appends `plan_id`, `expires_at`
+  and expiry-aware `has_access`; `app.append_entitlement` extended with the subscription
+  snapshot and full audit details.
+- Pure rule `services/api/src/entitlements/subscription.ts`; contracts `AdminSubscriptionQuoteSchema`,
+  `AdminSubscriptionRecordSchema`, `AdminEntitlementGrantResponseSchema`,
+  `AdminRecordPaymentResponseSchema`, `PLAN_CHANGE_NOT_ALLOWED`; API
+  `GET /v1/admin/students/:id/subscription-quote?planId=…`, payment and grant mutation paths
+  (required `planId`, server-computed amount due, serialized per `(student, course)` advisory
+  lock, idempotent replay), plan-scoped `accessCount`, real `expiresAt`; admin Record payment
+  and Grant access dialogs (plan selection, quote display); seed generator emits the new
+  columns; OpenAPI `1b373dc26a699c9908ae4ff6a0620363b8f5a3ec658c1ae651ca61bb24810459`,
+  generated client `bfec8fb753521ac651746528667a65f7ff0c3e0ad23540086b500e4f5c8433c4`.
+- ADR-0027, spec 0008, `docs/adr/README.md`, `docs/security/database-hardening.md`,
+  architecture diagram `docs/architecture/diagrams/increment-6-subscription-upgrade.html`
+  (archify validate ok, render ok, check ok with 0 diagnostics).
+
+**Worked example (OBSERVED, DB-backed HTTP test `services/api/src/admin/subscriptions.test.ts`
+"worked example"):** monthly plan 49,900 piastres / 30 days, 10 days elapsed (20 whole
+remaining days), upgrade to term 129,900 piastres / 120 days → remaining days 20; deducted
+`ceil(49,900 × 20 / 30) = 33,267`; amount due `129,900 − 33,267 = 96,633` piastres; ledger
+row records plan before monthly, plan after term, amount paid 96,633, deducted 33,267,
+remaining days 20, duration 120, expiry 120 days from upgrade; one `entitlement_access` row
+on the term plan with `has_access = true`; `payment.verify` and `entitlement.grant` audit
+rows carry `planBefore`, `planAfter`, `amountPaid`, `deductedValue`, `remainingDays`;
+same-Key replay returns the same order with `Idempotency-Replayed: true` and adds no order
+or event; the same suite also proves price-change basis (39,900 paid, 20 days → 26,600
+deducted / 103,300 due), expired = new, renewal extends expiry by 30 days, 120→30 downgrade
+409 with no order/event and failure audit, lifetime upgrade 166,633 due and post-lifetime
+409, cross-course new with no deduction, amount mismatch 400 (path `amountPiastres`),
+per-plan counts (`monthly 2, term 1, lifetime 0`, plan-count sum = active accesses =
+truth = active students), grant requires plan and replay adds no event, and 5 concurrent
+identical payments produce one order/event.
+
+**Per-plan count sum proof (OBSERVED, same test):** seeded test DB — monthly 2, term 1,
+lifetime 0; sum of plan `accessCount` = `activeEntitlements` = raw
+`count(*) from entitlement_access where has_access` (3 at the moment of the isolated check
+plus prior suite rows: the test asserts equality to the live truth and ≥3), and
+`activeStudents` equals `count(distinct user_id)`. On the staging clone after migration:
+5 + 2 + 3 + 1 = 11 = active accesses.
+
+**Test suites (OBSERVED):** pure rule `subscription.test.ts` **13/13**; entitlement ledger
+`entitlements.test.ts` **13/13**; admin sections `sections.test.ts` **33/33**; new
+`subscriptions.test.ts` **11/11**; DB suite `database.test.ts` **27/27** after the
+trigger-handling change; contracts **31/31**. Full gate result is recorded in the PR
+verification (see §Gate results below).
+
+---
+
+## Part 2 — Number labels with separate meanings
+
+### 2.1 Definitions in code (SOURCE-DERIVED + OBSERVED)
+
+| Surface | Current label (en / ar) | Value | Real definition in code | Evidence |
+|---|---|---|---|---|
+| Overview KPI | `Active students` / `الطلاب النشطون` | **8** | `count(*) from users where role = 'student' and status = 'active'` | `services/api/src/admin/sections/store.ts` lines 79–80; `services/api/src/admin/sections/service.ts` lines 186–192 |
+| Subscriptions summary | `Active students` / `الطلاب النشطون` | **10** | `count(distinct user_id) from entitlement_access where has_access` — students who can open a course now | `services/api/src/admin/sections/store.ts` lines 593–596 |
+| Reports KPI | `Active students` / `الطلاب النشطون` | **8** | `countActiveStudents`: same `status = 'active'` query | `services/api/src/admin/sections/store.ts` lines 680–689; `service.ts` lines 757–776 |
+| Per-plan column | `Active access` / `الوصول النشط` | 7/3/1/7 | course-level active accesses (Part 1 defect) | `store.ts` lines 553–562 |
+
+**Definition difference recorded (owner 2026-12-18):** the owner's ruling describes the
+Overview number as "active accounts (account not disabled)". The code counts
+`status = 'active'` only (8); accounts **not disabled** are active + pending = **11** (3
+pending). The corrected definitions are recorded for Part 2: Overview active students means
+**account status active = 8**, while not-disabled would be **11** including three pending;
+Subscriptions active students means **students with active access = 10** (can open a course
+now). Part 2 labels will use the true definitions; **no labels were changed in this Part 1
+task**; the Overview/Reports numbers keep the code's `status = 'active'` meaning and the
+label will be corrected to "Active accounts" in Part 2.
+
+### 2.2 Labels changed
+
+(en / ar; filled with receipts after the Part 2 PR.)
+
+---
+
+## Part 3 — Small display and ease items
+
+### 3.1 Baseline reproduction (OBSERVED, built SPA against staging snapshot, 1440 / 390 / 320, four cells)
+
+| Item | Baseline measurement | Verdict |
+|---|---|---|
+| Paste-code button | `OtpField` has no paste action in any of its three call sites: `/signin` step 2, the step-up confirmation modal, `/enrol`; no `clipboard` usage exists in `apps/admin/src` | Present defect; to fix in all three confirmation steps |
+| 320 px overflow | `/students` Arabic **5 px**; `/settings` Arabic **87 px** at 320 and **17 px** at 390, English **70 px** at 320 (all light and dark). `/students` English, all other routes: 0. Offenders: record-card long values do not wrap (`article.record` scrollWidth 283 in a 236 px card), `.section` grid children keep `min-inline-size: auto` and expand the card to 374–391 px; the fixed bottom bar inherits the expanded document width | Present defect; root causes measured |
+| Course selector order | Courses page rows = Geometry Basics, Physics Lab, Foundations of Mathematics; Add-plan select options and Grant-access select options are **identical** (same endpoint, same order); all dialogs share `useCourseOptions` (`sectionsApi.courses` `order by c.id desc`) | **Closed with no change (not reproduced; already satisfied)** |
+| Students table active-access header | `header` wraps to **2 lines** in both languages at 1440 (`Active access` / `الوصول النشط`; header row height 56.1 / 60.8) while all neighbour headers are 1 line | Present defect; to fix |
+| Settings security values gap | DOM grid gap 16 px, but the label column is fixed `12rem`, so the **visual gap between label text and value text is 149.8 / 79.6 / 59.1 / 95.7 / 117.8 px (en)** and 148–150.6 px (ar) at 1440 | Present defect (same class in every `DefList`); to fix |
+
+Baseline artifacts: `/root/.hermes/cache/scratch/dpa-round2/before-probe.json`,
+`/root/.hermes/cache/scratch/dpa-round2/baseline-shots/`, and
+`/root/.hermes/cache/scratch/dpa-round2/overflow-debug.mjs` (offender breakdown).
+
+### 3.2 Fixes and verification
+
+(filled below as the work lands: paste button in three steps, 320/390 fixes, header nowrap,
+DefList layout; tests, receipts, screenshots.)
+
+---
+
+## Skills and tools used
+
+| Capability | Used? | Purpose / reason |
+|---|---|---|
+| `graphify` | yes | Project topology: existing graph queried (shallow; stale at `4434ef3` vs HEAD `8981926`, source files changed by the four UI fix commits); rebuilt `--code-only` before editing and queried for impact. |
+| `systematic-debugging` | yes | Baseline reproduction and root-cause measurement before any fix (per-plan count query, overflow offender chain, label definitions, header line boxes, visual gap). |
+| `test-driven-development` | yes | RED→GREEN for the subscription rule (pure and DB-backed API tests), per-plan count, and label/contract changes. |
+| `hindsight-memory` | yes | Cold-start recall of `project:dr-pargal-academy` facts; live state verified on disk/DB. |
+| `frontend-ui-engineering` | yes (Part 3) | Measured responsive fixes and clipboard fallback states. |
+| Project browser receipts (`tools/receipts`) | yes | Matrix, parity, contrast, rulings, performance after each part. |
+| `21st review` | no | Installed CLI has no review surface for the in-repo built SPA (same gap recorded in the previous round); project browser receipts are the evidence. |
+| Strix / dynamic scan | no | No new trust boundary or listener; the change adds DB columns/functions and admin UI only; static review via the project's existing security gates and the new migration's RLS/definer review. |
+
+## Not verified
+
+(filled at close: owner's own browser steps; live mutation deferred to disposable DB test leg so staging seed/counts stay unchanged.)

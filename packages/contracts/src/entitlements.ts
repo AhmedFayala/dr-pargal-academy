@@ -68,6 +68,8 @@ export const AdminEntitlementAppendRequestSchema = strictObject({
   eventType: AdminEntitlementEventTypeSchema,
   reason: z.string().trim().min(1).max(500),
   externalRef: z.string().trim().min(1).max(200).optional(),
+  /** Required for a grant (ADR-0027); ignored for a revoke. */
+  planId: UuidSchema.optional(),
 }).meta({ id: "AdminEntitlementAppendRequest" });
 
 export type AdminEntitlementAppendRequest = z.infer<

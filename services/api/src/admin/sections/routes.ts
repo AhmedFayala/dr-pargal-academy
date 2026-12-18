@@ -10,6 +10,7 @@ import {
   AdminCreateLessonRequestSchema,
   AdminCreatePlanRequestSchema,
   AdminEntitlementGrantRequestSchema,
+  AdminEntitlementGrantResponseSchema,
   AdminEntitlementRevokeRequestSchema,
   AdminLessonParamsSchema,
   AdminLessonStatusRequestSchema,
@@ -25,6 +26,7 @@ import {
   AdminStudentParamsSchema,
   AdminStudentStatusRequestSchema,
   AdminStudentsListQuerySchema,
+  AdminSubscriptionQuoteQuerySchema,
   AdminUpdatePlanRequestSchema,
   errorResponse,
   toValidationIssues,
@@ -143,6 +145,14 @@ export function createAdminSectionRoutes(
     return c.json(body as never, 200);
   });
 
+  app.get("/v1/admin/students/:id/subscription-quote", async (c) => {
+    const { auth } = await openSession(c);
+    const { id } = parseParams(c, AdminStudentParamsSchema);
+    const query = parseQuery(c, AdminSubscriptionQuoteQuerySchema);
+    const body = await sections.subscriptionQuote(auth.userId, id, query.planId);
+    return c.json(body as never, 200);
+  });
+
   app.post("/v1/admin/students/:id/entitlements", SMALL_BODY, async (c) => {
     const { auth, ctx } = await openSession(c);
     svc.assertCsrf(auth, c.req.header("x-csrf-token"));
@@ -155,6 +165,7 @@ export function createAdminSectionRoutes(
       eventType: "grant",
       studentId: id,
       courseId: input.courseId,
+      planId: input.planId,
       reason: input.reason,
       externalRef: input.externalRef ?? null,
     });
@@ -172,6 +183,7 @@ export function createAdminSectionRoutes(
       eventType: "revoke",
       studentId: id,
       courseId: input.courseId,
+      planId: null,
       reason: input.reason,
       externalRef: null,
     });
@@ -235,6 +247,7 @@ export function createAdminSectionRoutes(
         actorId: auth.userId,
         userId: input.userId,
         courseId: input.courseId,
+        planId: input.planId,
         amountPiastres: input.amountPiastres,
         currency: input.currency,
         reference: input.reference,
@@ -559,6 +572,7 @@ export function createAdminSectionRoutes(
       eventType: "grant" | "revoke";
       studentId: string;
       courseId: string;
+      planId: string | null;
       reason: string;
       externalRef: string | null;
     },
@@ -586,8 +600,19 @@ export function createAdminSectionRoutes(
         requestId: input.ctx.requestId,
         ip: input.ctx.ip,
         userAgent: input.ctx.userAgent,
+        planId: input.planId,
       });
       c.header("Idempotency-Replayed", result.status === 200 ? "true" : "false");
+      if (input.eventType === "grant") {
+        if (result.subscription === undefined) throw new Error("grant_without_subscription");
+        return c.json(
+          AdminEntitlementGrantResponseSchema.parse({
+            entitlementEvent: result.event,
+            subscription: result.subscription,
+          }) as never,
+          result.status,
+        );
+      }
       return c.json(result.event as never, result.status as 201);
     } catch (error) {
       await recordMutationFailure(

@@ -142,6 +142,77 @@ export type AdminPaymentMutationResponse = z.infer<
   typeof AdminPaymentMutationResponseSchema
 >;
 
+// ------------------------------------------------------ subscriptions (ADR-0027)
+
+/** The plan as the dashboard displays it; ids remain the stable contract. */
+export const AdminPlanRefSchema = strictObject({
+  id: UuidSchema,
+  nameAr: z.string().min(1).max(160),
+  nameEn: z.string().min(1).max(160),
+}).meta({ id: "AdminPlanRef" });
+
+export type AdminPlanRef = z.infer<typeof AdminPlanRefSchema>;
+
+export const SUBSCRIPTION_ACTIONS = ["new", "renewal", "upgrade"] as const;
+export const SubscriptionActionSchema = z.enum(SUBSCRIPTION_ACTIONS);
+
+/** The complete operation record written to the ledger and audit on a grant. */
+export const AdminSubscriptionRecordSchema = strictObject({
+  action: SubscriptionActionSchema,
+  planBeforeId: UuidSchema.nullable(),
+  planAfterId: UuidSchema,
+  durationDays: z.number().int().min(1).max(36_500).nullable(),
+  amountPaidPiastres: PiastresSchema,
+  deductedPiastres: PiastresSchema,
+  remainingDays: z.number().int().min(0),
+  newExpiry: IsoDateTimeSchema.nullable(),
+}).meta({ id: "AdminSubscriptionRecord" });
+
+export type AdminSubscriptionRecord = z.infer<typeof AdminSubscriptionRecordSchema>;
+
+export const AdminRecordPaymentResponseSchema = strictObject({
+  payment: AdminPaymentSummarySchema,
+  entitlementEvent: EntitlementEventSchema,
+  subscription: AdminSubscriptionRecordSchema,
+}).meta({ id: "AdminRecordPaymentResponse" });
+
+export type AdminRecordPaymentResponse = z.infer<
+  typeof AdminRecordPaymentResponseSchema
+>;
+
+export const AdminEntitlementGrantResponseSchema = strictObject({
+  entitlementEvent: EntitlementEventSchema,
+  subscription: AdminSubscriptionRecordSchema,
+}).meta({ id: "AdminEntitlementGrantResponse" });
+
+export type AdminEntitlementGrantResponse = z.infer<
+  typeof AdminEntitlementGrantResponseSchema
+>;
+
+export const AdminSubscriptionQuoteQuerySchema = strictObject({
+  planId: UuidSchema,
+}).meta({ id: "AdminSubscriptionQuoteQuery" });
+
+export type AdminSubscriptionQuoteQuery = z.infer<
+  typeof AdminSubscriptionQuoteQuerySchema
+>;
+
+/** Read-only quote: the same pure rule the mutation will apply. */
+export const AdminSubscriptionQuoteSchema = strictObject({
+  action: SubscriptionActionSchema,
+  planBeforeId: UuidSchema.nullable(),
+  planAfterId: UuidSchema,
+  planBefore: AdminPlanRefSchema.nullable(),
+  planAfter: AdminPlanRefSchema,
+  durationDays: z.number().int().min(1).max(36_500).nullable(),
+  remainingDays: z.number().int().min(0),
+  deductedPiastres: PiastresSchema,
+  amountDuePiastres: PiastresSchema,
+  newExpiry: IsoDateTimeSchema.nullable(),
+}).meta({ id: "AdminSubscriptionQuote" });
+
+export type AdminSubscriptionQuote = z.infer<typeof AdminSubscriptionQuoteSchema>;
+
 // --------------------------------------------------------------- courses & lessons
 
 export const AdminLessonSchema = strictObject({
@@ -221,7 +292,7 @@ export const AdminPlanSummarySchema = strictObject({
   /** The catalog title of the course the plan grants (display name). */
   courseTitle: z.string().min(1).max(160),
   status: PlanStatusSchema,
-  /** Active entitlements for the plan's course, derived from the ledger. */
+  /** Students currently on this plan, derived from the ledger and expiry. */
   accessCount: z.number().int().min(0),
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
@@ -486,6 +557,8 @@ export const AdminOwnerParamsSchema = strictObject({ id: UuidSchema });
 
 export const AdminEntitlementGrantRequestSchema = strictObject({
   courseId: UuidSchema,
+  /** The plan the grant subscribes to; its course must match `courseId`. */
+  planId: UuidSchema,
   reason: z.string().trim().min(1).max(500),
   externalRef: z.string().trim().min(1).max(200).optional(),
 }).meta({ id: "AdminEntitlementGrantRequest" });
@@ -516,7 +589,9 @@ export type AdminStudentStatusRequest = z.infer<
 export const AdminRecordPaymentRequestSchema = strictObject({
   userId: UuidSchema,
   courseId: UuidSchema,
-  amountPiastres: PiastresSchema.min(1),
+  /** The plan the student subscribes to or upgrades to; its course must match. */
+  planId: UuidSchema,
+  amountPiastres: PiastresSchema,
   currency: CURRENCY_SCHEMA.default("EGP"),
   reference: z.string().trim().min(1).max(200),
   reason: z.string().trim().min(1).max(500),

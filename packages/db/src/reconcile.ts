@@ -23,7 +23,9 @@ export const CHECKS: ReconcileCheck[] = [
     sql: `
       with derived as (
         select distinct on (user_id, course_id)
-               user_id, course_id, (event_type = 'grant') as has_access, seq
+               user_id, course_id,
+               (event_type = 'grant' and (expires_at is null or expires_at > now())) as has_access,
+               plan_id, expires_at, seq
           from entitlement_events
          order by user_id, course_id, seq desc
       )
@@ -33,6 +35,8 @@ export const CHECKS: ReconcileCheck[] = [
           on v.user_id = d.user_id and v.course_id = d.course_id
        where coalesce(d.has_access, false) is distinct from coalesce(v.has_access, false)
           or d.seq is distinct from v.seq
+          or d.plan_id is distinct from v.plan_id
+          or d.expires_at is distinct from v.expires_at
           or (d.user_id is null) <> (v.user_id is null)
     `,
   },

@@ -48,6 +48,8 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
   const userB = randomUUID();
   const userC = randomUUID();
   const courseId = randomUUID();
+  const planId = randomUUID();
+  const finitePlanId = randomUUID();
   const policyId = randomUUID();
   const emailA = `a-${userA.slice(0, 8)}@example.com`;
   const emailB = `b-${userB.slice(0, 8)}@example.com`;
@@ -90,6 +92,12 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
       values (${courseId}, 'test-course', 'Test course', 'published')
     `;
     await adminDb`
+      insert into plans (id, slug, name_ar, name_en, price_piastres, duration_days, course_id, status)
+      values
+        (${planId}, 'test-block', 'اختبار', 'Test block', 0, 30, ${courseId}, 'active'),
+        (${finitePlanId}, 'test-block-2', 'اختبار ٢', 'Test block 2', 0, 30, ${courseId}, 'active')
+    `;
+    await adminDb`
       insert into consent_policies (id, kind, version, locale, text_hash, effective_at)
       values (${policyId}, 'terms', '1.0.0', 'en', ${"a".repeat(64)}, now())
     `;
@@ -111,7 +119,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     }
   }, 60_000);
 
-  test("apply-from-zero creates every table, the view, and ten migrations", async () => {
+  test("apply-from-zero creates every table, the view, and eleven migrations", async () => {
     const tables = await adminDb<{ count: number }[]>`
       select count(*)::int as count
       from pg_class c
@@ -132,7 +140,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     const applied = await adminDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(10);
+    expect(applied[0]?.count).toBe(11);
   });
 
   test("the ledger order is database-assigned and the derived view exposes it", async () => {
@@ -157,6 +165,8 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
       "occurred_at",
       "has_access",
       "seq",
+      "plan_id",
+      "expires_at",
     ]);
   });
 
@@ -397,9 +407,11 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     await asUser(app, userA);
     await app`
       insert into entitlement_events
-        (user_id, course_id, event_type, actor_type, reason, source, idempotency_key)
+        (user_id, course_id, event_type, actor_type, reason, source, idempotency_key,
+         plan_id, plan_duration_days, expires_at)
       values
-        (${userA}, ${courseId}, 'grant', 'system', 'initial grant', 'system', ${`grant-${userA}`})
+        (${userA}, ${courseId}, 'grant', 'system', 'initial grant', 'system', ${`grant-${userA}`},
+         ${finitePlanId}, 30, now() + interval '30 days')
     `;
     await expect(app`update entitlement_events set reason = 'x'`).rejects.toMatchObject({
       code: "42501",
@@ -420,9 +432,9 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     await expect(
       app`
         insert into entitlement_events
-          (user_id, course_id, event_type, actor_type, reason, source, idempotency_key)
+          (user_id, course_id, event_type, actor_type, reason, source, idempotency_key, plan_id)
         values
-          (${userB}, ${courseId}, 'grant', 'system', 'x', 'system', ${`bad-${userB}`})
+          (${userB}, ${courseId}, 'grant', 'system', 'x', 'system', ${`bad-${userB}`}, ${finitePlanId})
       `,
     ).rejects.toMatchObject({ code: "42501" });
   });
@@ -600,6 +612,71 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
         (select count(*)::int from email_outbox where dedupe_key = ${dedupe}) as outbox
     `;
     expect(afterCommit[0]).toEqual({ users: 1, consents: 1, outbox: 1 });
+  });
+
+  test("a grant requires a plan and a finite plan requires an expiry", async () => {
+    await asUser(app, userA);
+    await expect(
+      app`
+        insert into entitlement_events
+          (user_id, course_id, event_type, actor_type, reason, source, idempotency_key)
+        values
+          (${userA}, ${courseId}, 'grant', 'system', 'no plan', 'system', ${`no-plan-${randomUUID()}`})
+      `,
+    ).rejects.toMatchObject({ code: "23514" });
+    await expect(
+      app`
+        insert into entitlement_events
+          (user_id, course_id, event_type, actor_type, reason, source, idempotency_key,
+           plan_id, plan_duration_days, expires_at)
+        values
+          (${userA}, ${courseId}, 'grant', 'system', 'no expiry', 'system', ${`no-exp-${randomUUID()}`},
+           ${planId}, 30, null)
+      `,
+    ).rejects.toMatchObject({ code: "23514" });
+    await expect(
+      app`
+        insert into entitlement_events
+          (user_id, course_id, event_type, actor_type, reason, source, idempotency_key, plan_id)
+        values
+          (${userA}, ${courseId}, 'revoke', 'system', 'plan on revoke', 'system', ${`rev-plan-${randomUUID()}`},
+           ${planId})
+      `,
+    ).rejects.toMatchObject({ code: "23514" });
+  });
+
+  test("an expired grant derives no access and the view exposes plan and expiry", async () => {
+    await asUser(app, userA);
+    const expiredId = randomUUID();
+    await app`
+      insert into entitlement_events
+        (user_id, course_id, event_type, actor_type, reason, source, idempotency_key,
+         plan_id, plan_duration_days, expires_at, amount_paid_piastres)
+      values
+        (${userA}, ${courseId}, 'grant', 'system', 'expired', 'system', ${`exp-${expiredId}`},
+         ${planId}, 30, now() - interval '1 day', 49900)
+    `;
+    const expired = await app<{ has_access: boolean; plan_id: string; expires_at: Date | null }[]>`
+      select has_access, plan_id, expires_at from entitlement_access
+      where user_id = ${userA} and course_id = ${courseId}
+    `;
+    expect(expired[0]?.has_access).toBe(false);
+    expect(expired[0]?.plan_id).toBe(planId);
+    expect(expired[0]?.expires_at).not.toBeNull();
+
+    await app`
+      insert into entitlement_events
+        (user_id, course_id, event_type, actor_type, reason, source, idempotency_key,
+         plan_id, plan_duration_days, expires_at, amount_paid_piastres)
+      values
+        (${userA}, ${courseId}, 'grant', 'system', 'active again', 'system', ${`exp-${randomUUID()}`},
+         ${planId}, 30, now() + interval '30 days', 49900)
+    `;
+    const active = await app<{ has_access: boolean }[]>`
+      select has_access from entitlement_access
+      where user_id = ${userA} and course_id = ${courseId}
+    `;
+    expect(active[0]?.has_access).toBe(true);
   });
 
   test("readonly reads the ledger across users and nothing sensitive", async () => {

@@ -1,6 +1,7 @@
 import type { AdminStudentSummary } from "@dr-pargal/contracts";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useCourseOptions } from "../../lib/use-course-options";
+import { usePlanOptions } from "../../lib/use-plan-options";
 import { useMutation } from "../../lib/query";
 import { sectionsApi } from "../../lib/sections";
 import { useLocale } from "../../providers/LocaleProvider";
@@ -35,8 +36,10 @@ export function GrantAccessDialog({
   const mutation = useMutation();
   const [picked, setPicked] = useState<PickedStudent | null>(null);
   const [courseId, setCourseId] = useState("");
+  const [planId, setPlanId] = useState("");
   const [reason, setReason] = useState("");
-  const [invalid, setInvalid] = useState<"student" | "course" | "reason" | null>(null);
+  const [invalid, setInvalid] = useState<"student" | "course" | "plan" | "reason" | null>(null);
+  const plans = usePlanOptions(courseId);
 
   const targetId = student === null ? (picked?.id ?? "") : student.id;
 
@@ -50,18 +53,23 @@ export function GrantAccessDialog({
       setInvalid("course");
       return;
     }
+    if (planId === "") {
+      setInvalid("plan");
+      return;
+    }
     if (reason.trim() === "") {
       setInvalid("reason");
       return;
     }
     setInvalid(null);
     const result = await mutation.run(
-      () => sectionsApi.grantEntitlement(api, targetId, { courseId, reason: reason.trim() }),
+      () => sectionsApi.grantEntitlement(api, targetId, { courseId, planId, reason: reason.trim() }),
       t("students.grant.done"),
     );
     if (result !== null) {
       setPicked(null);
       setCourseId("");
+      setPlanId("");
       setReason("");
       onDone();
       onClose();
@@ -95,9 +103,21 @@ export function GrantAccessDialog({
         label={t("students.field.course")}
         options={courses.options}
         value={courseId}
-        onChange={(event) => setCourseId(event.target.value)}
+        onChange={(event) => {
+          setCourseId(event.target.value);
+          setPlanId("");
+        }}
         {...(invalid === "course" ? { error: t("auth.error.required") } : {})}
       />
+      <Select
+        label={t("payments.field.plan")}
+        options={[{ value: "", label: t("payments.plan.placeholder") }, ...plans.options]}
+        value={planId}
+        disabled={courseId === "" || plans.loading}
+        onChange={(event) => setPlanId(event.target.value)}
+        {...(invalid === "plan" ? { error: t("auth.error.required") } : {})}
+      />
+      {plans.empty ? <p className="form__note">{t("payments.plan.none")}</p> : null}
       <Input
         label={t("common.reason")}
         placeholder={t("common.reason.placeholder")}

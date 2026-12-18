@@ -187,6 +187,7 @@ export type StudentEntitlementRow = {
   course_id: string;
   course_slug: string;
   occurred_at: Date;
+  expires_at: Date | null;
 };
 
 export async function listStudentEntitlements(
@@ -194,7 +195,7 @@ export async function listStudentEntitlements(
   input: { subjectId: string; studentId: string; limit: number },
 ): Promise<StudentEntitlementRow[]> {
   return withSubject(sql, input.subjectId, (tx) => tx<StudentEntitlementRow[]>`
-    select e.course_id, c.slug as course_slug, e.occurred_at
+    select e.course_id, c.slug as course_slug, e.occurred_at, e.expires_at
       from entitlement_access e
       join courses c on c.id = e.course_id
      where e.user_id = ${input.studentId} and e.has_access = true
@@ -556,7 +557,7 @@ function planSummary(tx: Tx) {
            p.duration_days, p.course_id, c.slug as course_slug, c.title as course_title, p.status,
            p.created_at, p.updated_at,
            (select count(*) from entitlement_access e
-             where e.course_id = p.course_id and e.has_access)::text as access_count
+             where e.plan_id = p.id and e.has_access)::text as access_count
       from plans p
       join courses c on c.id = p.course_id
   `;

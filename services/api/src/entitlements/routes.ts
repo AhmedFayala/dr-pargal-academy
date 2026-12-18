@@ -128,6 +128,7 @@ export function createEntitlementRoutes(
         requestId: ctx.requestId,
         ip: ctx.ip,
         userAgent: ctx.userAgent,
+        planId: input.eventType === "grant" ? (input.planId ?? null) : null,
       });
       c.header("Idempotency-Replayed", result.status === 200 ? "true" : "false");
       return c.json(result.event as never, result.status as 201);

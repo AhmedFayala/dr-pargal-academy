@@ -80,7 +80,33 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
     return { token: confirmed.accessToken, csrf: confirmed.csrfToken };
   }
 
-  function appendRequest(
+  const plans = new Map<string, Promise<string>>();
+  async function planForCourse(courseId: string, harness: Harness = h): Promise<string> {
+    if (harness === h) {
+      const cached = plans.get(courseId);
+      if (cached !== undefined) return cached;
+      const created = createPlanForCourse(courseId, harness);
+      plans.set(courseId, created);
+      return created;
+    }
+    return createPlanForCourse(courseId, harness);
+  }
+
+  async function createPlanForCourse(courseId: string, harness: Harness): Promise<string> {
+    const course = await harness.ownerSql<{ id: string }[]>`
+      select id from courses where id = ${courseId}
+    `;
+    if (course.length === 0) return uuid();
+    const rows = await harness.ownerSql<{ id: string }[]>`
+      insert into plans (slug, name_ar, name_en, price_piastres, duration_days, course_id, status)
+      values (${`test-plan-${courseId.slice(0, 8)}-${uuid().slice(0, 8)}`}, 'خطة', 'Plan', 0, 30,
+              ${courseId}, 'active')
+      returning id
+    `;
+    return rows[0]!.id;
+  }
+
+  async function appendRequest(
     body: Record<string, unknown>,
     options: {
       token?: string;
@@ -94,13 +120,15 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
     };
     if (options.csrf !== null) headers["x-csrf-token"] = options.csrf ?? adminCsrf;
     if (options.key !== null) headers["idempotency-key"] = options.key ?? `key-${uuid()}`;
-    return Promise.resolve(
-      app.request("/v1/admin/entitlements", {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-      }),
-    );
+    const payload =
+      body.eventType === "grant" && body.planId === undefined
+        ? { ...body, planId: await planForCourse(String(body.courseId)) }
+        : body;
+    return app.request("/v1/admin/entitlements", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+    });
   }
 
   async function append(
@@ -304,6 +332,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
 
   test("the derived-state matrix follows the latest seq across all four event types", async () => {
     const matrixCourse = await seedCourse(h, "matrix-course");
+    const matrixPlan = await planForCourse(matrixCourse);
     const steps: Array<{ eventType: "grant" | "revoke" | "refund" | "chargeback"; active: boolean }> = [
       { eventType: "grant", active: true },
       { eventType: "revoke", active: false },
@@ -324,6 +353,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
         requestId: uuid(),
         ip: null,
         userAgent: "vitest",
+        ...(step.eventType === "grant" ? { planId: matrixPlan } : {}),
       });
       expect(result.status).toBe(201);
 
@@ -488,7 +518,9 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
             select inserted, seq::text as seq from app.append_entitlement(
               ${admin.id}, ${studentA.id}, ${courseA}, 'revoke',
               'direct race', 'manual', null, ${key},
-              ${uuid()}, null, 'vitest-direct'
+              ${uuid()}, null, 'vitest-direct',
+              null::uuid, null::integer, 0::bigint, 0::bigint, 0::integer, null::uuid,
+              null::timestamptz
             )
           `,
         ),
@@ -576,6 +608,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
 
   test("random grant/revoke/refund/chargeback sequences agree with the pure reference", async () => {
     const seqCourse = await seedCourse(h, "sequence-course");
+    const seqPlan = await planForCourse(seqCourse);
     const types = ["grant", "revoke", "refund", "chargeback"] as const;
     let seed = 123456789;
     const next = (bound: number): number => {
@@ -599,6 +632,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
           requestId: uuid(),
           ip: null,
           userAgent: "vitest",
+          ...(eventType === "grant" ? { planId: seqPlan } : {}),
         });
         expect(result.status).toBe(201);
         const rows = await h.ownerSql<Array<{ seq: string }>>`
@@ -631,6 +665,7 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
         password: fixturePassword("student"),
       });
       const course = await seedCourse(h2, "tamper-course");
+      const tamperPlan = await planForCourse(course, h2);
 
       const clean = await runReconciliation(h2.ownerSql);
       expect(clean.ok).toBe(true);
@@ -638,10 +673,11 @@ describe.skipIf(!adminUrl)("entitlement ledger, derived access, and concurrency"
       // Bypass the function: the migrator writes an admin event with no audit row.
       await h2.ownerSql`
         insert into entitlement_events
-          (user_id, course_id, event_type, actor_type, actor_id, reason, source, idempotency_key)
+          (user_id, course_id, event_type, actor_type, actor_id, reason, source,
+           idempotency_key, plan_id, plan_duration_days, expires_at)
         values
           (${student.id}, ${course}, 'grant', 'admin', ${admin2.id}, 'silent', 'manual',
-           ${`tamper-${randomUUID()}`})
+           ${`tamper-${randomUUID()}`}, ${tamperPlan}, 30, now() + interval '30 days')
       `;
 
       const dirty = await runReconciliation(h2.ownerSql);

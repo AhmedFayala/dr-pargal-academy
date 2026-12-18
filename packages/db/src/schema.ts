@@ -274,6 +274,24 @@ export const entitlementEvents = pgTable(
     source: text("source").notNull(),
     externalRef: text("external_ref"),
     idempotencyKey: text("idempotency_key").notNull(),
+    /** The plan this grant bought; every grant carries one (ADR-0027). */
+    planId: uuid("plan_id").references(() => plans.id, { onDelete: "restrict" }),
+    /** Duration snapshot at purchase; null for a lifetime plan. */
+    planDurationDays: integer("plan_duration_days"),
+    /** Cash actually received for this subscription operation. */
+    amountPaidPiastres: bigint("amount_paid_piastres", { mode: "number" })
+      .notNull()
+      .default(0),
+    /** Remaining value carried from the previous plan at an upgrade. */
+    deductedPiastres: bigint("deducted_piastres", { mode: "number" }).notNull().default(0),
+    /** Whole remaining days of the previous plan used for the deduction. */
+    remainingDays: integer("remaining_days").notNull().default(0),
+    /** The plan replaced by an upgrade or renewed (same plan); null for a new one. */
+    previousPlanId: uuid("previous_plan_id").references(() => plans.id, {
+      onDelete: "restrict",
+    }),
+    /** Access end; null means open-ended (lifetime) or a non-grant event. */
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }),
     /**
      * Database-assigned total order (ADR-0018). Unique and immutable; derived access is
      * the event with the greatest seq. Gaps are permitted; uniqueness is the invariant.
@@ -319,6 +337,21 @@ export const entitlementEvents = pgTable(
       "entitlement_events_reason_ck",
       sql`length(${t.reason}) between 1 and 500`,
     ),
+    check(
+      "entitlement_events_plan_ck",
+      sql`(${t.eventType} = 'grant' and ${t.planId} is not null) or (${t.eventType} <> 'grant' and ${t.planId} is null)`,
+    ),
+    check(
+      "entitlement_events_duration_ck",
+      sql`${t.planDurationDays} is null or ${t.planDurationDays} > 0`,
+    ),
+    check(
+      "entitlement_events_plan_duration_ck",
+      sql`${t.eventType} <> 'grant' or ((${t.planDurationDays} is null) = (${t.expiresAt} is null))`,
+    ),
+    check("entitlement_events_amount_paid_ck", sql`${t.amountPaidPiastres} >= 0`),
+    check("entitlement_events_deducted_ck", sql`${t.deductedPiastres} >= 0`),
+    check("entitlement_events_remaining_ck", sql`${t.remainingDays} >= 0`),
   ],
 );
 

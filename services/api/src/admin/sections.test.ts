@@ -45,6 +45,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
   let owner: Owner;
   let studentId: string;
   let courseId: string;
+  let planId: string;
   let paidOrderId: string;
   let nowMs = Date.now();
 
@@ -189,16 +190,35 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     return rows[0]!.id;
   }
 
+  async function seedPlan(
+    course: string,
+    pricePiastres = 0,
+    durationDays: number | null = 30,
+  ): Promise<string> {
+    const rows = await h.ownerSql<{ id: string }[]>`
+      insert into plans (slug, name_ar, name_en, price_piastres, duration_days, course_id, status)
+      values (${`plan-${uuid().slice(0, 12)}`}, 'خطة', 'Plan', ${pricePiastres}, ${durationDays},
+              ${course}, 'active')
+      returning id
+    `;
+    return rows[0]!.id;
+  }
+
   async function seedEntitlement(input: {
     userId: string;
     courseId: string;
     eventType: "grant" | "revoke" | "refund";
   }): Promise<void> {
+    const entitlementPlan = await seedPlan(input.courseId);
     await h.ownerSql`
       insert into entitlement_events (user_id, course_id, event_type, actor_type, actor_id,
-                                     reason, source, idempotency_key)
+                                     reason, source, idempotency_key,
+                                     plan_id, plan_duration_days, expires_at)
       values (${input.userId}, ${input.courseId}, ${input.eventType}, 'admin',
-              ${owner.id}, 'seed', 'manual', ${`seed-${uuid().replaceAll("-", "")}`})
+              ${owner.id}, 'seed', 'manual', ${`seed-${uuid().replaceAll("-", "")}`},
+              ${input.eventType === "grant" ? entitlementPlan : null},
+              ${input.eventType === "grant" ? 30 : null},
+              ${input.eventType === "grant" ? new Date(Date.now() + 30 * 86_400_000) : null})
     `;
   }
 
@@ -230,6 +250,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     });
     studentId = await seedStudent("student@example.test");
     courseId = await seedCourse("algebra-foundations");
+    planId = await seedPlan(courseId, 250_000, 30);
     paidOrderId = await seedOrder({
       userId: studentId,
       courseId,
@@ -326,7 +347,8 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
 
   test("student detail carries the derived entitlements and recent payments", async () => {
     const s = await session();
-    await seedEntitlement({ userId: studentId, courseId, eventType: "grant" });
+    const detailCourse = await seedCourse("detail-course");
+    await seedEntitlement({ userId: studentId, courseId: detailCourse, eventType: "grant" });
     const response = await app.request(`/v1/admin/students/${studentId}`, {
       headers: authed(s),
     });
@@ -338,7 +360,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     };
     expect(body.student.id).toBe(studentId);
     expect(body.student.activeEntitlements).toBeGreaterThan(0);
-    expect(body.entitlements.some((item) => item.courseId === courseId)).toBe(true);
+    expect(body.entitlements.some((item) => item.courseId === detailCourse)).toBe(true);
     expect(body.payments.some((item) => item.orderId === paidOrderId)).toBe(true);
   });
 
@@ -356,6 +378,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     const response = await post(s, "/v1/admin/payments", {
       userId: studentId,
       courseId,
+      planId,
       amountPiastres: 10_000,
       reference: "transfer-1",
       reason: "manual verification",
@@ -382,6 +405,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     const payload = {
       userId: studentId,
       courseId,
+      planId,
       amountPiastres: 250_000,
       reference: "transfer-stepup",
       reason: "manual verification",
@@ -432,7 +456,8 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       {
         userId: studentId,
         courseId,
-        amountPiastres: 100_000,
+        planId,
+        amountPiastres: 250_000,
         reference: "transfer-conflict",
         reason: "manual verification",
       },
@@ -447,8 +472,9 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       {
         userId: studentId,
         courseId,
-        amountPiastres: 999_999,
-        reference: "transfer-conflict",
+        planId,
+        amountPiastres: 250_000,
+        reference: "transfer-conflict-other",
         reason: "manual verification",
       },
       { stepUp: second, key },
@@ -466,6 +492,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       {
         userId: studentId,
         courseId,
+        planId,
         amountPiastres: 1_000,
         reference: "transfer-nokey",
         reason: "manual verification",
@@ -489,7 +516,8 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       {
         userId: studentId,
         courseId,
-        amountPiastres: 75_000,
+        planId,
+        amountPiastres: 250_000,
         reference: "transfer-audit",
         reason: "manual verification",
       },
@@ -617,15 +645,22 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
   test("grant and revoke go through the ledger and the ledger audits them", async () => {
     const s = await session();
     const revokeCourse = await seedCourse("revoke-target");
+    const revokePlan = await seedPlan(revokeCourse, 50_000, 30);
     const granted = await post(
       s,
       `/v1/admin/students/${studentId}/entitlements`,
-      { courseId: revokeCourse, reason: "manual transfer verified" },
+      { courseId: revokeCourse, planId: revokePlan, reason: "manual transfer verified" },
       { stepUp: await stepUpFor(s, "entitlement.grant"), key: newKey() },
     );
     expect(granted.status).toBe(201);
-    const event = (await granted.json()) as { eventType: string; courseId: string };
-    expect(event.eventType).toBe("grant");
+    const event = (await granted.json()) as {
+      entitlementEvent: { eventType: string; courseId: string };
+      subscription: { action: string; planAfterId: string; amountPaidPiastres: number };
+    };
+    expect(event.entitlementEvent.eventType).toBe("grant");
+    expect(event.subscription.action).toBe("new");
+    expect(event.subscription.planAfterId).toBe(revokePlan);
+    expect(event.subscription.amountPaidPiastres).toBe(0);
 
     const afterGrant = await app.request(`/v1/admin/students/${studentId}`, { headers: authed(s) });
     const detail = (await afterGrant.json()) as {
@@ -864,18 +899,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
 
   test("plan create and patch carry ledger-derived access counts", async () => {
     const s = await session();
-    // A live grant for the plan's course: the counts must come from the ledger, so
-    // the test establishes ledger state first (the refund test above closed the
-    // earlier grant).
     const liveCourse = await seedCourse(`plan-course-${uuid().slice(0, 8)}`);
-    const granted = await post(
-      s,
-      `/v1/admin/students/${studentId}/entitlements`,
-      { courseId: liveCourse, reason: "plan access count" },
-      { stepUp: await stepUpFor(s, "entitlement.grant"), key: newKey() },
-    );
-    expect(granted.status).toBe(201);
-
     const slug = `plan-${uuid().slice(0, 8)}`;
     const created = await post(
       s,
@@ -892,7 +916,15 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     );
     expect(created.status).toBe(201);
     const plan = (await created.json()) as { plan: { id: string; accessCount: number } };
-    expect(plan.plan.accessCount).toBe(1);
+    expect(plan.plan.accessCount).toBe(0);
+
+    const granted = await post(
+      s,
+      `/v1/admin/students/${studentId}/entitlements`,
+      { courseId: liveCourse, planId: plan.plan.id, reason: "plan access count" },
+      { stepUp: await stepUpFor(s, "entitlement.grant"), key: newKey() },
+    );
+    expect(granted.status).toBe(201);
 
     const patched = await app.request(`/v1/admin/plans/${plan.plan.id}`, {
       method: "PATCH",
@@ -976,7 +1008,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     for (const item of body.items) {
       const truth = await h.ownerSql<{ count: number }[]>`
         select count(*)::int as count from entitlement_access
-         where course_id = ${item.courseId} and has_access
+         where plan_id = ${item.id} and has_access
       `;
       expect(item.accessCount, item.id).toBe(truth[0]?.count ?? 0);
       const course = await h.ownerSql<{ title: string }[]>`
@@ -1363,7 +1395,7 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     const granted = await post(
       s,
       `/v1/admin/students/${studentId}/entitlements`,
-      { courseId: newCourseId, reason: "window proof" },
+      { courseId: newCourseId, planId, reason: "window proof" },
       { key: newKey() },
     );
     expect(granted.status).toBe(201);
@@ -1382,7 +1414,8 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       {
         userId: studentId,
         courseId: newCourseId,
-        amountPiastres: 10_000,
+        planId,
+        amountPiastres: 12_000,
         reference: "WINDOW-PROOF-REF",
         reason: "window proof",
       },

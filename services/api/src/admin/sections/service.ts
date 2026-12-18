@@ -12,11 +12,13 @@ import {
   AdminPaymentMutationResponseSchema,
   AdminPlanListResponseSchema,
   AdminPlanMutationResponseSchema,
+  AdminRecordPaymentResponseSchema,
   AdminReportsResponseSchema,
   AdminSettingsResponseSchema,
   AdminStudentDetailResponseSchema,
   AdminStudentListResponseSchema,
   AdminStudentStatusResponseSchema,
+  AdminSubscriptionQuoteSchema,
   EntitlementEventSchema,
   type AdminAuditListQuery,
   type AdminAuditListResponse,
@@ -39,6 +41,7 @@ import {
   type AdminPlanMutationResponse,
   type AdminPlanSummary,
   type AdminPlansListQuery,
+  type AdminRecordPaymentResponse,
   type AdminReportsQuery,
   type AdminReportsResponse,
   type AdminSettingsResponse,
@@ -46,17 +49,26 @@ import {
   type AdminStudentListResponse,
   type AdminStudentStatusResponse,
   type AdminStudentsListQuery,
+  type AdminSubscriptionQuote,
   type AdminUpdatePlanRequest,
   type AdminUpcomingLesson,
   type EntitlementEvent,
 } from "@dr-pargal/contracts";
 import { AuthFailure, type RequestContext } from "../../auth/service.js";
+import { withSubject } from "../../auth/store.js";
 import {
   ADMIN_ABSOLUTE_SECONDS,
   ADMIN_ACCESS_TOKEN_TTL_SECONDS,
   ADMIN_ELEVATION_SECONDS,
   ADMIN_IDLE_SECONDS,
 } from "../../auth/params.js";
+import * as ledger from "../../entitlements/store.js";
+import {
+  quoteSubscription,
+  SubscriptionRuleError,
+  type CurrentSubscription,
+} from "../../entitlements/subscription.js";
+import { quoteRecord } from "../../entitlements/records.js";
 import { decodeCursor, decodePaymentCursor, paginate } from "./pagination.js";
 import * as store from "./store.js";
 
@@ -86,6 +98,7 @@ export type PaymentWorkInput = {
   actorId: string;
   userId: string;
   courseId: string;
+  planId: string;
   amountPiastres: number;
   currency: string;
   reference: string;
@@ -120,6 +133,30 @@ function badRequest(
 
 function notFound(): never {
   throw new AuthFailure(404, "NOT_FOUND");
+}
+
+function currentFromLatest(row: ledger.LatestEventRow | null): CurrentSubscription | null {
+  if (!row || row.event_type !== "grant" || row.plan_id === null) return null;
+  return {
+    planId: row.plan_id,
+    durationDays: row.plan_duration_days,
+    amountPaidPiastres: Number(row.amount_paid_piastres),
+    deductedPiastres: Number(row.deducted_piastres),
+    expiresAt: row.expires_at,
+  };
+}
+
+function invalidPlan(): never {
+  throw new AuthFailure(400, "VALIDATION_ERROR", {
+    details: [{ path: "planId", code: "invalid_value" }],
+  });
+}
+
+function mapSubscriptionError(error: unknown): never {
+  if (error instanceof SubscriptionRuleError) {
+    throw new AuthFailure(409, "PLAN_CHANGE_NOT_ALLOWED");
+  }
+  throw error;
 }
 
 /**
@@ -252,9 +289,62 @@ export class AdminSectionsService {
         courseId: row.course_id,
         courseSlug: row.course_slug,
         grantedAt: toIso(row.occurred_at),
-        expiresAt: null,
+        expiresAt: row.expires_at === null ? null : toIso(row.expires_at),
       })),
       payments: payments.map((row) => this.payment(row)),
+    });
+  }
+
+  /** Read-only quote for one student and plan: the exact rule the mutation will apply. */
+  async subscriptionQuote(
+    actorId: string,
+    studentId: string,
+    planId: string,
+  ): Promise<AdminSubscriptionQuote> {
+    return withSubject(this.rt.sql, actorId, async (tx) => {
+      const student = await tx<{ id: string }[]>`
+        select id from users where id = ${studentId} and role = 'student'
+      `;
+      if (student.length === 0) notFound();
+      const plan = await ledger.readPlanInTx(tx, planId);
+      if (plan === null) notFound();
+      if (plan.status !== "active") invalidPlan();
+      const latest = await ledger.readLatestEventInTx(tx, {
+        userId: studentId,
+        courseId: plan.course_id,
+      });
+      const now = await ledger.databaseNowInTx(tx);
+      let quote;
+      try {
+        quote = quoteSubscription({
+          now,
+          plan: {
+            id: plan.id,
+            pricePiastres: Number(plan.price_piastres),
+            durationDays: plan.duration_days,
+          },
+          current: currentFromLatest(latest),
+        });
+      } catch (error) {
+        mapSubscriptionError(error);
+      }
+      const before =
+        quote.planBeforeId === null ? null : await ledger.readPlanInTx(tx, quote.planBeforeId);
+      return AdminSubscriptionQuoteSchema.parse({
+        action: quote.action,
+        planBeforeId: quote.planBeforeId,
+        planAfterId: plan.id,
+        planBefore:
+          before === null
+            ? null
+            : { id: before.id, nameAr: before.name_ar, nameEn: before.name_en },
+        planAfter: { id: plan.id, nameAr: plan.name_ar, nameEn: plan.name_en },
+        durationDays: quote.durationDays,
+        remainingDays: quote.remainingDays,
+        deductedPiastres: quote.deductedPiastres,
+        amountDuePiastres: quote.amountDuePiastres,
+        newExpiry: quote.newExpiry === null ? null : toIso(quote.newExpiry),
+      });
     });
   }
 
@@ -303,7 +393,7 @@ export class AdminSectionsService {
       courseId: row.course_id,
       courseSlug: row.course_slug,
       grantedAt: toIso(row.occurred_at),
-      expiresAt: null,
+      expiresAt: row.expires_at === null ? null : toIso(row.expires_at),
     }));
   }
 
@@ -351,51 +441,117 @@ export class AdminSectionsService {
    * runs with the student as the RLS subject (there is no cross-subject insert
    * policy); the entitlement is granted through the one SECURITY DEFINER append, and
    * the caller writes the audit row in this same transaction.
+   *
+   * Under ADR-0027 the plan is authoritative for the price: the same pure quote the
+   * read-only endpoint returns is recomputed inside this transaction under a
+   * per-(student, course) advisory lock, the received amount must equal the computed
+   * amount due, and the order records that cash amount while the grant records the
+   * plan, deduction and expiry.
    */
-  manualPaymentWork(input: PaymentWorkInput): Work<AdminPaymentMutationResponse> {
+  manualPaymentWork(input: PaymentWorkInput): Work<AdminRecordPaymentResponse> {
     return async (tx) => {
       const student = await tx<{ id: string }[]>`
         select id from users where id = ${input.userId} and role = 'student'
       `;
       if (student.length === 0) notFound();
-      if (!(await store.courseExistsInTx(tx, input.courseId))) notFound();
+
+      const plan = await ledger.readPlanInTx(tx, input.planId);
+      if (plan === null) notFound();
+      if (plan.course_id !== input.courseId || plan.status !== "active") invalidPlan();
+
+      await ledger.lockSubscriptionInTx(tx, {
+        userId: input.userId,
+        courseId: input.courseId,
+      });
+      const latest = await ledger.readLatestEventInTx(tx, {
+        userId: input.userId,
+        courseId: input.courseId,
+      });
+      const now = await ledger.databaseNowInTx(tx);
+      let quote;
+      try {
+        quote = quoteSubscription({
+          now,
+          plan: {
+            id: plan.id,
+            pricePiastres: Number(plan.price_piastres),
+            durationDays: plan.duration_days,
+          },
+          current: currentFromLatest(latest),
+        });
+      } catch (error) {
+        mapSubscriptionError(error);
+      }
+      if (input.amountPiastres !== quote.amountDuePiastres) {
+        throw new AuthFailure(400, "VALIDATION_ERROR", {
+          details: [{ path: "amountPiastres", code: "invalid_value" }],
+        });
+      }
 
       const orderId = await store.createManualOrder(tx, {
         userId: input.userId,
         courseId: input.courseId,
-        amountPiastres: input.amountPiastres,
+        amountPiastres: quote.amountDuePiastres,
         currency: input.currency,
         reference: input.reference,
         ledgerKey: input.ledgerKey,
       });
 
-      const event = await this.appendLedger(tx, {
+      const eventRow = await ledger.appendEntitlementInTx(tx, {
         actorId: input.actorId,
         userId: input.userId,
         courseId: input.courseId,
         eventType: "grant",
         reason: input.reason,
+        source: "manual",
         externalRef: orderId,
         idempotencyKey: input.ledgerKey,
-        ctx: input.ctx,
+        requestId: input.ctx.requestId,
+        ip: input.ctx.ip,
+        userAgent: input.ctx.userAgent,
+        planId: plan.id,
+        planDurationDays: plan.duration_days,
+        amountPaidPiastres: quote.amountDuePiastres,
+        deductedPiastres: quote.deductedPiastres,
+        remainingDays: quote.remainingDays,
+        previousPlanId: quote.planBeforeId,
+        expiresAt: quote.newExpiry,
       });
+      if (!eventRow || !eventRow.inserted) {
+        throw new Error("entitlement_append_not_inserted");
+      }
+      const event = EntitlementEventSchema.parse({
+        eventId: eventRow.id,
+        userId: eventRow.user_id,
+        courseId: eventRow.course_id,
+        eventType: eventRow.event_type,
+        occurredAt: toIso(eventRow.occurred_at),
+      });
+      const subscription = quoteRecord(quote, quote.amountDuePiastres);
 
       const row = await store.readPaymentInTx(tx, orderId);
       if (!row) notFound();
       return {
-        body: AdminPaymentMutationResponseSchema.parse({
+        body: AdminRecordPaymentResponseSchema.parse({
           payment: this.payment(row),
           entitlementEvent: event,
+          subscription,
         }),
         targetId: orderId,
         details: {
           orderId,
           userId: input.userId,
           courseId: input.courseId,
-          amountPiastres: input.amountPiastres,
+          amountPiastres: quote.amountDuePiastres,
           currency: input.currency,
           reference: input.reference,
           entitlementEventId: event.eventId,
+          planBefore: quote.planBeforeId,
+          planAfter: plan.id,
+          amountPaid: quote.amountDuePiastres,
+          deductedValue: quote.deductedPiastres,
+          remainingDays: quote.remainingDays,
+          newExpiry: quote.newExpiry === null ? null : toIso(quote.newExpiry),
         },
       };
     };
@@ -483,7 +639,8 @@ export class AdminSectionsService {
       select * from app.append_entitlement(
         ${input.actorId}, ${input.userId}, ${input.courseId}, ${input.eventType},
         ${input.reason}, 'manual', ${input.externalRef}, ${input.idempotencyKey},
-        ${input.ctx.requestId}, ${input.ctx.ip}::inet, ${input.ctx.userAgent}
+        ${input.ctx.requestId}, ${input.ctx.ip}::inet, ${input.ctx.userAgent},
+        null::uuid, null::integer, 0::bigint, 0::bigint, 0::integer, null::uuid, null::timestamptz
       )
     `;
     const row = rows[0];

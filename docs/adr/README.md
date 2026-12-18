@@ -30,6 +30,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0024 | Admin dashboard surface — gate, two owners, two-step sign-in, session and step-up | Accepted — D1 approved and Increment 6 opened by the owner 2026-12-15 |
 | 0025 | Gate-bound owner self-enrolment | Accepted — owner-approved task 3 first half, 2026-12-15; supersedes the CLI-generated credential clause of 0024 §2 |
 | 0026 | Step-up elevation window for routine section mutations | Accepted — owner ruling 2026-12-15; amends 0024 §5 |
+| 0027 | Subscription upgrades, plan association, and access expiry | Accepted — owner ruling 2026-12-18 |
 
 Template:
 
