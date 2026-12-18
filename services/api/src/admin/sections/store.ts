@@ -65,6 +65,7 @@ export async function insertAudit(tx: Tx, audit: AuditRecord): Promise<void> {
 export type OverviewRow = {
   active_students: string;
   active_entitlements: string;
+  pending_payments: string;
   revenue_piastres: string;
   refunds_piastres: string;
 };
@@ -79,6 +80,7 @@ export async function readOverviewKpis(
       (select count(*) from users u
         where u.role = 'student' and u.status = 'active')::text as active_students,
       (select count(*) from entitlement_access e where e.has_access)::text as active_entitlements,
+      (select count(*) from orders o where o.status = 'pending')::text as pending_payments,
       (select coalesce(sum(o.amount_piastres), 0) from orders o
         where o.status = 'paid' and o.created_at >= now() - interval '28 days')::text as revenue_piastres,
       (select coalesce(sum(o.amount_piastres), 0) from orders o

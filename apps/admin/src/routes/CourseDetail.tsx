@@ -53,7 +53,7 @@ export function CourseDetailSection({ id }: { id: string }): ReactNode {
     },
     {
       key: "duration",
-      header: t("common.minutes"),
+      header: t("courses.lesson.durationHeader"),
       meta: true,
       render: (row) =>
         t("common.minutes", { minutes: formatMinutes(locale, row.durationSeconds) }),
@@ -118,7 +118,7 @@ export function CourseDetailSection({ id }: { id: string }): ReactNode {
                       value: formatDateTime(locale, data.course.createdAt),
                     },
                     {
-                      label: t("common.date"),
+                      label: t("common.updated"),
                       value: formatDateTime(locale, data.course.updatedAt),
                     },
                   ]}

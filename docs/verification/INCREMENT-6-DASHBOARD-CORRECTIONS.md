@@ -1,0 +1,144 @@
+# Increment 6 — dashboard correction round (2026-12-18)
+
+**Scope:** the owner's 11-item correction brief, delivered as linked PRs on `main` and deployed
+to staging only. No production, gate, owner-account, seed-meaning, session, step-up
+classification or confirmation-code change.
+
+**Starting state (verified 2026-12-18 19:49 EET):** `main` = `047e6b5`, working tree clean,
+`origin/main` = `047e6b5`, deployed tag `staging-2026.12.18.3` → `9205116`, `verify-state.sh`
+PASS, health live/ready 200/200. No starting fact had moved.
+
+**Records:** ADR-0028 (`docs/adr/0028-dashboard-corrections.md`). This file is the work record;
+it is updated in each PR rather than rewritten at the end.
+
+| Item | State | Proof |
+|---|---|---|
+| 1 global search | Fixed in PR 1 | Probe §1.1 |
+| 2 course detail header/dates | Fixed in PR 1 | Probe §1.2 |
+| 3 Overview pending KPI | Fixed in PR 1 (contract + API + UI) | Test + live count §1.3 |
+| 4 audit cancel semantics | PR 2 (migration 0011) | §1.4 |
+| 5 dialog primary gating | Fixed in PR 1 | Probe §1.5 |
+| 6 table column system | PR 3 | §2 |
+| 7 surface proof | PR 3 + receipt | §2 |
+| 8 wide-desktop shell | PR 3 | §2 |
+| 9 Reports date control | PR 4 | §3 |
+| 10 Arabic numerals | PR 4 | §3 |
+| 11 course/lecture affordances | PR 4 | §3 |
+
+---
+
+## 1. Task 1 — behavior truth
+
+### 1.1 Global search end to end
+
+**Root cause (SOURCE-DERIVED).** `TopBar` held a local query and, on submit, navigated to
+`/students?q=…`; `StudentsSection` initialised its search state to `""` and never read the URL,
+so the term was neither shown nor applied. The shell had no result list, no loading or
+no-results state, and its clear button was labelled `common.dismiss` while the list sections
+used `common.cancel`; `type="search"` also exposes a native cancel control in Blink/WebKit, so
+two clear affordances existed.
+
+**Fix.** One `GlobalSearch` combobox in the shell (`apps/admin/src/components/shell/GlobalSearch.tsx`):
+
+- live results over the same two endpoints the sections use (`/admin/students?q=`,
+  `/admin/payments?q=`), five per group, debounced 250 ms; students and payments are grouped;
+- a visible loading line, a count line, and a no-results line that names the term;
+- Enter with no highlighted option opens `/students?q=<term>`; choosing a row opens the student
+  or payment detail; ArrowUp/Down move the active option, Escape closes;
+- `StudentsSection` seeds its field from `?q=` and re-seeds when the URL changes, so the
+  destination shows the term and the list request carries it;
+- exactly one clear control: the input is `type="text" role="searchbox"` (no native cancel
+  button) and the button is `common.clearSearch` ("Clear search" / "مسح البحث");
+
+**Evidence (OBSERVED, built artifact + synthetic stub, 1440×900 en/light):**
+
+| Check | Result |
+|---|---|
+| Type `student.05` | popover groups Students + Payments; 2 options; `aria-expanded=true`, `aria-controls` set; meta "Results: 2 · Press Enter…" |
+| Type `zzzz-no-match` | no options; text `No results for “zzzz-no-match”.` |
+| Enter | `/students?q=student.05`; destination field `student.05`; 1 row returned (stub filter applied) |
+| Open `/students?q=zzzz-no-match` | field `zzzz-no-match`; 0 rows; empty state `No student matches this search.` |
+| Clear control | one button, `aria-label="Clear search"`, input `type=text`, `role=searchbox` |
+
+Screenshots: `/root/.hermes/cache/scratch/dpa-defects/after-t1/search-{live,empty,destination,destination-empty}.png`.
+
+**Not verified by this probe:** a real owner account typing in the deployed dashboard (owner
+re-check below); Arabic RTL rendering of the popover (the receipt matrix covers it in PR 3).
+
+### 1.2 Course detail
+
+**Root cause (SOURCE-DERIVED).** The lecture duration column used `common.minutes`
+(`"{minutes} minutes"`) as its **header**, so the header rendered the literal placeholder; the
+course summary labelled `updatedAt` as the generic `common.date` next to `Registered`, which
+made two different facts read as an ambiguous duplicate date.
+
+**Fix.** New `courses.lesson.durationHeader` ("Duration" / "المدة") for the header; the cell
+keeps the localized `common.minutes` phrase. The summary now labels the second date
+`common.updated` ("Last updated" / "آخر تحديث"), so `Registered` and `Last updated` are two
+distinct facts; neither is removed because both carry information.
+
+### 1.3 Overview payments awaiting verification
+
+**Definition (ADR-0028 §1).** `pendingPayments = count(orders where status = 'pending')`. It is
+the same set the Payments list returns under `status=pending`. `paid`, `refunded`, `failed` and
+`cancelled` are not counted.
+
+**Implementation.** Contract `AdminOverviewKpis.pendingPayments`; `readOverviewKpis` computes it
+in SQL; the service maps it; the card renders it with the locale formatter and the meta line
+"Orders in pending status"; the gap statement is gone. Contract snapshot regenerated
+(OpenAPI `bce511c9…`, client `eb5745e1…`).
+
+**Proof.** API test `overview answers four KPIs…` asserts the field against
+`select count(*) from orders where status='pending'` (33/33 section tests pass).
+Staging read-only (OBSERVED 2026-12-18): orders by status = paid 15, pending **2**, failed 1,
+cancelled 1, refunded 2; the Payments `status=pending` filter is the same 2 rows.
+
+### 1.4 Audit semantics for a cancelled confirmation
+
+See ADR-0028 §2. Implemented in PR 2 with migration 0011; evidence recorded there.
+
+### 1.5 Dialog primary actions
+
+**Root cause (SOURCE-DERIVED).** `ActionDialog`'s primary button was disabled only while a
+request was pending. Both dialogs validated on submit, so an incomplete Grant access or Record
+payment form offered an enabled primary action that could only fail.
+
+**Fix.** `ActionDialog` accepts `submitDisabled` and a visible `requirements` line; the primary
+button is `disabled` and `aria-describedby` points at that line. Grant access and Record payment
+compute the missing required fields (student, course, plan, reason; payment also reference and
+the loaded amount due). Submit-path validation and the server checks are unchanged.
+
+**Evidence (OBSERVED, built artifact + stub):** at open, Grant access primary `disabled=true`,
+`aria-describedby` set, line `Still needed: Student, Course, Plan, and Reason`; after filling
+student, course, plan and reason the button is enabled and the line is gone (`disabled=false`,
+`requirements=null`). Record payment: same gate, plus the quote; after a complete form the button
+is enabled and the quote shows `Amount due EGP 450`. Screenshot
+`/root/.hermes/cache/scratch/dpa-defects/after-t1/grant-gate.png`.
+
+### 1.6 Task 1 gates (PR 1)
+
+- `pnpm check` forced (`TURBO_FORCE=true`, `DPA_TEST_ADMIN_URL=…`) exit 0: 19/19 tasks,
+  **384 tests / 44 files** (api 161/15, email 34/4, core 32/5, contracts 31/1, db 27/1,
+  worker 24/6, contracts-gen 17/2, design-tokens 15/3, admin 13/2, config 12/1, i18n 11/1,
+  guards 7/3).
+- New tests: `apps/admin/src/lib/search.test.ts` 4, Overview API assertion, i18n key parity.
+- Rejected/alternative considered: a search results page (adds a route the brief did not ask
+  for); filtering the destination client-side (the API already owns `q`; duplicating it would
+  make page 2 of a search wrong).
+
+**Not verified in Task 1 PR 1:** deployed dashboard with a real owner session; Arabic popover
+screenshot (receipts in PR 3); audit outcome (PR 2).
+
+---
+
+## 2. Task 2 — table system and wide shell
+
+*(filled by PR 3)*
+
+## 3. Task 3 — consistency and affordances
+
+*(filled by PR 4)*
+
+## 4. Deployment and owner re-check
+
+*(filled by the deploy PR)*

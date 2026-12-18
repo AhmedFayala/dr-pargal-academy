@@ -78,6 +78,8 @@ function pageOf<T extends z.ZodType>(item: T) {
 export const AdminOverviewKpisSchema = strictObject({
   activeStudents: z.number().int().min(0),
   activeEntitlements: z.number().int().min(0),
+  /** Orders in `pending`: recorded, not yet verified, and not settled. */
+  pendingPayments: z.number().int().min(0),
   revenuePiastres: PiastresSchema,
   refundsPiastres: PiastresSchema,
 }).meta({ id: "AdminOverviewKpis" });

@@ -31,6 +31,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0025 | Gate-bound owner self-enrolment | Accepted — owner-approved task 3 first half, 2026-12-15; supersedes the CLI-generated credential clause of 0024 §2 |
 | 0026 | Step-up elevation window for routine section mutations | Accepted — owner ruling 2026-12-15; amends 0024 §5 |
 | 0027 | Subscription upgrades, plan association, and access expiry | Accepted — owner ruling 2026-12-18 |
+| 0028 | Dashboard correction round: pending KPI, denied audit outcome, wide layout, date/numeral system | Accepted — owner assignment 2026-12-18 |
 
 Template:
 

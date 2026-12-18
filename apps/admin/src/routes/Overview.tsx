@@ -17,9 +17,9 @@ import { useSession } from "../providers/SessionProvider";
 
 /**
  * Overview (R-3): exactly four KPI cards, one revenue chart panel and one latest
- * payments table — no `Today` panel and no `ScheduleList`. The third card is the
- * count the section API does not report yet, so it states the gap rather than a
- * number nobody computed (D1 §11.3).
+ * payments table — no `Today` panel and no `ScheduleList`. The third card counts
+ * orders in `pending` (the same set the Payments list shows under the pending
+ * filter); it is computed by the overview endpoint, never estimated here.
  */
 export function OverviewSection(): ReactNode {
   const { t, locale } = useLocale();
@@ -91,8 +91,8 @@ export function OverviewSection(): ReactNode {
             />
             <KPICard
               label={t("overview.kpi.pending")}
-              value={loading ? "" : t("common.notAvailable")}
-              meta={t("overview.kpi.pending.gap")}
+              value={kpis === null ? "" : formatCount(locale, kpis.pendingPayments)}
+              meta={t("overview.kpi.pending.meta")}
               loading={loading}
             />
             <KPICard

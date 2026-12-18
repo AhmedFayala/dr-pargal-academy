@@ -138,6 +138,7 @@ export const overview = {
   kpis: {
     activeStudents: 18,
     activeEntitlements: 31,
+    pendingPayments: payments.filter((payment) => payment.status === "pending").length,
     revenuePiastres: 2_415_000,
     refundsPiastres: 120_000,
   },

@@ -2,6 +2,7 @@ import type { AdminStudentSummary } from "@dr-pargal/contracts";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useCourseOptions } from "../../lib/use-course-options";
 import { usePlanOptions } from "../../lib/use-plan-options";
+import { formatList } from "../../lib/format";
 import { useMutation } from "../../lib/query";
 import { sectionsApi } from "../../lib/sections";
 import { useLocale } from "../../providers/LocaleProvider";
@@ -30,7 +31,7 @@ export function GrantAccessDialog({
   onClose(): void;
   onDone(): void;
 }): ReactNode {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { api } = useSession();
   const courses = useCourseOptions();
   const mutation = useMutation();
@@ -42,6 +43,19 @@ export function GrantAccessDialog({
   const plans = usePlanOptions(courseId);
 
   const targetId = student === null ? (picked?.id ?? "") : student.id;
+
+  // The primary action is unavailable until every required choice exists, and the
+  // line above the fields names what is still missing. The submit path keeps its
+  // own validation: this is truthfulness, not a replacement for the server's checks.
+  const missing = [
+    ...(targetId === "" ? [t("students.picker.label")] : []),
+    ...(courseId === "" ? [t("students.field.course")] : []),
+    ...(planId === "" ? [t("payments.field.plan")] : []),
+    ...(reason.trim() === "" ? [t("common.reason")] : []),
+  ];
+  const requirements =
+    missing.length === 0 ? undefined : t("form.requirements", { items: formatList(locale, missing) });
+
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -85,6 +99,8 @@ export function GrantAccessDialog({
       error={mutation.error}
       onClose={onClose}
       onSubmit={submit}
+      submitDisabled={missing.length > 0}
+      requirements={requirements}
     >
       {student === null ? (
         <StudentPicker

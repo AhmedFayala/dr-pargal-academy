@@ -1093,6 +1093,7 @@ export interface components {
         AdminOverviewKpis: {
             activeStudents: number;
             activeEntitlements: number;
+            pendingPayments: number;
             revenuePiastres: number;
             refundsPiastres: number;
         };

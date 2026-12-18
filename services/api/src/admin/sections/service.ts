@@ -224,6 +224,7 @@ export class AdminSectionsService {
       kpis: {
         activeStudents: Number(kpis.active_students),
         activeEntitlements: Number(kpis.active_entitlements),
+        pendingPayments: Number(kpis.pending_payments),
         revenuePiastres: piastres(kpis.revenue_piastres),
         refundsPiastres: piastres(kpis.refunds_piastres),
       },
