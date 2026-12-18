@@ -361,6 +361,7 @@ export type AdminStudentsListQuery = z.infer<
 
 export const AdminPaymentsListQuerySchema = strictObject({
   ...pageFields(),
+  q: z.string().trim().min(2).max(120).optional(),
   status: OrderStatusSchema.optional(),
 });
 

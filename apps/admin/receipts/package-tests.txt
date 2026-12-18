@@ -5,22 +5,22 @@
  ✓ packages/design-tokens/src/tokens.test.ts > design tokens > light and dark differ on the core surfaces 1ms
  ✓ packages/design-tokens/src/tokens.test.ts > design tokens > foreground on background meets WCAG AA in both themes 0ms
  ✓ packages/design-tokens/src/tokens.test.ts > design tokens > cssVariables emits one variable per semantic color 1ms
- ✓ tools/guards/src/ui-guard.test.ts > UI foundation guard > the real app packages contain no hex colors or raw user-facing strings 8ms
- ✓ tools/guards/src/ui-guard.test.ts > UI foundation guard > the canary is rejected for both rules 1ms
  ✓ packages/design-tokens/src/css-artifact.test.ts > generated token CSS > the committed app CSS is the package output 2ms
  ✓ packages/design-tokens/src/css-artifact.test.ts > generated token CSS > the committed CSS carries the approved content hash 1ms
- ✓ packages/design-tokens/src/css-artifact.test.ts > generated token CSS > every emitted variable is a custom property 2ms
+ ✓ packages/design-tokens/src/css-artifact.test.ts > generated token CSS > every emitted variable is a custom property 1ms
+ ✓ tools/guards/src/ui-guard.test.ts > UI foundation guard > the real app packages contain no hex colors or raw user-facing strings 11ms
+ ✓ tools/guards/src/ui-guard.test.ts > UI foundation guard > the canary is rejected for both rules 1ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > the version and role count are the approved layer 2ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > the 31 previously ratified colour roles are unchanged 1ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > the muted pill background is visible in dark mode 0ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > both themes define every colour role 1ms
- ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > 116 root variables, 41 dark overrides, 75 invariant 3ms
+ ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > 116 root variables, 41 dark overrides, 75 invariant 2ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > the legacy nine names map onto the approved palette 0ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > the 280-pair contrast matrix has zero failures 3ms
  ✓ packages/design-tokens/src/dashboard.test.ts > D1 token layer > the known D1 pairs still measure at or above their published values 1ms
 
  Test Files  4 passed (4)
       Tests  17 passed (17)
-   Start at  14:19:19
-   Duration  173ms (import 41%, tests 35%, worker 16%, transform 8%)
+   Start at  14:27:55
+   Duration  148ms (import 38%, tests 34%, transform 14%, worker 13%)
 

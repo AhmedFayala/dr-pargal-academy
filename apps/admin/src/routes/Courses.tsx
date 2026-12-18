@@ -141,7 +141,7 @@ export function CoursesSection(): ReactNode {
             empty={<EmptyState icon="courses" title={t("courses.empty")} />}
             rowActions={(row) => (
               <div className="row-actions">
-                <Button variant="ghost" icon="check" onClick={() => setPublishing(row)}>
+                <Button variant="secondary" icon="check" onClick={() => setPublishing(row)}>
                   {row.status === "published"
                     ? t("courses.archive.action")
                     : t("courses.publish.action")}

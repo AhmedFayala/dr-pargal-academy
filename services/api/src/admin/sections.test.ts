@@ -717,6 +717,68 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     );
   });
 
+  test("payments are newest first, searchable by student, and page by the full ordering key", async () => {
+    const s = await session();
+    const all = await app.request("/v1/admin/payments?limit=100", { headers: authed(s) });
+    expect(all.status).toBe(200);
+    const allBody = (await all.json()) as {
+      items: Array<{ orderId: string; createdAt: string; userId: string }>;
+      nextCursor: string | null;
+    };
+    expect(allBody.items.length).toBeGreaterThan(1);
+    const times = allBody.items.map((item) => Date.parse(item.createdAt));
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+
+    const walked: string[] = [];
+    let cursor: string | null = null;
+    let pages = 0;
+    do {
+      const query = cursor === null ? "" : `&cursor=${encodeURIComponent(cursor)}`;
+      const response = await app.request(`/v1/admin/payments?limit=3${query}`, {
+        headers: authed(s),
+      });
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as {
+        items: Array<{ orderId: string }>;
+        nextCursor: string | null;
+      };
+      walked.push(...body.items.map((item) => item.orderId));
+      cursor = body.nextCursor;
+      pages += 1;
+      expect(pages).toBeLessThan(100);
+    } while (cursor !== null);
+    expect(walked).toEqual(allBody.items.map((item) => item.orderId));
+
+    const needleStudent = await seedStudent("needle.payment@example.test");
+    await h.ownerSql`
+      update users set display_name = 'Needle Payer' where id = ${needleStudent}
+    `;
+    const needleOrder = await seedOrder({
+      userId: needleStudent,
+      courseId,
+      amountPiastres: 12_345,
+      status: "paid",
+    });
+    for (const q of ["needle.payment", "Needle Payer"]) {
+      const response = await app.request(`/v1/admin/payments?q=${encodeURIComponent(q)}&limit=100`, {
+        headers: authed(s),
+      });
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as {
+        items: Array<{ orderId: string; userId: string }>;
+      };
+      expect(body.items.length).toBeGreaterThan(0);
+      expect(body.items.every((item) => item.userId === needleStudent)).toBe(true);
+      expect(body.items.some((item) => item.orderId === needleOrder)).toBe(true);
+    }
+
+    const badCursor = await app.request(
+      `/v1/admin/payments?cursor=${encodeURIComponent("not-a-cursor")}`,
+      { headers: authed(s) },
+    );
+    expect(badCursor.status).toBe(400);
+  });
+
   // --------------------------------------------------------- courses and plans
 
   test("course create, publish, read and the publish queue", async () => {

@@ -4,6 +4,14 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — dashboard UI defects, task 3: tables (2026-12-18)
+
+- Payments: API orders `created_at desc, id desc` with a composite keyset cursor (strict validation), adds `q` search (student name/email) and the SPA search field/status filter with 10 rows per page (`Page 1`…`Page 3` on 21 staging rows); contract regenerated.
+- Audit log: fixed balanced columns (Date 19%, Action 19.5% no-wrap, Actor 16.5%, Outcome 14%, Target 31%; min 960 px with wrapper scroll); action codes no longer break mid-word; dates stay on one line.
+- Course row actions use the standard outlined `secondary` Button; upcoming-lecture durations follow their titles (12 px gap); pagination wraps below 480 px (fixes a 12 px `/payments@320 en` overflow found in verification).
+- Tests: API 136/136 (ordering, cursor walk, search, invalid cursor), contracts 31/31, receipts 28/28 matrix / 0 parity / 0 rulings failures.
+- Evidence: `docs/verification/INCREMENT-6-UI-FIXES.md` §Task 3.
+
 ### Fixed — dashboard UI defects, task 2: display rules (2026-12-18)
 
 - Design-tokens 0.3.0: additive `muted-soft` role (light `#ECECE5`, dark `#212D2A`) fixes the muted status pill (dark contrast vs surface 1.00:1 → 1.24:1, text 5.58:1); the 31 prior roles stay pinned; contrast matrix 278 → 280 pairs, generated `tokens.css` sha256 `cb1932db…`.

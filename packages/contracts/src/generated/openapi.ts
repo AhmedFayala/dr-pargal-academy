@@ -3408,6 +3408,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
+                q?: string;
                 status?: "pending" | "paid" | "failed" | "refunded" | "cancelled";
             };
             header?: never;

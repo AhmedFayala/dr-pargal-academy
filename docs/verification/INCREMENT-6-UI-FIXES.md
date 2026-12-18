@@ -160,3 +160,61 @@ in-repo SPA; project browser receipts are the alternative).
 introduced here, not in this assignment's four tasks).
 
 ---
+
+## Task 3 — Tables: order, search, pagination, columns, actions
+
+**Branch:** `fix/tables-polish`. **Contract:** `AdminPaymentsListQuerySchema.q` (OpenAPI
+`e795ca45…`, client `bb7655ba…`).
+
+### Defects: reproduced (OBSERVED, baseline probe + staging payloads)
+
+| # | Defect | Baseline measurement |
+|---|---|---|
+| 3.1 | Payments not chronological | API ordered by uuid `o.id desc`: first six rows had created dates 12-06, 10-01, 12-13, 11-01, 11-07, 12-01 (sorted? false on the 21-row list) |
+| 3.2 | Payments no search / no pagination on one page | No section search field; `PAGE_SIZE 25` with 21 rows → `ListPager` hidden, all 21 rows on one page; no `q` parameter existed |
+| 3.3 | Audit action codes break mid-word | 12/25 (ar) and 22/25 (en) rows wrapped mid-word (`entitlement.g`/`rant`, `report.expor`/`t`); Action column 137–140 px |
+| 3.4 | Audit columns unbalanced | Actor 240.5 px (mostly `admin`), Date 140–168 px wrapping, Target 301–323 px wrapping UUIDs at hyphens |
+| 3.5 | Dates wrap with meridiem alone on line | Audit all 25 rows wrapped; en `12/18/26, 1:40` / `PM`; fixed in Task 2 for wrapping; column balance completed here |
+| 3.6 | Course publish/archive plain text | `btn btn--ghost`: transparent background, transparent border — reads as text |
+| 3.7 | Upcoming lecture duration far from title | `.schedule__title { flex: 1 1 auto }` pushed `.schedule__meta` to the far end |
+
+### Alternatives compared
+
+| Area | Chosen | Rejected and why |
+|---|---|---|
+| Payments order/cursor | **`order by o.created_at desc, o.id desc`** with composite cursor `v1:<iso-ts>|<uuid>` (strictly validated; garbage → 400) | Keep `id desc` (uuid order is not time order — the defect); offset pagination (unstable on new rows, contract is keyset) |
+| Payments search | API `q` min 2, ILIKE on student email/display name (same escape/pattern helper as Students), debounced 300 ms in the SPA, matching the Students toolbar | Client-side filter of the current page (wrong across pages, breaks pagination); search by reference only (owner asked by name/email pattern) |
+| Payments page size | **10 rows** → 21 staging rows give 3 pages | 25 (all 21 rows would still fit one page — the reported symptom stays); 20 (2 pages, larger scan per page) |
+| Audit column layout | `table-layout: fixed`, `min-inline-size: 960px` (wrapper scrolls below that), widths Date 19%, Action 19.5% nowrap, Actor 16.5% wrap-anywhere, Outcome 14%, Target 31% | Auto layout (actor column sized by one email, action/date crammed — defect); nowrap target (needs ~476 px, impossible in 972 px without hiding other columns); hiding actor email (data loss) |
+| Course actions | `Button variant="secondary"` (outlined standard button) | Keep ghost (defect); primary (multiple row mutations, primary reserved for the section's one repeated action) |
+| Schedule row | `.schedule__title { flex: 0 1 auto; min-inline-size: 0 }` so duration follows the title with the 12 px gap | Fixed-width title column (wraps earlier at 320); absolute-positioned meta (fragile) |
+| Pagination at 320 px | Under 480 px the pager wraps: Previous / Next on one row, info centred below | Shrinking buttons below 44 px; hiding Next (unusable) — found as a **new 12 px overflow** at `/payments@320 en` and fixed |
+
+### Change
+
+- `services/api`: payments list `q` filter + `(created_at, id)` keyset ordering and cursor; new
+  `decodePaymentCursor` in `pagination.ts`; callers updated.
+- `packages/contracts`: `q` on `AdminPaymentsListQuerySchema`; regenerated OpenAPI/client.
+- `apps/admin`: Payments section search field (debounce, `q` at ≥2 chars), status filter, `PAGE_SIZE 10`;
+  audit columns carry `col--*` classes with `DataTable.tableClassName="table--audit"`; course status
+  dialog row button `secondary`; `.schedule__title` flex change; pagination wraps below 480 px;
+  new `payments.search.*` en/ar strings.
+- Not changed: step-up classification, session rules, mutation semantics.
+
+### Verification
+
+| Gate | Pre-fix | Post-fix |
+|---|---|---|
+| API (DB-backed) | 135 tests | **136/136 pass** — new test: all-payments list is non-increasing by `createdAt`; limit-3 cursor walk returns exactly the limit-100 list (ties included); `q` matches by email and by display name and only that student; invalid cursor 400 |
+| Contracts | — | 31/31 pass; `contracts:check` OK (`e795ca45…` / `bb7655ba…`) |
+| Probe (staging payloads, sorted as the fixed API returns) | first rows unsorted; 21 rows, no search, no pager | 10 rows/page, `Page 1`/`Page 2` (Next works), first rows 12-13, 12-10, 12-06 descending; search `student.05` → 2 rows; section search present in both locales |
+| Audit (probe, ar/en) | action wrapped 12/22 of 25; date 25/25 wrapped; headers 161/140/240/107/323 | action wrapped **0**, date wrapped **0**, target wrapped 17/25 in clean hyphen breaks; headers Date 184.7, Action 189.5, Actor 160.4, Outcome 136.1, Target 301.3; table 972/972 no scroll at 1440 |
+| Courses | ghost buttons transparent; schedule gap (flexGrow title) | `btn--secondary`, white bg + `1px solid` border-control; schedule gap 12 px, `flex-grow: 0` en/ar |
+| Mobile 320/390 | `/payments@320 en` overflow 0 | after adding search+pager a 12 px overflow appeared and was fixed (pager wrap) → 0 again in ar/en |
+| Receipts | — | `run-all.sh`: matrix 28/28, parity 0, rulings 0, contrast 0 failures |
+
+**Skills/tools used:** `systematic-debugging`, `test-driven-development` (API test written with
+the change, DB-backed), `frontend-ui-engineering` (measured min-width, 320 px overflow regression),
+`graphify` (payments/audit topology). **Not verified:** live staging (after all four tasks), owner browser.
+
+---

@@ -209,6 +209,9 @@ const en = {
   "students.payments.empty": "This student has no recorded payment.",
 
   "payments.sub": "Orders, manual verification and refunds.",
+  "payments.search.label": "Search payments",
+  "payments.search.placeholder": "Student name or email",
+  "payments.search.hint": "At least two characters.",
   "payments.student": "Student",
   "payments.provider": "Method",
   "payments.provider.manual": "Manual transfer",
@@ -575,6 +578,9 @@ const ar: Record<MessageKey, string> = {
   "students.payments.empty": "لا توجد دفعة مسجّلة لهذا الطالب.",
 
   "payments.sub": "الطلبات والتحقق اليدوي والاسترداد.",
+  "payments.search.label": "ابحث في المدفوعات",
+  "payments.search.placeholder": "اسم الطالب أو البريد الإلكتروني",
+  "payments.search.hint": "حرفان على الأقل.",
   "payments.student": "الطالب",
   "payments.provider": "الطريقة",
   "payments.provider.manual": "تحويل يدوي",
