@@ -274,3 +274,29 @@ a11y states, bidi isolation tested in the browser), `graphify` (plans/dialogs to
 **Not verified:** live staging (deploy after this merge); owner browser.
 
 ---
+
+## Deploy and live verification (2026-12-18)
+
+| Item | Result |
+|---|---|
+| Tag / commit | Annotated `staging-2026.12.18.1` → `cb69e3efec2c2fe5e1316244c99598b4708bb60a` (four squash merges: #56 `e3e66c2`, #57 `330f401`, #58 `1812fd1`, #59 `cb69e3e`) |
+| Receipt | `/srv/drpargal/staging/receipts/20261218T123855Z-staging-2026.12.18.1.json`; previous tag `staging-2026.12.15.4`; images api `sha256:b0ee5615…`, worker `sha256:df9141f5…`, admin `sha256:03b49078…` |
+| Admin artifact | `/srv/admin/index.html` sha256 `00ebc628f7ad57e294d50fde8cb8e54e756e0a57321ced0cf355a169dbdf2d4e` — byte-identical to a fresh build of `main` at `cb69e3e` |
+| Health / units | deploy exit 0; receipt health live/ready 200/200; `verify-state: PASS`; `drpargal-stg`, `drpargal-stg-tunnel`, monitor timer active; monitor state 9 signals, `alert_open=false`, 0 consecutive failures |
+| Migration | **10 migrations** applied on `dpa_stg`; `app.admin_audit_total(uuid)` exists SECURITY DEFINER, granted to `dpa_app` (executed read-only → 85) |
+| Staging data unchanged | users/students 13 (8/3/2), admins 2, courses 3, lessons 9, plans 4, orders 21, entitlement_events 21, active entitlements 11, audit_log 85, admin_sessions 3 — identical before and after; seed marker `SYNTHETIC_TEST_DATA` intact; no writes were made by this work (all live checks read-only) |
+| Live API check (deployed code in-process against staging DB, read-only) | Plans: `test-seed-plan-01-term` 7 `[SYNTHETIC TEST] Foundations of Mathematics`; `02-lifetime` 3 `Geometry Basics`; `03-monthly` 1 `Physics Lab`; `01-monthly` 7 `Foundations of Mathematics`. Audit: page 1 25 rows, total 85, page 2 same total. Payments: 10 rows page 1, createdAt descending 12-13 → 11-10, composite cursor accepted (page 2 starts 11-07), `q=student.05` → 2 rows all `synthetic.student.05@demo.invalid`. Overview KPI unchanged 8 / 11 / 579300 / 399800 |
+| Deployed bundle re-verification (snapshot server on `/srv/admin`, staging payload, 4 cells) | T1: y `٢٬٤٩٨ / ١٬٢٤٩ / ٠ ج.م.` and `EGP 2,498 / 1,249 / 0`; x labels 5, left→right, `dir="ltr"`, table 12 rows. T2: dark muted pill 1.24:1 / text 5.58; date wraps 0 of 11 (Students) and 0 of 22 (Settings) ar/en; Reports inputs `١٩‏/١١‏/٢٠٢٦` / `١٨‏/١٢‏/٢٠٢٦`; pagination `صفحة ١ من ٤` / `Page 1 of 4`; defs gap 16 px; values `١٥ دقيقة`, `٨ ساعات`. T3: Payments 10 rows, pager `Page 1`, dates 12-13 → 12-10 → 12-6; audit action wrapped 0, date wrapped 0, header widths 185/190/160/136/301; course buttons `btn--secondary`, schedule gap 12 px. T4: plans access `٧ / ٣` + course titles; all dialogs present in ar/en with `Student`/`الطالب` picker, option `dir="auto"` |
+| Gate / owner / Mohamed | Unchanged (no Cloudflare or account action in this work); owner active `01a27a47…`, placeholder `6722…` disabled, Access gate untouched; production none |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.18.1 bash infra/scripts/deploy-staging.sh staging-2026.12.15.4`; migration 0009 is additive (old code ignores the function; no data migration, nothing to reverse); rollback restores the old admin bundle and API code |
+
+### Owner browser re-check (exact steps)
+
+1. Open `https://dashboard.ahmedsaleh.pro` → Cloudflare Access (owner email + PIN) → sign in at `/signin` with email + password + authenticator code.
+2. Top bar: toggle **dark** and **العربية/English**; verify each item in both.
+3. **Task 1 — Overview chart:** three y-axis money labels (`٢٬٤٩٨ / ١٬٢٤٩ / ٠ ج.م.` or `EGP 2,498 / 1,249 / 0`), five weekly x labels (three on a phone), earliest week at the left in Arabic and English, and **بيانات المخطط / Chart data** still opens the 12-row table.
+4. **Task 2 — Display rules:** in dark mode open Payments → a Refunded/Cancelled (muted) pill has a visible gray pill background; Students and Settings date cells sit on one line in Arabic and English; Settings → security values sit beside their labels and read `١٥ دقيقة` / `٨ ساعات` (`15 minutes` / `8 hours`); audit pager reads `صفحة ١ من ٤` / `Page 1 of 4` (the owner sign-in adds one audit row: 86 rows still gives 4 pages); Reports date fields show `١٩‏/١١‏/٢٠٢٦` style in Arabic and `11/19/2026` in English.
+5. **Task 3 — Tables:** Payments is newest-first (13 Dec at the top), has a search field (`Student name or email`) and pagination with Next; Settings → audit log: action codes and dates never wrap mid-word; Courses → publish/archive are outlined buttons; upcoming-lecture duration sits right beside its title.
+6. **Task 4 — Subscriptions and dialogs:** Subscriptions & plans shows real Active access counts (`٧ / ٣ / ١ / ٧` on the current seed) and course titles instead of slugs; open **Add a plan** in Arabic and confirm the Course selector shows `[SYNTHETIC TEST] …` in the right order; in **Grant access** (header button) and **Record a payment**, type two or more letters of a student name or email, pick the result from the list, and submit — the identifier is resolved internally (no identifier field).
+
+**Not verified:** clicking through these steps as the owner's authenticated session (no owner credential was used); the three first-pass claims the owner excluded were not touched; pre-existing 320 px overflow on `/students` (ar) and `/settings` (reported above) remains out of scope.
