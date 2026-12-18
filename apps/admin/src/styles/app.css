@@ -976,6 +976,34 @@ html[lang="ar"] .table thead th {
   white-space: nowrap;
 }
 
+/* Audit log: fixed, balanced columns; the wrapper scrolls when narrower than 960 px. */
+.table--audit {
+  table-layout: fixed;
+  min-inline-size: 960px;
+}
+
+.table--audit .col--date {
+  inline-size: 19%;
+}
+
+.table--audit .col--action {
+  inline-size: 19.5%;
+  white-space: nowrap;
+}
+
+.table--audit .col--actor {
+  inline-size: 16.5%;
+  overflow-wrap: anywhere;
+}
+
+.table--audit .col--outcome {
+  inline-size: 14%;
+}
+
+.table--audit .col--target {
+  inline-size: 31%;
+}
+
 .table__cell--actions {
   inline-size: var(--tap);
   text-align: end;
@@ -1066,6 +1094,18 @@ html[lang="ar"] .table thead th {
   color: var(--c-text-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    flex-wrap: wrap;
+  }
+
+  .pagination__info {
+    flex: 1 1 100%;
+    order: 2;
+    text-align: center;
+  }
 }
 
 .tabs {
@@ -1975,7 +2015,8 @@ html[dir="rtl"] .overlay-layer--closing .drawer--start {
 }
 
 .schedule__title {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   font-size: var(--text-small);
 }
 

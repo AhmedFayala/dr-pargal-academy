@@ -39,6 +39,7 @@ export function DataTable<T>({
   sort,
   onSort,
   rowActions,
+  tableClassName,
 }: {
   caption: string;
   columns: Column<T>[];
@@ -50,6 +51,8 @@ export function DataTable<T>({
   sort?: SortState;
   onSort?(column: string): void;
   rowActions?(row: T): ReactNode;
+  /** Extra class on the table element (column layout, fixed widths). */
+  tableClassName?: string;
 }): ReactNode {
   const { t } = useLocale();
   const recordCards = useRecordCards();
@@ -87,7 +90,7 @@ export function DataTable<T>({
 
   return (
     <div className="table-wrap">
-      <table className="table">
+      <table className={["table", tableClassName].filter(Boolean).join(" ")}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>

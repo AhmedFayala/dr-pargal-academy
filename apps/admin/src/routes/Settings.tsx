@@ -132,29 +132,34 @@ export function SettingsSection(): ReactNode {
       key: "createdAt",
       header: t("common.date"),
       nowrap: true,
+      cellClassName: "col--date",
       render: (row) => formatDateTime(locale, row.createdAt),
     },
     {
       key: "action",
       header: t("settings.audit.action"),
+      cellClassName: "col--action",
       render: (row) => <span className="mono">{row.action}</span>,
     },
     {
       key: "actor",
       header: t("settings.audit.actor"),
       meta: true,
+      cellClassName: "col--actor",
       render: (row) => row.actorEmail ?? row.actorType,
     },
     {
       key: "outcome",
       header: t("settings.audit.outcome"),
       meta: true,
+      cellClassName: "col--outcome",
       render: (row) => <StatusLabel statusKey={auditOutcomeKey(row.outcome)} />,
     },
     {
       key: "target",
       header: t("settings.audit.target"),
       meta: true,
+      cellClassName: "col--target",
       render: (row) =>
         row.targetType === null ? t("common.none") : `${row.targetType} ${row.targetId ?? ""}`.trim(),
     },
@@ -246,6 +251,7 @@ export function SettingsSection(): ReactNode {
             rowKey={(row) => row.id}
             loading={audit.loading && audit.items.length === 0}
             empty={<EmptyState icon="empty" title={t("settings.audit.empty")} />}
+            tableClassName="table--audit"
           />
           <ListPager
             list={audit}

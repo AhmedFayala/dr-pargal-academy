@@ -57,7 +57,7 @@ import {
   ADMIN_ELEVATION_SECONDS,
   ADMIN_IDLE_SECONDS,
 } from "../../auth/params.js";
-import { decodeCursor, paginate } from "./pagination.js";
+import { decodeCursor, decodePaymentCursor, paginate } from "./pagination.js";
 import * as store from "./store.js";
 
 /**
@@ -177,9 +177,10 @@ export class AdminSectionsService {
       store.listPayments(this.rt.sql, {
         subjectId: actorId,
         limit: 10,
-        beforeId: null,
+        before: null,
         status: null,
         userId: null,
+        q: null,
       }),
     ]);
     return AdminOverviewResponseSchema.parse({
@@ -239,9 +240,10 @@ export class AdminSectionsService {
       store.listPayments(this.rt.sql, {
         subjectId: actorId,
         limit: 25,
-        beforeId: null,
+        before: null,
         status: null,
         userId: studentId,
+        q: null,
       }),
     ]);
     return AdminStudentDetailResponseSchema.parse({
@@ -312,11 +314,12 @@ export class AdminSectionsService {
     const rows = await store.listPayments(this.rt.sql, {
       subjectId: actorId,
       limit: query.limit + 1,
-      beforeId: decodeCursor(query.cursor, "uuid"),
+      before: decodePaymentCursor(query.cursor),
       status: query.status ?? null,
       userId: null,
+      q: query.q ?? null,
     });
-    const page = paginate(rows, query.limit, (row) => row.order_id);
+    const page = paginate(rows, query.limit, (row) => `${toIso(row.created_at)}|${row.order_id}`);
     return AdminPaymentListResponseSchema.parse({
       items: page.items.map((row) => this.payment(row)),
       nextCursor: page.nextCursor,

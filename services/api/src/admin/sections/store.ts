@@ -248,17 +248,25 @@ export async function listPayments(
   input: {
     subjectId: string;
     limit: number;
-    beforeId: string | null;
+    before: { createdAt: string; id: string } | null;
     status: string | null;
     userId: string | null;
+    q: string | null;
   },
 ): Promise<PaymentRow[]> {
+  const like = input.q === null ? null : likePattern(input.q);
+  const beforeCreatedAt = input.before === null ? null : input.before.createdAt;
+  const beforeId = input.before === null ? null : input.before.id;
   return withSubject(sql, input.subjectId, (tx) => tx<PaymentRow[]>`
     ${paymentSummary(tx)}
-     where (${input.beforeId}::uuid is null or o.id < ${input.beforeId}::uuid)
+     where (${beforeCreatedAt}::timestamptz is null
+            or (o.created_at, o.id) < (${beforeCreatedAt}::timestamptz, ${beforeId}::uuid))
        and (${input.status}::text is null or o.status = ${input.status})
        and (${input.userId}::uuid is null or o.user_id = ${input.userId}::uuid)
-     order by o.id desc
+       and (${like}::text is null
+            or u.email like ${like} escape '\\'
+            or coalesce(u.display_name, '') like ${like} escape '\\')
+     order by o.created_at desc, o.id desc
      limit ${input.limit}
   `);
 }

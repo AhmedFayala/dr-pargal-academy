@@ -4,17 +4,17 @@
 
 | Metric | Budget | Measured | Result |
 |---|---:|---:|---|
-| route JS (gzip) | 180 KB | 138.9 KB | PASS |
-| CSS (gzip) | 45 KB | 7.3 KB | PASS |
+| route JS (gzip) | 180 KB | 139.1 KB | PASS |
+| CSS (gzip) | 45 KB | 7.5 KB | PASS |
 | fonts (first screen) | 220 KB | 0 KB | PASS |
-| total first route (gzip) | 450 KB | 146.9 KB | PASS |
+| total first route (gzip) | 450 KB | 147.2 KB | PASS |
 
-First route: `dist/index.html` 1.4 KB raw, 0.6 KB gzip. Assets referenced: `assets/index-5RqWaSWq.js`, `assets/style-CU99-zZa.css`.
+First route: `dist/index.html` 1.4 KB raw, 0.6 KB gzip. Assets referenced: `assets/index-Dp-zvRFW.js`, `assets/style-fqORwqMa.css`.
 
 | Asset | Raw | gzip 6 | gzip 9 | First route |
 |---|---:|---:|---:|---|
-| `assets/index-5RqWaSWq.js` | 470.4 KB | 139.2 KB | 138.9 KB | yes |
-| `assets/style-CU99-zZa.css` | 39.9 KB | 7.4 KB | 7.3 KB | yes |
+| `assets/index-Dp-zvRFW.js` | 471.3 KB | 139.4 KB | 139.1 KB | yes |
+| `assets/style-fqORwqMa.css` | 40.3 KB | 7.5 KB | 7.5 KB | yes |
 
 Manifest: no .vite/manifest.json in this build; the first route is derived from dist/index.html references and the assets directory listing.
 
@@ -28,18 +28,18 @@ requestAnimationFrame deltas over a 4 s continuous scroll (26 px per frame); p95
 
 | Page | Width | Run | Frames | p50 | p95 | Worst | > 33.3 ms | > 50 ms | Task ms | Layout ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| overview | 390 | 1 | 242 | 16.7 | 16.8 | 16.8 | 0 | 0 | 138 | 0 |
-| overview | 390 | 2 | 242 | 16.7 | 16.8 | 16.8 | 0 | 0 | 135 | 0 |
-| overview | 390 | 3 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 107 | 0 |
-| **overview median p95** | 390 | — | — | — | **16.8** | 16.8 | 0 | 0 | — | — |
-| students | 390 | 1 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 224 | 0 |
-| students | 390 | 2 | 241 | 16.7 | 16.8 | 16.8 | 0 | 0 | 216 | 0 |
-| students | 390 | 3 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 237 | 0 |
+| overview | 390 | 1 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 145 | 0 |
+| overview | 390 | 2 | 242 | 16.7 | 16.8 | 16.8 | 0 | 0 | 133 | 0 |
+| overview | 390 | 3 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 117 | 0 |
+| **overview median p95** | 390 | — | — | — | **16.7** | 16.8 | 0 | 0 | — | — |
+| students | 390 | 1 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 193 | 0 |
+| students | 390 | 2 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 250 | 0 |
+| students | 390 | 3 | 242 | 16.7 | 16.8 | 16.8 | 0 | 0 | 253 | 0 |
 | **students median p95** | 390 | — | — | — | **16.7** | 16.8 | 0 | 0 | — | — |
-| overview-control *(control)* | 1024 | 1 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 91 | 0 |
+| overview-control *(control)* | 1024 | 1 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 235 | 0 |
 | **overview-control median p95** | 1024 | — | — | — | **16.7** | 16.8 | 0 | 0 | — | — |
-| overview-control *(control)* | 1024 | 1 | 242 | 16.7 | 16.8 | 16.8 | 0 | 0 | 190 | 0 |
-| **overview-control median p95** | 1024 | — | — | — | **16.8** | 16.8 | 0 | 0 | — | — |
+| overview-control *(control)* | 1024 | 1 | 242 | 16.7 | 16.7 | 16.8 | 0 | 0 | 119 | 0 |
+| **overview-control median p95** | 1024 | — | — | — | **16.7** | 16.8 | 0 | 0 | — | — |
 
 The `LayoutDuration` and `LayoutCount` deltas stay at 0: viewport scrolling in Chromium is
 compositor-driven and does not relayout, so this probe bounds **frame production and main-thread
@@ -49,9 +49,9 @@ numbers below are the direct measurement of paint cost:
 
 | Page | Width | Median full-frame raster (PNG capture included) |
 |---|---:|---:|
-| overview | 390 | 53.2 ms |
-| students | 390 | 65.8 ms |
-| overview-1024 | 1024 | 101.3 ms |
+| overview | 390 | 54.7 ms |
+| students | 390 | 66.6 ms |
+| overview-1024 | 1024 | 107.4 ms |
 
 ## Lighthouse
 

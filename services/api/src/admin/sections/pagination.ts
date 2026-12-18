@@ -11,6 +11,7 @@ import { AuthFailure } from "../../auth/service.js";
 const PREFIX = "v1:";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const INT = /^[0-9]{1,19}$/;
+const ISO_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/;
 
 function invalidCursor(): never {
   throw new AuthFailure(400, "VALIDATION_ERROR", {
@@ -38,6 +39,25 @@ export function decodeCursor(
   if (kind === "uuid" && !UUID.test(value)) invalidCursor();
   if (kind === "int" && !INT.test(value)) invalidCursor();
   return value;
+}
+
+export type PaymentCursor = { createdAt: string; id: string };
+
+/**
+ * The payments list orders by (created_at, id): timestamps can tie, so the cursor is
+ * the whole ordering key, `v1:<iso-timestamp>|<uuid>`, encoded like every other
+ * cursor and validated strictly on the way back in.
+ */
+export function decodePaymentCursor(cursor: string | undefined): PaymentCursor | null {
+  if (cursor === undefined) return null;
+  const decoded = Buffer.from(cursor, "base64url").toString("utf8");
+  const match = /^v1:([^|]+)\|([0-9a-f-]{36})$/.exec(decoded);
+  const createdAt = match?.[1];
+  const id = match?.[2];
+  if (!createdAt || !id || !ISO_TS.test(createdAt) || Number.isNaN(Date.parse(createdAt)) || !UUID.test(id)) {
+    invalidCursor();
+  }
+  return { createdAt, id };
 }
 
 /** The rows are read with `limit + 1`; the extra row is only a has-more probe. */

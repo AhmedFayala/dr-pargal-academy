@@ -123,7 +123,7 @@
     {
       "selector": ".tab",
       "context": "",
-      "line": 1075,
+      "line": 1115,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -132,7 +132,7 @@
     {
       "selector": ".field__control",
       "context": "",
-      "line": 1108,
+      "line": 1148,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -141,7 +141,7 @@
     {
       "selector": ".choice__input--switch",
       "context": "",
-      "line": 1277,
+      "line": 1317,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -150,7 +150,7 @@
     {
       "selector": ".tooltip__bubble",
       "context": "",
-      "line": 1801,
+      "line": 1841,
       "property": "opacity",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -171,7 +171,7 @@
     {
       "selector": ".modal",
       "context": "",
-      "line": 1355,
+      "line": 1395,
       "name": "modal-enter",
       "durationMs": 240,
       "durationFrom": "--motion-enter",
@@ -181,7 +181,7 @@
     {
       "selector": ".drawer--end",
       "context": "",
-      "line": 1406,
+      "line": 1446,
       "name": "drawer-in-end",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -191,7 +191,7 @@
     {
       "selector": ".drawer--start",
       "context": "",
-      "line": 1411,
+      "line": 1451,
       "name": "drawer-in-start",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -201,7 +201,7 @@
     {
       "selector": ".overlay-layer--closing .modal",
       "context": "",
-      "line": 1444,
+      "line": 1484,
       "name": "modal-exit",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -211,7 +211,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--end",
       "context": "",
-      "line": 1448,
+      "line": 1488,
       "name": "drawer-out-end",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -221,7 +221,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--start",
       "context": "",
-      "line": 1452,
+      "line": 1492,
       "name": "drawer-out-start",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -231,7 +231,7 @@
     {
       "selector": ".toast",
       "context": "",
-      "line": 1587,
+      "line": 1627,
       "name": "toast-in",
       "durationMs": 180,
       "durationFrom": "--motion-base",

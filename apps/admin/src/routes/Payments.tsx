@@ -7,9 +7,10 @@ import { ListError, ListPager } from "../components/sections/States";
 import { Card } from "../components/ui/Card";
 import { type Column, DataTable } from "../components/ui/DataTable";
 import { EmptyState } from "../components/ui/Feedback";
-import { Input, Select } from "../components/ui/Field";
+import { Input, SearchField, Select } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
 import { formatDateTime, formatMoney } from "../lib/format";
+import { useDebouncedValue } from "../lib/hooks";
 import { parseEgpToPiastres } from "../lib/money";
 import { providerKey } from "../lib/payments";
 import { useMutation, usePagedList } from "../lib/query";
@@ -20,7 +21,7 @@ import { useCourseOptions } from "../lib/use-course-options";
 import { useLocale } from "../providers/LocaleProvider";
 import { useSession } from "../providers/SessionProvider";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 10;
 
 /**
  * Payments: the orders list, filtered by status on the API, and the one repeated
@@ -32,15 +33,18 @@ export function PaymentsSection(): ReactNode {
   const { t, locale } = useLocale();
   const { api } = useSession();
   const [status, setStatus] = useState<OrderStatusValue | "">("");
+  const [search, setSearch] = useState("");
   const [recording, setRecording] = useState(false);
 
-  const key = `payments|${status}`;
+  const settled = useDebouncedValue(search, 300).trim();
+  const key = `payments|${settled}|${status}`;
   const list = usePagedList<AdminPaymentSummary>(key, (cursor, signal) =>
     sectionsApi.payments(
       api,
       {
         limit: PAGE_SIZE,
         ...(cursor === null ? {} : { cursor }),
+        ...(settled.length >= 2 ? { q: settled } : {}),
         ...(status === "" ? {} : { status }),
       },
       signal,
@@ -99,6 +103,17 @@ export function PaymentsSection(): ReactNode {
 
       <Card>
         <div className="toolbar">
+          <div className="toolbar__grow">
+            <SearchField
+              label={t("payments.search.label")}
+              placeholder={t("payments.search.placeholder")}
+              value={search}
+              onChange={setSearch}
+              onClear={() => setSearch("")}
+              clearLabel={t("common.cancel")}
+            />
+            <p className="form__note">{t("payments.search.hint")}</p>
+          </div>
           <div className="toolbar__field">
             <Select
               label={t("common.status")}
