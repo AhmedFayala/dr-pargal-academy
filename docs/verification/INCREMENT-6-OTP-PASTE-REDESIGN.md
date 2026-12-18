@@ -321,3 +321,43 @@ removed rather than retained.
    privacy receipt proves no code in logs/storage/cookie/URL and no clipboard write-back; app code
    contains no `clipboard.writeText` (only the synthetic receipt harness sets test clipboard
    content).
+
+## 4. Merge, deploy and post-deploy verification
+
+### 4.1 Merge and tag
+
+| Item | Verified state |
+|---|---|
+| PR #66 (table action labels) | Head `b1c37f5`; checks verify/security/analyze/CodeQL green; squash-merged **`bd219f0`**; 5 files |
+| PR #67 (confirmation component) | Head `f5ebd9904459007eb18ceee623d226ab60c9441a`; checks **verify pass 1m26s, security pass 14s, analyze (actions) pass 45s, CodeQL pass**; squash-merged **`92051164774f8894918feb68e808fb22807602d9`** on 2026-12-18; 69 files changed, +20,802 / −1,344; admin merge under the owner's bounded close-out assignment with ruleset bypass recorded |
+| `main` at close-out | `92051164774f8894918feb68e808fb22807602d9` (PR range #66, #67; previous `bd219f0` PR #66 / `690dd24` PR #65) |
+| Tag | Annotated **`staging-2026.12.18.3`** → `92051164774f8894918feb68e808fb22807602d9` (tag object verified with `git cat-file -t` = `tag`); previous `staging-2026.12.18.2` → `f649b6f` |
+| Deploy receipt | `/srv/drpargal/staging/receipts/20261218T171032Z-staging-2026.12.18.3.json` — `action: deploy`, `tag: staging-2026.12.18.3`, `commit: 9205116…`, `image_tag: stg-staging-2026.12.18.3`, images api `sha256:62e2682a…`, worker `sha256:c9fa7c51…`, admin `sha256:e167f48b…`, `static.index_sha256: 3d5c442df937bda9650fb808721a9ee6a0c5135efc8449eebd2513f462b5888f`, `health: {live: 200, ready: 200}`, `previous_tag: staging-2026.12.18.2`, `deployed_at: 2026-12-18T17:10:32.689552+00:00`; `/srv/drpargal/staging/current` = `staging-2026.12.18.3` |
+| Bundle identity | `/srv/admin/index.html` sha256 `3d5c442d…` **== fresh build** of `9205116`; assets `index-cQAGQyN1.js` sha256 `f78da22b…` and `style-DFCi7cP0.css` sha256 `8b7f9466…` **== fresh build**; no HTML asset mismatch |
+| Health / services | Loopback `/health/live` **200**, `/health/ready` **200**; dashboard origin `Host: dashboard.ahmedsaleh.pro` `/` **200** and `/health/live` **200**; `drpargal-stg.service` and `drpargal-stg-tunnel.service` **active + enabled**; `scripts/verify-state.sh` **PASS** |
+| Edge / gate (read-only) | `https://dashboard.ahmedsaleh.pro/` **302** → Cloudflare Access; `https://staging.ahmedsaleh.pro/health/live` **302** → Access; `https://pargal.ahmedsaleh.pro/` **200** (5,449 bytes); `https://pargal.ahmedsaleh.pro/admin` **404** (legacy admin absent); loopback `/v1/admin/overview` **403 `GATE_REQUIRED`** (fails closed) |
+| Migrations | **None** in `bd219f0..9205116`; deploy ran the unchanged migration set; no schema rollback constraint |
+| Rollback | Previous tag `staging-2026.12.18.2` (`f649b6f`). Rollback command: `DPA_DEPLOY_PREVIOUS=staging-2026.12.18.3 bash infra/scripts/deploy-staging.sh staging-2026.12.18.2`. Pre-deploy snapshot of `/srv/admin` and `current` kept at `/root/.hermes/cache/scratch/dpa-otp-redesign/predeploy-20261218.2/` (old index `83b9367b…`); deploy script rebuilds static from the tag, no DB migration to reverse. Same script, no downtime window beyond normal compose recreate; `staging.env` tag line is rewritten by script (mode 0600 retained) |
+| Deployed-bundle probe | Deployed `/srv/admin` served through the stub on 127.0.0.1:4190 and exercised without owner credentials or real codes: `usability.json` **60 layout / 40 state / 16 parser / 5 races / 15 surfaces / 7 privacy / 84 button-sweep / 16 topbar / 8 focus / 2 keyboard / 6 zoom / 4 forced-colors / 5 motion, 0 failures, 16 shots**; `action-labels.json` **36 states / 0 failures** |
+| Graphify | Rebuilt code-only on clean `9205116` (`extract . --code-only --force --no-cluster` + `cluster-only . --no-label`): **3,495 nodes / 7,906 links / 193 communities**, `built_at_commit 92051164774f…`; delta vs `71960c7` baseline 3,414 / 7,642 / 185 = **+81 nodes / +264 links / +8 communities**; new OTP symbols present (`OtpCode`, `OtpCodeHandle`, `OtpVerifyOutcome`, `OtpAction`, `OtpPhase`, `ParsedOtpText`, etc.); 229 code files scanned, `.css` blind spot unchanged; graph ignored by git |
+| Records | `docs/STATE.md`, `docs/SESSION-HANDOFF.md`, `CHANGELOG.md` updated in the post-deploy docs close-out PR |
+
+### 4.2 Owner re-check steps (no owner credentials or real codes were used by the agent)
+
+1. Open `https://dashboard.ahmedsaleh.pro/` behind the existing single-owner Access gate. Sign in with your own account and your own authenticator; **do not share the real TOTP code with the agent**.
+2. **Sign-in step 2:** confirm the compact Paste/لصق pill sits inline-end in the confirmation-code label row (mirrored correctly in Arabic), six LTR cells fit the card at 320/360/390, and the helper line leaves the Continue button fixed when it changes.
+3. On step 2, copy a valid 6-digit code in one of the accepted forms (`123456`, `123 456`, `123-456`; Arabic-Indic digits also accepted) and click **Paste**: cells fill left-to-right, verification starts automatically once, the pill and cells lock with progress on Continue, and you enter the dashboard after the success check. Repeat with a manual keyboard paste.
+4. Copy unrelated text containing six digits (`abc 123456`) → click Paste: expect the clipboard-invalid message, no fill, no request, existing cells preserved. Block clipboard permission for the site and click Paste → expect the clipboard-denied message, typed digits preserved. Type six digits manually and press Continue with a wrong code (`000000`) → one shake, danger borders, cleared cells, focus on the first cell, invalid-code message. Check arrow/Home/End/Backspace behaviour on the cells in both English and Arabic.
+5. **Step-up modal:** on `/reports` click **Export CSV**; before confirming press Cancel/Escape (closes, no request) and reopen; copy your real TOTP code and use the modal Paste pill or keyboard paste → verification starts automatically once, Cancel/Escape are locked while verifying, the export downloads once, and the modal closes only after success. A wrong manual code shows the invalid state; a network/offline failure retains the code with warning styling and no “wrong code” claim. For error truth after a valid code, open a plan with an active subscription → Edit and confirm with a valid code; if the action is refused, the confirmation closes successfully and the action error appears separately, never as an invalid code.
+6. **Enrolment:** `/enrol` is behind its existing closed-enrolment gate; if you have an open enrolment link, paste a valid code while both passwords are empty/short/mismatched → the code stays filled, focus lands on the first incomplete password field, and no request is sent; with two matching 12+ character passwords the paste auto-submits once. If enrolment is not reachable for you, treat that surface as stub-verified only.
+7. **Action buttons one line:** in English and Arabic, light and dark, at 320/360/390 widths, check **Students → Grant access**, **Plans → Edit**, **Settings → Revoke sessions** each render on one line with no horizontal page overflow; also check a long label does not push outside its card.
+8. **Accessibility modes:** zoom the browser to 200% on sign-in step 2 and step-up — no horizontal scroll, controls remain reachable; with OS reduced motion enabled confirm no cell stagger, shake or check scale (colour/icon/text remain); with forced colours/high contrast confirm focus and danger states remain visible.
+
+### 4.3 Not verified in this close-out
+
+- Real owner-authenticated browser/TOTP clicks were **not** performed by the agent (explicitly reserved for the owner); the live edge is verified only for gate closure and health/landing/legacy endpoints.
+- Live `/enrol` is not reachable without an open enrolment link; its behaviour is proven on the deployed bundle against the synthetic stub only.
+- Real OS clipboard permission prompts and password-manager autofill UI were simulated through browser permissions/events, not exercised with a real password manager; the attribute placement (`one-time-code` on the first cell only, `off` on the other five) and input-event handling are verified in DOM receipts.
+- Rate-limit enforcement is verified on the stub response path only; no live rate-limit attempt was made against staging.
+- Monitor timer health and a live restore drill were not rerun for this deploy (no migration or backup change); `scripts/verify-state.sh` and service/health/gate checks passed.
+
