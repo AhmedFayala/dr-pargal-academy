@@ -1,5 +1,20 @@
 # Session Handover — Increment 6: Parts 1–3 live on staging-2026.12.18.2 (PRs #61–#64)
 
+## 0.00000000000 Confirmation-code paste redesign + table action labels — live on `staging-2026.12.18.3` (2026-12-18, eleventh session)
+
+| Item | State |
+|---|---|
+| `main` | `92051164774f8894918feb68e808fb22807602d9` — PR #66 squash `bd219f0` (table action labels), PR #67 squash `9205116` (integrated confirmation-code component); required checks green on final heads (PR #67: verify 1m26s, security 14s, analyze 45s, CodeQL pass); admin merges under owner assignment with ruleset bypass recorded |
+| Component | `OtpCode.tsx` + pure `otp-core.ts` (9 tests); label-row Paste/لصق pill (71.2/81.6px × 48px hit, 32px opaque face, full aria-label), six fluid LTR 48px cells (35.7/41.8/46.5/48px at 320/360/390/768; 328px shared max unit), 44.3px reserved status line, 0px primary/footer shift; strict grammar (6 digits, 3+3 space/hyphen, Arabic-Indic/Eastern Arabic, unrelated text rejected); 10-phase model; auto-submit only complete paste/autofill; single-request race lock; reduced-motion removes stagger/shake/check scale; error taxonomy truthful per surface; topbar breakpoint moved to 383px root cause |
+| Receipts | `apps/admin/receipts/usability.json`: layout 60, states 40, parser 16, races 5 (incl. 650ms slow response), surfaces 15, privacy 7, button sweep 84 states/612 buttons 0 overflow, topbar 16, focus 8, keyboard 2, zoom 6, forced colours 4, motion 5 — **0 failures**; `action-labels.json` 36/0; contrast 332 pairs/0; matrix 20+8/0; parity 0px; motion 0 failures; performance budgets pass (JS 145.7 KB gzip, p95 16.7–16.8ms, 0 frames >50ms); rulings 0; 16 curated screenshots (3.13 MB); `pnpm check` forced 19/19 — **380 tests / 43 files**; 21st review 0 findings |
+| Deploy / live | Annotated tag **`staging-2026.12.18.3`** → `9205116` (tag object verified), previous `staging-2026.12.18.2` → `f649b6f`; receipt `/srv/drpargal/staging/receipts/20261218T171032Z-staging-2026.12.18.3.json`; static index `3d5c442d…` == fresh build; health loopback 200/200, dashboard origin 200, edge dashboard/staging 302 → Access, `pargal.ahmedsaleh.pro` 200, `/admin` 404, loopback admin overview 403 `GATE_REQUIRED`; units active+enabled; `verify-state.sh` PASS; no migrations in deploy; rollback `DPA_DEPLOY_PREVIOUS=staging-2026.12.18.3 bash infra/scripts/deploy-staging.sh staging-2026.12.18.2`; pre-deploy `/srv/admin` snapshot in scratch `predeploy-20261218.2/` |
+| Deployed probe | Deployed `/srv/admin` served on stub 4190: full usability 0 failures + action-labels 36/0, 16 shots — no owner credentials or real codes |
+| Graphify | Rebuilt code-only on clean `9205116`: **3,495 nodes / 7,906 links / 193 communities** (delta +81/+264/+8 vs `71960c7` 3,414/7,642/185); OTP symbols present; `.css` blind spot unchanged; graph ignored |
+| Records | `docs/verification/INCREMENT-6-OTP-PASTE-REDESIGN.md` §0–4 + owner steps; STATE + SESSION-HANDOFF + CHANGELOG updated in docs close-out PR |
+| Review notes closed | general `.btn` nowrap proven by 84-state/612-button sweep at 320/360/390 (0 failures); topbar 383px proven by 16-state probe + matrix/parity; screenshots reduced 24/4.85 MB → 16/3.13 MB; app code has no clipboard write and privacy 7/0; receipt harness only seeds synthetic clipboard |
+| Not verified / next | Owner browser re-check of real TOTP sign-in/step-up/enrolment-link flows and action buttons (steps in work record §4.2); live `/enrol` closed gate; real OS clipboard/password-manager UI; production none |
+
+
 **Date:** 2026-12-18 (Parts 2–3 + close-out + deploy session, Africa/Cairo).
 
 ## 0.0000000000 Parts 2–3, close-out and deploy — live on `staging-2026.12.18.2` (2026-12-18, tenth session)
