@@ -171,7 +171,7 @@ const en = {
 
   "overview.sub": "Four key numbers, twelve weeks of revenue and the latest payments.",
   "overview.generated": "Updated {time}",
-  "overview.kpi.activeStudents": "Active students",
+  "overview.kpi.activeStudents": "Active accounts",
   "overview.kpi.revenue": "Revenue this month",
   "overview.kpi.revenue.meta": "Refunds this month: {amount}",
   "overview.kpi.pending": "Payments awaiting verification",
@@ -300,7 +300,7 @@ const en = {
   "plans.field.nameEn": "English name",
   "plans.access.title": "Ledger access",
   "plans.access.entitlements": "Active entitlements",
-  "plans.access.students": "Active students",
+  "plans.access.students": "Students with active access",
   "plans.access.gap":
     "The section API reports the access totals and each plan's count, but not the list of entitled students behind a plan.",
   "plans.create.done": "The plan was created.",
@@ -316,7 +316,7 @@ const en = {
   "reports.kpi.revenue": "Revenue in the range",
   "reports.kpi.refunds": "Refunds in the range",
   "reports.kpi.enrolments": "Enrolments",
-  "reports.kpi.activeStudents": "Active students",
+  "reports.kpi.activeStudents": "Active accounts",
   "reports.buckets.title": "Daily breakdown",
   "reports.bucket.day": "Day",
   "reports.empty": "No data in this range.",
@@ -693,7 +693,7 @@ const ar: Record<MessageKey, string> = {
   "plans.field.nameEn": "الاسم بالإنجليزية",
   "plans.access.title": "الوصول من السجل",
   "plans.access.entitlements": "الوصولات النشطة",
-  "plans.access.students": "الطلاب النشطون",
+  "plans.access.students": "الطلاب الذين لديهم وصول نشط",
   "plans.access.gap":
     "تُظهر واجهة الأقسام إجماليات الوصول وعدد كل خطة، لكن ليس قائمة الطلاب المستحقين لكل خطة.",
   "plans.create.done": "تم إنشاء الخطة.",
@@ -709,7 +709,7 @@ const ar: Record<MessageKey, string> = {
   "reports.kpi.revenue": "إيرادات النطاق",
   "reports.kpi.refunds": "مستردات النطاق",
   "reports.kpi.enrolments": "التسجيلات",
-  "reports.kpi.activeStudents": "الطلاب النشطون",
+  "reports.kpi.activeStudents": "الحسابات النشطة",
   "reports.buckets.title": "التفصيل اليومي",
   "reports.bucket.day": "اليوم",
   "reports.empty": "لا توجد بيانات في هذا النطاق.",
@@ -749,7 +749,7 @@ const ar: Record<MessageKey, string> = {
 
   "overview.sub": "أربعة أرقام أساسية، واثنا عشر أسبوعاً من الإيرادات، وأحدث المدفوعات.",
   "overview.generated": "آخر تحديث {time}",
-  "overview.kpi.activeStudents": "الطلاب النشطون",
+  "overview.kpi.activeStudents": "الحسابات النشطة",
   "overview.kpi.revenue": "إيرادات هذا الشهر",
   "overview.kpi.revenue.meta": "المبالغ المستردة هذا الشهر: {amount}",
   "overview.kpi.pending": "مدفوعات بانتظار التحقق",

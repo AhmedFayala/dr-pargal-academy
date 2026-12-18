@@ -34,6 +34,23 @@ describe("i18n catalogs", () => {
     }
   });
 
+  test("number labels state their true definitions in both locales", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    // Account-status count: users.role = 'student' and status = 'active' (8), not
+    // "not disabled" (11, which would fold in 3 pending accounts).
+    expect(mod!.messages.en["overview.kpi.activeStudents"]).toBe("Active accounts");
+    expect(mod!.messages.ar["overview.kpi.activeStudents"]).toBe("الحسابات النشطة");
+    expect(mod!.messages.en["reports.kpi.activeStudents"]).toBe("Active accounts");
+    expect(mod!.messages.ar["reports.kpi.activeStudents"]).toBe("الحسابات النشطة");
+
+    // Access count: distinct students with an active access row (10), independent of
+    // account status; it must not share the account-status label.
+    expect(mod!.messages.en["plans.access.students"]).toBe("Students with active access");
+    expect(mod!.messages.ar["plans.access.students"]).toBe("الطلاب الذين لديهم وصول نشط");
+  });
+
   test("t interpolates named values in both locales", async () => {
     const mod = await loadI18n();
     expect(mod).not.toBeNull();
