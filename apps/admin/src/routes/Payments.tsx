@@ -57,6 +57,7 @@ export function PaymentsSection(): ReactNode {
     {
       key: "student",
       header: t("payments.student"),
+      titleText: (row) => row.studentName ?? row.studentEmail,
       render: (row) => (
         <Link className="link" to={`/payments/${row.orderId}`}>
           {row.studentName ?? row.studentEmail}

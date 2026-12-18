@@ -18,9 +18,9 @@ it is updated in each PR rather than rewritten at the end.
 | 3 Overview pending KPI | Fixed in PR 1 (contract + API + UI) | Test + live count §1.3 |
 | 4 audit cancel semantics | Fixed in PR 2 (migration 0011) | Test + §1.4 |
 | 5 dialog primary gating | Fixed in PR 1 | Probe §1.5 |
-| 6 table column system | PR 3 | §2 |
-| 7 surface proof | PR 3 + receipt | §2 |
-| 8 wide-desktop shell | PR 3 | §2 |
+| 6 table column system | Fixed in PR 3 | Receipt §2.3 |
+| 7 surface proof | Fixed in PR 3 | 160-cell receipt §2.3 |
+| 8 wide-desktop shell | Fixed in PR 3 | 1440/1920 measurement §2.3 |
 | 9 Reports date control | PR 4 | §3 |
 | 10 Arabic numerals | PR 4 | §3 |
 | 11 course/lecture affordances | PR 4 | §3 |
@@ -161,7 +161,57 @@ screenshot (receipts in PR 3); audit outcome (PR 2).
 
 ## 2. Task 2 — table system and wide shell
 
-*(filled by PR 3)*
+### 2.1 Root cause
+
+**SOURCE-DERIVED.** `.table td { overflow-wrap: anywhere }` and `.mono { overflow-wrap:
+anywhere }` made every table cell a break-anywhere box, and the record-card title/meta used the
+same rule. At 768 px the Students email column was squeezed to 82 px and broke mid-address, names
+broke mid-word, and the row action was pushed out; the amount/date cells were not kept on one
+line. The shell capped `.page` at `--layout-content: 1120px` at every viewport, so at 1920 px the
+page sat at x=536 with 264 px of empty main area on each side while the table was 1022 px.
+
+### 2.2 Fix (system, not cell by cell)
+
+- **Wrapping:** the table default is `overflow-wrap: normal`; only an explicitly breakable cell
+  may break. Money/count/date/status/action columns are nowrap — `numeric` columns are nowrap by
+  construction, and the remaining count/date columns set `nowrap: true`. `.mono` no longer breaks
+  anywhere; slugs are nowrap columns. A cell that truncates keeps its full text in the DOM and
+  carries a `title` (`titleText` column option); the audit actor/target use this because that
+  table is fixed-layout.
+- **Emails:** `BreakableEmail` inserts an explicit `<wbr>` after `@`, `.`, `-`, `_`, so an
+  address may wrap at its separators in a narrow cell but never inside a label; wide cells keep
+  it on one line. Used in Students, Settings, the student picker and card meta.
+- **Cards:** record titles and meta values use normal wrapping (with the same explicit email
+  break points) instead of `anywhere`; nothing is silently broken.
+- **Wide shell:** new `layout-content-wide: 1600px` token (design-tokens 0.4.0, 117 root / 76
+  invariant variables) applied by `@media (min-width: 1800px)`. The 1120 px reading measure is
+  unchanged below 1800 px; one container still governs header and page.
+
+### 2.3 Measurements (OBSERVED, built artifact + synthetic stub)
+
+`tools/receipts/corrections.mjs` renders 8 surfaces × 5 widths × 2 locales × 2 themes = **160
+cells**: 0 document overflow, 0 mid-token breaks, 0 multi-line money/count/date/status/action cells
+across the set (`apps/admin/receipts/corrections.json`, `corrections: 0 problem(s), 160 cells`).
+Screenshots: `apps/admin/receipts/corrections/*.png` (16).
+
+| Width | Before | After |
+|---|---|---|
+| 1920 | page 1120, x=536, 264 px empty each side; table 1022 | page 1600, x=296 (24 px inside main), table 1502 |
+| 1440 | page 1120, x=296 (24 px inside main) | unchanged (D1 reading measure) |
+| 768 | Students email 82 px, 10 mid-address breaks, table 766 in 670 | no mid-token break; table 780 (en) / 739 (ar) inside its 670 scroll container; action reachable by scroll |
+| 390 / 320 | cards broke mid-email | cards wrap only at spaces/separators; 0 document overflow |
+
+Table scroll at 768 is retained where a 6–7 column table cannot fit without squeezing (Students
+780/670, Settings 1051/620, Courses 880/670, Plans 821/670); this is the allowed alternative to
+mid-token breaking, and every value stays in the DOM. At 1440 Settings (en) scrolls 79 px; the
+Arabic table and every other surface fit. At 1920 all eight surfaces fit exactly.
+
+**Not verified:** Safari/Firefox scrollbar rendering; real-owner data lengths beyond the synthetic
+long-address fixture (the fixture carries the longest address in the set).
+
+**PR 3 gates:** `pnpm check` forced, exit 0, 19/19 tasks, **385 tests / 44 files**;
+`corrections.mjs` 160 cells / 0 problems; `action-labels.mjs` 36 states / 0 failures;
+design-tokens 15/15 with version 0.4.0 and the regenerated CSS hash.
 
 ## 3. Task 3 — consistency and affordances
 

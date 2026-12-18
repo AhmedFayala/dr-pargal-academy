@@ -236,6 +236,8 @@ export const MOTION = {
 export const LAYOUT = {
   "layout-max": "1200px",
   "layout-content": "1120px",
+  /** The wide-desktop measure (ADR-0028 §3): used only at ≥1800 px. */
+  "layout-content-wide": "1600px",
   "sidebar-w": "272px",
   "topbar-h": "64px",
   tap: "48px",
@@ -396,4 +398,4 @@ export function cssVariables(mode: ThemeMode): Record<string, string> {
 }
 
 /** Version of the token layer; bumped when the palette or scale changes. */
-export const TOKENS_VERSION = "0.3.0";
+export const TOKENS_VERSION = "0.4.0";

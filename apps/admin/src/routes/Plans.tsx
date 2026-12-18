@@ -76,6 +76,7 @@ export function PlansSection(): ReactNode {
       key: "duration",
       header: t("plans.duration"),
       meta: true,
+      nowrap: true,
       render: (row) =>
         row.durationDays === null
           ? t("plans.duration.open")

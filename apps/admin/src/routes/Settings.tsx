@@ -16,6 +16,7 @@ import { EmptyState } from "../components/ui/Feedback";
 import { Input } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
 import { formatCount, formatDateTime } from "../lib/format";
+import { BreakableEmail } from "../components/ui/BreakableEmail";
 import { useApiQuery, useMutation, usePagedList } from "../lib/query";
 import { sectionsApi } from "../lib/sections";
 import { auditOutcomeKey, studentStatusKey } from "../lib/status";
@@ -52,6 +53,7 @@ export function SettingsSection(): ReactNode {
     {
       key: "owner",
       header: t("settings.owners.name"),
+      titleText: (row) => row.name ?? row.email,
       render: (row) => row.name ?? row.email,
     },
     {
@@ -64,12 +66,14 @@ export function SettingsSection(): ReactNode {
       key: "email",
       header: t("settings.owners.email"),
       meta: true,
-      render: (row) => row.email,
+      titleText: (row) => row.email,
+      render: (row) => <BreakableEmail value={row.email} />,
     },
     {
       key: "totp",
       header: t("settings.owners.totp"),
       meta: true,
+      nowrap: true,
       render: (row) => (row.totpEnrolled ? t("settings.totp.enrolled") : t("settings.totp.pending")),
     },
     {
@@ -146,12 +150,20 @@ export function SettingsSection(): ReactNode {
       header: t("settings.audit.actor"),
       meta: true,
       cellClassName: "col--actor",
-      render: (row) => row.actorEmail ?? row.actorType,
+      render: (row) => {
+        const value = row.actorEmail ?? row.actorType;
+        return (
+          <span className="cell--truncate" title={value}>
+            {value}
+          </span>
+        );
+      },
     },
     {
       key: "outcome",
       header: t("settings.audit.outcome"),
       meta: true,
+      nowrap: true,
       cellClassName: "col--outcome",
       render: (row) => <StatusLabel statusKey={auditOutcomeKey(row.outcome)} />,
     },
@@ -160,8 +172,15 @@ export function SettingsSection(): ReactNode {
       header: t("settings.audit.target"),
       meta: true,
       cellClassName: "col--target",
-      render: (row) =>
-        row.targetType === null ? t("common.none") : `${row.targetType} ${row.targetId ?? ""}`.trim(),
+      render: (row) => {
+        if (row.targetType === null) return t("common.none");
+        const value = `${row.targetType} ${row.targetId ?? ""}`.trim();
+        return (
+          <span className="cell--truncate" title={value}>
+            {value}
+          </span>
+        );
+      },
     },
   ];
 

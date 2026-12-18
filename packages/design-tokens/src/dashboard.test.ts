@@ -301,7 +301,7 @@ function buildRows(): Row[] {
 
 describe("D1 token layer", () => {
   test("the version and role count are the approved layer", () => {
-    expect(TOKENS_VERSION).toBe("0.3.0");
+    expect(TOKENS_VERSION).toBe("0.4.0");
     expect(COLOR_ROLES).toHaveLength(32);
   });
 
@@ -399,12 +399,12 @@ describe("D1 token layer", () => {
     }
   });
 
-  test("116 root variables, 41 dark overrides, 75 invariant", () => {
+  test("117 root variables, 41 dark overrides, 76 invariant", () => {
     const light = dashboardCssVariables("light");
     const dark = themeVariables("dark");
-    expect(Object.keys(light)).toHaveLength(116);
+    expect(Object.keys(light)).toHaveLength(117);
     expect(Object.keys(dark)).toHaveLength(41);
-    expect(Object.keys(invariantVariables())).toHaveLength(75);
+    expect(Object.keys(invariantVariables())).toHaveLength(76);
     for (const name of Object.keys(dark)) expect(light[name]).toBeDefined();
   });
 

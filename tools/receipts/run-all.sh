@@ -47,6 +47,9 @@ node tools/receipts/rulings.mjs --server-port "$PORT"
 echo "== usability (paste code, 320/390 overflow)"
 node tools/receipts/usability.mjs --server-port "$PORT"
 
+echo "== corrections (table integrity and the wide shell)"
+node tools/receipts/corrections.mjs --server-port "$PORT"
+
 echo "== action labels (one line on Students/Plans/Settings)"
 node tools/receipts/action-labels.mjs --server-port "$PORT"
 

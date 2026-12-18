@@ -65,6 +65,7 @@ export function CoursesSection(): ReactNode {
       key: "lessons",
       header: t("courses.lessons"),
       numeric: true,
+      nowrap: true,
       render: (row) =>
         t("courses.lessons.count", {
           published: formatCount(locale, row.publishedLessonCount),
@@ -81,6 +82,7 @@ export function CoursesSection(): ReactNode {
       key: "slug",
       header: t("courses.field.slug"),
       meta: true,
+      nowrap: true,
       render: (row) => <span className="mono">{row.slug}</span>,
     },
     {

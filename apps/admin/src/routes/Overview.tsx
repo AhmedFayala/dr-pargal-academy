@@ -36,6 +36,7 @@ export function OverviewSection(): ReactNode {
     {
       key: "student",
       header: t("nav.students"),
+      titleText: (row) => row.studentName ?? row.studentEmail,
       render: (row) => (
         <Link className="link" to={`/payments/${row.orderId}`}>
           {row.studentName ?? row.studentEmail}
