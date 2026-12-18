@@ -262,7 +262,7 @@ export const settings = {
   },
 };
 
-export const auditList = { items: audit, nextCursor: "synth-cursor-2" };
+export const auditList = { items: audit, nextCursor: "synth-cursor-2", total: 60 };
 
 export const session = {
   admin: { id: OWNER[0], email: "owner.one@synth.invalid", name: "SYNTH Owner 1" },

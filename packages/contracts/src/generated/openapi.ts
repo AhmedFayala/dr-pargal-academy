@@ -1373,6 +1373,7 @@ export interface components {
         AdminAuditListResponse: {
             items: components["schemas"]["AdminAuditEntry"][];
             nextCursor: string | null;
+            total: number;
         };
         AdminAuditEntry: {
             id: string;

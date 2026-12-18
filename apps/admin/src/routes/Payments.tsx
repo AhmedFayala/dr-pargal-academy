@@ -79,6 +79,7 @@ export function PaymentsSection(): ReactNode {
       key: "createdAt",
       header: t("common.date"),
       meta: true,
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.createdAt),
     },
   ];

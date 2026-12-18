@@ -4,9 +4,9 @@ import { PageHeader } from "../components/shell/PageHeader";
 import { QueryPanel } from "../components/sections/States";
 import { Button } from "../components/ui/Button";
 import { Card, Panel } from "../components/ui/Card";
+import { DateField } from "../components/ui/DateField";
 import { type Column, DataTable } from "../components/ui/DataTable";
 import { EmptyState, InlineBanner } from "../components/ui/Feedback";
-import { Input } from "../components/ui/Field";
 import { KPICard } from "../components/ui/KPICard";
 import { daysBefore, isValidRange, toIsoDate } from "../lib/dates";
 import { formatCount, formatMoney, formatPlainDate } from "../lib/format";
@@ -68,6 +68,7 @@ export function ReportsSection(): ReactNode {
     {
       key: "day",
       header: t("reports.bucket.day"),
+      nowrap: true,
       render: (row) => formatPlainDate(locale, row.day),
     },
     {
@@ -109,21 +110,19 @@ export function ReportsSection(): ReactNode {
           <Panel title={t("reports.range.label")}>
             <div className="toolbar">
               <div className="toolbar__field">
-                <Input
+                <DateField
                   label={t("reports.range.from")}
-                  type="date"
                   value={draftFrom}
                   max={today}
-                  onChange={(event) => setDraftFrom(event.target.value)}
+                  onChange={setDraftFrom}
                 />
               </div>
               <div className="toolbar__field">
-                <Input
+                <DateField
                   label={t("reports.range.to")}
-                  type="date"
                   value={draftTo}
                   max={today}
-                  onChange={(event) => setDraftTo(event.target.value)}
+                  onChange={setDraftTo}
                 />
               </div>
               <Button variant="secondary" icon="check" onClick={apply}>

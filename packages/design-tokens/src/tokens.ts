@@ -2,13 +2,13 @@
  * D1 dashboard design tokens.
  *
  * This package is the only place a raw colour value is allowed. The dashboard layer is
- * additive over the landing-family identity: 31 colour roles, 115 root variables, 40 dark
+ * additive over the landing-family identity: 32 colour roles, 116 root variables, 41 dark
  * overrides, 75 theme-invariant variables (type, space, radius, motion, layout, elevation,
  * stacking). Components consume variables only.
  *
  * Source of truth: docs/design/D1-DESIGN-SYSTEM-2026-12-12.md §3 and the approved six
  * rulings in docs/design/D1-APPROVAL-2026-12-15.md. Values are pinned by the token test and
- * the 278-pair contrast test.
+ * the 280-pair contrast test.
  */
 
 export const THEME_MODES = ["light", "dark"] as const;
@@ -40,6 +40,7 @@ export const COLOR_ROLES = [
   "success-soft",
   "warning-soft",
   "danger-soft",
+  "muted-soft",
   "skeleton",
   "chart-1",
   "chart-2",
@@ -79,6 +80,7 @@ export const dashboardTokens: Record<ThemeMode, ThemeColors> = {
     "success-soft": "#E7F2EB",
     "warning-soft": "#F7EFDD",
     "danger-soft": "#F8E9E8",
+    "muted-soft": "#ECECE5",
     skeleton: "#EDE8DC",
     "chart-1": "#12594A",
     "chart-2": "#8A5E1E",
@@ -112,6 +114,7 @@ export const dashboardTokens: Record<ThemeMode, ThemeColors> = {
     "success-soft": "#12251B",
     "warning-soft": "#2A2113",
     "danger-soft": "#2A1717",
+    "muted-soft": "#212D2A",
     skeleton: "#1D2724",
     "chart-1": "#63C9A8",
     "chart-2": "#E3A85C",
@@ -290,14 +293,14 @@ export function invariantVariables(): Record<string, string> {
   return variables;
 }
 
-/** Every variable the dashboard layer defines: 115 in the light root. */
+/** Every variable the dashboard layer defines: 116 in the light root. */
 export function dashboardCssVariables(mode: ThemeMode): Record<string, string> {
   return { ...themeVariables(mode), ...invariantVariables() };
 }
 
 /**
  * Renders the token CSS. The order is stable so the generated file can be checked by hash.
- * Dark overrides only the 40 variables that differ; the rest inherit from `:root`.
+ * Dark overrides only the 41 variables that differ; the rest inherit from `:root`.
  */
 export function renderTokensCss(): string {
   const lines: string[] = [];
@@ -393,4 +396,4 @@ export function cssVariables(mode: ThemeMode): Record<string, string> {
 }
 
 /** Version of the token layer; bumped when the palette or scale changes. */
-export const TOKENS_VERSION = "0.2.0";
+export const TOKENS_VERSION = "0.3.0";

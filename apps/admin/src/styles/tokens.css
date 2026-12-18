@@ -24,6 +24,7 @@
   --c-success-soft: #E7F2EB;
   --c-warning-soft: #F7EFDD;
   --c-danger-soft: #F8E9E8;
+  --c-muted-soft: #ECECE5;
   --c-skeleton: #EDE8DC;
   --c-chart-1: #12594A;
   --c-chart-2: #8A5E1E;
@@ -143,6 +144,7 @@ html[data-theme='dark'] {
   --c-success-soft: #12251B;
   --c-warning-soft: #2A2113;
   --c-danger-soft: #2A1717;
+  --c-muted-soft: #212D2A;
   --c-skeleton: #1D2724;
   --c-chart-1: #63C9A8;
   --c-chart-2: #E3A85C;

@@ -58,12 +58,14 @@ export function StudentDetailSection({ id }: { id: string }): ReactNode {
       key: "grantedAt",
       header: t("students.grantedAt"),
       meta: true,
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.grantedAt),
     },
     {
       key: "expiresAt",
       header: t("students.expiresAt"),
       meta: true,
+      nowrap: true,
       render: (row) =>
         row.expiresAt === null ? t("common.none") : formatDateTime(locale, row.expiresAt),
     },
@@ -95,6 +97,7 @@ export function StudentDetailSection({ id }: { id: string }): ReactNode {
       key: "createdAt",
       header: t("common.date"),
       meta: true,
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.createdAt),
     },
   ];

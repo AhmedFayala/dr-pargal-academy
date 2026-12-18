@@ -87,6 +87,7 @@ export function CoursesSection(): ReactNode {
       key: "updatedAt",
       header: t("common.date"),
       meta: true,
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.updatedAt),
     },
   ];

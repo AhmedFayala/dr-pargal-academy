@@ -60,6 +60,21 @@ export function formatPlainDate(locale: Locale, iso: string): string {
   });
 }
 
+/**
+ * The visible value of a date input: the locale's numeric date order, its numerals and
+ * its separators, independent of the browser's own locale (`<input type="date">`
+ * renders in the browser language, never the page language). UTC keeps the day fixed.
+ */
+export function formatInputDate(locale: Locale, iso: string): string {
+  return formatDate(locale, new Date(`${iso}T12:00:00Z`), {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    numberingSystem: numberingSystem(locale),
+    timeZone: "UTC",
+  });
+}
+
 /** A countdown as m:ss with locale digits, for the last five minutes of a session. */
 export function formatCountdown(locale: Locale, remainingMs: number): string {
   const total = Math.max(0, Math.ceil(remainingMs / 1000));

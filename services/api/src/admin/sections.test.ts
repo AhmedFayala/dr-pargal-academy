@@ -987,25 +987,32 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
 
   // ------------------------------------------------------------------- audit list
 
-  test("the audit log pages by sequence and resolves the actor email", async () => {
+  test("the audit log pages by sequence and reports the total row count", async () => {
     const s = await session();
+    const totalRows = await h.ownerSql<{ count: string }[]>`
+      select count(*)::text as count from audit_log
+    `;
+    const expectedTotal = Number(totalRows[0]?.count ?? "0");
     const first = await app.request("/v1/admin/audit?limit=2", { headers: authed(s) });
     expect(first.status).toBe(200);
     const page1 = (await first.json()) as {
       items: Array<{ id: string; actorEmail: string | null; action: string }>;
       nextCursor: string | null;
+      total: number;
     };
     expect(page1.items).toHaveLength(2);
     expect(page1.nextCursor).toBeTruthy();
     expect(page1.items[0]?.actorEmail).toBe(OWNER_EMAIL);
+    expect(page1.total).toBe(expectedTotal);
 
     const second = await app.request(
       `/v1/admin/audit?limit=2&cursor=${encodeURIComponent(page1.nextCursor!)}`,
       { headers: authed(s) },
     );
-    const page2 = (await second.json()) as { items: Array<{ id: string }> };
+    const page2 = (await second.json()) as { items: Array<{ id: string }>; total: number };
     expect(page2.items).toHaveLength(2);
     expect(Number(page2.items[0]!.id)).toBeLessThan(Number(page1.items[0]!.id));
+    expect(page2.total).toBe(expectedTotal);
   });
 
   test("a refusal with no target writes NULL and the audit list returns it", async () => {

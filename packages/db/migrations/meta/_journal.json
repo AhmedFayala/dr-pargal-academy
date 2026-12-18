@@ -64,6 +64,13 @@
       "when": 1797371503057,
       "tag": "0008_glorious_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797595954511,
+      "tag": "0009_admin_audit_total",
+      "breakpoints": true
     }
   ]
 }

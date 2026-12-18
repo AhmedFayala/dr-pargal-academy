@@ -801,3 +801,10 @@ export async function listAudit(
       )
   `;
 }
+
+export async function countAudit(sql: postgres.Sql, actorId: string): Promise<number> {
+  const rows = await sql<{ total: string }[]>`
+    select app.admin_audit_total(${actorId})::text as total
+  `;
+  return Number(rows[0]?.total ?? "0");
+}
