@@ -60,7 +60,6 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
   const [remainingMs, setRemainingMs] = useState(0);
 
   const [stepUpDetail, setStepUpDetail] = useState<StepUpRequiredDetail | null>(null);
-  const [stepUpPending, setStepUpPending] = useState(false);
   const stepUpResolve = useRef<((token: string | null) => void) | null>(null);
 
   const openStepUp = useCallback(
@@ -76,7 +75,6 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
     const resolve = stepUpResolve.current;
     stepUpResolve.current = null;
     setStepUpDetail(null);
-    setStepUpPending(false);
     resolve?.(token);
   }, []);
 
@@ -170,9 +168,8 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
       await api.confirm(challenge, code);
       setSignedInAt(Date.now());
       setStatus("active");
-      navigate("/", { replace: true });
     },
-    [api, navigate],
+    [api],
   );
 
   const signOut = useCallback((): void => {
@@ -182,18 +179,12 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
   }, [api, lock]);
 
   const submitStepUp = useCallback(
-    async (code: string): Promise<void> => {
-      if (stepUpDetail === null) return;
-      setStepUpPending(true);
-      try {
-        const result = await api.stepUp(stepUpDetail.action, code);
-        settleStepUp(result.stepUpToken);
-      } catch (error) {
-        setStepUpPending(false);
-        throw error;
-      }
+    async (code: string): Promise<string> => {
+      if (stepUpDetail === null) throw new Error("step_up_without_detail");
+      const result = await api.stepUp(stepUpDetail.action, code);
+      return result.stepUpToken;
     },
-    [api, settleStepUp, stepUpDetail],
+    [api, stepUpDetail],
   );
 
   const value = useMemo<SessionValue>(
@@ -214,9 +205,13 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
       {children}
       <StepUpModal
         detail={stepUpDetail}
-        pending={stepUpPending}
         onCancel={() => settleStepUp(null)}
         onSubmit={submitStepUp}
+        onDone={(token) => settleStepUp(token)}
+        onSessionExpired={() => {
+          settleStepUp(null);
+          lock(null);
+        }}
       />
     </SessionContext.Provider>
   );

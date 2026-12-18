@@ -57,10 +57,14 @@ describe("i18n catalogs", () => {
 
     expect(mod!.messages.en["auth.code.paste"]).toBe("Paste code");
     expect(mod!.messages.ar["auth.code.paste"]).toBe("لصق الرمز");
+    expect(mod!.messages.en["auth.code.paste.pill"]).toBe("Paste");
+    expect(mod!.messages.ar["auth.code.paste.pill"]).toBe("لصق");
     expect(mod!.messages.en["auth.code.paste.denied"]).toContain("Clipboard access is blocked");
     expect(mod!.messages.ar["auth.code.paste.denied"]).toContain("الحافظة");
     expect(mod!.messages.en["auth.code.paste.invalid"]).toContain("six-digit code");
     expect(mod!.messages.ar["auth.code.paste.invalid"]).toContain("ستة أرقام");
+    expect(mod!.messages.en["auth.code.cell"]).toContain("{label}");
+    expect(mod!.messages.ar["auth.code.cell"]).toContain("{label}");
   });
 
   test("t interpolates named values in both locales", async () => {

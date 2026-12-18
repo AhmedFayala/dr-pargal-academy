@@ -97,13 +97,227 @@ render on exactly **1 text line** with a **48 px** button height (baseline: 3/3/
 English), `row-actions` computes `nowrap`, document overflow is 0 at 1440/768/390, and the 768 px
 tables scroll inside their wrapper (`scrollW` 729–932 vs wrapper 620–670) without document
 overflow. Receipt: `apps/admin/receipts/action-labels.json`; script wired into
-`tools/receipts/run-all.sh`.
+`tools/receipts/run-all.sh`. **Merged as PR #66, squash commit `bd219f0`** (required checks
+verify/security/analyze/CodeQL green on head `b1c37f5`; admin merge under the owner's 2026-12-18
+assignment with ruleset bypass recorded; 5 files changed).
 
 ## 2. Integrated confirmation component
 
-*(Filled after implementation and verification.)*
+### 2.1 Implementation
 
-## 3. Evidence
+| Change | Detail |
+|---|---|
+| New stateful component | `apps/admin/src/components/ui/OtpCode.tsx` replaces the old `OtpField` block in `Field.tsx`. It owns the label-row paste pill, six LTR cells, reserved status line, paste/clipboard parsing, verification lifecycle, race lock and focus behavior. Surfaces keep only their API call and surface policy. |
+| Pure core + tests | `otp-core.ts` contains `normalizeDigits`, `parseOtpText`, the explicit phase reducer and lock/assertive helpers; `otp-core.test.ts` adds 9 unit tests to the workspace test suite (`apps/admin/package.json` adds `test: vitest run` and the existing catalog `vitest` dev dependency; lockfile updated). |
+| Shared API | Props: `label`, `hint`, `value`, `onChange`, `onVerify(code) → Promise<OtpVerifyOutcome>`, `onSuccess`, `onSessionExpired`, `beforeAutoSubmit` gate, `disabled`, imperative `{submit, focusFirst}` handle. Outcomes are discriminated: `success`, `invalid_code`, `rate_limited`, `network`, `session_expired`, `rejected`. |
+| Surfaces | `/signin` step 2 (`SignIn.tsx`): challenge expiry timer from `expiresIn`, credentials-step notice on challenge/session expiry, success fade (`--motion-base` opacity) before route change; `SessionProvider.confirmSignIn` no longer navigates before the success state. Step-up (`StepUpModal.tsx` + `SessionProvider.tsx`): `onSubmit` returns the token, `onDone` settles it only after success paint; cancel/close/Escape are locked while verifying (`Modal` gains `dismissible`); `onSessionExpired` settles cancel and locks to sign-in. Enrolment (`Enrol.tsx`): password gate on auto-submit, password/field focus, unrelated failures (`PASSWORD_BREACHED`, link/gate/validation) return `rejected` and never mark the code invalid. |
+| Identity / icon / i18n | Clipboard line icon added to `icons.tsx` (1.7px stroke path, existing `Icon` renderer). Visible pill text `Paste` / `لصق`; accessible name `Paste code` / `لصق الرمز`; new keys in both catalogs for cell labels, reading/verifying/success, rate-limited, network, challenge expiry and enrolment password gate; i18n tests extended. |
+| CSS (tokens only) | `.otp-field` is a 328px max centered unit; header grid `minmax(0,1fr) auto` with 8px gap; `.otp` grid `repeat(6, minmax(0,1fr))` with `gap: clamp(--space-1, 1.5vw, --space-2)`; cells 48px high, max 48px wide, `--c-surface-raised`, `--c-border-control`, `--radius-md`, `tabular-nums`, `dir=ltr`; pill hit area 48px high with 32px opaque face (`--c-surface-raised`, `--c-border-control`, `--radius-full`, `--c-primary`, 12/600, no shadow, no glass). Status line reserved `calc(--text-caption × --leading-body × --arabic-leading-scale × 2)` = 44.3px. State borders use `--c-success` / `--c-warning` / `--c-danger` with one meaning each. |
+| Motion | Stagger `otp-cell-in` uses `--motion-micro` (90ms) with delay `calc(--motion-micro × index / 2)` (0, 45, 90, 135, 180, 225ms) — at most two cells overlap, LTR order because the group is `dir=ltr` in both languages; shake `otp-shake` uses `--motion-base` (180ms), transform only; success check `otp-check-in` uses `--motion-fast` (140ms), opacity+scale; surface exit fade uses `--motion-base` opacity. All keyframes animate transform/opacity only. Reduced-motion block removes the cell stagger, shake and check scale via `animation-name: none !important` while preserving colour, icon, text and focus changes; spinner remains the documented loading-spinner exception. |
+| Topbar narrow fix | The pre-existing 360px overflow on the step-up host page (`/reports`: 16px Arabic / 23px English, measured top-bar minimum 376/383px) was fixed at the root by moving the wordmark-hiding breakpoint from 359px to 383px; 384px is the first width where the full row fits. 1024px+ keeps the topbar wordmark hidden as before because the sidebar carries the brand (no desktop/tablet regression: matrix 20+8 states and parity 0px). |
+| Alternative rejected | Keep the old full-width secondary paste button and patch each surface: rejected because it repeats the composition/height defect and duplicates error mapping. Wrap a fixed-width code in a horizontal scroller at 320px: rejected because the owner asked for zero overflow and fluid equal tracks. Narrow `.btn` nowrap to only table action cells: not needed after the 84-state sweep below showed zero overflow/label failures with the general rule. |
 
-*(State matrix, parser, race, responsive, themes, languages, zoom, reduced motion, contrast/parity/
-visual/motion/performance/usability receipts, gates, deploy, owner re-check steps, not verified.)*
+### 2.2 Phase model (one component, all three surfaces)
+
+| Phase | Entry | Pill icon / tone | Status line (role) | Cells / lock |
+|---|---|---|---|---|
+| `idle` | empty/partial manual edit, reset | clipboard / muted | hint (`status`, polite) | editable |
+| `filled` | six digits manual or blocked auto-submit | clipboard / muted | hint or gate message (`status`, polite) | editable, no auto-submit |
+| `reading` | pill read in flight (sequence-guarded) | spinner / muted | Reading clipboard… (`status`, polite) | editable; stale read ignored on edit |
+| `verifying` | pill/keyboard/full-input complete paste or manual submit | spinner / muted | Verifying… (`status`, polite) | cells, pill, primary locked; one request |
+| `success` | `onVerify` → success | check / success | Verified. (`status`, polite; success colour) | locked; exit after paint via surface callback |
+| `invalid_code` | `INVALID_MFA_CODE` | alert / danger | `error.INVALID_MFA_CODE` (`alert`) | cleared, one 180ms shake, focus first cell |
+| `clipboard_denied` | readText rejected/absent | alert / warning | denied message (`alert`) | typed digits retained, focus pill |
+| `clipboard_invalid` | strict grammar reject (pill or keyboard) | alert / warning | invalid clipboard message (`alert`) | typed digits retained, focus pill |
+| `rate_limited` | `RATE_LIMITED` | alert / warning | calm waiting message (`status`, polite) | cleared, focus first cell, no retry |
+| `network` | other/internal/exception | alert / warning | “code is kept; try again” (`status`, polite) | code retained, no shake, no invalid mark |
+
+### 2.3 Parser, race and error-truth rules
+
+- **Strict clipboard grammar:** trim + normalize Arabic-Indic (U+0660–0669) and Eastern Arabic/Persian
+  (U+06F0–06F9) digits; accept exactly six digits or 3+3 with one space/hyphen; partial 1–5 digits
+  (one optional separator) fills manually on keyboard paste only; empty, 7+ digits, unrelated text
+  containing six digits and malformed separators are rejected without filling or submitting.
+- **Auto-submit only:** complete pill paste, complete keyboard paste or a full-code input/autofill
+  value in any cell (including the first cell, which alone carries `autocomplete="one-time-code"`;
+  the other five are `off`). Manual typing never auto-submits; keyboard partial paste never
+  auto-submits. Enrolment’s `beforeAutoSubmit` gate fills the code, focuses the first incomplete
+  password field, shows a warning status message and performs no request when passwords are missing,
+  short or mismatched.
+- **Race safety:** synchronous in-flight ref + phase lock gives one request for double click,
+  repeated paste, Enter/form submit during verification, repeated clipboard/input/animation events.
+  Step-up cancellation is unavailable during verifying; session expiry closes the confirmation and
+  returns to sign-in without an invalid-code claim. A valid step-up code followed by an action
+  refusal closes the confirmation as success and leaves the action error in the action dialog.
+- **Error taxonomy:** sign-in invalid code clears/shakes; rate-limited clears calmly; network keeps
+  the code; challenge/session expiry returns to credentials with the challenge-expired notice.
+  Step-up, enrolment and sign-in each map only `INVALID_MFA_CODE` to invalid code; `RATE_LIMITED`
+  to rate-limited; other failures are network or surface `rejected` outcomes. Enrolment
+  `PASSWORD_BREACHED` shows its banner/focus on the password field with the code kept and no
+  invalid styling.
+
+### 2.4 Accessibility and input handling
+
+- Group `role=group` labelled by the label; six unique per-cell labels (`{label}, digit {index} of
+  {total}` with locale digits); group and every cell described by the reserved status line;
+  assertive `role=alert` only for invalid code and clipboard errors, polite `role=status`
+  (`aria-live=polite`) for verifying/success/rate/network/hint; one live region, no duplicated
+  surface error. Pill has full-action `aria-label`, short visible label, 48px hit area and visible
+  2px/2px focus ring on the opaque face; cells have 2px/2px focus ring. Keyboard: focus selects an
+  existing digit; digit key overwrites and advances; Backspace clears current or moves back to an
+  empty previous cell; Delete clears; Home/End and ArrowLeft/Right move in the always-LTR group in
+  both locales. Tab order in both locales is pill → six cells → primary action. Forced-colors rules
+  map controls to Canvas/CanvasText/Highlight and status text stays visible.
+
+## 3. Evidence (reconciled)
+
+All final receipts are regenerated by `bash tools/receipts/run-all.sh` on the exact committed tree;
+`apps/admin/receipts/usability.json` holds every row/cell behind these counts and
+`outputs`/`problems` are zero-failure at the final run. Counts in = counts out; no silent drops.
+
+### 3.1 Layout, responsive and parity (usability.json)
+
+- **60 layout states** = 3 surfaces (`/signin` step 2, `/step-up`, `/enrol`) × 2 locales × 2 themes ×
+  5 widths (320/360/390/768/1440); **0 failures**.
+- Shared unit width (header = cell group = status = field) at each width: **238 / 278 / 308 / 328 /
+  328 px**; centered on the form/modal body in every cell (center delta ≤0.75px); max unit width
+  328px.
+- Fluid cells: **35.7px @320, 41.8 @360, 46.5 @390, 48 @768/1440**; equal tracks (delta ≤0.15px),
+  height **48px** each; gaps **4.76 / 5.44 / 5.8 / 8 / 8 px**; zero overflow and zero viewport
+  offenders in all 60 states. Cell boxes at 320/360 are narrower than 44px wide (fluid six-track
+  constraint; height 48px and WCAG 2.5.8 24px minimum pass); pill (48px hit / 32px face) and every
+  primary action are ≥44px.
+- Pill: width **71.2px ar / 81.6px en**, height **48px**, opaque face 32px, radius 999px, weight
+  600, 12px, white-space nowrap, one label line, border/fg/bg equal tokens `border-control` /
+  `primary` / `surface-raised`; aria-label full action; label at inline-start and pill at
+  inline-end mirrored in ar/en; header grid two tracks with 8px gap. No nested glass, no shadow.
+- Status line reserved **44.3px** in every layout state; sign-in primary, step-up modal footer and
+  enrolment primary y-position **0px delta** across their state sequences at 320px in ar and en
+  (`reserve`: 6 records).
+- Light/dark **parity: 30 pairs** (surface × locale × width), max geometry delta **0.1px**, text
+  identical.
+- **200% zoom:** 6 states (3 surfaces × ar/en at 720×450 CSS layout viewport, DPR 2) — 0 overflow,
+  field 328px, pill 48px, cells 48px; screenshot `zoom-200-signin.png`.
+- **General `.btn` nowrap sweep:** **84 states** (7 dashboard routes × 320/360/390 × ar/en ×
+  light/dark), **612 visible `.btn` buttons measured**, **0 label-overflow / parent-overflow /
+  below-44px / document-overflow failures**. No narrowing of the general rule is required.
+- **Topbar breakpoint:** **16 states** (ar/en × 320/360/383/384/390/768/1024/1440): wordmark
+  hidden and topbar fits at ≤383; visible and fits at 384–1023; hidden by design at ≥1024 with the
+  sidebar brand visible and fits; bar `scrollWidth == clientWidth`, document overflow 0 in every
+  state.
+
+### 3.2 State matrix (40 cells = 10 states × 4 theme/locale cells)
+
+**0 failures.** Each state matches exact phase, status text, status role (`alert` for invalid code
+and clipboard errors; `status` + `aria-live=polite` otherwise), tone colour token per theme, pill
+icon (clipboard path, spinner, check path, alert path), cell retention/clearing, lock state, focus
+target and single request count:
+
+| State | Cells | Status / role | Key assertions |
+|---|---|---|---|
+| idle | 4/4 | hint / polite | empty, clipboard icon |
+| filled | 4/4 | hint / polite | 6 manual digits, 0 requests, primary not loading |
+| reading | 4/4 | Reading clipboard… / polite | spinner, aria-busy, delayed read |
+| verifying | 4/4 | Verifying… / polite | cells+pill+primary locked, 1 request, spinner |
+| success | 4/4 | Verified. / polite | check icon, success border class/colour |
+| invalid_code | 4/4 | invalid message / alert | cleared, shake seen, `otp--invalid`, aria-invalid, focus first cell, 1 request |
+| clipboard_denied | 4/4 | denied / alert | typed “12” retained, focus pill, alert icon, 0 requests |
+| clipboard_invalid | 4/4 | invalid clipboard / alert | typed “12” retained, focus pill, alert icon, 0 requests |
+| rate_limited | 4/4 | calm waiting / polite | cleared, focus first cell, no retry after 450ms, 1 request |
+| network | 4/4 | code kept / polite | “222222” retained, warning class, no shake, no aria-invalid, primary enabled, 1 request |
+
+Enrolment with incomplete passwords is covered in §3.4 (`filled`, code `135790` kept, notice in
+both locales where tested ar, focus `new-password`, 0 requests).
+
+### 3.3 Parser matrix (16 cases: 10 pill + 6 keyboard/input)
+
+**0 failures.** Pill: plain `135790`, grouped space `135 790`, grouped hyphen `135-790`,
+Arabic-Indic `١٣٥٧٩٠`, Eastern Arabic `۱۳۵۷۹۰` — each sends exactly `135790` once; unrelated
+`abc 135790`, extra `1357901`, empty, partial `123` → `clipboard_invalid`, existing `12` kept, 0
+requests; denied clipboard → `clipboard_denied`, `12` kept, 0 requests. Keyboard paste full →
+distributed + auto-submitted once; keyboard partial `123` → cells `123`, `idle`, 0 requests;
+keyboard unrelated → `clipboard_invalid`, `12` kept, 0 requests. Full-code input event into cell 4
+and into first cell → each sends `135790` once; Arabic digit input `٥` normalises to Western `5`.
+
+### 3.4 Race matrix (5 records), surfaces (15 records) and privacy (7 records)
+
+- **Races:** double-click pill → 1 confirm; repeated paste + Enter + extra paste + 7 animationend
+  completion events during verification → 1 confirm; slow response 650ms → verifying locked
+  (cells+pill+primary), elapsed **685ms**, 1 request, success; cancel during step-up verification
+  → cancel/close disabled, confirm loading, modal stays open until result, **1** step-up request,
+  export requests **2** (initial no token, replay with `x-step-up-token`), modal closes; action
+  refusal after valid step-up (Plans edit) → step-up modal closed, Edit-plan dialog shows
+  `PLAN_CHANGE_NOT_ALLOWED` banner, no invalid-code text, **1** step-up POST, **2** PATCH requests
+  with matching idempotency key and step-up header only on replay.
+- **Surfaces (15):** sign-in server `SESSION_EXPIRED` and client challenge timer both return to
+  credentials with the exact challenge-expired notice and no invalid-code text; step-up cancel
+  before verification closes with 0 requests; step-up invalid / rate / network produce exact
+  invalid / rate / network states (network retains `222222`); step-up session expiry returns to
+  `/signin` with modal OTP gone and no invalid claim; enrolment incomplete passwords (ar), short
+  password → focus `new-password`, mismatch → focus `confirm-password`, code kept, 0 requests;
+  valid password paste auto-submits once and reaches done; manual six-digit typing does not
+  auto-submit and manual Complete succeeds; enrolment invalid / rate / network exact states;
+  `PASSWORD_BREACHED` keeps `333333`, shows its banner, focuses password, no invalid class.
+- **Privacy (7):** sign-in invalid/network/success, step-up invalid/success, enrolment
+  invalid/success — **0 code leaks** in console logs, localStorage, sessionStorage, cookie or
+  URL; clipboard content unchanged before/after (no write-back; the code is only in component
+  state/DOM).
+- **Accessibility:** 4 records (ar/en) verify group role+label, 6 unique localized cell labels,
+  status-id described-by on group and every cell, first-cell-only `one-time-code` + five `off`,
+  LTR cells, tabular-nums, short pill text + full aria label; tab order ar/en **pill → 6 cells →
+  primary button**; 8 focus-ring records (sign-in glass + step-up modal × light/dark × ar/en) all
+  solid 2px/2px focus token; keyboard ar/en records show focus selection (0–1), overwrite
+  `123456→129456` focus 3, Backspace filled `12956` focus 3, Backspace empty `1256` focus 2,
+  Delete unchanged, Home 0 / End 5 / Left 4 / Right 5.
+- **Forced colors (4 records):** Canvas border/background/color and CanvasText status in ar/en;
+  invalid state remains alert + message. **Reduced motion (5 entries):** no `otp-cell-in`,
+  `otp-shake` or `otp-check-in` animation; CSS animationName `none` on cell/group/check; success
+  still `Verified.` + check; invalid still message + first-cell focus. Normal motion shows 6
+  `otp-cell-in` animations (90ms, delays 0–225ms, opacity/transform only) plus shake observed.
+
+### 3.5 Receipts and gates
+
+| Receipt | Final observed result |
+|---|---|
+| Contrast (`contrast.json`) | **332** non-decorative pairs (166 light / 166 dark), **0 failures**; worst text 4.6 light / 5.58 dark, worst UI 4.22 / 4.59 |
+| Visual matrix (`visual-matrix.json`) | **20 overview + 8 sign-in states, 0 failures** |
+| Theme parity (`theme-parity.json`) | max geometry delta **0px**, text identical, counts equal |
+| Motion (`motion.json`) | **0 failures, 0 runtime problems**; 19 transitions, 12 animations, max non-spinner 280ms; infinite only the two spinners |
+| Performance (`performance.json`) | budgets pass: JS **145.7 KB gzip** (180), CSS **8.3** (45), fonts 0 (220), total **154.6** (450); p95 **16.7–16.8ms**, worst 16.8ms, **0 frames >50ms** |
+| Rulings (`rulings.json`) | **0 failures** |
+| Usability (`usability.json`) | layout 60, state 40, parser 16, races 5, surfaces 15, privacy 7, button sweep 84, topbar 16, a11y 4, focus rings 8, keyboard 2, zoom 6, forced colors 4, motion 5; **0 failures**; notes 0 |
+| Action labels (`action-labels.json`) | 36 states, 0 failures |
+| Tests (`pnpm check`, forced) | **19/19 tasks**; **380 tests / 43 files** (API 161/15, email 34/4, core 32/5, contracts 31/1, db 27/1, worker 24/6, contracts-gen 17/2, config 12/1, design-tokens 15/3, i18n 11/1, guards 7/3, admin 9/1); build 12 tasks, typecheck 20, lint exit 0, boundaries/contracts/guards PASS |
+| 21st review | `21st review apps/admin/src/components/ui/OtpCode.tsx --json --strict` → errors 0, warnings 0, suggestions 0, filesReviewed 1 (other generated receipts are covered by the browser receipts) |
+
+**Screenshot set (16 files, 3.13 MB):** 10 state-matrix shots (English light, one per state), 4
+layout shots at 390px (sign-in ar light RTL, sign-in en light, step-up en light, enrol en light),
+1 sign-in en dark 390, and 1 200% zoom shot. All 60 layout cells and 40 state cells remain in
+`usability.json`; older stale shots (24 pre-redesign images and redundant dark/ar variants) were
+removed rather than retained.
+
+### 3.6 Skills and tools used
+
+| Tool / skill | Use and reason |
+|---|---|
+| `graphify` | Existing graph queried before edits (`OtpField` consumers and table CSS context; saved baseline queries/graph in scratch). Full code-only rebuild after the final code commit records the new node/link/community counts; CSS remains the stated AST blind spot. |
+| `frontend-ui-engineering` | Composition/motion/a11y/measurement rules, reserved lines, strict clipboard grammar, focus/zoom/reduced-motion/forced-colors checks, 21st review gate. |
+| `hindsight-memory` skill / cold-start docs | Project state/handover/design system read; bank recall is recorded separately at close-out if available. |
+| Browser receipts (`tools/receipts`) | Real Chromium CDP measurements against synthetic stub; all receipt scripts including new `action-labels.mjs` and rewritten `usability.mjs`. |
+| `21st review` | Executed and recorded; no findings for the changed component. |
+| Graphify / system checks | `git`, `pnpm check`, `scripts/verify-state.sh`, `scripts/naming-guard.sh`, `scripts/docs-check.sh`, gitleaks/CI security after push. |
+
+### 3.7 Notes closed from review
+
+1. **`.btn` nowrap risk:** closed by the 84-state/612-button sweep (§3.1) at 320/360/390 across
+   all seven dashboard routes in ar/en light/dark: zero label overflow, zero parent/viewport
+   overflow, zero sub-44px buttons, zero document overflow. The general rule stays.
+2. **Topbar 383px breakpoint:** closed by the 16-state breakpoint probe (§3.1) plus matrix/parity;
+   root cause was the measured 376/383px minimum row width at 360px, and 384px is the first width
+   where the full row fits; no desktop/tablet regression.
+3. **Screenshot size:** reduced from 24 shots/4.85 MB to 16 shots/3.13 MB; stale and duplicate
+   generated shots removed; JSON retains every layout/state cell.
+4. **Secrets / code leakage / clipboard write-back:** no secret-shaped additions in the diff;
+   privacy receipt proves no code in logs/storage/cookie/URL and no clipboard write-back; app code
+   contains no `clipboard.writeText` (only the synthetic receipt harness sets test clipboard
+   content).

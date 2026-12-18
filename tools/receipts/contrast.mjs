@@ -208,6 +208,9 @@ function buildPairs(m) {
     text(role, "surface", m.get("c-surface"));
     text(role, "surface-raised", m.get("c-surface-raised"));
     text(role, soft, m.get(`c-${soft}`));
+    // Status text inside the confirmation field can sit on the sign-in card glass
+    // and inside the step-up modal glass; measure every glass composite too.
+    for (const [label, rgb] of glassSurfaces) text(role, label, rgb);
   }
 
   text("c-text-muted", "muted-soft", m.get("c-muted-soft"), "muted status pill");
@@ -276,6 +279,11 @@ function buildPairs(m) {
   ui("c-focus-on-primary", "primary", m.get("c-primary"));
   ui("c-focus-on-primary", "primary-hover", m.get("c-primary-hover"));
   ui("c-focus-on-primary", "primary-pressed", m.get("c-primary-pressed"));
+  // Confirmation control boundaries: idle control border, primary hover border and
+  // the success/warning/danger pill and cell borders sit on the opaque raised surface.
+  for (const role of ["c-primary", "c-success", "c-warning", "c-danger"]) {
+    ui(role, "surface-raised", m.get("c-surface-raised"));
+  }
 
   // Graphical objects: the two chart series and the progress fill against their track.
   for (const role of ["c-chart-1", "c-chart-2"]) {

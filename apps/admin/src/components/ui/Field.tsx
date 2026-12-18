@@ -1,20 +1,14 @@
 import {
-  useEffect,
   useId,
-  useRef,
-  useState,
   type InputHTMLAttributes,
-  type KeyboardEvent,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
 } from "react";
-import { useLocale } from "../../providers/LocaleProvider";
 import { Icon, type IconName } from "../icons";
-import { Button } from "./Button";
 
 /**
- * TextField (#27), Select (#29), SearchField (#6), ChoiceControl (#30) and OtpField
- * (#28). Every control is 48 px high with a 14 radius; the invalid state changes the
+ * TextField (#27), Select (#29), SearchField (#6) and ChoiceControl (#30). Every control is 48 px high with a 14 radius; the invalid state changes the
  * boundary to `danger` and adds an icon plus text, never colour alone (D1 §7.1).
  */
 
@@ -26,6 +20,7 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "id"
   trailing?: ReactNode;
   id?: string;
   fieldClassName?: string;
+  inputRef?: Ref<HTMLInputElement>;
 };
 
 export function Input({
@@ -36,6 +31,7 @@ export function Input({
   trailing,
   id,
   fieldClassName,
+  inputRef,
   ...rest
 }: InputProps): ReactNode {
   const generated = useId();
@@ -69,6 +65,7 @@ export function Input({
         <input
           {...rest}
           id={inputId}
+          ref={inputRef}
           className="input"
           aria-invalid={error === undefined ? undefined : true}
           aria-describedby={describedBy === "" ? undefined : describedBy}
@@ -239,187 +236,6 @@ export function ChoiceControl({
           </span>
         )}
       </label>
-    </div>
-  );
-}
-
-/**
- * Six cells, one digit each; the group is LTR even on an RTL page because the digits
- * of a code are a machine sequence, not prose (D1 §4.2 bidi rule).
- */
-export function OtpField({
-  label,
-  value,
-  onChange,
-  invalid = false,
-  disabled = false,
-  error,
-  length = 6,
-}: {
-  label: string;
-  value: string;
-  onChange(next: string): void;
-  invalid?: boolean;
-  disabled?: boolean;
-  error?: string;
-  length?: number;
-}): ReactNode {
-  const { t } = useLocale();
-  const id = useId();
-  const errorId = `${id}-error`;
-  const cells = useRef<Array<HTMLInputElement | null>>([]);
-  const [pasteError, setPasteError] = useState<string | undefined>(undefined);
-
-  /*
-   * The cells are driven by the DOM, not by a React array. A six-cell code is filled
-   * faster than React commits: reading the value from state would drop every keystroke
-   * that arrived before the previous render, which is exactly how a code gets a digit
-   * short. Reading the cells from the DOM makes each keystroke authoritative.
-   */
-  const report = (): void => {
-    onChange(cells.current.map((cell) => cell?.value ?? "").join("").slice(0, length));
-  };
-
-  const applyDigits = (digits: string): void => {
-    cells.current.forEach((cell, position) => {
-      if (cell !== null) cell.value = digits[position] ?? "";
-    });
-    focusCell(Math.min(digits.length, length - 1));
-    report();
-  };
-
-  /**
-   * Reads the clipboard once, in memory, for the six-digit confirmation code. The
-   * clipboard is never written, the code is never logged and nothing is stored; a
-   * denied or unsupported clipboard and content that is not exactly `length` digits
-   * each produce a localized message instead of a partial fill.
-   */
-  const pasteFromClipboard = async (): Promise<void> => {
-    setPasteError(undefined);
-    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
-    if (clipboard === undefined || typeof clipboard.readText !== "function") {
-      setPasteError(t("auth.code.paste.denied"));
-      return;
-    }
-    let text = "";
-    try {
-      text = await clipboard.readText();
-    } catch {
-      setPasteError(t("auth.code.paste.denied"));
-      return;
-    }
-    const digits = (typeof text === "string" ? text : "").replace(/\D/g, "");
-    if (digits.length !== length) {
-      setPasteError(t("auth.code.paste.invalid"));
-      return;
-    }
-    applyDigits(digits);
-  };
-
-  useEffect(() => {
-    const joined = cells.current.map((cell) => cell?.value ?? "").join("");
-    if (joined === value) return;
-    cells.current.forEach((cell, index) => {
-      if (cell === null) return;
-      cell.value = value[index] ?? "";
-    });
-  }, [value]);
-
-  const focusCell = (index: number): void => {
-    const cell = cells.current[index];
-    if (cell !== null && cell !== undefined) cell.focus();
-  };
-
-  const onKeyDown = (index: number) => (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key === "Backspace") {
-      if (event.currentTarget.value === "" && index > 0) {
-        event.preventDefault();
-        const previous = cells.current[index - 1];
-        if (previous !== null && previous !== undefined) {
-          previous.value = "";
-          previous.focus();
-          report();
-        }
-      }
-      return;
-    }
-    if (event.key === "ArrowLeft" && index > 0) {
-      event.preventDefault();
-      focusCell(index - 1);
-    }
-    if (event.key === "ArrowRight" && index < length - 1) {
-      event.preventDefault();
-      focusCell(index + 1);
-    }
-  };
-
-  return (
-    <div className="field">
-      <span className="field__label" id={`${id}-label`}>
-        {label}
-      </span>
-      <div
-        className={["otp", invalid ? "otp--invalid" : null].filter(Boolean).join(" ")}
-        role="group"
-        aria-labelledby={`${id}-label`}
-        aria-describedby={error === undefined ? undefined : errorId}
-        dir="ltr"
-      >
-        {Array.from({ length }, (_, index) => (
-          <input
-            key={index}
-            className="otp__cell"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={1}
-            defaultValue=""
-            disabled={disabled}
-            aria-label={`${label} ${index + 1}`}
-            aria-invalid={invalid ? true : undefined}
-            ref={(node) => {
-              cells.current[index] = node;
-            }}
-            onKeyDown={onKeyDown(index)}
-            onChange={(event) => {
-              const digit = event.currentTarget.value.replace(/\D/g, "").slice(-1);
-              event.currentTarget.value = digit;
-              setPasteError(undefined);
-              report();
-              if (digit !== "" && index < length - 1) focusCell(index + 1);
-            }}
-            onPaste={(event) => {
-              const text = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
-              if (text === "") return;
-              event.preventDefault();
-              setPasteError(undefined);
-              applyDigits(text);
-            }}
-          />
-        ))}
-      </div>
-      <Button
-        variant="secondary"
-        block
-        className="otp__paste"
-        disabled={disabled}
-        onClick={() => {
-          void pasteFromClipboard();
-        }}
-      >
-        {t("auth.code.paste")}
-      </Button>
-      {pasteError === undefined ? null : (
-        <p className="field__error otp__paste-error" role="alert">
-          {pasteError}
-        </p>
-      )}
-      {error === undefined ? null : (
-        <p className="field__error" id={errorId}>
-          <Icon name="alert" size={12} />
-          {error}
-        </p>
-      )}
     </div>
   );
 }

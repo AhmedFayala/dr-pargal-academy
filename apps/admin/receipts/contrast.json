@@ -18,11 +18,11 @@
     {
       "mode": "light",
       "counts": {
-        "text": 122,
-        "ui": 19,
+        "text": 143,
+        "ui": 23,
         "decorative": 3,
-        "total": 144,
-        "nonDecorative": 141,
+        "total": 169,
+        "nonDecorative": 166,
         "failures": 0
       },
       "glassSweep": {
@@ -610,6 +610,62 @@
         },
         {
           "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel/page",
+          "ratio": 6.25,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 6.12,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 6.09,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel-strong/page",
+          "ratio": 6.38,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 6.3,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 6.28,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "modal/overlay/bg",
+          "ratio": 5.27,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
           "fg": "c-warning",
           "bg": "bg",
           "ratio": 6.3,
@@ -642,6 +698,62 @@
         },
         {
           "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel/page",
+          "ratio": 6.66,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 6.53,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 6.5,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel-strong/page",
+          "ratio": 6.81,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 6.72,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 6.7,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "modal/overlay/bg",
+          "ratio": 5.62,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
           "fg": "c-danger",
           "bg": "bg",
           "ratio": 6.99,
@@ -669,6 +781,62 @@
           "fg": "c-danger",
           "bg": "danger-soft",
           "ratio": 6.51,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel/page",
+          "ratio": 7.39,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 7.24,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 7.21,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel-strong/page",
+          "ratio": 7.55,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 7.46,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 7.43,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "modal/overlay/bg",
+          "ratio": 6.23,
           "threshold": 4.5,
           "pass": true
         },
@@ -1231,6 +1399,38 @@
         },
         {
           "kind": "ui",
+          "fg": "c-primary",
+          "bg": "surface-raised",
+          "ratio": 8.22,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-success",
+          "bg": "surface-raised",
+          "ratio": 6.49,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-warning",
+          "bg": "surface-raised",
+          "ratio": 6.92,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-danger",
+          "bg": "surface-raised",
+          "ratio": 7.68,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
           "fg": "c-chart-1",
           "bg": "bg",
           "ratio": 7.49,
@@ -1301,11 +1501,11 @@
     {
       "mode": "dark",
       "counts": {
-        "text": 122,
-        "ui": 19,
+        "text": 143,
+        "ui": 23,
         "decorative": 3,
-        "total": 144,
-        "nonDecorative": 141,
+        "total": 169,
+        "nonDecorative": 166,
         "failures": 0
       },
       "glassSweep": {
@@ -1893,6 +2093,62 @@
         },
         {
           "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel/page",
+          "ratio": 9.35,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 8.8,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 9.04,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel-strong/page",
+          "ratio": 8.61,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 8.24,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 8.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-success",
+          "bg": "modal/overlay/bg",
+          "ratio": 8.78,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
           "fg": "c-warning",
           "bg": "bg",
           "ratio": 11.12,
@@ -1925,6 +2181,62 @@
         },
         {
           "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel/page",
+          "ratio": 10.59,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 9.96,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 10.24,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel-strong/page",
+          "ratio": 9.75,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 9.33,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 9.51,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-warning",
+          "bg": "modal/overlay/bg",
+          "ratio": 9.94,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
           "fg": "c-danger",
           "bg": "bg",
           "ratio": 7.16,
@@ -1952,6 +2264,62 @@
           "fg": "c-danger",
           "bg": "danger-soft",
           "ratio": 6.45,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel/page",
+          "ratio": 6.82,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel/ambient-1",
+          "ratio": 6.42,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel/ambient-2",
+          "ratio": 6.59,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel-strong/page",
+          "ratio": 6.28,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel-strong/ambient-1",
+          "ratio": 6.01,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "glass-panel-strong/ambient-2",
+          "ratio": 6.13,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-danger",
+          "bg": "modal/overlay/bg",
+          "ratio": 6.4,
           "threshold": 4.5,
           "pass": true
         },
@@ -2514,6 +2882,38 @@
         },
         {
           "kind": "ui",
+          "fg": "c-primary",
+          "bg": "surface-raised",
+          "ratio": 8.01,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-success",
+          "bg": "surface-raised",
+          "ratio": 8.35,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-warning",
+          "bg": "surface-raised",
+          "ratio": 9.46,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
+          "fg": "c-danger",
+          "bg": "surface-raised",
+          "ratio": 6.09,
+          "threshold": 3,
+          "pass": true
+        },
+        {
+          "kind": "ui",
           "fg": "c-chart-1",
           "bg": "bg",
           "ratio": 9.41,
@@ -2583,10 +2983,10 @@
     }
   ],
   "totals": {
-    "pairs": 282,
+    "pairs": 332,
     "perMode": [
-      141,
-      141
+      166,
+      166
     ],
     "decorativeMeasured": 6,
     "failures": 0
@@ -2599,8 +2999,8 @@
   ],
   "publishedComparison": {
     "published": "278 pairs (139 per mode), 0 failures — D1 §10.1",
-    "measured": 282,
-    "difference": 4,
+    "measured": 332,
+    "difference": 54,
     "explanation": "The published 278 comes from the prototype's `contrast.mjs`, which is not in this repository (D1 §5.5). This receipt re-derives the matrix from the rules in the approved contract instead of re-running that script, so the count is whatever the rules enumerate: see `enumeration` for exactly which roles are placed on which surfaces, and the difference note in docs/verification/INCREMENT-6.md."
   }
 }

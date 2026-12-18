@@ -42,7 +42,7 @@
     {
       "selector": ".menu__item",
       "context": "",
-      "line": 342,
+      "line": 344,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -51,7 +51,7 @@
     {
       "selector": ".nav-item",
       "context": "",
-      "line": 417,
+      "line": 419,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -60,7 +60,7 @@
     {
       "selector": ".bottombar__item",
       "context": "@media (max-width: 767px)",
-      "line": 491,
+      "line": 493,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -69,7 +69,7 @@
     {
       "selector": ".btn",
       "context": "",
-      "line": 630,
+      "line": 632,
       "property": "background-color",
       "durationMs": 90,
       "durationFrom": "--motion-micro",
@@ -78,7 +78,7 @@
     {
       "selector": ".btn",
       "context": "",
-      "line": 630,
+      "line": 632,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -87,7 +87,7 @@
     {
       "selector": ".btn",
       "context": "",
-      "line": 630,
+      "line": 632,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -96,7 +96,7 @@
     {
       "selector": ".icon-btn",
       "context": "",
-      "line": 738,
+      "line": 741,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -105,7 +105,7 @@
     {
       "selector": ".lang-toggle",
       "context": "",
-      "line": 770,
+      "line": 773,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -114,7 +114,7 @@
     {
       "selector": ".table tbody tr",
       "context": "",
-      "line": 971,
+      "line": 974,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -123,7 +123,7 @@
     {
       "selector": ".tab",
       "context": "",
-      "line": 1145,
+      "line": 1154,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -132,7 +132,7 @@
     {
       "selector": ".field__control",
       "context": "",
-      "line": 1178,
+      "line": 1187,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -141,27 +141,72 @@
     {
       "selector": ".choice__input--switch",
       "context": "",
-      "line": 1411,
+      "line": 1420,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
       "raw": "background-color var(--motion-fast) var(--ease-standard)"
     },
     {
+      "selector": ".otp-paste",
+      "context": "",
+      "line": 1474,
+      "property": "color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".otp-paste__face",
+      "context": "",
+      "line": 1506,
+      "property": "color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".otp-paste__face",
+      "context": "",
+      "line": 1506,
+      "property": "border-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "border-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".otp__cell",
+      "context": "",
+      "line": 1604,
+      "property": "border-color",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "raw": "border-color var(--motion-fast) var(--ease-standard)"
+    },
+    {
       "selector": ".tooltip__bubble",
       "context": "",
-      "line": 1935,
+      "line": 2185,
       "property": "opacity",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
       "raw": "opacity var(--motion-fast) var(--ease-standard)"
+    },
+    {
+      "selector": ".signin__form--leaving",
+      "context": "",
+      "line": 2481,
+      "property": "opacity",
+      "durationMs": 180,
+      "durationFrom": "--motion-base",
+      "raw": "opacity var(--motion-base) var(--ease-standard)"
     }
   ],
   "animations": [
     {
       "selector": ".btn__spinner, .search__spinner",
       "context": "",
-      "line": 714,
+      "line": 717,
       "name": "spin",
       "durationMs": 900,
       "durationFrom": "literal",
@@ -169,9 +214,49 @@
       "raw": "spin 900ms linear infinite"
     },
     {
+      "selector": ".otp-paste__spinner",
+      "context": "",
+      "line": 1533,
+      "name": "spin",
+      "durationMs": 900,
+      "durationFrom": "literal",
+      "iterations": "infinite",
+      "raw": "spin 900ms linear infinite"
+    },
+    {
+      "selector": ".otp-field[data-phase=\"success\"] .otp-paste__face svg",
+      "context": "",
+      "line": 1552,
+      "name": "otp-check-in",
+      "durationMs": 140,
+      "durationFrom": "--motion-fast",
+      "iterations": "1",
+      "raw": "otp-check-in var(--motion-fast) var(--ease-enter) both"
+    },
+    {
+      "selector": ".otp__cell--enter",
+      "context": "",
+      "line": 1641,
+      "name": "otp-cell-in",
+      "durationMs": 90,
+      "durationFrom": "--motion-micro",
+      "iterations": "1",
+      "raw": "otp-cell-in var(--motion-micro) var(--ease-standard) both"
+    },
+    {
+      "selector": ".otp--shake",
+      "context": "",
+      "line": 1646,
+      "name": "otp-shake",
+      "durationMs": 180,
+      "durationFrom": "--motion-base",
+      "iterations": "1",
+      "raw": "otp-shake var(--motion-base) var(--ease-standard)"
+    },
+    {
       "selector": ".modal",
       "context": "",
-      "line": 1489,
+      "line": 1739,
       "name": "modal-enter",
       "durationMs": 240,
       "durationFrom": "--motion-enter",
@@ -181,7 +266,7 @@
     {
       "selector": ".drawer--end",
       "context": "",
-      "line": 1540,
+      "line": 1790,
       "name": "drawer-in-end",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -191,7 +276,7 @@
     {
       "selector": ".drawer--start",
       "context": "",
-      "line": 1545,
+      "line": 1795,
       "name": "drawer-in-start",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -201,7 +286,7 @@
     {
       "selector": ".overlay-layer--closing .modal",
       "context": "",
-      "line": 1578,
+      "line": 1828,
       "name": "modal-exit",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -211,7 +296,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--end",
       "context": "",
-      "line": 1582,
+      "line": 1832,
       "name": "drawer-out-end",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -221,7 +306,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--start",
       "context": "",
-      "line": 1586,
+      "line": 1836,
       "name": "drawer-out-start",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -231,7 +316,7 @@
     {
       "selector": ".toast",
       "context": "",
-      "line": 1721,
+      "line": 1971,
       "name": "toast-in",
       "durationMs": 180,
       "durationFrom": "--motion-base",
@@ -242,6 +327,26 @@
   "keyframes": [
     {
       "name": "spin",
+      "properties": [
+        "transform"
+      ]
+    },
+    {
+      "name": "otp-check-in",
+      "properties": [
+        "opacity",
+        "transform"
+      ]
+    },
+    {
+      "name": "otp-cell-in",
+      "properties": [
+        "opacity",
+        "transform"
+      ]
+    },
+    {
+      "name": "otp-shake",
       "properties": [
         "transform"
       ]
@@ -324,15 +429,16 @@
     "scrollBehaviorAuto": true,
     "resetsTransforms": true,
     "spinnerExceptionDocumented": true,
-    "source": "*,\n  *::before,\n  *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n\n  .modal,\n  .drawer,\n  .toast,\n  .skip-link {\n    transform: none !important;\n  }\n\n  .btn__spinner,\n  .search__spinner {\n    animation-duration: 900ms !important;\n    animation-iteration-count: infinite !important;\n  }"
+    "source": "*,\n  *::before,\n  *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n\n  .modal,\n  .drawer,\n  .toast,\n  .skip-link {\n    transform: none !important;\n  }\n\n  .otp__cell--enter,\n  .otp--shake,\n  .otp-field[data-phase=\"success\"] .otp-paste__face svg {\n    animation-name: none !important;\n  }\n\n  .btn__spinner,\n  .search__spinner,\n  .otp-paste__spinner {\n    animation-duration: 900ms !important;\n    animation-iteration-count: infinite !important;\n  }"
   },
   "summary": {
-    "transitions": 14,
-    "animations": 8,
+    "transitions": 19,
+    "animations": 12,
     "infiniteAnimations": [
-      ".btn__spinner, .search__spinner spin 900ms"
+      ".btn__spinner, .search__spinner spin 900ms",
+      ".otp-paste__spinner spin 900ms"
     ],
-    "maxTransitionMs": 140,
+    "maxTransitionMs": 180,
     "maxAnimationMs": 280,
     "distinctProperties": [
       "background-color",
@@ -415,8 +521,19 @@
       "locale": "en",
       "reduce": true,
       "opened": true,
-      "count": 0,
-      "animations": [],
+      "count": 1,
+      "animations": [
+        {
+          "kind": "CSSAnimation",
+          "name": "drawer-in-start",
+          "duration": 0.01,
+          "iterations": 1,
+          "properties": [
+            "transform"
+          ],
+          "target": "drawer drawer--start"
+        }
+      ],
       "drawerPresent": true,
       "drawerTransform": "none"
     },

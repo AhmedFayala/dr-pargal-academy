@@ -69,13 +69,40 @@ function api(req, res, url, body = null) {
   };
 
   if (path === "/admin/auth/refresh" && method === "POST") return send(res, 200, F.session);
-  if (path === "/admin/auth/login" && method === "POST") return send(res, 200, F.login);
+  if (path === "/admin/auth/login" && method === "POST") {
+    if (body !== null && typeof body === "object" && typeof body.email === "string" && body.email.startsWith("expired.")) {
+      return send(res, 200, { ...F.login, expiresIn: 1 });
+    }
+    return send(res, 200, F.login);
+  }
   if (path === "/admin/auth/confirm" && method === "POST") {
-    if (body !== null && typeof body === "object" && body.code === "000000") {
+    const code = body !== null && typeof body === "object" ? body.code : undefined;
+    if (code === "000000") {
       return send(res, 401, {
         error: "INVALID_MFA_CODE",
         messageKey: "error.INVALID_MFA_CODE",
         requestId: "req_synth_invalid_mfa",
+      });
+    }
+    if (code === "111111") {
+      return send(res, 429, {
+        error: "RATE_LIMITED",
+        messageKey: "error.RATE_LIMITED",
+        requestId: "req_synth_rate_limited",
+      });
+    }
+    if (code === "222222") {
+      return send(res, 500, {
+        error: "INTERNAL_ERROR",
+        messageKey: "error.INTERNAL_ERROR",
+        requestId: "req_synth_internal",
+      });
+    }
+    if (code === "333333") {
+      return send(res, 401, {
+        error: "SESSION_EXPIRED",
+        messageKey: "error.SESSION_EXPIRED",
+        requestId: "req_synth_session_expired",
       });
     }
     return send(res, 200, F.session);
@@ -83,11 +110,33 @@ function api(req, res, url, body = null) {
   if (path === "/admin/auth/me") return send(res, 200, F.me);
   if (path === "/admin/auth/logout" && method === "POST") return send(res, 204, "");
   if (path === "/admin/auth/step-up" && method === "POST") {
-    if (body !== null && typeof body === "object" && body.code === "000000") {
+    const code = body !== null && typeof body === "object" ? body.code : undefined;
+    if (code === "000000") {
       return send(res, 401, {
         error: "INVALID_MFA_CODE",
         messageKey: "error.INVALID_MFA_CODE",
         requestId: "req_synth_invalid_mfa",
+      });
+    }
+    if (code === "111111") {
+      return send(res, 429, {
+        error: "RATE_LIMITED",
+        messageKey: "error.RATE_LIMITED",
+        requestId: "req_synth_rate_limited",
+      });
+    }
+    if (code === "222222") {
+      return send(res, 500, {
+        error: "INTERNAL_ERROR",
+        messageKey: "error.INTERNAL_ERROR",
+        requestId: "req_synth_internal",
+      });
+    }
+    if (code === "333333") {
+      return send(res, 401, {
+        error: "SESSION_EXPIRED",
+        messageKey: "error.SESSION_EXPIRED",
+        requestId: "req_synth_session_expired",
       });
     }
     return send(res, 200, F.stepUp);
@@ -98,11 +147,33 @@ function api(req, res, url, body = null) {
     });
   }
   if (path === "/admin/enrolment/complete" && method === "POST") {
-    if (body !== null && typeof body === "object" && body.code === "000000") {
+    const code = body !== null && typeof body === "object" ? body.code : undefined;
+    if (code === "000000") {
       return send(res, 401, {
         error: "INVALID_MFA_CODE",
         messageKey: "error.INVALID_MFA_CODE",
         requestId: "req_synth_invalid_mfa",
+      });
+    }
+    if (code === "111111") {
+      return send(res, 429, {
+        error: "RATE_LIMITED",
+        messageKey: "error.RATE_LIMITED",
+        requestId: "req_synth_rate_limited",
+      });
+    }
+    if (code === "222222") {
+      return send(res, 500, {
+        error: "INTERNAL_ERROR",
+        messageKey: "error.INTERNAL_ERROR",
+        requestId: "req_synth_internal",
+      });
+    }
+    if (code === "333333") {
+      return send(res, 422, {
+        error: "PASSWORD_BREACHED",
+        messageKey: "error.PASSWORD_BREACHED",
+        requestId: "req_synth_password_breached",
       });
     }
     return send(res, 200, { status: "enrolled" });
@@ -159,6 +230,23 @@ function api(req, res, url, body = null) {
   if (path === "/admin/plans") {
     if (method === "POST") return send(res, 200, { plan: F.plans[0] });
     return send(res, 200, F.plansList);
+  }
+  if (path.startsWith("/admin/plans/") && method === "PATCH") {
+    if (req.headers["x-step-up-token"] === undefined || req.headers["x-step-up-token"] === "") {
+      return send(res, 403, {
+        error: "STEP_UP_REQUIRED",
+        messageKey: "error.STEP_UP_REQUIRED",
+        details: { action: "plan.change" },
+        requestId: "req_synth_plan_step_up",
+      });
+    }
+    // Synthetic action-failure case after a valid step-up code: the replay is
+    // refused for a business reason, separate from the confirmation modal.
+    return send(res, 409, {
+      error: "PLAN_CHANGE_NOT_ALLOWED",
+      messageKey: "error.PLAN_CHANGE_NOT_ALLOWED",
+      requestId: "req_synth_plan_change_refused",
+    });
   }
   if (path.startsWith("/admin/plans/")) return send(res, 200, { plan: F.plans[0] });
 
