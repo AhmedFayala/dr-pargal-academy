@@ -1166,42 +1166,42 @@
       "offenderCount": 0,
       "field": {
         "x": 41,
-        "y": 405.8,
+        "y": 405.9,
         "w": 308,
         "h": 156.3,
         "right": 349
       },
       "head": {
         "x": 41,
-        "y": 405.8,
+        "y": 405.9,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "otp": {
         "x": 41,
-        "y": 461.8,
+        "y": 461.9,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "status": {
         "x": 41,
-        "y": 517.8,
+        "y": 517.9,
         "w": 308,
         "h": 44.3,
         "right": 349
       },
       "pill": {
         "x": 41,
-        "y": 405.8,
+        "y": 405.9,
         "w": 71.2,
         "h": 48,
         "right": 112.2
       },
       "face": {
         "x": 41,
-        "y": 413.8,
+        "y": 413.9,
         "w": 71.2,
         "h": 32,
         "right": 112.2
@@ -1228,42 +1228,42 @@
       "cells": [
         {
           "x": 41,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 87.5
         },
         {
           "x": 93.3,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 139.8
         },
         {
           "x": 145.6,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 192.1
         },
         {
           "x": 197.9,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 244.4
         },
         {
           "x": 250.2,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 296.7
         },
         {
           "x": 302.5,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 349
@@ -1295,7 +1295,7 @@
       "pillLabelRects": [
         {
           "x": 54,
-          "y": 422.8,
+          "y": 422.9,
           "w": 27.2,
           "h": 14
         }
@@ -1658,42 +1658,42 @@
       "offenderCount": 0,
       "field": {
         "x": 220,
-        "y": 433.9,
+        "y": 433.8,
         "w": 328,
         "h": 156.3,
         "right": 548
       },
       "head": {
         "x": 220,
-        "y": 433.9,
+        "y": 433.8,
         "w": 328,
         "h": 48,
         "right": 548
       },
       "otp": {
         "x": 220,
-        "y": 489.9,
+        "y": 489.8,
         "w": 328,
         "h": 48,
         "right": 548
       },
       "status": {
         "x": 220,
-        "y": 545.9,
+        "y": 545.8,
         "w": 328,
         "h": 44.3,
         "right": 548
       },
       "pill": {
         "x": 220,
-        "y": 433.9,
+        "y": 433.8,
         "w": 71.2,
         "h": 48,
         "right": 291.2
       },
       "face": {
         "x": 220,
-        "y": 441.9,
+        "y": 441.8,
         "w": 71.2,
         "h": 32,
         "right": 291.2
@@ -1720,42 +1720,42 @@
       "cells": [
         {
           "x": 220,
-          "y": 489.9,
+          "y": 489.8,
           "w": 48,
           "h": 48,
           "right": 268
         },
         {
           "x": 276,
-          "y": 489.9,
+          "y": 489.8,
           "w": 48,
           "h": 48,
           "right": 324
         },
         {
           "x": 332,
-          "y": 489.9,
+          "y": 489.8,
           "w": 48,
           "h": 48,
           "right": 380
         },
         {
           "x": 388,
-          "y": 489.9,
+          "y": 489.8,
           "w": 48,
           "h": 48,
           "right": 436
         },
         {
           "x": 444,
-          "y": 489.9,
+          "y": 489.8,
           "w": 48,
           "h": 48,
           "right": 492
         },
         {
           "x": 500,
-          "y": 489.9,
+          "y": 489.8,
           "w": 48,
           "h": 48,
           "right": 548
@@ -1787,7 +1787,7 @@
       "pillLabelRects": [
         {
           "x": 233,
-          "y": 450.9,
+          "y": 450.8,
           "w": 27.2,
           "h": 14
         }
@@ -3626,49 +3626,49 @@
       "offenderCount": 0,
       "field": {
         "x": 41,
-        "y": 413.5,
+        "y": 413.6,
         "w": 308,
         "h": 156.3,
         "right": 349
       },
       "head": {
         "x": 41,
-        "y": 413.5,
+        "y": 413.6,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "otp": {
         "x": 41,
-        "y": 469.5,
+        "y": 469.6,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "status": {
         "x": 41,
-        "y": 525.5,
+        "y": 525.6,
         "w": 308,
         "h": 44.3,
         "right": 349
       },
       "pill": {
         "x": 267.4,
-        "y": 413.5,
+        "y": 413.6,
         "w": 81.6,
         "h": 48,
         "right": 349
       },
       "face": {
         "x": 267.4,
-        "y": 421.5,
+        "y": 421.6,
         "w": 81.6,
         "h": 32,
         "right": 349
       },
       "label": {
         "x": 41,
-        "y": 427.6,
+        "y": 427.7,
         "w": 218.4,
         "h": 19.8,
         "right": 259.4
@@ -3688,42 +3688,42 @@
       "cells": [
         {
           "x": 41,
-          "y": 469.5,
+          "y": 469.6,
           "w": 46.5,
           "h": 48,
           "right": 87.5
         },
         {
           "x": 93.3,
-          "y": 469.5,
+          "y": 469.6,
           "w": 46.5,
           "h": 48,
           "right": 139.8
         },
         {
           "x": 145.6,
-          "y": 469.5,
+          "y": 469.6,
           "w": 46.5,
           "h": 48,
           "right": 192.1
         },
         {
           "x": 197.9,
-          "y": 469.5,
+          "y": 469.6,
           "w": 46.5,
           "h": 48,
           "right": 244.4
         },
         {
           "x": 250.2,
-          "y": 469.5,
+          "y": 469.6,
           "w": 46.5,
           "h": 48,
           "right": 296.7
         },
         {
           "x": 302.5,
-          "y": 469.5,
+          "y": 469.6,
           "w": 46.5,
           "h": 48,
           "right": 349
@@ -3755,7 +3755,7 @@
       "pillLabelRects": [
         {
           "x": 298.4,
-          "y": 430.5,
+          "y": 430.6,
           "w": 37.6,
           "h": 14
         }
@@ -4750,7 +4750,7 @@
       "labelDirPlacement": true,
       "primary": {
         "x": 871.3,
-        "y": 610.3,
+        "y": 610.4,
         "w": 103.7,
         "h": 48,
         "right": 975
@@ -5242,7 +5242,7 @@
       "labelDirPlacement": true,
       "primary": {
         "x": 41,
-        "y": 599.1,
+        "y": 599.2,
         "w": 74.5,
         "h": 48,
         "right": 115.5
@@ -5734,7 +5734,7 @@
       "labelDirPlacement": true,
       "primary": {
         "x": 41,
-        "y": 599.1,
+        "y": 599.2,
         "w": 74.5,
         "h": 48,
         "right": 115.5
@@ -6086,42 +6086,42 @@
       "offenderCount": 0,
       "field": {
         "x": 41,
-        "y": 405.8,
+        "y": 405.9,
         "w": 308,
         "h": 156.3,
         "right": 349
       },
       "head": {
         "x": 41,
-        "y": 405.8,
+        "y": 405.9,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "otp": {
         "x": 41,
-        "y": 461.8,
+        "y": 461.9,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "status": {
         "x": 41,
-        "y": 517.8,
+        "y": 517.9,
         "w": 308,
         "h": 44.3,
         "right": 349
       },
       "pill": {
         "x": 41,
-        "y": 405.8,
+        "y": 405.9,
         "w": 71.2,
         "h": 48,
         "right": 112.2
       },
       "face": {
         "x": 41,
-        "y": 413.8,
+        "y": 413.9,
         "w": 71.2,
         "h": 32,
         "right": 112.2
@@ -6148,42 +6148,42 @@
       "cells": [
         {
           "x": 41,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 87.5
         },
         {
           "x": 93.3,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 139.8
         },
         {
           "x": 145.6,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 192.1
         },
         {
           "x": 197.9,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 244.4
         },
         {
           "x": 250.2,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 296.7
         },
         {
           "x": 302.5,
-          "y": 461.8,
+          "y": 461.9,
           "w": 46.5,
           "h": 48,
           "right": 349
@@ -6215,7 +6215,7 @@
       "pillLabelRects": [
         {
           "x": 54,
-          "y": 422.8,
+          "y": 422.9,
           "w": 27.2,
           "h": 14
         }
@@ -6578,42 +6578,42 @@
       "offenderCount": 0,
       "field": {
         "x": 220,
-        "y": 433.8,
+        "y": 433.9,
         "w": 328,
         "h": 156.3,
         "right": 548
       },
       "head": {
         "x": 220,
-        "y": 433.8,
+        "y": 433.9,
         "w": 328,
         "h": 48,
         "right": 548
       },
       "otp": {
         "x": 220,
-        "y": 489.8,
+        "y": 489.9,
         "w": 328,
         "h": 48,
         "right": 548
       },
       "status": {
         "x": 220,
-        "y": 545.8,
+        "y": 545.9,
         "w": 328,
         "h": 44.3,
         "right": 548
       },
       "pill": {
         "x": 220,
-        "y": 433.8,
+        "y": 433.9,
         "w": 71.2,
         "h": 48,
         "right": 291.2
       },
       "face": {
         "x": 220,
-        "y": 441.8,
+        "y": 441.9,
         "w": 71.2,
         "h": 32,
         "right": 291.2
@@ -6640,42 +6640,42 @@
       "cells": [
         {
           "x": 220,
-          "y": 489.8,
+          "y": 489.9,
           "w": 48,
           "h": 48,
           "right": 268
         },
         {
           "x": 276,
-          "y": 489.8,
+          "y": 489.9,
           "w": 48,
           "h": 48,
           "right": 324
         },
         {
           "x": 332,
-          "y": 489.8,
+          "y": 489.9,
           "w": 48,
           "h": 48,
           "right": 380
         },
         {
           "x": 388,
-          "y": 489.8,
+          "y": 489.9,
           "w": 48,
           "h": 48,
           "right": 436
         },
         {
           "x": 444,
-          "y": 489.8,
+          "y": 489.9,
           "w": 48,
           "h": 48,
           "right": 492
         },
         {
           "x": 500,
-          "y": 489.8,
+          "y": 489.9,
           "w": 48,
           "h": 48,
           "right": 548
@@ -6707,7 +6707,7 @@
       "pillLabelRects": [
         {
           "x": 233,
-          "y": 450.8,
+          "y": 450.9,
           "w": 27.2,
           "h": 14
         }
@@ -8546,49 +8546,49 @@
       "offenderCount": 0,
       "field": {
         "x": 41,
-        "y": 413.6,
+        "y": 413.5,
         "w": 308,
         "h": 156.3,
         "right": 349
       },
       "head": {
         "x": 41,
-        "y": 413.6,
+        "y": 413.5,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "otp": {
         "x": 41,
-        "y": 469.6,
+        "y": 469.5,
         "w": 308,
         "h": 48,
         "right": 349
       },
       "status": {
         "x": 41,
-        "y": 525.6,
+        "y": 525.5,
         "w": 308,
         "h": 44.3,
         "right": 349
       },
       "pill": {
         "x": 267.4,
-        "y": 413.6,
+        "y": 413.5,
         "w": 81.6,
         "h": 48,
         "right": 349
       },
       "face": {
         "x": 267.4,
-        "y": 421.6,
+        "y": 421.5,
         "w": 81.6,
         "h": 32,
         "right": 349
       },
       "label": {
         "x": 41,
-        "y": 427.7,
+        "y": 427.6,
         "w": 218.4,
         "h": 19.8,
         "right": 259.4
@@ -8608,42 +8608,42 @@
       "cells": [
         {
           "x": 41,
-          "y": 469.6,
+          "y": 469.5,
           "w": 46.5,
           "h": 48,
           "right": 87.5
         },
         {
           "x": 93.3,
-          "y": 469.6,
+          "y": 469.5,
           "w": 46.5,
           "h": 48,
           "right": 139.8
         },
         {
           "x": 145.6,
-          "y": 469.6,
+          "y": 469.5,
           "w": 46.5,
           "h": 48,
           "right": 192.1
         },
         {
           "x": 197.9,
-          "y": 469.6,
+          "y": 469.5,
           "w": 46.5,
           "h": 48,
           "right": 244.4
         },
         {
           "x": 250.2,
-          "y": 469.6,
+          "y": 469.5,
           "w": 46.5,
           "h": 48,
           "right": 296.7
         },
         {
           "x": 302.5,
-          "y": 469.6,
+          "y": 469.5,
           "w": 46.5,
           "h": 48,
           "right": 349
@@ -8675,7 +8675,7 @@
       "pillLabelRects": [
         {
           "x": 298.4,
-          "y": 430.6,
+          "y": 430.5,
           "w": 37.6,
           "h": 14
         }
@@ -9670,7 +9670,7 @@
       "labelDirPlacement": true,
       "primary": {
         "x": 871.3,
-        "y": 610.4,
+        "y": 610.3,
         "w": 103.7,
         "h": 48,
         "right": 975
@@ -10676,14 +10676,14 @@
       "cells": "135790",
       "cellDisabled": true,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(50, 109, 76)",
+      "cellBorder": "rgb(67, 111, 81)",
       "pillDisabled": true,
       "pillBusy": null,
       "pillLabel": "Paste",
       "pillText": "Paste",
       "pillAriaLabel": "Paste code",
-      "pillColor": "rgb(25, 103, 70)",
-      "pillBorder": "rgb(50, 109, 76)",
+      "pillColor": "rgb(23, 100, 71)",
+      "pillBorder": "rgb(67, 111, 81)",
       "pillIcon": "M4 12l5 5L20 6",
       "otpClasses": "otp otp--success",
       "fieldPhase": "success",
@@ -10891,14 +10891,14 @@
       "cells": "222222",
       "cellDisabled": false,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(122, 83, 3)",
+      "cellBorder": "rgb(122, 82, 1)",
       "pillDisabled": false,
       "pillBusy": null,
       "pillLabel": "Paste",
       "pillText": "Paste",
       "pillAriaLabel": "Paste code",
-      "pillColor": "rgb(119, 82, 2)",
-      "pillBorder": "rgb(22, 90, 75)",
+      "pillColor": "rgb(121, 82, 1)",
+      "pillBorder": "rgb(19, 89, 74)",
       "pillIcon": "M12 9v5M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z",
       "otpClasses": "otp otp--warning",
       "fieldPhase": "network",
@@ -11106,14 +11106,14 @@
       "cells": "135790",
       "cellDisabled": true,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(108, 180, 140)",
+      "cellBorder": "rgb(102, 192, 141)",
       "pillDisabled": true,
       "pillBusy": null,
       "pillLabel": "لصق",
       "pillText": "لصق",
       "pillAriaLabel": "لصق الرمز",
-      "pillColor": "rgb(97, 205, 153)",
-      "pillBorder": "rgb(108, 180, 140)",
+      "pillColor": "rgb(96, 206, 148)",
+      "pillBorder": "rgb(102, 192, 141)",
       "pillIcon": "M4 12l5 5L20 6",
       "otpClasses": "otp otp--success",
       "fieldPhase": "success",
@@ -11321,14 +11321,14 @@
       "cells": "222222",
       "cellDisabled": false,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(229, 192, 95)",
+      "cellBorder": "rgb(232, 193, 94)",
       "pillDisabled": false,
       "pillBusy": null,
       "pillLabel": "لصق",
       "pillText": "لصق",
       "pillAriaLabel": "لصق الرمز",
-      "pillColor": "rgb(229, 194, 96)",
-      "pillBorder": "rgb(100, 199, 167)",
+      "pillColor": "rgb(232, 194, 95)",
+      "pillBorder": "rgb(99, 200, 168)",
       "pillIcon": "M12 9v5M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z",
       "otpClasses": "otp otp--warning",
       "fieldPhase": "network",
@@ -11862,7 +11862,7 @@
       "measurements": [
         {
           "state": "idle",
-          "y": 599.2
+          "y": 599.1
         },
         {
           "state": "clipboard_invalid",
@@ -11881,7 +11881,7 @@
           "y": 599.1
         }
       ],
-      "footerYDelta": 0.1
+      "footerYDelta": 0
     },
     {
       "surface": "/step-up",
@@ -12423,7 +12423,7 @@
         "primaryLoading": true,
         "primaryDisabled": true
       },
-      "elapsedMs": 690,
+      "elapsedMs": 676,
       "confirmCount": 1
     }
   ],
@@ -12500,14 +12500,14 @@
       "cells": "",
       "cellDisabled": false,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(26, 91, 76)",
+      "cellBorder": "rgb(21, 90, 75)",
       "pillDisabled": false,
       "pillBusy": null,
       "pillLabel": "Paste",
       "pillText": "Paste",
       "pillAriaLabel": "Paste code",
-      "pillColor": "rgb(114, 83, 5)",
-      "pillBorder": "rgb(26, 91, 76)",
+      "pillColor": "rgb(119, 82, 2)",
+      "pillBorder": "rgb(21, 90, 75)",
       "pillIcon": "M12 9v5M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z",
       "otpClasses": "otp otp--warning",
       "fieldPhase": "rate_limited",
@@ -12716,14 +12716,14 @@
       "cells": "",
       "cellDisabled": false,
       "cellAriaInvalid": "true",
-      "cellBorder": "rgb(21, 90, 75)",
+      "cellBorder": "rgb(26, 91, 76)",
       "pillDisabled": false,
       "pillBusy": null,
       "pillLabel": "Paste",
       "pillText": "Paste",
       "pillAriaLabel": "Paste code",
-      "pillColor": "rgb(149, 45, 44)",
-      "pillBorder": "rgb(21, 90, 75)",
+      "pillColor": "rgb(143, 46, 45)",
+      "pillBorder": "rgb(26, 91, 76)",
       "pillIcon": "M12 9v5M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z",
       "otpClasses": "otp otp--invalid",
       "fieldPhase": "invalid_code",
@@ -12757,14 +12757,14 @@
       "cells": "",
       "cellDisabled": false,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(21, 90, 75)",
+      "cellBorder": "rgb(26, 91, 76)",
       "pillDisabled": false,
       "pillBusy": null,
       "pillLabel": "Paste",
       "pillText": "Paste",
       "pillAriaLabel": "Paste code",
-      "pillColor": "rgb(119, 82, 2)",
-      "pillBorder": "rgb(21, 90, 75)",
+      "pillColor": "rgb(114, 83, 5)",
+      "pillBorder": "rgb(26, 91, 76)",
       "pillIcon": "M12 9v5M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z",
       "otpClasses": "otp otp--warning",
       "fieldPhase": "rate_limited",
@@ -12798,14 +12798,14 @@
       "cells": "222222",
       "cellDisabled": false,
       "cellAriaInvalid": null,
-      "cellBorder": "rgb(122, 83, 3)",
+      "cellBorder": "rgb(122, 84, 7)",
       "pillDisabled": false,
       "pillBusy": null,
       "pillLabel": "Paste",
       "pillText": "Paste",
       "pillAriaLabel": "Paste code",
-      "pillColor": "rgb(119, 82, 2)",
-      "pillBorder": "rgb(21, 90, 75)",
+      "pillColor": "rgb(114, 83, 5)",
+      "pillBorder": "rgb(26, 91, 76)",
       "pillIcon": "M12 9v5M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z",
       "otpClasses": "otp otp--warning",
       "fieldPhase": "network",
@@ -12959,7 +12959,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -12971,7 +12971,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13043,7 +13043,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13055,7 +13055,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13127,7 +13127,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13139,7 +13139,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13211,7 +13211,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13223,7 +13223,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13295,7 +13295,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13307,7 +13307,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13379,7 +13379,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13391,7 +13391,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13463,7 +13463,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13475,7 +13475,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13547,7 +13547,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13559,7 +13559,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13631,7 +13631,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13643,7 +13643,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13715,7 +13715,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13727,7 +13727,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13799,7 +13799,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13811,7 +13811,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -13883,7 +13883,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 28,
+      "buttonCount": 26,
       "bad": []
     },
     {
@@ -13895,7 +13895,7 @@
       "overflow": 0,
       "offenderCount": 0,
       "offenders": [],
-      "buttonCount": 3,
+      "buttonCount": 1,
       "bad": []
     },
     {
@@ -16336,6 +16336,46 @@
           "props": [
             "color",
             "color"
+          ]
+        },
+        {
+          "name": "background-color",
+          "duration": 0.01,
+          "props": [
+            "backgroundColor",
+            "backgroundColor"
+          ]
+        },
+        {
+          "name": "border-bottom-color",
+          "duration": 0.01,
+          "props": [
+            "borderBottomColor",
+            "borderBottomColor"
+          ]
+        },
+        {
+          "name": "border-left-color",
+          "duration": 0.01,
+          "props": [
+            "borderLeftColor",
+            "borderLeftColor"
+          ]
+        },
+        {
+          "name": "border-right-color",
+          "duration": 0.01,
+          "props": [
+            "borderRightColor",
+            "borderRightColor"
+          ]
+        },
+        {
+          "name": "border-top-color",
+          "duration": 0.01,
+          "props": [
+            "borderTopColor",
+            "borderTopColor"
           ]
         }
       ]

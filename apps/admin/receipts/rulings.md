@@ -6,8 +6,8 @@
 | overview | 390 | en | Overview | 4 | 8 | 0 | yes | — | no | 1 | 3 |
 | students | 390 | ar | الطلاب | 0 | 25 | 0 | yes | منح وصول | no | 1 | 2 |
 | students | 390 | en | Students | 0 | 25 | 0 | yes | Grant access | no | 1 | 2 |
-| payments | 390 | ar | المدفوعات | 0 | 25 | 0 | yes | تسجيل دفعة | no | 1 | 2 |
-| payments | 390 | en | Payments | 0 | 25 | 0 | yes | Record a payment | no | 1 | 2 |
+| payments | 390 | ar | المدفوعات | 0 | 10 | 0 | yes | تسجيل دفعة | no | 1 | 2 |
+| payments | 390 | en | Payments | 0 | 10 | 0 | yes | Record a payment | no | 1 | 2 |
 | courses | 390 | ar | الكورسات والمحاضرات | 0 | 6 | 0 | yes | إضافة كورس | no | 1 | 2 |
 | courses | 390 | en | Courses & lectures | 0 | 6 | 0 | yes | Add a course | no | 1 | 2 |
 | plans | 390 | ar | الاشتراكات والخطط | 0 | 4 | 0 | yes | إضافة خطة | no | 1 | 2 |

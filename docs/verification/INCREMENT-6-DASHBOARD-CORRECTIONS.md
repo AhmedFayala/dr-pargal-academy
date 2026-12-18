@@ -286,4 +286,28 @@ Safari/Firefox date-dialog rendering; a real owner choosing a date in the deploy
 
 ## 4. Deployment and owner re-check
 
-*(filled by the deploy PR)*
+### 4.1 Full round gates (OBSERVED on the final PR head)
+
+`bash tools/receipts/run-all.sh 4188` exit 0 on the built artifact:
+
+| Receipt | Result |
+|---|---|
+| Contrast | **332 non-decorative pairs, 0 failures** (light 143 text / 23 UI / 3 decorative; dark same; worst text 4.6 light / 5.58 dark; worst UI 4.22 / 4.59) |
+| Visual matrix | **20 overview + 8 sign-in states, 0 failures** |
+| Theme parity | **0 px** maximum geometry delta; text identical; element counts equal |
+| Motion | **0 failures, 0 runtime problems** |
+| Performance | JS **149.7 KB gzip** (budget 180); overview/students @390 and control @1024: median p95 **16.7–16.8 ms**, 0 frames >50 ms |
+| Rulings | **0 failures** |
+| Usability | layout **60**, parity **30**, reserve **6**, parser **10 + 6 keyboard**, races **5**, surfaces **15**, privacy **7**, button sweep **84**, topbar **16**, a11y **4**, focus rings **8**, keyboard **2**, zoom **6**, forced colours **4**, motion **5**, screenshots **16** — **0 failures** |
+| Corrections | **160 cells, 0 problems** |
+| Consistency | **0 problems** (6 date cells, 8 numeral surfaces, affordance rows) |
+| Action labels | **36 states, 0 failures** |
+| `pnpm check` | forced, exit 0, **19/19 tasks, 401 tests / 48 files** |
+
+### 4.2 Deployment
+
+*(filled after the staging tag and receipt)*
+
+### 4.3 Owner re-check steps
+
+*(filled after deployment)*
