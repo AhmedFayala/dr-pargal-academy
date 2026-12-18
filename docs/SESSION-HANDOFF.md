@@ -2,6 +2,23 @@
 
 **Date:** 2026-12-15 (task 5, Africa/Cairo).
 
+## 0.00000000 Dashboard UI defect fixes — live on staging-2026.12.18.1 (2026-12-18, eighth session)
+
+| Item | State |
+|---|---|
+| `main` | `cb69e3efec2c2fe5e1316244c99598b4708bb60a` — four squash-merged PRs: #56 `e3e66c2` chart axes, #57 `330f401` display rules, #58 `1812fd1` tables, #59 `cb69e3e` plans/dialogs; CI verify/security/analyze/CodeQL green on each head; admin merges under the owner's assignment recorded |
+| Deployed tag | Annotated `staging-2026.12.18.1` → `cb69e3e…`; previous `staging-2026.12.15.4`; receipt `/srv/drpargal/staging/receipts/20261218T123855Z-staging-2026.12.18.1.json`; images api `b0ee5615…`, worker `df9141f5…`, admin `03b49078…`; static `index.html` sha256 `00ebc628…` = fresh build; health 200/200; units active; monitor 9 signals all `alert_open=false`, 0 consecutive failures |
+| Migration / contract / tokens | 10 migrations on `dpa_stg` (`0009_admin_audit_total`: `app.admin_audit_total(uuid)` SECURITY DEFINER, `dpa_app` only, executed read-only → 85); contracts `AdminAuditListResponse.total` + `AdminPaymentsListQuery.q` + `AdminPlanSummary.courseTitle` (OpenAPI `69059151…`, client `3c951336…`); design-tokens `0.3.0` adds `muted-soft` (31 prior roles unchanged, 280-pair matrix) |
+| Live verification (read-only) | Deployed API code + staging DB: plans counts 7/3/1/7 + titles; audit total 85 and page 2 same; payments 10-row page 1 descending 12-13→11-10, cursor page 2 11-07, q=student.05 → 2 rows; overview KPI unchanged. Deployed `/srv/admin` bundle probed in 4 cells: T1 axis labels/LTR order; T2 muted pill 1.24:1, date wraps 0/11 + 0/22, localized inputs, `صفحة ١ من ٤`/`Page 1 of 4`, gap 16 px, `١٥ دقيقة`/`٨ ساعات`; T3 payments 10 rows/page + pager, audit action/date wraps 0, header widths 185/190/160/136/301, secondary buttons, gap 12; T4 plans `٧/٣` + titles, dialogs picker in ar/en, option `dir="auto"`. Picker POST bodies resolved ids (student 05 `647afd2b…`, student 03 `593d067f…`) |
+| Staging data / gate / owner | Counts unchanged 13/3/9/4/21/21/11/85/3; seed marker `SYNTHETIC_TEST_DATA` intact; no writes by the work; gate / owner `01a27a47…` / Mohamed placeholder untouched; production none |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.18.1 bash infra/scripts/deploy-staging.sh staging-2026.12.15.4`; migration 0009 additive, old code ignores the function; nothing to reverse |
+| Tests | API 137/137 (incl. RED→GREEN plan count/title tests), DB 25/25, contracts 31/31, i18n 9/9, design-tokens 15/15, admin typecheck/build, receipts 28/28 matrix, parity 0.00, rulings 0 failures, contrast 282 pairs 0 failures, fixtures 15/15 |
+| Evidence | `docs/verification/INCREMENT-6-UI-FIXES.md` (Tasks 1–4 + deploy/live verification + owner browser steps); scratch probe/JSONs/screenshots under `/root/.hermes/cache/scratch/dpa-ui-fixes/` (before/after-t1..t4/deploy) |
+| Owner re-check | Exact browser steps in `docs/verification/INCREMENT-6-UI-FIXES.md` §"Owner browser re-check"; owner checkpoint for step-up still pending from task 5 |
+| Scope fence | Only the four assigned UI defect tasks; D1 rulings unchanged; three owner-excluded claims untouched; no production, gate, owner-account, seed-removal, step-up or session change |
+
+**What remains:** owner browser re-check of the four fixes; pre-existing 320 px overflow on `/students` (ar, 5 px) and `/settings` (87/70/17 px) reported, out of scope; task 5 owner step-up checkpoint still pending.
+
 ## 0.0000000 Task 5 — step-up elevation window live (2026-12-15, seventh session)
 
 | Item | State |
