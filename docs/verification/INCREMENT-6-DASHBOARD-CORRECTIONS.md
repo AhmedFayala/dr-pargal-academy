@@ -303,6 +303,7 @@ Safari/Firefox date-dialog rendering; a real owner choosing a date in the deploy
 | Consistency | **0 problems** (6 date cells, 8 numeral surfaces, affordance rows) |
 | Action labels | **36 states, 0 failures** |
 | `pnpm check` | forced, exit 0, **19/19 tasks, 401 tests / 48 files** |
+| Graphify | code-only rebuild on `9516a5f`: **3,664 nodes / 7,905 edges / 206 communities** (delta +169 / −1 / +13 vs `9205116` 3,495 / 7,906 / 193; 65 files re-extracted, 304 cached, 0 deleted; graph remains git-ignored) |
 
 ### 4.2 Deployment (OBSERVED)
 
