@@ -411,6 +411,60 @@ Baseline artifacts: `/root/.hermes/cache/scratch/dpa-round2/before-probe.json`,
 
 ---
 
+## Deploy — staging-2026.12.18.2 (2026-12-18, OBSERVED)
+
+### Pre-deploy backup and rollback point
+
+| Item | Evidence |
+|---|---|
+| Backup directory | `/root/.hermes/backups/drpargal-parts123-deploy-20261218T144810Z/` (0700, files 0600) |
+| Database dump | `dpa_stg-pre-0010.dump` — `pg_dump -Fc` via `dpa` on `dpa_stg`, **153,022 bytes**, sha256 `54a38829b1596f3cc4192ad18f28312c7caef75447baa66c059eb9d08d8a2f00`; `pg_restore --list` **372 TOC lines / 28 TABLE DATA entries**; `dpa_stg-pre-0010.list` + `SHA256SUMS` |
+| Other captures | `admin.previous/` (`/srv/admin` before deploy), `staging.env.previous`, `compose.stg.yml.previous`, `Caddyfile.previous`, `drpargal-stg.yml.previous`, `previous-tag.txt` = `staging-2026.12.18.1`, `previous-commit.txt` = `cb69e3efec2c2fe5e1316244c99598b4708bb60a` |
+| Tag / target | Annotated `staging-2026.12.18.2` → `f649b6f687d8db070d72a0fbb8f2251b474ca042` (tag object `8390ec10…`, `git cat-file -t` = `tag`); previous tag `staging-2026.12.18.1` |
+| Receipt | `/srv/drpargal/staging/receipts/20261218T144922Z-staging-2026.12.18.2.json` — `deployed_at` 2026-12-18T14:49:22Z, images api `sha256:316e62fe…`, worker `sha256:c9786920…`, admin `sha256:dcd89e58…`, static index sha256 `83b9367b…` **byte-identical to the fresh `apps/admin/dist/index.html` build of `f649b6f`**, health 200/200, previous tag recorded |
+| Deploy log | `/root/.hermes/cache/scratch/dpa-round2-current/deploy.log` (exit 0) |
+| **Rollback** | `DPA_DEPLOY_PREVIOUS=staging-2026.12.18.2 bash infra/scripts/deploy-staging.sh staging-2026.12.18.1` restores the previous UI/API/images, **but migration 0010 replaced `app.append_entitlement`**: the pre-0010 API calls the old signature. A code-only rollback therefore additionally requires **(a) restoring `dpa_stg-pre-0010.dump`** (preferred for staging) **or (b) recreating the old function signature alongside the new one** — recorded in spec 0008 §6. Previous admin bundle and `staging.env` are also in the backup directory. No production exists. |
+
+### Live read-only verification (deployed stack, no session, no owner credential)
+
+| Check | Result |
+|---|---|
+| Database after migration | **11 migrations**, 27 tables; users 15 (students 13 = active 8 / pending 3 / disabled 2; admins 1 active owner + 1 disabled placeholder, unchanged); catalog 3 courses / 9 lessons / 4 plans (3 active); orders 21 (paid 15, pending 2, failed 1, refunded 2, cancelled 1); events 21 (grant 18, refund 2, revoke 1); **active access 11 rows / 10 distinct students**; **per-plan counts 5 / 2 / 3 / 1 = 11**; **18/18 grants plan-assigned**, 0 non-grants with plan; 11 finite expiries 2027-01-17…2027-03-18, 7 open-ended (lifetime); audit 86 (max 86) unchanged; admin_sessions 4 (1 active); idempotency records 0; append-only triggers enabled (`O`); seed marker `SYNTHETIC_TEST_DATA` intact; no seed row changed |
+| Deployed API service read (in API container, owner as RLS read subject, read-only) | Overview `activeStudents` **8**, `activeEntitlements` **11**; Reports `activeStudents` **8**; Plans access `activeEntitlements` **11**, `activeStudents` **10**; per-plan `accessCount` term 2 / lifetime 3 / physics 1 / monthly 5 = **11**; audit pages 25+25+25+11 = **86**, total 86 |
+| Deployed `/srv/admin` bundle probe (fresh post-deploy snapshot, 84 records) | **0 overflow states** across all routes at 320/390 × ar/en × light/dark; Students/Settings all 16 narrow cells 0 px / 0 offenders; labels in both languages — Overview/Reports **Active accounts** / **الحسابات النشطة** = **8 / ٨**, Plans **Students with active access** / **الطلاب الذين لديهم وصول نشط** = **10 / ١٠**, `Active entitlements` 11 / ١١; per-plan table rows **2 / 3 / 1 / 5** (ar and en) summing 11; Students active-access header **1 line** ar/en; Settings security text gap **16.0 px** on 5/5 rows ar/en; old `Active students` / `الطلاب النشطون` absent |
+| Deployed bundle paste/layout receipt (synthetic stub, local, no real code) | `live-usability.json`: **24 layout states + 6 paste surfaces, 0 failures** — Paste code button present and working on `/signin` step 2, step-up modal and `/enrol` in ar/en; denied/invalid messages; no code logged or stored |
+| Gate / edge (read-only) | Cloudflare Access audit: `dashboard.ahmedsaleh.pro` app `91500ada…` and `staging.ahmedsaleh.pro` app `ec6539a1…` each **1 allow policy / 1 include (`email:31d6722c`) / 0 exclude / 0 require**; accounts service tokens **0** — unchanged. Edge `https://dashboard.ahmedsaleh.pro/` **302** → Access, `https://staging.ahmedsaleh.pro/health/live` **302** → Access; `pargal.ahmedsaleh.pro` **200**, `/admin` **404**; loopback `/v1/admin/overview` **403 `GATE_REQUIRED`** (fails closed) |
+| Health / services | Loopback `/health/live` **200**, `/health/ready` **200**, dashboard origin `Host: dashboard.ahmedsaleh.pro` **200**; `drpargal-stg.service` and `drpargal-stg-tunnel.service` active+enabled; tunnel 4 registered QUIC connections; **monitor run 16:50:02 EEST (post-deploy): 9 signals, failing 0, transitions 0**; six `drpargal-*` timers present; no writes by this verification |
+
+### Owner browser re-check steps (exact)
+
+1. Open `https://dashboard.ahmedsaleh.pro/` → complete the Cloudflare Access step (owner
+   email + one-time PIN) → sign in at `/signin` with email, password and the authenticator
+   code.
+2. **Labels and numbers:** Overview KPI reads **Active accounts** / **الحسابات النشطة** =
+   **8**; Reports KPI same = **8**; Subscriptions & plans shows **Active entitlements** = 11
+   and **Students with active access** / **الطلاب الذين لديهم وصول نشط** = **10**, and the
+   per-plan counts **5 / 2 / 3 / 1** sum to **11**. Switch Arabic/English and light/dark.
+3. **Paste code:** sign out and re-enter the credentials to reach `/signin` step 2 — a
+   **Paste code** / **لصق الرمز** button sits below the six cells; copy a code from the
+   authenticator app and press it to fill all six cells. Trigger one routine action (e.g.
+   Courses → create) and check the step-up modal shows the same button (use a fresh code;
+   do not share it). If you deny clipboard permission in the browser, the denied message
+   appears; non-six-digit clipboard text shows the invalid message. No real code was used
+   by the agent.
+4. **Narrow layout:** in DevTools device toolbar at **320** and **390** px, open Students
+   and Settings in Arabic and English, light and dark: no horizontal scroll, the bottom bar
+   fits the viewport, the record cards wrap long values. At 1440 px, Students
+   **Active access** / **الوصول النشط** header is one line and Settings security values sit
+   **16 px** from their labels.
+5. Enrolment paste surface: `/enrol` needs an open enrolment link (none is open on staging
+   now); it was verified only against the synthetic stub (`6/6` surfaces). Step-up owner
+   checkpoint from task 5 is still pending and can be combined with step 3.
+
+**Live unverified:** authenticated owner browser actions (above), any real TOTP code
+(never entered), and a live restore of `dpa_stg-pre-0010.dump` (structural `pg_restore
+--list` verified; the monthly restore drill remains the place a restore is proven).
+
 ## Skills and tools used
 
 | Capability | Used? | Purpose / reason |
@@ -428,15 +482,18 @@ Baseline artifacts: `/root/.hermes/cache/scratch/dpa-round2/before-probe.json`,
 
 ## Not verified
 
-- Parts 1, 2 and 3 are implemented and merged on `main` (PRs #61, #62, #63) but **not
-  deployed**; live staging remains `staging-2026.12.18.1` / `cb69e3e` with the old labels,
-  per-plan counts and UI. Migration 0010 was rehearsed against a clone of staging's
-  pre-0010 dump, not applied to `dpa_stg`. The course-selector order item is closed with no
-  change (not reproduced).
-- Owner browser re-check of Parts 1–3 is deferred until the staging deploy; steps will be
-  recorded with that deploy.
-- Live mutation of staging was intentionally not performed; subscription mutations were
+- Parts 1–3 are merged and **deployed** as `staging-2026.12.18.2` (`f649b6f`, receipt
+  `20261218T144922Z`); migration 0010 is applied on `dpa_stg` (11 migrations, 27 tables)
+  with the pre-deploy dump recorded in §Deploy. The course-selector order item remains
+  closed with no change (not reproduced).
+- Owner browser re-check of Parts 1–3 is the remaining action; exact steps are in §Deploy →
+  Owner browser re-check steps. Owner-authenticated live UI actions were not performed by
+  the agent.
+- Live mutation of staging was intentionally not performed; subscription mutations remain
   verified in disposable DB-backed HTTP tests. Paste-code flows were verified in the browser
-  against the synthetic stub and staging snapshot only; no real owner code was used.
+  against the synthetic stub and the deployed `/srv/admin` bundle (no real code used); no
+  real TOTP code was entered on staging.
+- A live restore of `dpa_stg-pre-0010.dump` was not drilled (`pg_restore --list` only); the
+  monthly restore drill remains the place a restore is proven.
 - Out-of-scope pre-existing finding: `/signin` step 2 at 320 px overflows 49 px (fixed 48 px
   OTP cells; unchanged by this task).
