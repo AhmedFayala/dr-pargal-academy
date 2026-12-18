@@ -283,7 +283,7 @@ be 'Active accounts'`), then passed: `pnpm --filter @dr-pargal/i18n test` **10/1
 
 | Item | Baseline measurement | Verdict |
 |---|---|---|
-| Paste-code button | `OtpField` has no paste action in any of its three call sites: `/signin` step 2, the step-up confirmation modal, `/enrol`; no `clipboard` usage exists in `apps/admin/src` | Present defect; to fix in all three confirmation steps |
+| Paste-code button | `OtpField` had a per-cell `onPaste` handler using `event.clipboardData` (`Field.tsx` lines 349–358 at `338f294`), but no paste button and no `navigator.clipboard` call in `apps/admin/src`; none of its three call sites (`/signin` step 2, the step-up confirmation modal, `/enrol`) exposed a paste action. **Record correction:** the earlier wording "no `clipboard` usage" was imprecise — the cell-level dataTransfer paste existed; the button did not. | Present defect; to fix in all three confirmation steps |
 | 320 px overflow | `/students` Arabic **5 px**; `/settings` Arabic **87 px** at 320 and **17 px** at 390, English **70 px** at 320 (all light and dark). `/students` English, all other routes: 0. Offenders: record-card long values do not wrap (`article.record` scrollWidth 283 in a 236 px card), `.section` grid children keep `min-inline-size: auto` and expand the card to 374–391 px; the fixed bottom bar inherits the expanded document width | Present defect; root causes measured |
 | Course selector order | Courses page rows = Geometry Basics, Physics Lab, Foundations of Mathematics; Add-plan select options and Grant-access select options are **identical** (same endpoint, same order); all dialogs share `useCourseOptions` (`sectionsApi.courses` `order by c.id desc`) | **Closed with no change (not reproduced; already satisfied)** |
 | Students table active-access header | `header` wraps to **2 lines** in both languages at 1440 (`Active access` / `الوصول النشط`; header row height 56.1 / 60.8) while all neighbour headers are 1 line | Present defect; to fix |
@@ -293,10 +293,114 @@ Baseline artifacts: `/root/.hermes/cache/scratch/dpa-round2/before-probe.json`,
 `/root/.hermes/cache/scratch/dpa-round2/baseline-shots/`, and
 `/root/.hermes/cache/scratch/dpa-round2/overflow-debug.mjs` (offender breakdown).
 
-### 3.2 Fixes and verification
+### 3.2 Fixes and verification (Part 3 PR)
 
-(filled below as the work lands: paste button in three steps, 320/390 fixes, header nowrap,
-DefList layout; tests, receipts, screenshots.)
+#### Paste-code button — fixed on all three confirmation steps
+
+- **Baseline reproduced (OBSERVED, usability receipt RED):** built SPA against the synthetic
+  stub: `/signin` step 2, the step-up modal and `/enrol` had no paste button (`paste button
+  is null` × 6 surfaces); `Field.tsx` at `338f294` had only the cell-level `onPaste` handler
+  and no `navigator.clipboard` call.
+- **Change:** `apps/admin/src/components/ui/Field.tsx` — `OtpField` owns the action (uses
+  `useLocale` + `Button`): button `.otp__paste` (`auth.code.paste`) below the cells calls
+  `pasteFromClipboard()`, which reads `navigator.clipboard.readText()` once in memory,
+  strips non-digits, requires exactly `length` digits (6), fills the cells, moves focus and
+  reports. Clipboard absence/refusal shows `auth.code.paste.denied`; non-six-digit content
+  shows `auth.code.paste.invalid` in `.otp__paste-error` (`role="alert"`); typing clears the
+  paste message; the existing per-cell paste reuses `applyDigits`. No log, storage, cookie or
+  clipboard write. Copy added to both catalogs at `messages.ts` lines 383–386 / 791–794.
+- **Alternatives rejected:** (a) duplicate clipboard logic in SignIn, StepUpModal and Enrol —
+  three copies and three message paths; (b) add a required paste prop to every call site —
+  caller churn for identical behaviour; (c) accept partial digit strings — fills half a code
+  and defers the failure to the server. The single `OtpField` action wins: one implementation
+  and identical localized copy on all three surfaces, no API change.
+- **Verification (OBSERVED, usability receipt):** **6/6 surfaces** (2 locales × 3): button
+  label exact (`Paste code` / `لصق الرمز`); invalid clipboard (`abc-123`) shows the invalid
+  message and fills 0 cells; denied clipboard (overridden `readText` rejecting
+  `NotAllowedError`) shows the denial message; valid `135790` fills six cells and clears the
+  message; refused `000000` shows the localized `error.INVALID_MFA_CODE` and clears the cells
+  on `/signin` and the step-up modal, and shows the localized error on `/enrol`; the probe
+  codes are absent from the console spy, `localStorage`, `sessionStorage` and `document.cookie`
+  in all six surfaces. Expected Chromium 401/403 resource entries from the refusal flows are
+  recorded as notes, not app logs.
+
+#### 320/390 overflow on Students and Settings — root causes fixed
+
+- **Baseline reproduced (OBSERVED, snapshot probe + impact):** record-card long values did
+  not wrap (`article.record` scrollWidth 283 vs 236 client; `.record__meta` 267 vs 204);
+  `.section` grid children kept `min-inline-size: auto`, expanding Settings cards/panels to
+  374.2 / 390.8 px; the fixed bottom bar followed the expanded document (325 / 407 px).
+  Measured: `/students` ar 320 **5 px**; `/settings` ar 320 **87 px**, ar 390 **17 px**,
+  en 320 **70 px** (light and dark).
+- **Change:** `apps/admin/src/styles/app.css` — `.records > li`, `.record`, `.record__head`,
+  `.record__meta`, `.record__meta-row` get `min-inline-size: 0`; `.record__head` and
+  `.record__meta-row` wrap; `.record__title` and `.record__meta-row dd` get
+  `overflow-wrap: anywhere`; `.section { grid-template-columns: minmax(0, 1fr) }` with
+  `.section > * { min-inline-size: 0 }`; `.card`, `.panel`, `.panel > *`, `.table-wrap`
+  constrained; `.table td { overflow-wrap: anywhere }`.
+- **Alternatives rejected:** (a) `overflow-x: hidden` on body — clips/hides content and keeps
+  the cause; (b) ellipsis/truncation on emails — hides the value the owner uses to identify a
+  row; (c) smaller record type at narrow widths — readability regression and the track still
+  expands. Constraining the track and breaking long values wins: data stays visible and the
+  layout returns to the viewport.
+- **Verification (OBSERVED):** snapshot `after-probe.json` (84 records) — **0 overflow states
+  across all routes** at 320/390 × ar/en × light/dark; `/students` and `/settings` at
+  320/390 in all 4 cells = **0 px, 0 offenders** (was 5 / 87 / 17 / 70). Usability receipt:
+  **24/24 layout states** pass (320/390/1440 × 4 cells × 2 routes: 16 narrow + 8 desktop),
+  0 offenders, bottom bar present below 768 and absent at 1440, table/record-card switch
+  correct. `after-overflow-1440.json`: **28/28** desktop states (7 routes × 4 cells) 0
+  overflow. Before/after desktop DOM comparison: identical row, header, KPI and definition
+  counts — no structure change.
+
+#### Students active-access header on one line — fixed
+
+- **Baseline:** `Active access` / `الوصول النشط` wrapped to **2 lines** at 1440 in both
+  locales while every neighbour header was 1 line.
+- **Change:** `DataTable.tsx` applies `cell--nowrap` to `<th>` when `Column.nowrap` is set;
+  `Students.tsx` marks the `activeEntitlements` column `nowrap: true`.
+- **Alternatives rejected:** shrink that header's font/padding (fragile and affects
+  neighbours); add a second `headerNowrap` flag (a duplicate concept for the existing
+  one-line intent). Reusing `nowrap` wins.
+- **Verification (OBSERVED):** rulings receipt — all non-empty Students headers have
+  `lines = 1` in ar/en at 1440; snapshot `after-probe` headers: `الوصول النشط` 1 line,
+  `Active access` 1 line.
+
+#### Settings security values close to labels — fixed
+
+- **Baseline:** DOM gap was 16 px but the fixed `12rem` label track put the rendered value
+  text **149.8 / 79.6 / 59.1 / 95.7 / 117.8 px** from labels (en) and **148–150.6 px** (ar)
+  at 1440.
+- **Change:** `.defs__row` uses `grid-template-columns: max-content minmax(0, 1fr)`; the
+  16 px token gap remains; the ≤560 px stacked layout is unchanged.
+- **Alternatives rejected:** shrink the fixed track to another constant (still gaps short
+  labels and wraps long Arabic ones); switch to inline flex rows (more markup churn for the
+  same visual result). A content-sized label track wins.
+- **Verification (OBSERVED, text-extent gap via `Range`, not element boxes):** snapshot
+  `after-probe` — **5/5 rows × ar/en = 16.0 px** (was 59.1–150.6 px); rulings `defsMaxGap`
+  **16 px** in ar/en at 1440, 0 failures; mobile stacked gap 4 px unchanged.
+
+#### Full gates and receipts (OBSERVED)
+
+- **`pnpm check`** (forced, `DPA_TEST_ADMIN_URL` set): exit 0. Guards PASS
+  (staging/backup/monitor), `contracts:check` PASS, build 12/12, boundaries PASS,
+  typecheck 20/20, lint exit 0, tests 18/18 — **371 tests / 42 files** (i18n 9 → **11** with
+  the two new tests; API **161/15**, DB 27/1, contracts 31/1, etc.).
+- **`bash tools/receipts/run-all.sh 4188`**: exit 0. Contrast **282 non-decorative pairs, 0
+  failures** (worst text 4.6 light / 5.58 dark; worst UI 4.22 / 4.59); visual matrix **20
+  overview states + 8 sign-in states, 0 failures**; theme parity **max geometry delta 0 px**,
+  text identical, counts equal; motion **0 failures, 0 runtime problems** (14 transitions,
+  8 animations, max 140 ms transition / 280 ms animation); performance budgets pass — **JS
+  141.7 KB gzip (budget 180)**, CSS 7.6 (45), fonts 0 (220), total 149.9 (450), p95 16.7 ms,
+  worst 16.8 ms, **0 frames > 50 ms**; rulings **28 section rows + 4 sign-in states, 0
+  failures**; usability **24 layout states + 6 paste surfaces, 0 failures**.
+- **i18n tests** 11/11; `part2-probe` rerun 4 cells, 0 problems (labels and numbers remain
+  exact after Part 3).
+- **Out-of-scope pre-existing finding:** `/signin` step 2 at 320 px overflows **49 px** — the
+  six fixed 48 px OTP cells plus five 8 px gaps need 328 px inside a 238 px card (measured
+  before and after: document 369 vs 320; last cell right 369). Not changed in this task.
+- **Record:** receipts regenerated under `apps/admin/receipts/` (matrix screenshots,
+  `rulings.json`, `usability.json`, `usability/` shots, contrast/motion/performance). The
+  course-selector order item remains closed with no change.
 
 ---
 
@@ -317,13 +421,15 @@ DefList layout; tests, receipts, screenshots.)
 
 ## Not verified
 
-- Part 1 is **not deployed** to staging (scope fence); live staging remains
-  `staging-2026.12.18.1` / `cb69e3e` with the old per-plan counts. The migration was
-  rehearsed against a clone of staging's pre-0010 dump, not applied to `dpa_stg`.
-- Part 2 labels are implemented in the Part 2 PR (not yet deployed); Part 3 display items are
-  not started; their baseline evidence is in §3 above for the next step. The course-selector
-  order item is closed with no change (not reproduced).
-- Owner browser re-check of Part 1 is deferred until the staging deploy (not authorized
-  in this task); browser steps will be recorded with that deploy.
+- Parts 1, 2 and 3 are implemented and merged on `main` (PRs #61, #62, #63) but **not
+  deployed**; live staging remains `staging-2026.12.18.1` / `cb69e3e` with the old labels,
+  per-plan counts and UI. Migration 0010 was rehearsed against a clone of staging's
+  pre-0010 dump, not applied to `dpa_stg`. The course-selector order item is closed with no
+  change (not reproduced).
+- Owner browser re-check of Parts 1–3 is deferred until the staging deploy; steps will be
+  recorded with that deploy.
 - Live mutation of staging was intentionally not performed; subscription mutations were
-  verified in disposable DB-backed HTTP tests.
+  verified in disposable DB-backed HTTP tests. Paste-code flows were verified in the browser
+  against the synthetic stub and staging snapshot only; no real owner code was used.
+- Out-of-scope pre-existing finding: `/signin` step 2 at 320 px overflows 49 px (fixed 48 px
+  OTP cells; unchanged by this task).

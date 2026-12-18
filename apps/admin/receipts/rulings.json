@@ -14,12 +14,20 @@
       "h1Count": 1,
       "h1Text": "نظرة عامة",
       "kpiCount": 4,
+      "kpiLabels": [
+        "الحسابات النشطة",
+        "إيرادات هذا الشهر",
+        "مدفوعات بانتظار التحقق",
+        "الوصولات النشطة"
+      ],
       "kpiValues": [
         "١٨",
         "‏٢٤٬١٥٠ ج.م.‏",
         "غير متاح",
         "٣١"
       ],
+      "headers": [],
+      "defs": [],
       "sampleMoney": "المبالغ المستردة هذا الشهر: ‏١٬٢٠٠ ج.م.‏",
       "recordCards": 8,
       "tablesVisible": 0,
@@ -152,12 +160,20 @@
       "h1Count": 1,
       "h1Text": "Overview",
       "kpiCount": 4,
+      "kpiLabels": [
+        "Active accounts",
+        "Revenue this month",
+        "Payments awaiting verification",
+        "Active entitlements"
+      ],
       "kpiValues": [
         "18",
         "EGP 24,150",
         "Not available",
         "31"
       ],
+      "headers": [],
+      "defs": [],
       "sampleMoney": "Refunds this month: EGP 1,200",
       "recordCards": 8,
       "tablesVisible": 0,
@@ -290,7 +306,10 @@
       "h1Count": 1,
       "h1Text": "الطلاب",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 25,
       "tablesVisible": 0,
@@ -342,7 +361,10 @@
       "h1Count": 1,
       "h1Text": "Students",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 25,
       "tablesVisible": 0,
@@ -394,7 +416,10 @@
       "h1Count": 1,
       "h1Text": "المدفوعات",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 25,
       "tablesVisible": 0,
@@ -446,7 +471,10 @@
       "h1Count": 1,
       "h1Text": "Payments",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 25,
       "tablesVisible": 0,
@@ -498,7 +526,10 @@
       "h1Count": 1,
       "h1Text": "الكورسات والمحاضرات",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 6,
       "tablesVisible": 0,
@@ -550,7 +581,10 @@
       "h1Count": 1,
       "h1Text": "Courses & lectures",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 6,
       "tablesVisible": 0,
@@ -602,7 +636,19 @@
       "h1Count": 1,
       "h1Text": "الاشتراكات والخطط",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [
+        {
+          "label": "الوصولات النشطة",
+          "value": "٣١"
+        },
+        {
+          "label": "الطلاب الذين لديهم وصول نشط",
+          "value": "١٨"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 4,
       "tablesVisible": 0,
@@ -618,7 +664,7 @@
       ],
       "pageHeaderAction": false,
       "paginationInfo": [],
-      "defsMaxGap": 0,
+      "defsMaxGap": 13.9,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -652,7 +698,19 @@
       "h1Count": 1,
       "h1Text": "Subscriptions & plans",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [
+        {
+          "label": "Active entitlements",
+          "value": "31"
+        },
+        {
+          "label": "Students with active access",
+          "value": "18"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 4,
       "tablesVisible": 0,
@@ -668,7 +726,7 @@
       ],
       "pageHeaderAction": false,
       "paginationInfo": [],
-      "defsMaxGap": 0,
+      "defsMaxGap": 11.1,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -702,12 +760,20 @@
       "h1Count": 1,
       "h1Text": "التقارير",
       "kpiCount": 4,
+      "kpiLabels": [
+        "إيرادات النطاق",
+        "مستردات النطاق",
+        "التسجيلات",
+        "الحسابات النشطة"
+      ],
       "kpiValues": [
         "‏٢٧٬٠٠٠ ج.م.‏",
         "‏١٬٣٥٠ ج.م.‏",
         "٤٣",
         "١٨"
       ],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 30,
       "tablesVisible": 0,
@@ -749,12 +815,20 @@
       "h1Count": 1,
       "h1Text": "Reports",
       "kpiCount": 4,
+      "kpiLabels": [
+        "Revenue in the range",
+        "Refunds in the range",
+        "Enrolments",
+        "Active accounts"
+      ],
       "kpiValues": [
         "EGP 27,000",
         "EGP 1,350",
         "43",
         "18"
       ],
+      "headers": [],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 30,
       "tablesVisible": 0,
@@ -796,7 +870,31 @@
       "h1Count": 1,
       "h1Text": "الإعدادات",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [
+        {
+          "label": "قفل الخمول",
+          "value": "١٥ دقيقة"
+        },
+        {
+          "label": "الحد الأقصى للجلسة",
+          "value": "٨ ساعات"
+        },
+        {
+          "label": "عمر رمز الوصول",
+          "value": "١٥ دقيقة"
+        },
+        {
+          "label": "نافذة التأكيد",
+          "value": "٥ دقيقة"
+        },
+        {
+          "label": "ترويسة CSRF",
+          "value": "x-csrf-token"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 30,
       "tablesVisible": 0,
@@ -806,7 +904,7 @@
       "paginationInfo": [
         "صفحة ١ من ٣"
       ],
-      "defsMaxGap": 0,
+      "defsMaxGap": 14.9,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -840,7 +938,31 @@
       "h1Count": 1,
       "h1Text": "Settings",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [],
+      "defs": [
+        {
+          "label": "Idle lock",
+          "value": "15 minutes"
+        },
+        {
+          "label": "Session maximum",
+          "value": "8 hours"
+        },
+        {
+          "label": "Access token lifetime",
+          "value": "15 minutes"
+        },
+        {
+          "label": "Step-up window",
+          "value": "5 minutes"
+        },
+        {
+          "label": "CSRF header",
+          "value": "x-csrf-token"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 30,
       "tablesVisible": 0,
@@ -850,7 +972,7 @@
       "paginationInfo": [
         "Page 1 of 3"
       ],
-      "defsMaxGap": 0,
+      "defsMaxGap": 12.1,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -884,12 +1006,37 @@
       "h1Count": 1,
       "h1Text": "نظرة عامة",
       "kpiCount": 4,
+      "kpiLabels": [
+        "الحسابات النشطة",
+        "إيرادات هذا الشهر",
+        "مدفوعات بانتظار التحقق",
+        "الوصولات النشطة"
+      ],
       "kpiValues": [
         "١٨",
         "‏٢٤٬١٥٠ ج.م.‏",
         "غير متاح",
         "٣١"
       ],
+      "headers": [
+        {
+          "text": "الطلاب",
+          "lines": 1
+        },
+        {
+          "text": "المبلغ",
+          "lines": 1
+        },
+        {
+          "text": "الحالة",
+          "lines": 1
+        },
+        {
+          "text": "التاريخ",
+          "lines": 1
+        }
+      ],
+      "defs": [],
       "sampleMoney": "المبالغ المستردة هذا الشهر: ‏١٬٢٠٠ ج.م.‏",
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1033,12 +1180,37 @@
       "h1Count": 1,
       "h1Text": "Overview",
       "kpiCount": 4,
+      "kpiLabels": [
+        "Active accounts",
+        "Revenue this month",
+        "Payments awaiting verification",
+        "Active entitlements"
+      ],
       "kpiValues": [
         "18",
         "EGP 24,150",
         "Not available",
         "31"
       ],
+      "headers": [
+        {
+          "text": "Students",
+          "lines": 1
+        },
+        {
+          "text": "Amount",
+          "lines": 1
+        },
+        {
+          "text": "Status",
+          "lines": 1
+        },
+        {
+          "text": "Date",
+          "lines": 1
+        }
+      ],
+      "defs": [],
       "sampleMoney": "Refunds this month: EGP 1,200",
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1182,7 +1354,35 @@
       "h1Count": 1,
       "h1Text": "الطلاب",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "الطالب",
+          "lines": 1
+        },
+        {
+          "text": "الوصول النشط",
+          "lines": 1
+        },
+        {
+          "text": "الحالة",
+          "lines": 1
+        },
+        {
+          "text": "البريد الإلكتروني",
+          "lines": 1
+        },
+        {
+          "text": "آخر دفعة",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1219,7 +1419,35 @@
       "h1Count": 1,
       "h1Text": "Students",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "Student",
+          "lines": 1
+        },
+        {
+          "text": "Active access",
+          "lines": 1
+        },
+        {
+          "text": "Status",
+          "lines": 1
+        },
+        {
+          "text": "Email",
+          "lines": 1
+        },
+        {
+          "text": "Last payment",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1256,7 +1484,31 @@
       "h1Count": 1,
       "h1Text": "المدفوعات",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "الطالب",
+          "lines": 1
+        },
+        {
+          "text": "المبلغ",
+          "lines": 1
+        },
+        {
+          "text": "الحالة",
+          "lines": 1
+        },
+        {
+          "text": "الطريقة",
+          "lines": 1
+        },
+        {
+          "text": "التاريخ",
+          "lines": 1
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1293,7 +1545,31 @@
       "h1Count": 1,
       "h1Text": "Payments",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "Student",
+          "lines": 1
+        },
+        {
+          "text": "Amount",
+          "lines": 1
+        },
+        {
+          "text": "Status",
+          "lines": 1
+        },
+        {
+          "text": "Method",
+          "lines": 1
+        },
+        {
+          "text": "Date",
+          "lines": 1
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1330,7 +1606,35 @@
       "h1Count": 1,
       "h1Text": "الكورسات والمحاضرات",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "العنوان",
+          "lines": 1
+        },
+        {
+          "text": "المحاضرات",
+          "lines": 1
+        },
+        {
+          "text": "الحالة",
+          "lines": 1
+        },
+        {
+          "text": "المعرّف النصي",
+          "lines": 1
+        },
+        {
+          "text": "التاريخ",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1367,7 +1671,35 @@
       "h1Count": 1,
       "h1Text": "Courses & lectures",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "Title",
+          "lines": 1
+        },
+        {
+          "text": "Lectures",
+          "lines": 1
+        },
+        {
+          "text": "Status",
+          "lines": 1
+        },
+        {
+          "text": "Slug",
+          "lines": 1
+        },
+        {
+          "text": "Date",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1404,7 +1736,48 @@
       "h1Count": 1,
       "h1Text": "الاشتراكات والخطط",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "الخطة",
+          "lines": 1
+        },
+        {
+          "text": "السعر",
+          "lines": 1
+        },
+        {
+          "text": "الطلاب على هذه الخطة",
+          "lines": 1
+        },
+        {
+          "text": "المدة (أيام)",
+          "lines": 1
+        },
+        {
+          "text": "الحالة",
+          "lines": 1
+        },
+        {
+          "text": "الكورس",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        }
+      ],
+      "defs": [
+        {
+          "label": "الوصولات النشطة",
+          "value": "٣١"
+        },
+        {
+          "label": "الطلاب الذين لديهم وصول نشط",
+          "value": "١٨"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1439,7 +1812,48 @@
       "h1Count": 1,
       "h1Text": "Subscriptions & plans",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "Plan",
+          "lines": 1
+        },
+        {
+          "text": "Price",
+          "lines": 1
+        },
+        {
+          "text": "Students on this plan",
+          "lines": 1
+        },
+        {
+          "text": "Duration (days)",
+          "lines": 1
+        },
+        {
+          "text": "Status",
+          "lines": 1
+        },
+        {
+          "text": "Course",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        }
+      ],
+      "defs": [
+        {
+          "label": "Active entitlements",
+          "value": "31"
+        },
+        {
+          "label": "Students with active access",
+          "value": "18"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1474,12 +1888,37 @@
       "h1Count": 1,
       "h1Text": "التقارير",
       "kpiCount": 4,
+      "kpiLabels": [
+        "إيرادات النطاق",
+        "مستردات النطاق",
+        "التسجيلات",
+        "الحسابات النشطة"
+      ],
       "kpiValues": [
         "‏٢٧٬٠٠٠ ج.م.‏",
         "‏١٬٣٥٠ ج.م.‏",
         "٤٣",
         "١٨"
       ],
+      "headers": [
+        {
+          "text": "اليوم",
+          "lines": 1
+        },
+        {
+          "text": "إيرادات النطاق",
+          "lines": 1
+        },
+        {
+          "text": "مستردات النطاق",
+          "lines": 1
+        },
+        {
+          "text": "التسجيلات",
+          "lines": 1
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1514,12 +1953,37 @@
       "h1Count": 1,
       "h1Text": "Reports",
       "kpiCount": 4,
+      "kpiLabels": [
+        "Revenue in the range",
+        "Refunds in the range",
+        "Enrolments",
+        "Active accounts"
+      ],
       "kpiValues": [
         "EGP 27,000",
         "EGP 1,350",
         "43",
         "18"
       ],
+      "headers": [
+        {
+          "text": "Day",
+          "lines": 1
+        },
+        {
+          "text": "Revenue in the range",
+          "lines": 1
+        },
+        {
+          "text": "Refunds in the range",
+          "lines": 1
+        },
+        {
+          "text": "Enrolments",
+          "lines": 1
+        }
+      ],
+      "defs": [],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 1,
@@ -1554,7 +2018,100 @@
       "h1Count": 1,
       "h1Text": "الإعدادات",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "المالك",
+          "lines": 1
+        },
+        {
+          "text": "الجلسات النشطة",
+          "lines": 2
+        },
+        {
+          "text": "البريد الإلكتروني",
+          "lines": 1
+        },
+        {
+          "text": "تأكيد الهاتف",
+          "lines": 2
+        },
+        {
+          "text": "آخر جلسة",
+          "lines": 1
+        },
+        {
+          "text": "الحالة",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        },
+        {
+          "text": "البداية",
+          "lines": 1
+        },
+        {
+          "text": "آخر استخدام",
+          "lines": 1
+        },
+        {
+          "text": "تنتهي",
+          "lines": 1
+        },
+        {
+          "text": "مُبطَلة",
+          "lines": 1
+        },
+        {
+          "text": "الجلسات",
+          "lines": 1
+        },
+        {
+          "text": "التاريخ",
+          "lines": 1
+        },
+        {
+          "text": "الإجراء",
+          "lines": 1
+        },
+        {
+          "text": "الفاعل",
+          "lines": 1
+        },
+        {
+          "text": "النتيجة",
+          "lines": 1
+        },
+        {
+          "text": "الهدف",
+          "lines": 1
+        }
+      ],
+      "defs": [
+        {
+          "label": "قفل الخمول",
+          "value": "١٥ دقيقة"
+        },
+        {
+          "label": "الحد الأقصى للجلسة",
+          "value": "٨ ساعات"
+        },
+        {
+          "label": "عمر رمز الوصول",
+          "value": "١٥ دقيقة"
+        },
+        {
+          "label": "نافذة التأكيد",
+          "value": "٥ دقيقة"
+        },
+        {
+          "label": "ترويسة CSRF",
+          "value": "x-csrf-token"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 3,
@@ -1591,7 +2148,100 @@
       "h1Count": 1,
       "h1Text": "Settings",
       "kpiCount": 0,
+      "kpiLabels": [],
       "kpiValues": [],
+      "headers": [
+        {
+          "text": "Owner",
+          "lines": 1
+        },
+        {
+          "text": "Active sessions",
+          "lines": 2
+        },
+        {
+          "text": "Email",
+          "lines": 1
+        },
+        {
+          "text": "Phone confirmation",
+          "lines": 2
+        },
+        {
+          "text": "Last session",
+          "lines": 1
+        },
+        {
+          "text": "Status",
+          "lines": 1
+        },
+        {
+          "text": "",
+          "lines": 0
+        },
+        {
+          "text": "Started",
+          "lines": 1
+        },
+        {
+          "text": "Last used",
+          "lines": 1
+        },
+        {
+          "text": "Expires",
+          "lines": 1
+        },
+        {
+          "text": "Revoked",
+          "lines": 1
+        },
+        {
+          "text": "Sessions",
+          "lines": 1
+        },
+        {
+          "text": "Date",
+          "lines": 1
+        },
+        {
+          "text": "Action",
+          "lines": 1
+        },
+        {
+          "text": "Actor",
+          "lines": 1
+        },
+        {
+          "text": "Outcome",
+          "lines": 1
+        },
+        {
+          "text": "Target",
+          "lines": 1
+        }
+      ],
+      "defs": [
+        {
+          "label": "Idle lock",
+          "value": "15 minutes"
+        },
+        {
+          "label": "Session maximum",
+          "value": "8 hours"
+        },
+        {
+          "label": "Access token lifetime",
+          "value": "15 minutes"
+        },
+        {
+          "label": "Step-up window",
+          "value": "5 minutes"
+        },
+        {
+          "label": "CSRF header",
+          "value": "x-csrf-token"
+        }
+      ],
       "sampleMoney": null,
       "recordCards": 0,
       "tablesVisible": 3,

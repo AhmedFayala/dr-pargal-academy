@@ -380,6 +380,10 @@ const en = {
   "auth.error.required": "This field is required.",
   "auth.error.email": "Enter a valid email address.",
   "auth.error.code": "Enter the six-digit code.",
+  "auth.code.paste": "Paste code",
+  "auth.code.paste.denied":
+    "Clipboard access is blocked. Allow clipboard access for this site, then try again or enter the code manually.",
+  "auth.code.paste.invalid": "The clipboard does not contain a six-digit code.",
 
   "enrol.eyebrow": "Owner enrolment",
   "enrol.title": "Set your password and enrol your phone",
@@ -784,6 +788,10 @@ const ar: Record<MessageKey, string> = {
   "auth.error.required": "هذا الحقل مطلوب.",
   "auth.error.email": "أدخل بريداً إلكترونياً صالحاً.",
   "auth.error.code": "أدخل الرمز المكوّن من ستة أرقام.",
+  "auth.code.paste": "لصق الرمز",
+  "auth.code.paste.denied":
+    "الوصول إلى الحافظة محظور. اسمح بالوصول إلى الحافظة لهذا الموقع، ثم أعد المحاولة أو أدخل الرمز يدوياً.",
+  "auth.code.paste.invalid": "لا تحتوي الحافظة على رمز من ستة أرقام.",
 
   "enrol.eyebrow": "تسجيل المالك",
   "enrol.title": "عيّن كلمة المرور وفعّل هاتفك",

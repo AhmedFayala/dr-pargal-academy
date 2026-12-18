@@ -75,6 +75,7 @@ export function StudentsSection(): ReactNode {
       key: "activeEntitlements",
       header: t("students.entitlements"),
       numeric: true,
+      nowrap: true,
       render: (row) => formatCount(locale, row.activeEntitlements),
     },
     {

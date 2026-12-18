@@ -2,7 +2,7 @@
   "generatedBy": "tools/receipts/matrix.mjs",
   "artifact": "apps/admin/dist",
   "dataLabel": "SYNTHETIC — stub /v1, no student data",
-  "base": "http://127.0.0.1:4199",
+  "base": "http://127.0.0.1:4188",
   "chromium": "host chromium (headless=new, --disable-gpu, scrollbars hidden)",
   "viewports": [
     320,
@@ -65,24 +65,24 @@
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 01",
-          "w": 106.6,
-          "h": 41.9,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 02",
-          "w": 106.6,
-          "h": 41.9,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 03",
-          "w": 106.6,
-          "h": 41.9,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         }
       ],
@@ -103,7 +103,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-320.png",
-      "screenshotBytes": 73885,
+      "screenshotBytes": 73780,
       "consoleErrors": []
     },
     {
@@ -172,7 +172,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-390.png",
-      "screenshotBytes": 82915,
+      "screenshotBytes": 82780,
       "consoleErrors": []
     },
     {
@@ -253,7 +253,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-768.png",
-      "screenshotBytes": 138971,
+      "screenshotBytes": 138654,
       "consoleErrors": []
     },
     {
@@ -341,7 +341,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-1024.png",
-      "screenshotBytes": 150710,
+      "screenshotBytes": 150406,
       "consoleErrors": []
     },
     {
@@ -429,7 +429,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-1440.png",
-      "screenshotBytes": 189247,
+      "screenshotBytes": 188933,
       "consoleErrors": []
     },
     {
@@ -460,24 +460,24 @@
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 01",
-          "w": 106.6,
-          "h": 39.1,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 02",
-          "w": 77.4,
-          "h": 39.1,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 03",
-          "w": 106.6,
-          "h": 39.1,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         }
       ],
@@ -498,7 +498,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-320.png",
-      "screenshotBytes": 78965,
+      "screenshotBytes": 78837,
       "consoleErrors": []
     },
     {
@@ -567,7 +567,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-390.png",
-      "screenshotBytes": 89151,
+      "screenshotBytes": 89036,
       "consoleErrors": []
     },
     {
@@ -648,7 +648,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-768.png",
-      "screenshotBytes": 145960,
+      "screenshotBytes": 145982,
       "consoleErrors": []
     },
     {
@@ -736,7 +736,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-1024.png",
-      "screenshotBytes": 158487,
+      "screenshotBytes": 158513,
       "consoleErrors": []
     },
     {
@@ -824,7 +824,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-1440.png",
-      "screenshotBytes": 196356,
+      "screenshotBytes": 196408,
       "consoleErrors": []
     },
     {
@@ -855,24 +855,24 @@
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 01",
-          "w": 106.6,
-          "h": 41.9,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 02",
-          "w": 106.6,
-          "h": 41.9,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 03",
-          "w": 106.6,
-          "h": 41.9,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         }
       ],
@@ -893,7 +893,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-320.png",
-      "screenshotBytes": 70887,
+      "screenshotBytes": 70705,
       "consoleErrors": []
     },
     {
@@ -962,7 +962,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-390.png",
-      "screenshotBytes": 78572,
+      "screenshotBytes": 78381,
       "consoleErrors": []
     },
     {
@@ -1043,7 +1043,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-768.png",
-      "screenshotBytes": 128528,
+      "screenshotBytes": 128244,
       "consoleErrors": []
     },
     {
@@ -1131,7 +1131,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-1024.png",
-      "screenshotBytes": 143463,
+      "screenshotBytes": 143119,
       "consoleErrors": []
     },
     {
@@ -1219,7 +1219,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-1440.png",
-      "screenshotBytes": 172947,
+      "screenshotBytes": 172660,
       "consoleErrors": []
     },
     {
@@ -1250,24 +1250,24 @@
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 01",
-          "w": 106.6,
-          "h": 39.1,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 02",
-          "w": 77.4,
-          "h": 39.1,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         },
         {
           "tag": "a",
           "cls": "link",
           "text": "SYNTH Student 03",
-          "w": 106.6,
-          "h": 39.1,
+          "w": 128.8,
+          "h": 16,
           "shell": null
         }
       ],
@@ -1288,7 +1288,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-320.png",
-      "screenshotBytes": 75807,
+      "screenshotBytes": 75690,
       "consoleErrors": []
     },
     {
@@ -1357,7 +1357,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-390.png",
-      "screenshotBytes": 84624,
+      "screenshotBytes": 84518,
       "consoleErrors": []
     },
     {
@@ -1438,7 +1438,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-768.png",
-      "screenshotBytes": 136438,
+      "screenshotBytes": 136425,
       "consoleErrors": []
     },
     {
@@ -1526,7 +1526,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-1024.png",
-      "screenshotBytes": 152118,
+      "screenshotBytes": 152108,
       "consoleErrors": []
     },
     {
@@ -1614,7 +1614,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-1440.png",
-      "screenshotBytes": 179406,
+      "screenshotBytes": 179430,
       "consoleErrors": []
     }
   ],
@@ -1974,7 +1974,7 @@
   ],
   "failures": [],
   "notes": [
-    "overview/light/ar @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":106.6,\"h\":41.9,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":106.6,\"h\":41.9,\"shell\":null}]",
+    "overview/light/ar @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/light/ar @390: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/light/ar @768: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"بحث\",\"w\":248.2,\"h\":27.9,\"shell\":{\"w\":290.2,\"h\":48}}]",
     "overview/light/ar @768: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
@@ -1982,7 +1982,7 @@
     "overview/light/ar @1024: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
     "overview/light/ar @1440: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"بحث\",\"w\":338,\"h\":27.9,\"shell\":{\"w\":380,\"h\":48}}]",
     "overview/light/ar @1440: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
-    "overview/light/en @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":106.6,\"h\":39.1,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":77.4,\"h\":39.1,\"shell\":null}]",
+    "overview/light/en @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/light/en @390: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/light/en @768: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"Search\",\"w\":219.5,\"h\":25.1,\"shell\":{\"w\":261.5,\"h\":48}}]",
     "overview/light/en @768: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
@@ -1990,7 +1990,7 @@
     "overview/light/en @1024: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
     "overview/light/en @1440: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"Search\",\"w\":338,\"h\":25.1,\"shell\":{\"w\":380,\"h\":48}}]",
     "overview/light/en @1440: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
-    "overview/dark/ar @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":106.6,\"h\":41.9,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":106.6,\"h\":41.9,\"shell\":null}]",
+    "overview/dark/ar @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/dark/ar @390: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/dark/ar @768: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"بحث\",\"w\":248.2,\"h\":27.9,\"shell\":{\"w\":290.2,\"h\":48}}]",
     "overview/dark/ar @768: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
@@ -1998,7 +1998,7 @@
     "overview/dark/ar @1024: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
     "overview/dark/ar @1440: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"بحث\",\"w\":338,\"h\":27.9,\"shell\":{\"w\":380,\"h\":48}}]",
     "overview/dark/ar @1440: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",
-    "overview/dark/en @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":106.6,\"h\":39.1,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":77.4,\"h\":39.1,\"shell\":null}]",
+    "overview/dark/en @320: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/dark/en @390: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":128.8,\"h\":16,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":128.8,\"h\":16,\"shell\":null}]",
     "overview/dark/en @768: 1 inner input box(es) below 44px inside a 48px shell — [{\"tag\":\"input\",\"cls\":\"search__input\",\"text\":\"Search\",\"w\":219.5,\"h\":25.1,\"shell\":{\"w\":261.5,\"h\":48}}]",
     "overview/dark/en @768: 8 inline text link(s) below 44px, WCAG 2.5.8 inline exception — [{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 01\",\"w\":119.6,\"h\":15,\"shell\":null},{\"tag\":\"a\",\"cls\":\"link\",\"text\":\"SYNTH Student 02\",\"w\":119.6,\"h\":15,\"shell\":null}]",

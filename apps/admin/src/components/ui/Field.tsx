@@ -2,12 +2,15 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
   type SelectHTMLAttributes,
 } from "react";
+import { useLocale } from "../../providers/LocaleProvider";
 import { Icon, type IconName } from "../icons";
+import { Button } from "./Button";
 
 /**
  * TextField (#27), Select (#29), SearchField (#6), ChoiceControl (#30) and OtpField
@@ -261,9 +264,11 @@ export function OtpField({
   error?: string;
   length?: number;
 }): ReactNode {
+  const { t } = useLocale();
   const id = useId();
   const errorId = `${id}-error`;
   const cells = useRef<Array<HTMLInputElement | null>>([]);
+  const [pasteError, setPasteError] = useState<string | undefined>(undefined);
 
   /*
    * The cells are driven by the DOM, not by a React array. A six-cell code is filled
@@ -273,6 +278,42 @@ export function OtpField({
    */
   const report = (): void => {
     onChange(cells.current.map((cell) => cell?.value ?? "").join("").slice(0, length));
+  };
+
+  const applyDigits = (digits: string): void => {
+    cells.current.forEach((cell, position) => {
+      if (cell !== null) cell.value = digits[position] ?? "";
+    });
+    focusCell(Math.min(digits.length, length - 1));
+    report();
+  };
+
+  /**
+   * Reads the clipboard once, in memory, for the six-digit confirmation code. The
+   * clipboard is never written, the code is never logged and nothing is stored; a
+   * denied or unsupported clipboard and content that is not exactly `length` digits
+   * each produce a localized message instead of a partial fill.
+   */
+  const pasteFromClipboard = async (): Promise<void> => {
+    setPasteError(undefined);
+    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+    if (clipboard === undefined || typeof clipboard.readText !== "function") {
+      setPasteError(t("auth.code.paste.denied"));
+      return;
+    }
+    let text = "";
+    try {
+      text = await clipboard.readText();
+    } catch {
+      setPasteError(t("auth.code.paste.denied"));
+      return;
+    }
+    const digits = (typeof text === "string" ? text : "").replace(/\D/g, "");
+    if (digits.length !== length) {
+      setPasteError(t("auth.code.paste.invalid"));
+      return;
+    }
+    applyDigits(digits);
   };
 
   useEffect(() => {
@@ -343,6 +384,7 @@ export function OtpField({
             onChange={(event) => {
               const digit = event.currentTarget.value.replace(/\D/g, "").slice(-1);
               event.currentTarget.value = digit;
+              setPasteError(undefined);
               report();
               if (digit !== "" && index < length - 1) focusCell(index + 1);
             }}
@@ -350,15 +392,28 @@ export function OtpField({
               const text = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
               if (text === "") return;
               event.preventDefault();
-              cells.current.forEach((cell, position) => {
-                if (cell !== null) cell.value = text[position] ?? "";
-              });
-              focusCell(Math.min(text.length, length - 1));
-              report();
+              setPasteError(undefined);
+              applyDigits(text);
             }}
           />
         ))}
       </div>
+      <Button
+        variant="secondary"
+        block
+        className="otp__paste"
+        disabled={disabled}
+        onClick={() => {
+          void pasteFromClipboard();
+        }}
+      >
+        {t("auth.code.paste")}
+      </Button>
+      {pasteError === undefined ? null : (
+        <p className="field__error otp__paste-error" role="alert">
+          {pasteError}
+        </p>
+      )}
       {error === undefined ? null : (
         <p className="field__error" id={errorId}>
           <Icon name="alert" size={12} />

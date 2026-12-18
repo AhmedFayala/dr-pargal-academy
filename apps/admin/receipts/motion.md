@@ -15,24 +15,24 @@ Transitions **14**, animations **8**, maximum transition **140 ms**, maximum non
 | 630 | `.btn` | color | 140 ms | --motion-fast |
 | 738 | `.icon-btn` | background-color | 140 ms | --motion-fast |
 | 770 | `.lang-toggle` | background-color | 140 ms | --motion-fast |
-| 959 | `.table tbody tr` | background-color | 140 ms | --motion-fast |
-| 1115 | `.tab` | color | 140 ms | --motion-fast |
-| 1148 | `.field__control` | border-color | 140 ms | --motion-fast |
-| 1381 | `.choice__input--switch` | background-color | 140 ms | --motion-fast |
-| 1905 | `.tooltip__bubble` | opacity | 140 ms | --motion-fast |
+| 971 | `.table tbody tr` | background-color | 140 ms | --motion-fast |
+| 1145 | `.tab` | color | 140 ms | --motion-fast |
+| 1178 | `.field__control` | border-color | 140 ms | --motion-fast |
+| 1411 | `.choice__input--switch` | background-color | 140 ms | --motion-fast |
+| 1935 | `.tooltip__bubble` | opacity | 140 ms | --motion-fast |
 
 ## Animations
 
 | Line | Selector | Name | Duration | Iterations | Animated properties |
 |---:|---|---|---:|---|---|
 | 714 | `.btn__spinner, .search__spinner` | spin | 900 ms | infinite | transform |
-| 1459 | `.modal` | modal-enter | 240 ms | 1 | opacity, transform |
-| 1510 | `.drawer--end` | drawer-in-end | 280 ms | 1 | transform |
-| 1515 | `.drawer--start` | drawer-in-start | 280 ms | 1 | transform |
-| 1548 | `.overlay-layer--closing .modal` | modal-exit | 160 ms | 1 | opacity, transform |
-| 1552 | `.overlay-layer--closing .drawer--end` | drawer-out-end | 160 ms | 1 | transform |
-| 1556 | `.overlay-layer--closing .drawer--start` | drawer-out-start | 160 ms | 1 | transform |
-| 1691 | `.toast` | toast-in | 180 ms | 1 | opacity, transform |
+| 1489 | `.modal` | modal-enter | 240 ms | 1 | opacity, transform |
+| 1540 | `.drawer--end` | drawer-in-end | 280 ms | 1 | transform |
+| 1545 | `.drawer--start` | drawer-in-start | 280 ms | 1 | transform |
+| 1578 | `.overlay-layer--closing .modal` | modal-exit | 160 ms | 1 | opacity, transform |
+| 1582 | `.overlay-layer--closing .drawer--end` | drawer-out-end | 160 ms | 1 | transform |
+| 1586 | `.overlay-layer--closing .drawer--start` | drawer-out-start | 160 ms | 1 | transform |
+| 1721 | `.toast` | toast-in | 180 ms | 1 | opacity, transform |
 
 ## Reduced motion
 
@@ -49,8 +49,8 @@ Transitions **14**, animations **8**, maximum transition **140 ms**, maximum non
 | Interaction | Viewport | Reduced motion | Animations | Detail |
 |---|---:|---|---:|---|
 | More sheet | 390 | no | 1 | drawer-in-end-rtl:280ms |
-| More sheet | 390 | yes | 0 | none |
+| More sheet | 390 | yes | 1 | drawer-in-end-rtl:0.01ms |
 | Navigation drawer | 768 | no | 1 | drawer-in-start:280ms |
-| Navigation drawer | 768 | yes | 1 | drawer-in-start:0.01ms |
+| Navigation drawer | 768 | yes | 0 | none |
 | Control hover | 1024 | no | 5 | background-color:90ms, border-bottom-color:140ms, border-left-color:140ms, border-right-color:140ms, border-top-color:140ms |
 
