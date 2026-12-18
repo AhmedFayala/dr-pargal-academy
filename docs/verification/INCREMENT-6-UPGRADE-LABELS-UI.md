@@ -171,8 +171,43 @@ plus prior suite rows: the test asserts equality to the live truth and ≥3), an
 **Test suites (OBSERVED):** pure rule `subscription.test.ts` **13/13**; entitlement ledger
 `entitlements.test.ts` **13/13**; admin sections `sections.test.ts` **33/33**; new
 `subscriptions.test.ts` **11/11**; DB suite `database.test.ts` **27/27** after the
-trigger-handling change; contracts **31/31**. Full gate result is recorded in the PR
-verification (see §Gate results below).
+trigger-handling change; contracts **31/31**.
+
+### 1.4 Full gate results, graph rebuild, and pull request
+
+- **`pnpm check`** (forced, `DPA_TEST_ADMIN_URL` set): exit 0. Guards all PASS —
+  `naming-guard`, `docs-check`, `staging-guard` (43/43 PASS), `backup-guard` (57/57 PASS),
+  `monitor-guard` (49/49 PASS); `contracts:check` PASS; `build` 12/12 tasks;
+  `typecheck` 20/20 tasks; `lint` (eslint) exit 0; `test` 18/18 tasks —
+  **369 tests / 42 files** across 11 packages: API **161/15**, DB **27/1**, core
+  **32/5**, contracts **31/1**, email **34/4**, worker **24/6**, contracts-gen **17/2**,
+  design-tokens **15/3**, config **12/1**, i18n **9/1**, guards **7/3** (boundaries
+  included in the guards suite: 3 `boundaries.test.ts` tests).
+- **Graphify rebuild (code-only, HEAD `62e2289`, working tree clean):** `graphify extract .
+  --code-only` then `graphify cluster-only . --no-label` — **3384 nodes, 7601 links,
+  174 communities**, 315 source files, `built_at_commit` `62e22895a94a794fbbf54ecb52698f0229e69a69`,
+  `.graphify_build.json` `{"code_only": true}`. Delta vs the previous graph (built at
+  `4434ef3`): +101 nodes, +315 links, source files 307 → 315 (+9: the new subscription
+  rule/tests/records, plan-options hook, migration 0009/0010 and prior UI components
+  `StudentPicker`/`DateField`; −1 external `node:crypto` pruned). Coverage: **261/261**
+  tracked code files (`.ts/.tsx/.js/.mjs/.cjs/.py/.sh/.sql`); the 12 tracked `.css` files
+  are a known `--code-only` blind spot (0 represented), `tokens.css` was skipped as
+  potentially sensitive, 61 files with unsupported extensions skipped (`.json/.yml/.md`
+  etc.), `.archify/` ignored by ignore rules, one duplicate-id warning (`ref_vitest`
+  minted by two files, one kept), and 5 nodes pruned from 1 excluded source in the
+  incremental pass (all accounted for; no unexplained shrink). Queries were used before
+  edits (impact lookup on subscription/plan symbols; shallow/stale at the old commit,
+  then refreshed).
+- **Architecture diagram:** `docs/architecture/diagrams/increment-6-subscription-upgrade.html`
+  rendered by archify 3.2.0; `archify validate` ok, `archify render ... --quality standard`
+  wrote the file (842,747 bytes), `archify check ... --json` **ok: true, 0 diagnostics**.
+- **Pull request:** #61 on `AhmedFayala/dr-pargal-academy`
+  (`feat/subscription-upgrade` → `main`), merged under the owner's Part 1 assignment with
+  the ruleset bypass recorded; checks green on the final head before merge. Scope fence:
+  no Part 2 labels, no Part 3 display items, no staging deploy, no production/gate/
+  owner-account/seed-data change.
+- **Scratch cleanup:** disposable migration clone database `dpa_migtest_1010` dropped;
+  background snapshot server on `127.0.0.1:4191` stopped (port closed).
 
 ---
 
@@ -230,10 +265,12 @@ DefList layout; tests, receipts, screenshots.)
 
 | Capability | Used? | Purpose / reason |
 |---|---|---|
-| `graphify` | yes | Project topology: existing graph queried (shallow; stale at `4434ef3` vs HEAD `8981926`, source files changed by the four UI fix commits); rebuilt `--code-only` before editing and queried for impact. |
+| `graphify` | yes | Project topology: existing graph queried for impact before edits (shallow; stale at `4434ef3` vs HEAD `8981926`, source files changed by the four UI fix commits); rebuilt `--code-only` on clean Part 1 commit `62e2289` (`extract` + `cluster-only --no-label`): 3384 nodes / 7601 links / 174 communities / 315 source files, 261/261 tracked code files covered; count delta and blind spots recorded in §1.4. |
+| `archify` | yes | Validated, rendered, and checked the Part 1 architecture diagram after fixing label overflows/overlaps (validate ok, check ok, 0 diagnostics). |
 | `systematic-debugging` | yes | Baseline reproduction and root-cause measurement before any fix (per-plan count query, overflow offender chain, label definitions, header line boxes, visual gap). |
-| `test-driven-development` | yes | RED→GREEN for the subscription rule (pure and DB-backed API tests), per-plan count, and label/contract changes. |
+| `test-driven-development` | yes | RED→GREEN for the subscription rule (pure and DB-backed API tests), per-plan count, and contract changes. |
 | `hindsight-memory` | yes | Cold-start recall of `project:dr-pargal-academy` facts; live state verified on disk/DB. |
+| `github` | yes | PR #61 creation, final-head check verification, ruleset-bypass comment, squash merge, merge read-back. |
 | `frontend-ui-engineering` | yes (Part 3) | Measured responsive fixes and clipboard fallback states. |
 | Project browser receipts (`tools/receipts`) | yes | Matrix, parity, contrast, rulings, performance after each part. |
 | `21st review` | no | Installed CLI has no review surface for the in-repo built SPA (same gap recorded in the previous round); project browser receipts are the evidence. |
@@ -241,4 +278,13 @@ DefList layout; tests, receipts, screenshots.)
 
 ## Not verified
 
-(filled at close: owner's own browser steps; live mutation deferred to disposable DB test leg so staging seed/counts stay unchanged.)
+- Part 1 is **not deployed** to staging (scope fence); live staging remains
+  `staging-2026.12.18.1` / `cb69e3e` with the old per-plan counts. The migration was
+  rehearsed against a clone of staging's pre-0010 dump, not applied to `dpa_stg`.
+- Part 2 labels and Part 3 display items are not started; their baseline evidence is in
+  §2 and §3 above for the next session. The course-selector order item is closed with no
+  change (not reproduced).
+- Owner browser re-check of Part 1 is deferred until the staging deploy (not authorized
+  in this task); browser steps will be recorded with that deploy.
+- Live mutation of staging was intentionally not performed; subscription mutations were
+  verified in disposable DB-backed HTTP tests.

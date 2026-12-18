@@ -1,6 +1,23 @@
-# Session Handover — Increment 6: task 5 step-up elevation window live, owner checkpoint prepared
+# Session Handover — Increment 6: Part 1 subscription upgrade rule merged (PR #61); Parts 2–3 pending
 
-**Date:** 2026-12-15 (task 5, Africa/Cairo).
+**Date:** 2026-12-18 (Part 1 follow-up, Africa/Cairo).
+
+## 0.000000000 Part 1 — subscription upgrade rule merged, not deployed (2026-12-18, ninth session)
+
+| Item | State |
+|---|---|
+| `main` | PR #61 (`feat/subscription-upgrade` → `main`) squash-merged under the owner's Part 1 assignment with ruleset bypass recorded; branch commits `62e2289` (feat) + docs commit on the PR. Pre-merge `main` was `8981926`; deployed staging remains `staging-2026.12.18.1` → `cb69e3e` (no deploy in this task) |
+| Scope fence | Part 1 only: no Part 2 labels, no Part 3 display items, no staging deploy, no production/gate/owner-account/seed-data change |
+| Legacy-access ruling | Implemented: migration `0010` maps each legacy grant to its plan and sets finite expiry to **migration day + plan duration** (`now() + interval`), so the migration itself loses no active access; lifetime stays open-ended. Rehearsal on staging clone: **11 active accesses / 10 active students before → 11 / 10 after**; plan counts monthly 5 / term 2 / lifetime 3 / physics 1 = 11; 18/18 grants plan-assigned; 0 non-grants with plan; sample monthly expiry 30 days from migration day; append-only trigger re-enabled (`O`). Alternate `occurred_at` basis rejected (dropped 3 active seed accesses, 11→8) |
+| Implementation | ADR-0027, spec 0008, migration `0010_subscription_upgrade.sql` (new ledger snapshot columns + check constraints + expiry-aware `entitlement_access` + extended `app.append_entitlement`), pure rule `services/api/src/entitlements/subscription.ts`, quote route `GET /v1/admin/students/:id/subscription-quote?planId=`, payment/grant paths require `planId` and recompute amount due, per-plan counts scoped by `plan_id`, admin dialogs select plan and display server quote, seed generator emits new columns, contracts regenerated (OpenAPI `1b373dc2…`, client `bfec8fb7…`), architecture diagram `docs/architecture/diagrams/increment-6-subscription-upgrade.html` (archify validate/render/check ok, 0 diagnostics) |
+| Worked example | 49,900/30d, 10 days in (20 remaining whole days), upgrade to 129,900/120d → deducted 33,267; due 96,633; expiry 120 days from upgrade; one access row on term plan; ledger + `payment.verify`/`entitlement.grant` audit carry plan before/after, amount paid, deducted value, remaining days; same-Key replay no second charge |
+| Tests / gates | `pnpm check` exit 0: guards PASS (staging 43/43, backup 57/57, monitor 49/49), build 12/12 tasks, typecheck 20/20 tasks, lint exit 0, test 18/18 tasks — **369 tests / 42 files** (API 161/15 inc. subscription pure 13 and new DB HTTP 11/11, DB 27/1 after trigger handling, contracts 31/1, i18n 9/1, etc.); `pnpm contracts:generate`/`check` pass |
+| Graphify | Rebuilt code-only on clean `62e2289` (`extract` + `cluster-only --no-label`): **3384 nodes / 7601 links / 174 communities / 315 source files**, `built_at_commit` `62e22895a94a794fbbf54ecb52698f0229e69a69`, coverage 261/261 tracked code files; 12 `.css` files blind spot; warnings accounted for (one duplicate id, 5 pruned from excluded source). Graph not committed (ignored by git) |
+| Cleanup | Disposable clone DB `dpa_migtest_1010` dropped; background snapshot server on 127.0.0.1:4191 stopped (port closed) |
+| Rollback note | No staging deploy. If later applied and rolled back: old API calls the pre-0010 `app.append_entitlement` signature, so code-only rollback to `staging-2026.12.18.1` additionally requires restoring the pre-0010 DB backup or recreating the old function signature; recorded in spec 0008 §6 |
+| Evidence | `docs/verification/INCREMENT-6-UPGRADE-LABELS-UI.md` (§0 starting state, Part 1 §1.1–1.4, Part 2 §2.1 definitions, Part 3 §3.1 baseline; Parts 2–3 unobstructed); scratch `/root/.hermes/cache/scratch/dpa-round2/` (before-probe, full-check-final.log, graph-before, migtest) |
+| Parts 2–3 for the fresh session | **Not started.** Part 2: labels must use true definitions — Overview/Reports active students = account `status = 'active'` **8** (not-disabled would be **11** incl. 3 pending), Subscriptions active students = distinct users with active access **10**; change en/ar labels only. Part 3: paste-code button in `/signin` step 2, step-up modal, `/enrol`; 320/390 overflow on `/students` (ar 5 px) and `/settings` (87/70/17 px) root causes measured; active-access header wraps at 1440; `.defs` visual gap 59–151 px; course-selector order item **closed, no change** |
+| Unverified | Part 1 not deployed and not live-probed on staging (scope fence); migration rehearsed on clone only; owner browser re-check deferred to the future deploy; staging DB/seed untouched |
 
 ## 0.00000000 Dashboard UI defect fixes — live on staging-2026.12.18.1 (2026-12-18, eighth session)
 
