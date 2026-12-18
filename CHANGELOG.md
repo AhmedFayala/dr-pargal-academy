@@ -19,7 +19,9 @@ All notable changes to this repository are recorded here. The format follows Kee
 - i18n test RED→GREEN **11/11**; rendered 4-cell probe (light/dark × ar/en) 0 problems.
 - Evidence: `docs/verification/INCREMENT-6-UPGRADE-LABELS-UI.md` §2.2.
 
-### Fixed — paste code, 320/390 overflow, active-access header and definition rows (2026-12-18, Part 3, PR #63)
+### Fixed — paste code, 320/390 overflow, active-access header and definition rows (2026-12-18, Part 3, PR #63; deployed `staging-2026.12.18.2`)
+
+- **Deploy:** annotated tag `staging-2026.12.18.2` → `f649b6f` (previous `staging-2026.12.18.1`), receipt `20261218T144922Z`, static index `83b9367b…` = fresh build, health 200/200; migration `0010` applied (11 migrations, 27 tables); pre-deploy dump `/root/.hermes/backups/drpargal-parts123-deploy-20261218T144810Z/dpa_stg-pre-0010.dump` sha256 `54a38829…` (153,022 B; 372 TOC / 28 table-data). Rollback to `.1` requires restoring the pre-0010 dump or recreating the old `app.append_entitlement` signature (spec 0008 §6). Live read-only: 11 active accesses / 10 students, per-plan 5/2/3/1 = 11, 18/18 grants plan-assigned, audit 86 unchanged, labels/numbers ar/en 4 cells, deployed bundle 0 overflow at 320/390, paste 6/6, gate unchanged, monitor 9/9 failing 0.
 
 - Paste-code button on `/signin` step 2, the step-up modal and `/enrol`: `OtpField` reads the clipboard once in memory, requires exactly six digits, fills the cells, shows localized denied/invalid messages (`role="alert"`), clears on typing; a refused code shows the localized error. No logging, storage, cookie or clipboard write (usability receipt 6/6 surfaces; probe code absent from console/storage).
 - 320/390 horizontal overflow on Students and Settings fixed at root: grid/flex children constrained (`min-inline-size: 0`, `grid-template-columns: minmax(0, 1fr)`), record and table values wrap (`overflow-wrap: anywhere`); snapshot probe **0 px / 0 offenders** in 16/16 narrow cells (was 5 / 87 / 17 / 70 px), 28/28 desktop states 0, desktop DOM structure unchanged; bottom bar no longer follows an expanded document.
