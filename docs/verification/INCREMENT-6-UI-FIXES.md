@@ -98,3 +98,65 @@ receipts (matrix, parity, contrast, rulings) are the alternative evidence.
 **Not verified:** live staging (deploy is after all four tasks merge); the owner's own browser.
 
 ---
+
+## Task 2 — Display rules: status pills, dates, numerals
+
+**Branch:** `fix/display-rules`. **Migration:** `0009_admin_audit_total` (10 migrations forward-only).
+**Contract:** `AdminAuditListResponse` gains `total` (OpenAPI `272b7395…`, client `e82e0c6e…`);
+design-tokens `0.3.0` adds the additive `muted-soft` role.
+
+### Defects: reproduced (OBSERVED, baseline probe, 4 cells)
+
+| # | Defect | Baseline measurement |
+|---|---|---|
+| 2.1 | Muted pill invisible in dark | `.pill--muted` background `--c-tint` `#101B19` on surface `#131A18` = **1.00:1** (rgb distance 3); paid 1.10, pending 1.12, danger 1.04, light muted 1.17. Cause confirmed: the dark `tint` token equals the surface for the eye; the muted pill had no soft token while paid/pending/failed each use their own `*-soft` |
+| 2.2 | Date cells wrap in Students and Settings | Students **13/13** date cells wrapped to 2 lines; Settings **12/24** (owner row, sessions, audit all 25 audit rows wrapped). English wraps by width; Arabic splits date/time. **Owner's "stray dot/separator at line start" was not reproduced** in host Chromium: its `ar` short-date format emits a space, not Node ICU's `،`, and line 2 begins with the time. The reproducible cause is unconstrained wrapping in an auto-width table column; no-wrap removes the class |
+| 2.3 | Reports date inputs native US/Western | Two `<input type="date">` values; native control renders in the **browser** locale (`mm/dd/yyyy`, Latin digits) regardless of `html lang=ar`. Root cause confirmed: native date input display is not localisable by page language |
+| 2.4 | Audit pagination Western digit, no total | `صفحة 1` / `Page 1`: `Pagination` used `new Intl.NumberFormat(locale)` (bare `ar` → Latin digits) and the cursor API carried no total |
+| 2.5 | Security values far from labels; units inconsistent | `.defs__row` `justify-content: space-between` → label/value gap **821–907 px** at 1440; values `٨ س` vs `١٥ دقيقة` (hrs abbreviated, minutes spelled out), `8 h` vs `15 min` |
+
+### Alternatives compared
+
+| Area | Chosen | Rejected and why |
+|---|---|---|
+| Muted pill | **Add `muted-soft` role** (light `#ECECE5` = tint light; dark `#212D2A`, 1.24:1 vs surface, text-muted 5.58:1) as the missing fourth soft pill token | Reuse `--c-tint` (the defect); reuse `--c-track`/`--c-skeleton`/`--c-border` (repurposes a non-pill role; `border` also fails text-muted 4.42 light); CSS `color-mix` (invisible to the static token contrast receipt and breaks token-only styling); change `tint` dark (alters hover/table-header washes and D1's documented tint derivation). All 31 existing roles pinned unchanged by test; 278 existing pairs keep their ratios; matrix 280 |
+| Date wrapping | **`Column.nowrap` → `white-space: nowrap`** on date cells (tables and record-card meta) | Word joiners inside `formatDateTime` (changes every caller and string equality); reduced font/padding (unreadable, not the cause) |
+| Reports date fields | **`DateField`**: read-only text input showing `formatInputDate(locale, iso)` (Intl order/numerals: `١٩‏/١١‏/٢٠٢٦`, `11/19/2026`) + hidden native date input opened by `showPicker()` | Keep native input (defect); fully custom typed parser (more surface, typing ambiguity); picker-only button (loses the input affordance). Fixed `flex-basis: 0` so the input no longer forces a 228 px min width at 320 px |
+| Audit total | **New `app.admin_audit_total(uuid)` SECURITY DEFINER** (same active-admin check as `admin_audit_page`, `dpa_app` execute only, `dpa_readonly` denied) + `total` on the list response + `Pagination` pages; locale digits via `formatCount` | Client-side page walking (unbounded requests, not a total); removing the page number (criterion asks for total); counting in `dpa_app` directly (audit_log is INSERT-only to the app role, by design) |
+| Security layout | **2-column grid `minmax(0,12rem) minmax(0,1fr)`**, gap 16 px, stacks under 560 px | `justify-content: flex-start` with content gap (values unaligned row to row); keep space-between (defect) |
+| Duration words | Spell out both units: `{n} minutes`/`{n} hours`, `{n} دقيقة`/`{n} ساعات` | Abbreviate both (owner asked spelled out); change only hours (inconsistent) |
+
+### Change
+
+- `packages/design-tokens`: `muted-soft` role; `TOKENS_VERSION` 0.3.0; root vars 116, dark 41, 280-pair matrix + original-31 pin + dark muted visibility tests; generated `tokens.css` hash `cb1932db…` (old `05991ce1…` recorded in test).
+- `apps/admin`: `.pill--muted` uses `muted-soft`; `DataTable` `Column.nowrap`/`cellClassName`, `Pagination` uses `formatCount`; `ListPager` optional `pages`; `DateField` + `calendar` icon + `formatInputDate`; date columns no-wrap across Overview, Students, Payments, Courses, Settings, Reports, StudentDetail, PaymentDetail; Settings passes audit `pages`; `.defs__row` grid; `common.minutes/hours` copy.
+- `packages/contracts`: `AdminAuditListResponse.total`; OpenAPI/client regenerated.
+- `services/api` + `packages/db`: migration 0009 + journal; `countAudit`; audit service returns `total`; DB tests 10 migrations + function security; API audit paging test asserts total on both pages.
+- `tools/receipts`: contrast pair for muted pill (282 measured, 0 failures); fixtures `auditList.total = 60`; `rulings.mjs` adds settings pagination-digit/total and label-value gap assertions.
+
+### Verification
+
+| Gate | Pre-fix (old `/srv/admin` build) | Post-fix |
+|---|---|---|
+| `rulings.mjs` display checks | **RED** `task2-rulings-red.json`: `settings/ar: pagination lacks Arabic-Indic digits (صفحة 1)`, `no total page count`, `settings security values are 145.4px from labels` (en 151.1 px) | **GREEN** 0 failures; settings pagination `صفحة ١ من ٣` / `Page 1 of 3`; defs gap 16 px desktop |
+| `run-all.sh` | — | matrix 28/28, parity 0.00 px, motion/perf pass, contrast 282 pairs 0 failures |
+| Design tokens | RED 5 failed (`muted-soft` missing) | 15/15 pass |
+| DB | migration count 9 | **25/25 pass**, 10 migrations, `admin_audit_total` SECURITY DEFINER + `dpa_app` only |
+| API | 135 tests | **135/135 pass** (audit total on page 1 and page 2) |
+| Probe (staging data) | muted dark 1.00:1; 13/13 + 12/24 date cells wrapped; `صفحة 1`; defs gap 821–907 px; values `٨ س` | muted dark **1.24:1** / text **5.58:1**; date cells wrapped **0** in Students (11 date cells) and Settings (22) ar/en; inputs `١٩‏/١١‏/٢٠٢٦` / `11/19/2026`; `صفحة ١ من ٤` / `Page 1 of 4` (85 rows, 25/page); gap 16 px; `١٥ دقيقة` / `٨ ساعات`, `15 minutes` / `8 hours` |
+| Mobile 320/390 | baseline overflow: `/students@320 ar` 5 px, `/settings` 87/70/17 px (pre-existing) | confirmed unchanged; `/reports@320` 24 px overflow introduced by the first DateField CSS was found and fixed (`flex: 1 1 0`), now 0; date cells single-line at 320/390 in all sampled cards |
+
+**Skills/tools used:** `systematic-debugging` (measured contrast/layout causes first),
+`test-driven-development` (token tests red → green; rulings red → green),
+`frontend-ui-engineering` (token-only colour, probe computed values, measured narrow viewport),
+`graphify` (impact query over the rebuilt graph). `21st review` not run (no review surface for the
+in-repo SPA; project browser receipts are the alternative).
+
+**Not verified:** live staging (deploy after all four tasks merge); owner's browser; the Arabic
+"stray dot" was not reproduced here and is covered only as the wrapping class being removed.
+
+**New finding (out of scope, untouched):** `/students@320 ar` still overflows 5 px and `/settings@320`
+87/70 px, `/settings@390 ar` 17 px — identical on the pre-fix `/srv/admin` build (pre-existing, not
+introduced here, not in this assignment's four tasks).
+
+---

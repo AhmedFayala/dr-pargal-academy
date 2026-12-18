@@ -111,7 +111,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     }
   }, 60_000);
 
-  test("apply-from-zero creates every table, the view, and nine migrations", async () => {
+  test("apply-from-zero creates every table, the view, and ten migrations", async () => {
     const tables = await adminDb<{ count: number }[]>`
       select count(*)::int as count
       from pg_class c
@@ -132,7 +132,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     const applied = await adminDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(9);
+    expect(applied[0]?.count).toBe(10);
   });
 
   test("the ledger order is database-assigned and the derived view exposes it", async () => {
@@ -170,6 +170,24 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
         from pg_proc as p
         join pg_namespace as n on n.oid = p.pronamespace
        where n.nspname = 'app' and p.proname = 'append_entitlement'
+    `;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.prosecdef).toBe(true);
+    expect(rows[0]?.proconfig?.join(",")).toContain("search_path=public, pg_temp");
+    expect(rows[0]?.app_exec).toBe(true);
+    expect(rows[0]?.readonly_exec).toBe(false);
+  });
+
+  test("the audit total function is SECURITY DEFINER, path-pinned, and granted to the app role only", async () => {
+    const rows = await adminDb<
+      Array<{ prosecdef: boolean; proconfig: string[] | null; app_exec: boolean; readonly_exec: boolean }>
+    >`
+      select p.prosecdef, p.proconfig,
+             has_function_privilege('dpa_app', p.oid, 'EXECUTE') as app_exec,
+             has_function_privilege('dpa_readonly', p.oid, 'EXECUTE') as readonly_exec
+        from pg_proc as p
+        join pg_namespace as n on n.oid = p.pronamespace
+       where n.nspname = 'app' and p.proname = 'admin_audit_total'
     `;
     expect(rows).toHaveLength(1);
     expect(rows[0]?.prosecdef).toBe(true);

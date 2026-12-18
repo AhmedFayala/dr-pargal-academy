@@ -16,8 +16,11 @@ describe("generated token CSS", () => {
     const hash = createHash("sha256").update(committed).digest("hex");
     // 2026-12-15: re-approved after fixing invariantVariables(), which emitted the
     // 75 theme-invariant names without the leading `--` (invalid custom properties).
-    expect(hash).toBe("05991ce18b1e390489bacffb9d692dc73afaa3e01f5d88a0c28a6e4c13311a35");
-    expect(TOKENS_VERSION).toBe("0.2.0");
+    // 2026-12-18: additive role `muted-soft` (light #ECECE5, dark #212D2A) for the
+    // muted status pill; the 31 previously ratified roles are unchanged (dashboard.test).
+    // Previous hash 05991ce18b1e390489bacffb9d692dc73afaa3e01f5d88a0c28a6e4c13311a35.
+    expect(hash).toBe("cb1932dba4ccfa11176760f48717ac40516168f31b318304aab87823a8fedddf");
+    expect(TOKENS_VERSION).toBe("0.3.0");
   });
 
   test("every emitted variable is a custom property", () => {

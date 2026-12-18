@@ -3,10 +3,10 @@
   "source": "apps/admin/src/styles/tokens.css",
   "method": "WCAG 2.1 relative luminance; translucent layers composited source-over",
   "tokens": {
-    "rootDeclarations": 115,
-    "darkOverrides": 40,
-    "totalDeclarations": 155,
-    "uniqueNames": 115
+    "rootDeclarations": 116,
+    "darkOverrides": 41,
+    "totalDeclarations": 157,
+    "uniqueNames": 116
   },
   "thresholds": {
     "text": 4.5,
@@ -18,11 +18,11 @@
     {
       "mode": "light",
       "counts": {
-        "text": 121,
+        "text": 122,
         "ui": 19,
         "decorative": 3,
-        "total": 143,
-        "nonDecorative": 140,
+        "total": 144,
+        "nonDecorative": 141,
         "failures": 0
       },
       "glassSweep": {
@@ -674,6 +674,15 @@
         },
         {
           "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "muted-soft",
+          "ratio": 5.37,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "muted status pill"
+        },
+        {
+          "kind": "text",
           "fg": "c-primary-text",
           "bg": "primary",
           "ratio": 8.22,
@@ -1292,11 +1301,11 @@
     {
       "mode": "dark",
       "counts": {
-        "text": 121,
+        "text": 122,
         "ui": 19,
         "decorative": 3,
-        "total": 143,
-        "nonDecorative": 140,
+        "total": 144,
+        "nonDecorative": 141,
         "failures": 0
       },
       "glassSweep": {
@@ -1355,8 +1364,8 @@
         "publishedClaim": 5.29
       },
       "worstText": {
-        "pair": "#FFFFFF (glyph) on video-scrim over white frame",
-        "ratio": 5.74,
+        "pair": "c-text-muted on muted-soft",
+        "ratio": 5.58,
         "threshold": 4.5
       },
       "worstUi": {
@@ -1945,6 +1954,15 @@
           "ratio": 6.45,
           "threshold": 4.5,
           "pass": true
+        },
+        {
+          "kind": "text",
+          "fg": "c-text-muted",
+          "bg": "muted-soft",
+          "ratio": 5.58,
+          "threshold": 4.5,
+          "pass": true,
+          "note": "muted status pill"
         },
         {
           "kind": "text",
@@ -2565,10 +2583,10 @@
     }
   ],
   "totals": {
-    "pairs": 280,
+    "pairs": 282,
     "perMode": [
-      140,
-      140
+      141,
+      141
     ],
     "decorativeMeasured": 6,
     "failures": 0
@@ -2581,8 +2599,8 @@
   ],
   "publishedComparison": {
     "published": "278 pairs (139 per mode), 0 failures — D1 §10.1",
-    "measured": 280,
-    "difference": 2,
+    "measured": 282,
+    "difference": 4,
     "explanation": "The published 278 comes from the prototype's `contrast.mjs`, which is not in this repository (D1 §5.5). This receipt re-derives the matrix from the rules in the approved contract instead of re-running that script, so the count is whatever the rules enumerate: see `enumeration` for exactly which roles are placed on which surfaces, and the difference note in docs/verification/INCREMENT-6.md."
   }
 }

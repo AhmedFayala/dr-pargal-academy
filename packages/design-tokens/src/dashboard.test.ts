@@ -150,6 +150,7 @@ function buildRows(): Row[] {
     for (const role of ["success", "warning", "danger"] as const) {
       add(mode, "text", role, `${role}-soft`, t[role], t[`${role}-soft`], TEXT);
     }
+    add(mode, "text", "text-muted", "muted-soft", t["text-muted"], t["muted-soft"], TEXT);
     add(mode, "text", "on-brand", "brand-panel", t["on-brand"], t["brand-panel"], TEXT);
     add(
       mode,
@@ -300,8 +301,92 @@ function buildRows(): Row[] {
 
 describe("D1 token layer", () => {
   test("the version and role count are the approved layer", () => {
-    expect(TOKENS_VERSION).toBe("0.2.0");
-    expect(COLOR_ROLES).toHaveLength(31);
+    expect(TOKENS_VERSION).toBe("0.3.0");
+    expect(COLOR_ROLES).toHaveLength(32);
+  });
+
+  test("the 31 previously ratified colour roles are unchanged", () => {
+    const original = {
+      light: {
+        bg: "#F7F4ED",
+        surface: "#FFFDF7",
+        "surface-raised": "#FFFFFF",
+        border: "#DED6C6",
+        "border-control": "#7C7462",
+        text: "#171A17",
+        "text-muted": "#5B6157",
+        primary: "#12594A",
+        "primary-text": "#FFFFFF",
+        accent: "#8A5E1E",
+        success: "#1B6B45",
+        warning: "#7A5200",
+        danger: "#992B2B",
+        overlay: "rgba(23,26,23,.55)",
+        focus: "#12594A",
+        tint: "#ECECE5",
+        track: "#D7DED6",
+        "primary-hover": "#0E4A3D",
+        "primary-pressed": "#0A3A30",
+        "primary-soft": "#E4EDE8",
+        "success-soft": "#E7F2EB",
+        "warning-soft": "#F7EFDD",
+        "danger-soft": "#F8E9E8",
+        skeleton: "#EDE8DC",
+        "chart-1": "#12594A",
+        "chart-2": "#8A5E1E",
+        "brand-panel": "#0F4A3D",
+        "on-brand": "#FFF8E9",
+        "on-brand-muted": "#C8D8D0",
+        "focus-on-primary": "#FFFFFF",
+        "video-scrim": "rgba(0,0,0,.60)",
+      },
+      dark: {
+        bg: "#0C1211",
+        surface: "#131A18",
+        "surface-raised": "#1A2320",
+        border: "#2A3532",
+        "border-control": "#7E8C88",
+        text: "#F1F5F2",
+        "text-muted": "#98A5A0",
+        primary: "#63C9A8",
+        "primary-text": "#04211A",
+        accent: "#E3A85C",
+        success: "#5FD08E",
+        warning: "#E9C25E",
+        danger: "#F27C7C",
+        overlay: "rgba(0,0,0,.66)",
+        focus: "#63C9A8",
+        tint: "#101B19",
+        track: "#182C26",
+        "primary-hover": "#7ED9BC",
+        "primary-pressed": "#8FE3C8",
+        "primary-soft": "#14231F",
+        "success-soft": "#12251B",
+        "warning-soft": "#2A2113",
+        "danger-soft": "#2A1717",
+        skeleton: "#1D2724",
+        "chart-1": "#63C9A8",
+        "chart-2": "#E3A85C",
+        "brand-panel": "#0A1F1A",
+        "on-brand": "#EAF2EC",
+        "on-brand-muted": "#9FB5AC",
+        "focus-on-primary": "#04211A",
+        "video-scrim": "rgba(0,0,0,.60)",
+      },
+    } as const;
+    for (const mode of THEME_MODES) {
+      for (const [role, value] of Object.entries(original[mode])) {
+        expect(dashboardTokens[mode][role as keyof typeof original.light], `${mode}.${role}`).toBe(value);
+      }
+    }
+  });
+
+  test("the muted pill background is visible in dark mode", () => {
+    const dark = dashboardTokens.dark;
+    const surface = hex(dark.surface);
+    const mutedSoft = hex(dark["muted-soft"]);
+    expect(ratio(mutedSoft, surface)).toBeGreaterThanOrEqual(1.2);
+    expect(ratio(hex(dark["text-muted"]), mutedSoft)).toBeGreaterThanOrEqual(TEXT);
   });
 
   test("both themes define every colour role", () => {
@@ -314,11 +399,11 @@ describe("D1 token layer", () => {
     }
   });
 
-  test("115 root variables, 40 dark overrides, 75 invariant", () => {
+  test("116 root variables, 41 dark overrides, 75 invariant", () => {
     const light = dashboardCssVariables("light");
     const dark = themeVariables("dark");
-    expect(Object.keys(light)).toHaveLength(115);
-    expect(Object.keys(dark)).toHaveLength(40);
+    expect(Object.keys(light)).toHaveLength(116);
+    expect(Object.keys(dark)).toHaveLength(41);
     expect(Object.keys(invariantVariables())).toHaveLength(75);
     for (const name of Object.keys(dark)) expect(light[name]).toBeDefined();
   });
@@ -328,11 +413,11 @@ describe("D1 token layer", () => {
     expect(dashboardCssVariables("dark")["--c-primary"]).toBe("#63C9A8");
   });
 
-  test("the 278-pair contrast matrix has zero failures", () => {
+  test("the 280-pair contrast matrix has zero failures", () => {
     const rows = buildRows();
-    expect(rows).toHaveLength(278);
-    expect(rows.filter((r) => r.mode === "light")).toHaveLength(139);
-    expect(rows.filter((r) => r.mode === "dark")).toHaveLength(139);
+    expect(rows).toHaveLength(280);
+    expect(rows.filter((r) => r.mode === "light")).toHaveLength(140);
+    expect(rows.filter((r) => r.mode === "dark")).toHaveLength(140);
     const failures = rows.filter((r) => !r.pass);
     expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
   });

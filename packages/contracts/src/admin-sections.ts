@@ -459,9 +459,12 @@ export const AdminPlanListResponseSchema = strictObject({
 
 export type AdminPlanListResponse = z.infer<typeof AdminPlanListResponseSchema>;
 
-export const AdminAuditListResponseSchema = pageOf(
-  AdminAuditEntrySchema,
-).meta({ id: "AdminAuditListResponse" });
+export const AdminAuditListResponseSchema = strictObject({
+  items: z.array(AdminAuditEntrySchema).max(100),
+  nextCursor: z.string().min(1).max(256).nullable(),
+  /** Every audit row the actor may read; the pager derives the total page count. */
+  total: z.number().int().min(0),
+}).meta({ id: "AdminAuditListResponse" });
 
 export type AdminAuditListResponse = z.infer<
   typeof AdminAuditListResponseSchema

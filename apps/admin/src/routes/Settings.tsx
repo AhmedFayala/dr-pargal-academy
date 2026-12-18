@@ -1,5 +1,6 @@
 import type {
   AdminAuditEntry,
+  AdminAuditListResponse,
   AdminOwner,
   AdminOwnerSession,
   AdminSettingsResponse,
@@ -39,7 +40,7 @@ export function SettingsSection(): ReactNode {
     sectionsApi.settings(api, signal),
   );
 
-  const audit = usePagedList<AdminAuditEntry>("audit", (cursor, signal) =>
+  const audit = usePagedList<AdminAuditEntry, AdminAuditListResponse>("audit", (cursor, signal) =>
     sectionsApi.audit(
       api,
       { limit: PAGE_SIZE, ...(cursor === null ? {} : { cursor }) },
@@ -75,6 +76,7 @@ export function SettingsSection(): ReactNode {
       key: "lastSession",
       header: t("settings.owners.lastSession"),
       meta: true,
+      nowrap: true,
       render: (row) =>
         row.lastSessionAt === null
           ? t("common.none")
@@ -92,24 +94,28 @@ export function SettingsSection(): ReactNode {
     {
       key: "created",
       header: t("settings.sessions.created"),
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.createdAt),
     },
     {
       key: "lastUsed",
       header: t("settings.sessions.lastUsed"),
       meta: true,
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.lastUsedAt),
     },
     {
       key: "expires",
       header: t("settings.sessions.expires"),
       meta: true,
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.absoluteExpiresAt),
     },
     {
       key: "revoked",
       header: t("settings.sessions.revoked"),
       meta: true,
+      nowrap: true,
       render: (row) =>
         row.revokedAt === null ? t("common.no") : formatDateTime(locale, row.revokedAt),
     },
@@ -125,6 +131,7 @@ export function SettingsSection(): ReactNode {
     {
       key: "createdAt",
       header: t("common.date"),
+      nowrap: true,
       render: (row) => formatDateTime(locale, row.createdAt),
     },
     {
@@ -240,7 +247,10 @@ export function SettingsSection(): ReactNode {
             loading={audit.loading && audit.items.length === 0}
             empty={<EmptyState icon="empty" title={t("settings.audit.empty")} />}
           />
-          <ListPager list={audit} />
+          <ListPager
+            list={audit}
+            pages={audit.payload === null ? undefined : Math.ceil(audit.payload.total / PAGE_SIZE)}
+          />
         </Panel>
       </Card>
 

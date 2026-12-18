@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatCount } from "../../lib/format";
 import { useRecordCards } from "../../lib/hooks";
 import { useLocale } from "../../providers/LocaleProvider";
 import { Icon } from "../icons";
@@ -19,6 +20,10 @@ export type Column<T> = {
   /** Shown on the record card's meta line. */
   meta?: boolean;
   sortable?: boolean;
+  /** Keeps the cell on one line: dates, amounts and codes that must not wrap. */
+  nowrap?: boolean;
+  /** Optional class on the header and body cell (column widths, alignment). */
+  cellClassName?: string;
 };
 
 export type SortState = { column: string; direction: "asc" | "desc" };
@@ -94,7 +99,9 @@ export function DataTable<T>({
                   key={column.key}
                   scope="col"
                   aria-sort={column.sortable === true ? ariaSort : undefined}
-                  className={column.numeric === true ? "table__cell--numeric" : undefined}
+                  className={[column.numeric === true ? "table__cell--numeric" : null, column.cellClassName]
+                    .filter(Boolean)
+                    .join(" ") || undefined}
                 >
                   {column.sortable === true && onSort !== undefined ? (
                     <button
@@ -123,7 +130,13 @@ export function DataTable<T>({
               {columns.map((column) => (
                 <td
                   key={column.key}
-                  className={column.numeric === true ? "table__cell--numeric" : undefined}
+                  className={[
+                    column.numeric === true ? "table__cell--numeric" : null,
+                    column.nowrap === true ? "cell--nowrap" : null,
+                    column.cellClassName,
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined}
                 >
                   {column.render(row)}
                 </td>
@@ -163,7 +176,7 @@ function RecordCard<T>({
           {meta.map((column) => (
             <div className="record__meta-row" key={column.key}>
               <dt>{column.header}</dt>
-              <dd>{column.render(row)}</dd>
+              <dd className={column.nowrap === true ? "cell--nowrap" : undefined}>{column.render(row)}</dd>
             </div>
           ))}
         </dl>
@@ -194,7 +207,7 @@ export function Pagination({
   disabled?: boolean;
 }): ReactNode {
   const { t, locale } = useLocale();
-  const pageText = new Intl.NumberFormat(locale).format(page);
+  const pageText = formatCount(locale, page);
   const atEnd = hasNext === undefined ? pages !== undefined && page >= pages : !hasNext;
 
   return (
@@ -212,7 +225,7 @@ export function Pagination({
           ? t("common.pageNumber", { page: pageText })
           : t("common.page", {
               page: pageText,
-              pages: new Intl.NumberFormat(locale).format(pages),
+              pages: formatCount(locale, pages),
             })}
       </p>
       <Button

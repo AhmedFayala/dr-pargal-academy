@@ -93,6 +93,7 @@ export function StudentsSection(): ReactNode {
       key: "lastOrderAt",
       header: t("students.lastOrder"),
       meta: true,
+      nowrap: true,
       render: (row) => (row.lastOrderAt === null ? t("common.none") : formatDateTime(locale, row.lastOrderAt)),
     },
   ];

@@ -106,11 +106,19 @@ export function DefList({
  * `previous` unwinds the stack the hook kept. It is hidden while the list holds one
  * page and no cursor to follow.
  */
-export function ListPager<T>({ list }: { list: PagedQueryState<T> }): ReactNode {
+export function ListPager<T>({
+  list,
+  pages,
+}: {
+  list: PagedQueryState<T>;
+  /** Total pages when the list response carries one (the audit log does). */
+  pages?: number | undefined;
+}): ReactNode {
   if (list.page === 1 && !list.hasNext) return null;
   return (
     <Pagination
       page={list.page}
+      pages={pages}
       hasNext={list.hasNext}
       disabled={list.loading}
       onChange={(next) => {

@@ -36,6 +36,7 @@ export type IconName =
   | "retry"
   | "export"
   | "clock"
+  | "calendar"
   | "empty";
 
 const PATHS: Record<IconName, string> = {
@@ -72,6 +73,7 @@ const PATHS: Record<IconName, string> = {
   retry: "M21 12a9 9 0 1 1-3-6.7M21 4v5h-5",
   export: "M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v4l3 2",
+  calendar: "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z",
   empty: "M4 7h16v13H4zM4 11h16M9 7V4h6v3",
 };
 

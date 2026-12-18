@@ -854,11 +854,14 @@ export class AdminSectionsService {
   // ----------------------------------------------------------------------- audit
 
   async audit(actorId: string, query: AdminAuditListQuery): Promise<AdminAuditListResponse> {
-    const rows = await store.listAudit(this.rt.sql, {
-      actorId,
-      limit: query.limit + 1,
-      beforeId: decodeCursor(query.cursor, "int"),
-    });
+    const [rows, total] = await Promise.all([
+      store.listAudit(this.rt.sql, {
+        actorId,
+        limit: query.limit + 1,
+        beforeId: decodeCursor(query.cursor, "int"),
+      }),
+      store.countAudit(this.rt.sql, actorId),
+    ]);
     const page = paginate(rows, query.limit, (row) => row.id);
     return AdminAuditListResponseSchema.parse({
       items: page.items.map((row) => ({
@@ -874,6 +877,7 @@ export class AdminSectionsService {
         createdAt: toIso(row.created_at),
       })),
       nextCursor: page.nextCursor,
+      total,
     });
   }
 }

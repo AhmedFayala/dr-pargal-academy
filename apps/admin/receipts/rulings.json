@@ -26,6 +26,8 @@
       "bottomBarVisible": true,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": {
         "dir": "ltr",
         "firstPointX": 16,
@@ -162,6 +164,8 @@
       "bottomBarVisible": true,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": {
         "dir": "ltr",
         "firstPointX": 16,
@@ -301,6 +305,10 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "صفحة ١"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -349,6 +357,10 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "Page 1"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -397,6 +409,10 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "صفحة ١"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -445,6 +461,10 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "Page 1"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -493,6 +513,10 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "صفحة ١"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -541,6 +565,10 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "Page 1"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -589,6 +617,8 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [],
+      "defsMaxGap": 0,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -637,6 +667,8 @@
         }
       ],
       "pageHeaderAction": false,
+      "paginationInfo": [],
+      "defsMaxGap": 0,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -682,6 +714,8 @@
       "bottomBarVisible": true,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -727,6 +761,8 @@
       "bottomBarVisible": true,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -767,6 +803,10 @@
       "bottomBarVisible": true,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "صفحة ١ من ٣"
+      ],
+      "defsMaxGap": 0,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -807,6 +847,10 @@
       "bottomBarVisible": true,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "Page 1 of 3"
+      ],
+      "defsMaxGap": 0,
       "chart": null,
       "glass": 1,
       "bronze": [
@@ -852,6 +896,8 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": {
         "dir": "ltr",
         "firstPointX": 16,
@@ -999,6 +1045,8 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": {
         "dir": "ltr",
         "firstPointX": 16,
@@ -1141,6 +1189,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [
+        "صفحة ١"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1174,6 +1226,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [
+        "Page 1"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1207,6 +1263,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [
+        "صفحة ١"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1240,6 +1300,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [
+        "Page 1"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1273,6 +1337,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [
+        "صفحة ١"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1306,6 +1374,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [
+        "Page 1"
+      ],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1339,6 +1411,8 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [],
+      "defsMaxGap": 16,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1372,6 +1446,8 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [],
+      "defsMaxGap": 16,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1410,6 +1486,8 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1448,6 +1526,8 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": true,
+      "paginationInfo": [],
+      "defsMaxGap": null,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1481,6 +1561,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "صفحة ١ من ٣"
+      ],
+      "defsMaxGap": 16,
       "chart": null,
       "glass": 2,
       "bronze": [
@@ -1514,6 +1598,10 @@
       "bottomBarVisible": false,
       "fixedActions": [],
       "pageHeaderAction": false,
+      "paginationInfo": [
+        "Page 1 of 3"
+      ],
+      "defsMaxGap": 16,
       "chart": null,
       "glass": 2,
       "bronze": [

@@ -210,6 +210,8 @@ function buildPairs(m) {
     text(role, soft, m.get(`c-${soft}`));
   }
 
+  text("c-text-muted", "muted-soft", m.get("c-muted-soft"), "muted status pill");
+
   text("c-primary-text", "primary", m.get("c-primary"));
   text("c-primary-text", "primary-hover", m.get("c-primary-hover"));
   text("c-primary-text", "primary-pressed", m.get("c-primary-pressed"));

@@ -4,6 +4,15 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — dashboard UI defects, task 2: display rules (2026-12-18)
+
+- Design-tokens 0.3.0: additive `muted-soft` role (light `#ECECE5`, dark `#212D2A`) fixes the muted status pill (dark contrast vs surface 1.00:1 → 1.24:1, text 5.58:1); the 31 prior roles stay pinned; contrast matrix 278 → 280 pairs, generated `tokens.css` sha256 `cb1932db…`.
+- Dates: `Column.nowrap` keeps date/time cells on one line in both themes and languages (Students 13/13, Settings 12/24 wrapped → 0); Reports date range uses a localized `DateField` (Intl order and numerals, native picker via a hidden date input) instead of the browser-locale native display.
+- Audit pagination: migration `0009_admin_audit_total` (SECURITY DEFINER, `dpa_app` only), `total` on `AdminAuditListResponse`, locale numerals and “Page n of m” (`صفحة ١ من ٤`); DB 25/25, API 135/135.
+- Settings security: labels and values share a 12rem/1fr grid (gap 16 px, was 800+ px); duration units spelled out (`15 minutes` / `8 hours`, `١٥ دقيقة` / `٨ ساعات`).
+- Receipts: rulings adds settings pagination and defs-gap assertions (old build RED → 0 failures); `run-all.sh` 28/28 matrix, 0 parity delta, contrast 282 pairs.
+- Evidence: `docs/verification/INCREMENT-6-UI-FIXES.md` §Task 2.
+
 ### Fixed — dashboard UI defects, task 1: overview chart axes (2026-12-18)
 
 - Revenue chart now draws y-axis value labels at the three gridlines (max, half, zero, formatted in the locale's numerals and currency) and five weekly x-axis labels (three at phone width), laid out in a `dir="ltr"` grid so time runs left to right in Arabic and English and each label uses `<bdi>` for its own reading direction. Only the first/last label and the reversed RTL labels are fixed; plot, data-table disclosure, legend and tokens are unchanged.

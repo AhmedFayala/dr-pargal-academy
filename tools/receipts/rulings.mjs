@@ -119,6 +119,22 @@ const PROBE = `(() => {
     bottomBarVisible: bottombar === null ? false : visible(bottombar),
     fixedActions: fixed,
     pageHeaderAction: headerAction === null ? false : visible(headerAction),
+    paginationInfo: [...document.querySelectorAll('.pagination__info')].map((el) => (el.textContent || '').trim()),
+    defsMaxGap: (() => {
+      const rows = [...document.querySelectorAll('.defs__row')].filter(visible);
+      if (rows.length === 0) return null;
+      let max = 0;
+      for (const row of rows) {
+        const label = row.querySelector('.defs__label');
+        const value = row.querySelector('.defs__value');
+        if (label === null || value === null) continue;
+        const lr = label.getBoundingClientRect();
+        const vr = value.getBoundingClientRect();
+        const gap = Math.max(lr.left, vr.left) - Math.min(lr.right, vr.right);
+        if (gap > max) max = gap;
+      }
+      return Math.round(max * 10) / 10;
+    })(),
     chart: plot === null ? null : (() => {
       const svg = plot.querySelector('svg.chart__svg');
       const rectOf = (el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, top: Math.round(r.top * 10) / 10, width: Math.round(r.width * 10) / 10 }; };
@@ -272,6 +288,23 @@ for (const row of results) {
       if (row.width >= 768 && chart.xlabelCount < 5) {
         problems.push(`${where}: x-axis shows ${chart.xlabelCount} labels at desktop width, expected 5`);
       }
+    }
+  }
+  if (row.section === "settings") {
+    if (row.paginationInfo.length !== 1) {
+      problems.push(`${where}: expected one pagination line on settings, found ${row.paginationInfo.length}`);
+    } else {
+      const info = row.paginationInfo[0];
+      if (row.locale === "ar") {
+        if (!/[\u0660-\u0669]/.test(info)) problems.push(`${where}: pagination lacks Arabic-Indic digits (${info})`);
+        if (!/من/.test(info)) problems.push(`${where}: pagination has no total page count (${info})`);
+      } else if (!/^Page \d+ of \d+$/.test(info)) {
+        problems.push(`${where}: pagination is not "Page n of m" (${info})`);
+      }
+      if (!/of 3|من ٣/.test(info)) problems.push(`${where}: pagination does not report 3 pages for 60 rows at 25 per page (${info})`);
+    }
+    if (row.defsMaxGap !== null && row.defsMaxGap > 24) {
+      problems.push(`${where}: settings security values are ${row.defsMaxGap}px from their labels`);
     }
   }
   // D-04: Arabic numerals are Arabic-Indic, English numerals are Latin.
