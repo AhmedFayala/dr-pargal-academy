@@ -11,6 +11,19 @@ annotated tag with the previous tag recorded as rollback, then re-verified live.
 
 ## 0. Starting state and staging counts (2026-12-18, read-only, OBSERVED)
 
+**Parts 2–3 session re-check (2026-12-18, before any Part 2/3 change):** `main` clean at
+`338f294f6fa461d2b1b6c872633dc440165e6965` (PR #61 squash); deployed tag
+`staging-2026.12.18.1` → `cb69e3e` (receipt `20261218T123855Z`), 27 tables, 10 migrations.
+`dpa_stg` read via `dpa_migrator`: users — student active **8**, pending **3**, disabled **2**,
+admin active 1, admin disabled 1; catalog 3 courses / 9 lessons / 4 plans (3 active); orders
+21 (paid 15, pending 2, failed 1, refunded 2, cancelled 1); entitlement events 21 (grant 18,
+refund 2, revoke 1); `entitlement_access` has_access **11** rows across **10** distinct
+students; audit_log **86** (max id 86); admin_sessions 4 (1 active); seed marker
+`synthetic_demo_seed` = `SYNTHETIC_TEST_DATA` version 1, removable. Baseline probe on the
+current `main` build: `/root/.hermes/cache/scratch/dpa-round2-current/before-probe.json`
+(84 records), overflow breakdown `overflow-debug.txt` and `deep-overflow.txt`; it reproduces
+every §2.1/§3.1 measurement below.
+
 | Item | Observed value | Evidence |
 |---|---|---|
 | Repository `main` | `8981926b87760f3706712027409b38a16f8ed3f1`, clean working tree | `git status --short --branch`, `git log -1` |
@@ -232,9 +245,35 @@ now). Part 2 labels will use the true definitions; **no labels were changed in t
 task**; the Overview/Reports numbers keep the code's `status = 'active'` meaning and the
 label will be corrected to "Active accounts" in Part 2.
 
-### 2.2 Labels changed
+### 2.2 Labels changed (Part 2 PR)
 
-(en / ar; filled with receipts after the Part 2 PR.)
+The code definitions in §2.1 were left untouched; only the two labels that described the
+wrong quantity were corrected, in both locales. Key identifiers are stable (`activeStudents`
+stays the contract field; only the user-facing copy changed).
+
+| Surface | Key | Before (en / ar) | After (en / ar) | Number and true definition |
+|---|---|---|---|---|
+| Overview KPI | `overview.kpi.activeStudents` | Active students / الطلاب النشطون | **Active accounts** / **الحسابات النشطة** | **8** — `users.role = 'student' AND status = 'active'`. Not-disabled would be 11 and folds in 3 pending accounts; pending is excluded by the wording and by the query. |
+| Reports KPI | `reports.kpi.activeStudents` | Active students / الطلاب النشطون | **Active accounts** / **الحسابات النشطة** | **8** — same `countActiveStudents` query (`store.ts` lines 680–689). |
+| Subscriptions / Plans ledger access | `plans.access.students` | Active students / الطلاب النشطون | **Students with active access** / **الطلاب الذين لديهم وصول نشط** | **10** — `count(distinct user_id) FROM entitlement_access WHERE has_access` (`store.ts` lines 593–596). Access holders by account status: 8 active + 1 pending + 1 disabled — the label states access, not account status. |
+
+**Definitions checked against staging (`dpa_stg`, read-only, 2026-12-18):** students 13 —
+active 8, pending 3, disabled 2; not-disabled 11; active access rows 11 across 10 distinct
+students; active access holders = 8 active + 1 pending + 1 disabled account. Pending is
+therefore excluded from the 8 active accounts and is not silently merged into a "not
+disabled" figure; the 10 counts students with active access by definition.
+
+**Test (RED→GREEN, OBSERVED):** `packages/i18n/src/i18n.test.ts` new test "number labels
+state their true definitions in both locales" failed first (`expected 'Active students' to
+be 'Active accounts'`), then passed: `pnpm --filter @dr-pargal/i18n test` **10/10**.
+
+**Rendered verification (OBSERVED, built SPA against the staging snapshot, 1440 × light/dark
+× ar/en = 4 cells):** `part2-probe.json` — 0 problems. Overview and Reports show
+`Active accounts` / `الحسابات النشطة` with **8** / **٨**; Plans shows
+`Students with active access` / `الطلاب الذين لديهم وصول نشط` with **10** / **١٠** (and
+`Active entitlements` / `الوصولات النشطة` 11 / ١١). The old label `Active students` /
+`الطلاب النشطون` is absent from every cell. Screenshots:
+`/root/.hermes/cache/scratch/dpa-round2-current/part2-shots/`.
 
 ---
 
@@ -281,9 +320,9 @@ DefList layout; tests, receipts, screenshots.)
 - Part 1 is **not deployed** to staging (scope fence); live staging remains
   `staging-2026.12.18.1` / `cb69e3e` with the old per-plan counts. The migration was
   rehearsed against a clone of staging's pre-0010 dump, not applied to `dpa_stg`.
-- Part 2 labels and Part 3 display items are not started; their baseline evidence is in
-  §2 and §3 above for the next session. The course-selector order item is closed with no
-  change (not reproduced).
+- Part 2 labels are implemented in the Part 2 PR (not yet deployed); Part 3 display items are
+  not started; their baseline evidence is in §3 above for the next step. The course-selector
+  order item is closed with no change (not reproduced).
 - Owner browser re-check of Part 1 is deferred until the staging deploy (not authorized
   in this task); browser steps will be recorded with that deploy.
 - Live mutation of staging was intentionally not performed; subscription mutations were
