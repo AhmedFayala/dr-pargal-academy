@@ -42,7 +42,7 @@
     {
       "selector": ".menu__item",
       "context": "",
-      "line": 344,
+      "line": 445,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -51,7 +51,7 @@
     {
       "selector": ".nav-item",
       "context": "",
-      "line": 419,
+      "line": 520,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -60,7 +60,7 @@
     {
       "selector": ".bottombar__item",
       "context": "@media (max-width: 767px)",
-      "line": 493,
+      "line": 594,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -69,7 +69,7 @@
     {
       "selector": ".btn",
       "context": "",
-      "line": 632,
+      "line": 742,
       "property": "background-color",
       "durationMs": 90,
       "durationFrom": "--motion-micro",
@@ -78,7 +78,7 @@
     {
       "selector": ".btn",
       "context": "",
-      "line": 632,
+      "line": 742,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -87,7 +87,7 @@
     {
       "selector": ".btn",
       "context": "",
-      "line": 632,
+      "line": 742,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -96,7 +96,7 @@
     {
       "selector": ".icon-btn",
       "context": "",
-      "line": 741,
+      "line": 851,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -105,7 +105,7 @@
     {
       "selector": ".lang-toggle",
       "context": "",
-      "line": 773,
+      "line": 883,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -114,7 +114,7 @@
     {
       "selector": ".table tbody tr",
       "context": "",
-      "line": 974,
+      "line": 1100,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -123,7 +123,7 @@
     {
       "selector": ".tab",
       "context": "",
-      "line": 1154,
+      "line": 1279,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -132,7 +132,7 @@
     {
       "selector": ".field__control",
       "context": "",
-      "line": 1187,
+      "line": 1312,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -141,7 +141,7 @@
     {
       "selector": ".choice__input--switch",
       "context": "",
-      "line": 1420,
+      "line": 1631,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -150,7 +150,7 @@
     {
       "selector": ".otp-paste",
       "context": "",
-      "line": 1474,
+      "line": 1685,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -159,7 +159,7 @@
     {
       "selector": ".otp-paste__face",
       "context": "",
-      "line": 1506,
+      "line": 1717,
       "property": "color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -168,7 +168,7 @@
     {
       "selector": ".otp-paste__face",
       "context": "",
-      "line": 1506,
+      "line": 1717,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -177,7 +177,7 @@
     {
       "selector": ".otp__cell",
       "context": "",
-      "line": 1604,
+      "line": 1815,
       "property": "border-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -186,7 +186,7 @@
     {
       "selector": ".tooltip__bubble",
       "context": "",
-      "line": 2185,
+      "line": 2396,
       "property": "opacity",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -195,7 +195,7 @@
     {
       "selector": ".signin__form--leaving",
       "context": "",
-      "line": 2481,
+      "line": 2711,
       "property": "opacity",
       "durationMs": 180,
       "durationFrom": "--motion-base",
@@ -206,7 +206,7 @@
     {
       "selector": ".btn__spinner, .search__spinner",
       "context": "",
-      "line": 717,
+      "line": 827,
       "name": "spin",
       "durationMs": 900,
       "durationFrom": "literal",
@@ -216,7 +216,7 @@
     {
       "selector": ".otp-paste__spinner",
       "context": "",
-      "line": 1533,
+      "line": 1744,
       "name": "spin",
       "durationMs": 900,
       "durationFrom": "literal",
@@ -226,7 +226,7 @@
     {
       "selector": ".otp-field[data-phase=\"success\"] .otp-paste__face svg",
       "context": "",
-      "line": 1552,
+      "line": 1763,
       "name": "otp-check-in",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -236,7 +236,7 @@
     {
       "selector": ".otp__cell--enter",
       "context": "",
-      "line": 1641,
+      "line": 1852,
       "name": "otp-cell-in",
       "durationMs": 90,
       "durationFrom": "--motion-micro",
@@ -246,7 +246,7 @@
     {
       "selector": ".otp--shake",
       "context": "",
-      "line": 1646,
+      "line": 1857,
       "name": "otp-shake",
       "durationMs": 180,
       "durationFrom": "--motion-base",
@@ -256,7 +256,7 @@
     {
       "selector": ".modal",
       "context": "",
-      "line": 1739,
+      "line": 1950,
       "name": "modal-enter",
       "durationMs": 240,
       "durationFrom": "--motion-enter",
@@ -266,7 +266,7 @@
     {
       "selector": ".drawer--end",
       "context": "",
-      "line": 1790,
+      "line": 2001,
       "name": "drawer-in-end",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -276,7 +276,7 @@
     {
       "selector": ".drawer--start",
       "context": "",
-      "line": 1795,
+      "line": 2006,
       "name": "drawer-in-start",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -286,7 +286,7 @@
     {
       "selector": ".overlay-layer--closing .modal",
       "context": "",
-      "line": 1828,
+      "line": 2039,
       "name": "modal-exit",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -296,7 +296,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--end",
       "context": "",
-      "line": 1832,
+      "line": 2043,
       "name": "drawer-out-end",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -306,7 +306,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--start",
       "context": "",
-      "line": 1836,
+      "line": 2047,
       "name": "drawer-out-start",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -316,7 +316,7 @@
     {
       "selector": ".toast",
       "context": "",
-      "line": 1971,
+      "line": 2182,
       "name": "toast-in",
       "durationMs": 180,
       "durationFrom": "--motion-base",

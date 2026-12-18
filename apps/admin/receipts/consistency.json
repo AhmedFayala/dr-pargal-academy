@@ -1,0 +1,503 @@
+{
+  "source": "apps/admin/dist + tools/receipts/server.mjs (synthetic)",
+  "generatedAt": "2026-12-18T18:35:19.812Z",
+  "dateControls": [
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 1440,
+      "nativeInputs": 0,
+      "role": "dialog",
+      "background": "rgb(255, 255, 255)",
+      "left": 850,
+      "right": 1170,
+      "viewport": 1440,
+      "overflow": 0,
+      "month": "نوفمبر ٢٠٢٦",
+      "dayCount": 42,
+      "days": [
+        "٣١",
+        "١",
+        "٢",
+        "٣",
+        "٤",
+        "٥",
+        "٦"
+      ],
+      "display": "١٩‏/١١‏/٢٠٢٦",
+      "focused": "datefield__day datefield__day--selected",
+      "selected": "2026-11-19",
+      "chosen": "2026-11-10",
+      "after": {
+        "open": false,
+        "display": "١٠‏/١١‏/٢٠٢٦",
+        "focused": "datefield__display"
+      }
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 1440,
+      "nativeInputs": 0,
+      "role": "dialog",
+      "background": "rgb(26, 35, 32)",
+      "left": 850,
+      "right": 1170,
+      "viewport": 1440,
+      "overflow": 0,
+      "month": "نوفمبر ٢٠٢٦",
+      "dayCount": 42,
+      "days": [
+        "٣١",
+        "١",
+        "٢",
+        "٣",
+        "٤",
+        "٥",
+        "٦"
+      ],
+      "display": "١٩‏/١١‏/٢٠٢٦",
+      "focused": "datefield__day datefield__day--selected",
+      "selected": "2026-11-19",
+      "chosen": "2026-11-10",
+      "after": {
+        "open": false,
+        "display": "١٠‏/١١‏/٢٠٢٦",
+        "focused": "datefield__display"
+      }
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 1440,
+      "nativeInputs": 0,
+      "role": "dialog",
+      "background": "rgb(255, 255, 255)",
+      "left": 370,
+      "right": 690,
+      "viewport": 1440,
+      "overflow": 0,
+      "month": "November 2026",
+      "dayCount": 42,
+      "days": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "display": "11/19/2026",
+      "focused": "datefield__day datefield__day--selected",
+      "selected": "2026-11-19",
+      "chosen": "2026-11-10",
+      "after": {
+        "open": false,
+        "display": "11/10/2026",
+        "focused": "datefield__display"
+      }
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 1440,
+      "nativeInputs": 0,
+      "role": "dialog",
+      "background": "rgb(26, 35, 32)",
+      "left": 370,
+      "right": 690,
+      "viewport": 1440,
+      "overflow": 0,
+      "month": "November 2026",
+      "dayCount": 42,
+      "days": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "display": "11/19/2026",
+      "focused": "datefield__day datefield__day--selected",
+      "selected": "2026-11-19",
+      "chosen": "2026-11-10",
+      "after": {
+        "open": false,
+        "display": "11/10/2026",
+        "focused": "datefield__display"
+      }
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 390,
+      "nativeInputs": 0,
+      "role": "dialog",
+      "background": "rgb(255, 255, 255)",
+      "left": 62,
+      "right": 382,
+      "viewport": 390,
+      "overflow": 0,
+      "month": "نوفمبر ٢٠٢٦",
+      "dayCount": 42,
+      "days": [
+        "٣١",
+        "١",
+        "٢",
+        "٣",
+        "٤",
+        "٥",
+        "٦"
+      ],
+      "display": "١٩‏/١١‏/٢٠٢٦",
+      "focused": "datefield__day datefield__day--selected",
+      "selected": "2026-11-19",
+      "chosen": "2026-11-10",
+      "after": {
+        "open": false,
+        "display": "١٠‏/١١‏/٢٠٢٦",
+        "focused": "datefield__display"
+      }
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 320,
+      "nativeInputs": 0,
+      "role": "dialog",
+      "background": "rgb(255, 255, 255)",
+      "left": 8,
+      "right": 312,
+      "viewport": 320,
+      "overflow": 0,
+      "month": "November 2026",
+      "dayCount": 42,
+      "days": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "display": "11/19/2026",
+      "focused": "datefield__day datefield__day--selected",
+      "selected": "2026-11-19",
+      "chosen": "2026-11-10",
+      "after": {
+        "open": false,
+        "display": "11/10/2026",
+        "focused": "datefield__display"
+      }
+    }
+  ],
+  "numerals": [
+    {
+      "surface": "plans",
+      "columns": {
+        "price": {
+          "count": 4,
+          "latin": [],
+          "arabic": 4,
+          "samples": [
+            "‏٤٥٠ ج.م.‏",
+            "‏١٬٢٠٠ ج.م.‏",
+            "‏٢٬٥٠٠ ج.م.‏"
+          ]
+        },
+        "accessCount": {
+          "count": 4,
+          "latin": [],
+          "arabic": 4,
+          "samples": [
+            "١٢",
+            "٧",
+            "٣"
+          ]
+        },
+        "duration": {
+          "count": 4,
+          "latin": [],
+          "arabic": 3,
+          "samples": [
+            "٣٠",
+            "٩٠",
+            "٣٦٥"
+          ]
+        }
+      },
+      "kpis": []
+    },
+    {
+      "surface": "students",
+      "columns": {
+        "activeEntitlements": {
+          "count": 25,
+          "latin": [],
+          "arabic": 25,
+          "samples": [
+            "٠",
+            "١",
+            "٢"
+          ]
+        }
+      },
+      "kpis": []
+    },
+    {
+      "surface": "payments",
+      "columns": {
+        "amount": {
+          "count": 10,
+          "latin": [],
+          "arabic": 10,
+          "samples": [
+            "‏٤٥٠ ج.م.‏",
+            "‏١٬٢٠٠ ج.م.‏",
+            "‏٧٥٠ ج.م.‏"
+          ]
+        },
+        "createdAt": {
+          "count": 10,
+          "latin": [],
+          "arabic": 10,
+          "samples": [
+            "٣‏/١٢‏/٢٠٢٦ ١٢:٠٠ م",
+            "٤‏/١٢‏/٢٠٢٦ ١٢:٠١ م",
+            "٥‏/١٢‏/٢٠٢٦ ١٢:٠٢ م"
+          ]
+        }
+      },
+      "kpis": []
+    },
+    {
+      "surface": "reports",
+      "columns": {
+        "day": {
+          "count": 30,
+          "latin": [],
+          "arabic": 30,
+          "samples": [
+            "١٩‏/١١‏/٢٠٢٦",
+            "٢٠‏/١١‏/٢٠٢٦",
+            "٢١‏/١١‏/٢٠٢٦"
+          ]
+        },
+        "revenue": {
+          "count": 30,
+          "latin": [],
+          "arabic": 30,
+          "samples": [
+            "‏٠ ج.م.‏",
+            "‏٤٥٠ ج.م.‏",
+            "‏٩٠٠ ج.م.‏"
+          ]
+        },
+        "refunds": {
+          "count": 30,
+          "latin": [],
+          "arabic": 30,
+          "samples": [
+            "‏٠ ج.م.‏",
+            "‏٠ ج.م.‏",
+            "‏٠ ج.م.‏"
+          ]
+        },
+        "enrolments": {
+          "count": 30,
+          "latin": [],
+          "arabic": 30,
+          "samples": [
+            "٠",
+            "١",
+            "٢"
+          ]
+        }
+      },
+      "kpis": [
+        "‏٢٧٬٠٠٠ ج.م.‏",
+        "‏١٬٣٥٠ ج.م.‏",
+        "٤٣",
+        "١٨"
+      ]
+    },
+    {
+      "surface": "courses",
+      "columns": {
+        "lessons": {
+          "count": 6,
+          "latin": [],
+          "arabic": 6,
+          "samples": [
+            "٥ من ٥ منشورة",
+            "٥ من ٥ منشورة",
+            "٥ من ٥ منشورة"
+          ]
+        },
+        "updatedAt": {
+          "count": 6,
+          "latin": [],
+          "arabic": 6,
+          "samples": [
+            "١٠‏/١٢‏/٢٠٢٦ ١٠:٠٠ ص",
+            "١٠‏/١٢‏/٢٠٢٦ ١٠:٠٠ ص",
+            "١٠‏/١٢‏/٢٠٢٦ ١٠:٠٠ ص"
+          ]
+        }
+      },
+      "kpis": []
+    },
+    {
+      "surface": "course",
+      "columns": {
+        "position": {
+          "count": 5,
+          "latin": [],
+          "arabic": 5,
+          "samples": [
+            "١",
+            "٢",
+            "٣"
+          ]
+        },
+        "duration": {
+          "count": 5,
+          "latin": [],
+          "arabic": 5,
+          "samples": [
+            "٣٥ دقيقة",
+            "٣٦ دقيقة",
+            "٣٧ دقيقة"
+          ]
+        }
+      },
+      "kpis": []
+    },
+    {
+      "surface": "settings",
+      "columns": {
+        "sessions": {
+          "count": 2,
+          "latin": [],
+          "arabic": 2,
+          "samples": [
+            "٢",
+            "١"
+          ]
+        },
+        "lastSession": {
+          "count": 2,
+          "latin": [],
+          "arabic": 2,
+          "samples": [
+            "١٥‏/١٢‏/٢٠٢٦ ١٠:٠٥ ص",
+            "١٥‏/١٢‏/٢٠٢٦ ١٠:٠٦ ص"
+          ]
+        },
+        "createdAt": {
+          "count": 25,
+          "latin": [],
+          "arabic": 25,
+          "samples": [
+            "٥‏/١٢‏/٢٠٢٦ ٤:٠٠ م",
+            "٦‏/١٢‏/٢٠٢٦ ٤:٠١ م",
+            "٧‏/١٢‏/٢٠٢٦ ٤:٠٢ م"
+          ]
+        }
+      },
+      "kpis": []
+    },
+    {
+      "surface": "overview",
+      "columns": {
+        "amount": {
+          "count": 8,
+          "latin": [],
+          "arabic": 8,
+          "samples": [
+            "‏٤٥٠ ج.م.‏",
+            "‏١٬٢٠٠ ج.م.‏",
+            "‏٧٥٠ ج.م.‏"
+          ]
+        },
+        "createdAt": {
+          "count": 8,
+          "latin": [],
+          "arabic": 8,
+          "samples": [
+            "٣‏/١٢‏/٢٠٢٦ ١٢:٠٠ م",
+            "٤‏/١٢‏/٢٠٢٦ ١٢:٠١ م",
+            "٥‏/١٢‏/٢٠٢٦ ١٢:٠٢ م"
+          ]
+        }
+      },
+      "kpis": [
+        "١٨",
+        "‏٢٤٬١٥٠ ج.م.‏",
+        "٦",
+        "٣١"
+      ]
+    }
+  ],
+  "affordances": {
+    "courses": [
+      {
+        "status": "Published",
+        "label": "Archive",
+        "icon": "archive"
+      },
+      {
+        "status": "Published",
+        "label": "Archive",
+        "icon": "archive"
+      },
+      {
+        "status": "Published",
+        "label": "Archive",
+        "icon": "archive"
+      },
+      {
+        "status": "Published",
+        "label": "Archive",
+        "icon": "archive"
+      },
+      {
+        "status": "Draft",
+        "label": "Publish",
+        "icon": "eye"
+      },
+      {
+        "status": "Archived",
+        "label": "Restore",
+        "icon": "retry"
+      }
+    ],
+    "lectures": [
+      {
+        "status": "Published",
+        "label": "Unpublish",
+        "icon": "eye-off"
+      },
+      {
+        "status": "Published",
+        "label": "Unpublish",
+        "icon": "eye-off"
+      },
+      {
+        "status": "Published",
+        "label": "Unpublish",
+        "icon": "eye-off"
+      }
+    ],
+    "schedule": {
+      "columns": 2,
+      "rowHeight": 40,
+      "rows": 6
+    }
+  },
+  "problems": []
+}

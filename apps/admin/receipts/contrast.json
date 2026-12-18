@@ -3,10 +3,10 @@
   "source": "apps/admin/src/styles/tokens.css",
   "method": "WCAG 2.1 relative luminance; translucent layers composited source-over",
   "tokens": {
-    "rootDeclarations": 116,
+    "rootDeclarations": 117,
     "darkOverrides": 41,
-    "totalDeclarations": 157,
-    "uniqueNames": 116
+    "totalDeclarations": 158,
+    "uniqueNames": 117
   },
   "thresholds": {
     "text": 4.5,

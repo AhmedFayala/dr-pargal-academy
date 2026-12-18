@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/receipts/action-labels.mjs",
-  "base": "http://127.0.0.1:4187",
+  "base": "http://127.0.0.1:4188",
   "dataLabel": "SYNTHETIC — stub /v1, no student data",
   "cells": [
     {

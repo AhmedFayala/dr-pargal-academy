@@ -1348,10 +1348,107 @@ html[lang="ar"] .table thead th {
   padding-inline-start: var(--space-2);
 }
 
+.datefield {
+  position: relative;
+}
+
 .datefield__display {
-  flex: 1 1 0;
-  inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: start;
   cursor: pointer;
+}
+
+.datefield__display:hover {
+  background-color: var(--c-tint);
+}
+
+.datefield__display:focus-visible {
+  outline: var(--ring-width) solid var(--c-focus);
+  outline-offset: var(--ring-offset);
+}
+
+.datefield__popover {
+  position: fixed;
+  z-index: var(--z-overlay);
+  padding: var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--c-surface-raised);
+  box-shadow: var(--elevation-2);
+}
+
+.datefield__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.datefield__month {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.datefield__nav {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.datefield__weekdays,
+.datefield__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-block-start: var(--space-2);
+}
+
+.datefield__weekday {
+  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+.datefield__day {
+  min-block-size: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.datefield__day:hover:not(:disabled) {
+  background-color: var(--c-tint);
+}
+
+.datefield__day--outside {
+  color: var(--c-text-muted);
+}
+
+.datefield__day--selected {
+  background-color: var(--c-primary);
+  color: var(--c-primary-text);
+}
+
+.datefield__day:disabled {
+  color: var(--c-text-muted);
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .picker__list {
@@ -1416,17 +1513,6 @@ html[lang="ar"] .table thead th {
   gap: 2px;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-}
-
-.datefield__native {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .field__trailing {
@@ -2464,18 +2550,34 @@ html[dir="rtl"] .overlay-layer--closing .drawer--start {
 /* -------------------------------------------------------------- schedule ---- */
 
 .schedule {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .schedule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .schedule__row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-block-size: var(--tap);
+  min-block-size: 40px;
   padding-inline: var(--space-2);
   border-radius: var(--radius-md);
+}
+
+.schedule__empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 48px;
+  padding-inline: var(--space-2);
+  color: var(--c-text-muted);
+  font-size: var(--text-small);
 }
 
 .schedule__icon {
@@ -2484,8 +2586,11 @@ html[dir="rtl"] .overlay-layer--closing .drawer--start {
 }
 
 .schedule__title {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-small);
 }
 

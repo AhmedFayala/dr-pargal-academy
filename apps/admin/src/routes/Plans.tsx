@@ -15,6 +15,7 @@ import { EmptyState } from "../components/ui/Feedback";
 import { Input, Select } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
 import { formatCount, formatMoney } from "../lib/format";
+import { parseIntegerInput } from "../lib/numbers";
 import { parseEgpToPiastres, piastresToEgpInput } from "../lib/money";
 import { useMutation, usePagedList } from "../lib/query";
 import { sectionsApi } from "../lib/sections";
@@ -200,7 +201,7 @@ function CreatePlanDialog({
   const [price, setPrice] = useState("");
   const [durationDays, setDurationDays] = useState("");
   const [courseId, setCourseId] = useState("");
-  const [invalid, setInvalid] = useState<"slug" | "ar" | "en" | "price" | "course" | null>(null);
+  const [invalid, setInvalid] = useState<"slug" | "ar" | "en" | "price" | "course" | "duration" | null>(null);
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -210,8 +211,9 @@ function CreatePlanDialog({
     const piastres = parseEgpToPiastres(price === "" ? "0" : price, { allowZero: true });
     if (piastres === null) return setInvalid("price");
     if (courseId === "") return setInvalid("course");
+    const days = durationDays.trim() === "" ? null : parseIntegerInput(durationDays);
+    if (days === null && durationDays.trim() !== "") return setInvalid("duration");
     setInvalid(null);
-    const days = durationDays.trim() === "" ? null : Number(durationDays);
     const result = await mutation.run(
       () =>
         sectionsApi.createPlan(api, {
@@ -219,7 +221,7 @@ function CreatePlanDialog({
           nameAr: nameAr.trim(),
           nameEn: nameEn.trim(),
           pricePiastres: piastres,
-          ...(days === null || !Number.isInteger(days) ? {} : { durationDays: days }),
+          ...(days === null ? {} : { durationDays: days }),
           courseId,
         }),
       t("plans.create.done"),
@@ -288,6 +290,7 @@ function CreatePlanDialog({
           inputMode="numeric"
           value={durationDays}
           onChange={(event) => setDurationDays(event.target.value)}
+          {...(invalid === "duration" ? { error: t("plans.duration.invalid") } : {})}
         />
       </div>
       {courses.empty ? <p className="form__note">{t("students.grant.noCourses")}</p> : null}
@@ -314,7 +317,7 @@ function EditPlanDialog({
   const [durationDays, setDurationDays] = useState("");
   const [status, setStatus] = useState<PlanStatusValue>("active");
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<"ar" | "en" | "price" | null>(null);
+  const [invalid, setInvalid] = useState<"ar" | "en" | "price" | "duration" | null>(null);
 
   // The dialog is uncontrolled until a plan arrives: seeding once per plan keeps the
   // operator's edits from being overwritten by a re-render.
@@ -334,9 +337,9 @@ function EditPlanDialog({
     if (nameEn.trim() === "") return setInvalid("en");
     const piastres = parseEgpToPiastres(price === "" ? "0" : price, { allowZero: true });
     if (piastres === null) return setInvalid("price");
+    const days = durationDays.trim() === "" ? null : parseIntegerInput(durationDays);
+    if (days === null && durationDays.trim() !== "") return setInvalid("duration");
     setInvalid(null);
-    const days = durationDays.trim() === "" ? null : Number(durationDays);
-    if (days !== null && !Number.isInteger(days)) return setInvalid("price");
     const result = await mutation.run(
       () =>
         sectionsApi.updatePlan(api, plan.id, {
@@ -393,6 +396,7 @@ function EditPlanDialog({
           inputMode="numeric"
           value={durationDays}
           onChange={(event) => setDurationDays(event.target.value)}
+          {...(invalid === "duration" ? { error: t("plans.duration.invalid") } : {})}
         />
       </div>
       <Select

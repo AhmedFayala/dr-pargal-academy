@@ -11,6 +11,8 @@ import { EmptyState } from "../components/ui/Feedback";
 import { Input } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
 import { formatCount, formatDateTime, formatMinutes } from "../lib/format";
+import { courseAction, lessonAction } from "../lib/course-actions";
+import { parseIntegerInput } from "../lib/numbers";
 import { useApiQuery, useMutation } from "../lib/query";
 import { Link } from "../lib/router";
 import { sectionsApi } from "../lib/sections";
@@ -95,9 +97,7 @@ export function CourseDetailSection({ id }: { id: string }): ReactNode {
                 title={t("courses.detail.summary")}
                 action={
                   <Button variant="secondary" onClick={() => setPublishingCourse(true)}>
-                    {data.course.status === "published"
-                      ? t("courses.archive.action")
-                      : t("courses.publish.action")}
+                    {t(courseAction(data.course.status).labelKey)}
                   </Button>
                 }
               >
@@ -136,10 +136,12 @@ export function CourseDetailSection({ id }: { id: string }): ReactNode {
                 empty={<EmptyState icon="courses" title={t("courses.lessons.empty")} />}
                 rowActions={(row) => (
                   <div className="row-actions">
-                    <Button variant="ghost" icon="check" onClick={() => setPublishingLesson(row)}>
-                      {row.status === "published"
-                        ? t("courses.unpublish.action")
-                        : t("courses.publish.action")}
+                    <Button
+                      variant="ghost"
+                      icon={lessonAction(row.status).icon}
+                      onClick={() => setPublishingLesson(row)}
+                    >
+                      {t(lessonAction(row.status).labelKey)}
                     </Button>
                   </div>
                 )}
@@ -184,30 +186,32 @@ function AddLessonDialog({
   onClose(): void;
   onDone(): void;
 }): ReactNode {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { api } = useSession();
   const mutation = useMutation();
   const [titleAr, setTitleAr] = useState("");
   const [titleEn, setTitleEn] = useState("");
   const [position, setPosition] = useState("");
   const [minutes, setMinutes] = useState("");
-  const [invalid, setInvalid] = useState<"ar" | "en" | "position" | null>(null);
+  const [invalid, setInvalid] = useState<"ar" | "en" | "position" | "duration" | null>(null);
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     if (titleAr.trim() === "") return setInvalid("ar");
     if (titleEn.trim() === "") return setInvalid("en");
-    const positionNumber = position.trim() === "" ? nextPosition : Number(position);
-    if (!Number.isInteger(positionNumber) || positionNumber < 1) return setInvalid("position");
+    const positionNumber = position.trim() === "" ? nextPosition : parseIntegerInput(position);
+    if (positionNumber === null || positionNumber < 1) return setInvalid("position");
+    const minutesNumber = minutes.trim() === "" ? 0 : parseIntegerInput(minutes);
+    if (minutesNumber === null || minutesNumber < 0) return setInvalid("duration");
     setInvalid(null);
-    const durationSeconds = minutes.trim() === "" ? 0 : Number(minutes) * 60;
+    const durationSeconds = minutesNumber * 60;
     const result = await mutation.run(
       () =>
         sectionsApi.createLesson(api, courseId, {
           titleAr: titleAr.trim(),
           titleEn: titleEn.trim(),
           position: positionNumber,
-          durationSeconds: Number.isFinite(durationSeconds) ? Math.max(0, durationSeconds) : 0,
+          durationSeconds: Math.max(0, durationSeconds),
         }),
       t("courses.addLesson.done"),
     );
@@ -246,7 +250,7 @@ function AddLessonDialog({
       <div className="form__pair">
         <Input
           label={t("courses.lesson.position")}
-          placeholder={String(nextPosition)}
+          placeholder={formatCount(locale, nextPosition)}
           inputMode="numeric"
           value={position}
           onChange={(event) => setPosition(event.target.value)}
@@ -257,6 +261,7 @@ function AddLessonDialog({
           inputMode="numeric"
           value={minutes}
           onChange={(event) => setMinutes(event.target.value)}
+          {...(invalid === "duration" ? { error: t("courses.lesson.duration.invalid") } : {})}
         />
       </div>
     </ActionDialog>
@@ -281,6 +286,7 @@ function LessonStatusDialog({
 
   const target: AdminLesson["status"] =
     lesson !== null && lesson.status === "published" ? "draft" : "published";
+  const action = lessonAction(lesson === null ? "draft" : lesson.status);
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -304,10 +310,8 @@ function LessonStatusDialog({
   return (
     <ActionDialog
       open={lesson !== null}
-      title={t("courses.publishLesson.title")}
-      submitLabel={
-        target === "published" ? t("courses.publish.action") : t("courses.unpublish.action")
-      }
+      title={t(action.titleKey)}
+      submitLabel={t(action.labelKey)}
       pending={mutation.pending}
       error={mutation.error}
       onClose={onClose}

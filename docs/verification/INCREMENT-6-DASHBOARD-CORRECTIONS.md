@@ -21,9 +21,9 @@ it is updated in each PR rather than rewritten at the end.
 | 6 table column system | Fixed in PR 3 | Receipt §2.3 |
 | 7 surface proof | Fixed in PR 3 | 160-cell receipt §2.3 |
 | 8 wide-desktop shell | Fixed in PR 3 | 1440/1920 measurement §2.3 |
-| 9 Reports date control | PR 4 | §3 |
-| 10 Arabic numerals | PR 4 | §3 |
-| 11 course/lecture affordances | PR 4 | §3 |
+| 9 Reports date control | Fixed in PR 4 | 6-cell receipt §3.4 |
+| 10 Arabic numerals | Fixed in PR 4 | 8-surface receipt §3.4 |
+| 11 course/lecture affordances | Fixed in PR 4 | Affordance receipt §3.4 |
 
 ---
 
@@ -215,8 +215,99 @@ design-tokens 15/15 with version 0.4.0 and the regenerated CSS hash.
 
 ## 3. Task 3 — consistency and affordances
 
-*(filled by PR 4)*
+### 3.1 Reports date control and date format
+
+**Root cause (SOURCE-DERIVED).** `DateField` displayed a localized date but opened the
+browser-native `<input type="date">` picker through `showPicker()`. That popup is drawn by
+Chromium in the browser language and theme (Latin digits, light popup in the dark dashboard) and
+cannot be styled or localized. `formatPlainDate` used `dateStyle: "medium"` for Reports buckets
+while tables used `dateStyle: "short"`, so the date form differed between Reports and the tables.
+
+**Fix.** The native input is gone. `DateField` is a button that opens a token-styled dialog:
+localized month heading, the locale's first weekday (Saturday for `ar`, Sunday for `en`), narrow
+weekday labels, 42 day buttons, `aria-pressed` on the selected day, `aria-current="date"` on
+today, `max` enforced by disabled buttons, Arrow/PageUp/PageDown/Home/End navigation, Escape to
+close, focus returning to the field. The popover is `position: fixed` and clamped to the viewport,
+so a field at the right edge at 320 px still opens inside the page. All dates now use the locale
+short date; timestamps append the locale short time.
+
+### 3.2 Arabic numeral policy
+
+**Decision (ADR-0028 §4).** Human-facing numerals use the page numbering system: Arabic-Indic
+(`arab`) for `ar`, Latin (`latn`) for `en`. Machine identifiers (course slugs, audit actions,
+UUIDs, CSRF header names) stay Latin because they are literal protocol values. Numeric input
+accepts both systems and normalises to ASCII before parsing, so the Arabic helper text describes
+input the parser takes.
+
+**Fix.** `normalizeDigits` maps Arabic-Indic and Eastern Arabic digits (and `٫`) to ASCII;
+`parseIntegerInput` is used for lesson position/duration and plan duration; `parseEgpToPiastres`
+normalises before its decimal check. The lesson-position placeholder is localized. Unit tests
+cover both systems and the money path. The previously false Arabic hint (`١٥٠٠`) now parses.
+
+### 3.3 Course and lecture affordances
+
+**Root cause (SOURCE-DERIVED).** One mapping served both course status changes and lecture
+publish/unpublish: a published row said Archive with a `check` icon, an archived course said
+Publish (reading like a first publication), a published lecture said Unpublish with the same
+`check` icon, and the dialog titles said "Change course/lecture status".
+
+**Fix.** `courseAction`/`lessonAction` decide label, title and icon together: draft → Publish
+(`eye`), published course → Archive (`archive`), archived → Restore (`retry`) with a note that
+restoring returns it to published; published lecture → Unpublish (`eye-off`), draft → Publish
+(`eye`). The Upcoming lectures card is a two-column grid at ≥1024 with 40 px rows, truncating a
+long title with its full value in `title`, and a single-line inline empty state instead of a large
+empty block.
+
+### 3.4 Evidence (OBSERVED, built artifact + synthetic stub)
+
+`tools/receipts/consistency.mjs` (`apps/admin/receipts/consistency.json`) — **0 problems**:
+
+| Check | Result |
+|---|---|
+| Date control | 6 cells (ar/en × light/dark at 1440, ar 390, en 320): 0 native date inputs, role dialog, 42 day buttons, popover inside the viewport with 0 document overflow, month `نوفمبر ٢٠٢٦` / `November 2026`, days Arabic-Indic in ar and Latin in en, choice applied, focus returned to the field |
+| Date background | light `rgb(255,255,255)`, dark `rgb(26,35,32)` — the token surface in both themes |
+| Numerals | 8 surfaces, every numeric column and KPI: **0 Latin digits**; Arabic-Indic present (plans price/access/duration, students 25, payments amount/date 10, reports 30×4, courses 6, course 5, settings 2+2+25, overview 8; KPI 18/24,150/6/31) |
+| Courses | Published → Archive/`archive` (×4), Draft → Publish/`eye`, Archived → Restore/`retry` |
+| Lectures | Published → Unpublish/`eye-off` (×3) |
+| Upcoming card | 2 columns at 1440, row height 40 px, 6 rows |
+| Empty state | Source-derived and rendered by `ScheduleList` when `items.length === 0` as one line with the clock icon; the synthetic stub always has six upcoming lectures, so no empty-state screenshot |
+
+Screenshots: `apps/admin/receipts/consistency/date-{ar,en}-{light,dark}-1440.png`,
+`courses-en-1440.png`.
+
+**PR 4 gates:** `pnpm check` forced, exit 0, 19/19 tasks, **401 tests / 48 files** (api 162/15,
+email 34/4, core 32/5, contracts 31/1, db 27/1, worker 24/6, contracts-gen 17/2, design-tokens
+15/3, admin 29/6, config 12/1, i18n 11/1, guards 7/3); lint clean; `corrections` 160/0 and
+`action-labels` 36/0 re-run on the same artifact.
+
+**Not verified:** the empty Upcoming state against a live empty API (stub always populated);
+Safari/Firefox date-dialog rendering; a real owner choosing a date in the deployed dashboard
+(owner re-check below).
 
 ## 4. Deployment and owner re-check
 
-*(filled by the deploy PR)*
+### 4.1 Full round gates (OBSERVED on the final PR head)
+
+`bash tools/receipts/run-all.sh 4188` exit 0 on the built artifact:
+
+| Receipt | Result |
+|---|---|
+| Contrast | **332 non-decorative pairs, 0 failures** (light 143 text / 23 UI / 3 decorative; dark same; worst text 4.6 light / 5.58 dark; worst UI 4.22 / 4.59) |
+| Visual matrix | **20 overview + 8 sign-in states, 0 failures** |
+| Theme parity | **0 px** maximum geometry delta; text identical; element counts equal |
+| Motion | **0 failures, 0 runtime problems** |
+| Performance | JS **149.7 KB gzip** (budget 180); overview/students @390 and control @1024: median p95 **16.7–16.8 ms**, 0 frames >50 ms |
+| Rulings | **0 failures** |
+| Usability | layout **60**, parity **30**, reserve **6**, parser **10 + 6 keyboard**, races **5**, surfaces **15**, privacy **7**, button sweep **84**, topbar **16**, a11y **4**, focus rings **8**, keyboard **2**, zoom **6**, forced colours **4**, motion **5**, screenshots **16** — **0 failures** |
+| Corrections | **160 cells, 0 problems** |
+| Consistency | **0 problems** (6 date cells, 8 numeral surfaces, affordance rows) |
+| Action labels | **36 states, 0 failures** |
+| `pnpm check` | forced, exit 0, **19/19 tasks, 401 tests / 48 files** |
+
+### 4.2 Deployment
+
+*(filled after the staging tag and receipt)*
+
+### 4.3 Owner re-check steps
+
+*(filled after deployment)*

@@ -7,41 +7,41 @@ Transitions **19**, animations **12**, maximum transition **180 ms**, maximum no
 | Line | Selector | Property | Duration | Token |
 |---:|---|---|---:|---|
 | 108 | `.skip-link` | transform | 140 ms | --motion-fast |
-| 344 | `.menu__item` | background-color | 140 ms | --motion-fast |
-| 419 | `.nav-item` | background-color | 140 ms | --motion-fast |
-| 493 | `.bottombar__item` | background-color | 140 ms | --motion-fast |
-| 632 | `.btn` | background-color | 90 ms | --motion-micro |
-| 632 | `.btn` | border-color | 140 ms | --motion-fast |
-| 632 | `.btn` | color | 140 ms | --motion-fast |
-| 741 | `.icon-btn` | background-color | 140 ms | --motion-fast |
-| 773 | `.lang-toggle` | background-color | 140 ms | --motion-fast |
-| 974 | `.table tbody tr` | background-color | 140 ms | --motion-fast |
-| 1154 | `.tab` | color | 140 ms | --motion-fast |
-| 1187 | `.field__control` | border-color | 140 ms | --motion-fast |
-| 1420 | `.choice__input--switch` | background-color | 140 ms | --motion-fast |
-| 1474 | `.otp-paste` | color | 140 ms | --motion-fast |
-| 1506 | `.otp-paste__face` | color | 140 ms | --motion-fast |
-| 1506 | `.otp-paste__face` | border-color | 140 ms | --motion-fast |
-| 1604 | `.otp__cell` | border-color | 140 ms | --motion-fast |
-| 2185 | `.tooltip__bubble` | opacity | 140 ms | --motion-fast |
-| 2481 | `.signin__form--leaving` | opacity | 180 ms | --motion-base |
+| 445 | `.menu__item` | background-color | 140 ms | --motion-fast |
+| 520 | `.nav-item` | background-color | 140 ms | --motion-fast |
+| 594 | `.bottombar__item` | background-color | 140 ms | --motion-fast |
+| 742 | `.btn` | background-color | 90 ms | --motion-micro |
+| 742 | `.btn` | border-color | 140 ms | --motion-fast |
+| 742 | `.btn` | color | 140 ms | --motion-fast |
+| 851 | `.icon-btn` | background-color | 140 ms | --motion-fast |
+| 883 | `.lang-toggle` | background-color | 140 ms | --motion-fast |
+| 1100 | `.table tbody tr` | background-color | 140 ms | --motion-fast |
+| 1279 | `.tab` | color | 140 ms | --motion-fast |
+| 1312 | `.field__control` | border-color | 140 ms | --motion-fast |
+| 1631 | `.choice__input--switch` | background-color | 140 ms | --motion-fast |
+| 1685 | `.otp-paste` | color | 140 ms | --motion-fast |
+| 1717 | `.otp-paste__face` | color | 140 ms | --motion-fast |
+| 1717 | `.otp-paste__face` | border-color | 140 ms | --motion-fast |
+| 1815 | `.otp__cell` | border-color | 140 ms | --motion-fast |
+| 2396 | `.tooltip__bubble` | opacity | 140 ms | --motion-fast |
+| 2711 | `.signin__form--leaving` | opacity | 180 ms | --motion-base |
 
 ## Animations
 
 | Line | Selector | Name | Duration | Iterations | Animated properties |
 |---:|---|---|---:|---|---|
-| 717 | `.btn__spinner, .search__spinner` | spin | 900 ms | infinite | transform |
-| 1533 | `.otp-paste__spinner` | spin | 900 ms | infinite | transform |
-| 1552 | `.otp-field[data-phase="success"] .otp-paste__face svg` | otp-check-in | 140 ms | 1 | opacity, transform |
-| 1641 | `.otp__cell--enter` | otp-cell-in | 90 ms | 1 | opacity, transform |
-| 1646 | `.otp--shake` | otp-shake | 180 ms | 1 | transform |
-| 1739 | `.modal` | modal-enter | 240 ms | 1 | opacity, transform |
-| 1790 | `.drawer--end` | drawer-in-end | 280 ms | 1 | transform |
-| 1795 | `.drawer--start` | drawer-in-start | 280 ms | 1 | transform |
-| 1828 | `.overlay-layer--closing .modal` | modal-exit | 160 ms | 1 | opacity, transform |
-| 1832 | `.overlay-layer--closing .drawer--end` | drawer-out-end | 160 ms | 1 | transform |
-| 1836 | `.overlay-layer--closing .drawer--start` | drawer-out-start | 160 ms | 1 | transform |
-| 1971 | `.toast` | toast-in | 180 ms | 1 | opacity, transform |
+| 827 | `.btn__spinner, .search__spinner` | spin | 900 ms | infinite | transform |
+| 1744 | `.otp-paste__spinner` | spin | 900 ms | infinite | transform |
+| 1763 | `.otp-field[data-phase="success"] .otp-paste__face svg` | otp-check-in | 140 ms | 1 | opacity, transform |
+| 1852 | `.otp__cell--enter` | otp-cell-in | 90 ms | 1 | opacity, transform |
+| 1857 | `.otp--shake` | otp-shake | 180 ms | 1 | transform |
+| 1950 | `.modal` | modal-enter | 240 ms | 1 | opacity, transform |
+| 2001 | `.drawer--end` | drawer-in-end | 280 ms | 1 | transform |
+| 2006 | `.drawer--start` | drawer-in-start | 280 ms | 1 | transform |
+| 2039 | `.overlay-layer--closing .modal` | modal-exit | 160 ms | 1 | opacity, transform |
+| 2043 | `.overlay-layer--closing .drawer--end` | drawer-out-end | 160 ms | 1 | transform |
+| 2047 | `.overlay-layer--closing .drawer--start` | drawer-out-start | 160 ms | 1 | transform |
+| 2182 | `.toast` | toast-in | 180 ms | 1 | opacity, transform |
 
 ## Reduced motion
 

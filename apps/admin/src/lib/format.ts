@@ -55,8 +55,9 @@ export function formatMinutes(locale: Locale, seconds: number): string {
 /** A calendar date without a time, for a `YYYY-MM-DD` range value. */
 export function formatPlainDate(locale: Locale, iso: string): string {
   return formatDate(locale, new Date(`${iso}T00:00:00Z`), {
-    dateStyle: "medium",
+    dateStyle: "short",
     numberingSystem: numberingSystem(locale),
+    timeZone: "UTC",
   });
 }
 
