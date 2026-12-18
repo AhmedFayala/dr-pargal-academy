@@ -1,6 +1,21 @@
-# Session Handover — Increment 6: Part 1 subscription upgrade rule merged (PR #61); Parts 2–3 pending
+# Session Handover — Increment 6: Parts 1–3 merged (PRs #61–#63); close-out docs done, staging deploy pending
 
-**Date:** 2026-12-18 (Part 1 follow-up, Africa/Cairo).
+**Date:** 2026-12-18 (Parts 2–3 + close-out session, Africa/Cairo).
+
+## 0.0000000000 Parts 2–3 and close-out — merged on `main`, deploy pending (2026-12-18, tenth session)
+
+| Item | State |
+|---|---|
+| `main` | `71960c709c979208038f1b14846b5a8686925ca4` — PR #61 `338f294` (Part 1), PR #62 `d8c7c1a` (Part 2 labels), PR #63 `71960c7` (Part 3) each squash-merged under the owner's assignment with ruleset bypass recorded; required checks green on each head; close-out docs PR follows on top |
+| Part 2 | Labels say true definitions in both locales: Overview/Reports **Active accounts** / **الحسابات النشطة** (8 — `status='active'`; not-disabled would be 11 incl. 3 pending; pending excluded), Plans **Students with active access** / **الطلاب الذين لديهم وصول نشط** (10 — distinct students with active access; holders 8 active + 1 pending + 1 disabled). i18n test RED→GREEN 11/11; rendered 4-cell probe 0 problems; old labels absent |
+| Part 3 | Paste-code button in `OtpField` on `/signin` step 2, step-up modal, `/enrol` (strict six digits, localized denied/invalid messages, refused code error, no log/store — usability 6/6 surfaces); 320/390 overflow on Students/Settings fixed at root in `app.css` (snapshot 16/16 narrow 0 px, was 5/87/17/70; 28/28 desktop 0; DOM structure unchanged); Students active-access header 1 line ar/en; Settings `.defs` text gap 16.0 px (was 59.1–150.6). `pnpm check` forced 18/18, **371 tests / 42 files**; receipts: contrast 282 pairs/0, matrix 20+8/0, parity 0 px, motion 0, perf pass (JS 141.7 KB gzip, p95 16.7 ms, 0 frames >50 ms), rulings 28+4/0, usability 24+6/0 |
+| Gates / CI | PR #62 verify first run failed on KI-25 timing instrument (19% vs 15% median delta), rerun green; PR #63 security first failed on gitleaks generic-api-key false positive (synthetic hex stub token), replaced with labelled non-secret string and exact fingerprint in `.gitleaksignore` (`…:65`; local full-history scan 174 commits, 0 leaks); verify rerun after unrelated boundaries-test 5 s timeout (local depcruise 1.75 s) green. All checks green before merge |
+| Graphify | Pre-change queries captured in `/root/.hermes/cache/scratch/dpa-round2-current/graph-before/`; rebuilt code-only on clean `71960c7`: **3414 nodes / 7642 links / 185 communities / 316 source files** (delta vs `62e2289`: +30/+41/+11/+1 source = `tools/receipts/usability.mjs`; 16 changed code files re-extracted); graph not committed (ignored); `.css` blind spot unchanged |
+| Records | `docs/verification/INCREMENT-6-UPGRADE-LABELS-UI.md` (§0 re-check, §2.2, §3.1–3.2, skills, not verified, deploy section to follow); STATE + CHANGELOG updated in close-out docs PR; receipts under `apps/admin/receipts/`; scratch `/root/.hermes/cache/scratch/dpa-round2-current/` |
+| Scope fence | Staging only, synthetic data only; no production/gate/owner-account/seed/step-up/session change; course-selector order item closed untouched; record correction: baseline "no clipboard usage" was imprecise — cell-level `onPaste` existed, the button did not (documented §3.1) |
+| Cleanup | Snapshot server on 127.0.0.1:4191 stopped when no longer needed; stub server on 4187 stopped; disposable clone DB unchanged |
+| Not verified / next | **Deploy pending at close-out**: staging remains `staging-2026.12.18.1` (`cb69e3e`), migration count 10. Next: annotated tag `staging-2026.12.18.2` (or next available) with pre-deploy DB dump + rollback recorded to `staging-2026.12.18.1` **with migration 0010 constraint** (old API calls pre-0010 `app.append_entitlement` → restore pre-0010 dump or recreate old function; spec 0008 §6), then read-only live re-verification and owner browser steps (verification doc deploy section) |
+| Out-of-scope finding | `/signin` step 2 at 320 px overflows 49 px (six fixed 48 px OTP cells inside 238 px card; measured before and after; not changed) |
 
 ## 0.000000000 Part 1 — subscription upgrade rule merged, not deployed (2026-12-18, ninth session)
 

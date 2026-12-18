@@ -4,6 +4,31 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — subscription upgrade rule, expiry, and plan-scoped counts (2026-12-18, Part 1, PR #61)
+
+- Migration `0010_subscription_upgrade.sql`: ledger snapshot columns (`plan_id`, `plan_duration_days`, `amount_paid_piastres`, `deducted_piastres`, `remaining_days`, `previous_plan_id`, `expires_at`), expiry-aware `entitlement_access`, extended `app.append_entitlement`; legacy grants map to their same-course plan with finite expiry migration day + plan duration — **11 active accesses / 10 active students before → after**, per-plan counts monthly 5 / term 2 / lifetime 3 / physics 1 = 11; append-only trigger re-enabled.
+- Pure rule `services/api/src/entitlements/subscription.ts`; quote route `GET /v1/admin/students/:id/subscription-quote?planId=`; payment/grant paths require `planId` and recompute amount due; per-plan counts scoped by `plan_id`; dialogs select a plan and show the server quote; contracts regenerated (OpenAPI `1b373dc2…`, client `bfec8fb7…`); ADR-0027, spec 0008, architecture diagram.
+- Worked example: 49,900/30d, 20 remaining whole days → upgrade 129,900/120d: deducted 33,267; due 96,633; expiry 120 days; one access row on the term plan.
+- Tests: 369/42, `pnpm check` 18/18 forced; graphify 3384 nodes / 7601 links / 174 communities.
+- Evidence: `docs/verification/INCREMENT-6-UPGRADE-LABELS-UI.md` §1.
+
+### Fixed — labels with true definitions (2026-12-18, Part 2, PR #62)
+
+- Overview/Reports KPI label **Active accounts** / **الحسابات النشطة** — **8**, `users.role='student' AND status='active'`; 3 pending are excluded, not-disabled would be 11.
+- Plans ledger access label **Students with active access** / **الطلاب الذين لديهم وصول نشط** — **10** distinct students with active access (holders 8 active + 1 pending + 1 disabled); old `Active students` / `الطلاب النشطون` removed from both surfaces.
+- i18n test RED→GREEN **11/11**; rendered 4-cell probe (light/dark × ar/en) 0 problems.
+- Evidence: `docs/verification/INCREMENT-6-UPGRADE-LABELS-UI.md` §2.2.
+
+### Fixed — paste code, 320/390 overflow, active-access header and definition rows (2026-12-18, Part 3, PR #63)
+
+- Paste-code button on `/signin` step 2, the step-up modal and `/enrol`: `OtpField` reads the clipboard once in memory, requires exactly six digits, fills the cells, shows localized denied/invalid messages (`role="alert"`), clears on typing; a refused code shows the localized error. No logging, storage, cookie or clipboard write (usability receipt 6/6 surfaces; probe code absent from console/storage).
+- 320/390 horizontal overflow on Students and Settings fixed at root: grid/flex children constrained (`min-inline-size: 0`, `grid-template-columns: minmax(0, 1fr)`), record and table values wrap (`overflow-wrap: anywhere`); snapshot probe **0 px / 0 offenders** in 16/16 narrow cells (was 5 / 87 / 17 / 70 px), 28/28 desktop states 0, desktop DOM structure unchanged; bottom bar no longer follows an expanded document.
+- Students active-access column header on one line in both languages (DataTable applies `cell--nowrap` to `th` for `nowrap` columns).
+- Settings security label→value rendered text gap **16.0 px** in both languages (was 59.1–150.6 px); content-sized `max-content` label track with the 16 px token gap; stacked mobile layout unchanged.
+- Tests/receipts: `pnpm check` forced 18/18 — **371 tests / 42 files**; contrast **282 pairs / 0 failures**; visual matrix **20 overview + 8 sign-in states / 0**; parity **0 px**; motion 0; performance budgets pass (JS 141.7 KB gzip, p95 16.7 ms, 0 frames >50 ms); rulings **28+4 / 0**; usability **24 layout + 6 paste / 0**. New `tools/receipts/usability.mjs` receipt.
+- Out-of-scope pre-existing: `/signin` step 2 at 320 px overflows 49 px (fixed 48 px OTP cells; unchanged).
+- Evidence: `docs/verification/INCREMENT-6-UPGRADE-LABELS-UI.md` §3.1–3.2.
+
 ### Fixed — dashboard UI defects, task 4: subscriptions and dialogs (2026-12-18)
 
 - Plans: per-plan `accessCount` is real (plans read runs under the active admin RLS subject; PATCH transaction too) — 7/3/1/7 instead of 0/0/0/0; `AdminPlanSummary.courseTitle` added (OpenAPI `69059151…`, client `3c951336…`) and the Course column shows the title, not the slug.
