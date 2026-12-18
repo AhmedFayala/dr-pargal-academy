@@ -398,6 +398,13 @@ Baseline artifacts: `/root/.hermes/cache/scratch/dpa-round2/before-probe.json`,
 - **Out-of-scope pre-existing finding:** `/signin` step 2 at 320 px overflows **49 px** — the
   six fixed 48 px OTP cells plus five 8 px gaps need 328 px inside a 238 px card (measured
   before and after: document 369 vs 320; last cell right 369). Not changed in this task.
+- **Graphify rebuild (Parts 2–3, code-only on clean `71960c7`):** 16 changed code files
+  re-extracted (332 cache-unchanged, 0 deleted), then `cluster-only --no-label`: **3414
+  nodes / 7642 links / 185 communities / 316 source files**, `built_at_commit`
+  `71960c709c979208038f1b14846b5a8686925ca4`; delta vs Part 1 (`62e2289`): +30 nodes / +41
+  links / +11 communities / +1 source file (`tools/receipts/usability.mjs`); coverage
+  **262/262** tracked code files (12 `.css` files remain the code-only blind spot); `.archify/`
+  ignored, `tokens.css` skipped as potentially sensitive, 61 unsupported files skipped.
 - **Record:** receipts regenerated under `apps/admin/receipts/` (matrix screenshots,
   `rulings.json`, `usability.json`, `usability/` shots, contrast/motion/performance). The
   course-selector order item remains closed with no change.
@@ -408,14 +415,14 @@ Baseline artifacts: `/root/.hermes/cache/scratch/dpa-round2/before-probe.json`,
 
 | Capability | Used? | Purpose / reason |
 |---|---|---|
-| `graphify` | yes | Project topology: existing graph queried for impact before edits (shallow; stale at `4434ef3` vs HEAD `8981926`, source files changed by the four UI fix commits); rebuilt `--code-only` on clean Part 1 commit `62e2289` (`extract` + `cluster-only --no-label`): 3384 nodes / 7601 links / 174 communities / 315 source files, 261/261 tracked code files covered; count delta and blind spots recorded in §1.4. |
+| `graphify` | yes | Project topology: pre-change impact queries captured before edits (`graph-before/`); Part 1 rebuilt `--code-only` on `62e2289` (3384 nodes / 7601 links / 174 communities / 315 source files); Parts 2–3 re-extracted on clean `71960c7` (`extract` 16 changed code files + `cluster-only --no-label`): **3414 nodes / 7642 links / 185 communities / 316 source files**, `built_at_commit` `71960c70…`, **262/262** tracked code files covered (was 261/261; +`tools/receipts/usability.mjs`), 12 `.css` files remain a code-only blind spot; delta +30 nodes / +41 links / +11 communities recorded in §3.2 and the handover. |
 | `archify` | yes | Validated, rendered, and checked the Part 1 architecture diagram after fixing label overflows/overlaps (validate ok, check ok, 0 diagnostics). |
 | `systematic-debugging` | yes | Baseline reproduction and root-cause measurement before any fix (per-plan count query, overflow offender chain, label definitions, header line boxes, visual gap). |
 | `test-driven-development` | yes | RED→GREEN for the subscription rule (pure and DB-backed API tests), per-plan count, and contract changes. |
 | `hindsight-memory` | yes | Cold-start recall of `project:dr-pargal-academy` facts; live state verified on disk/DB. |
 | `github` | yes | PR #61 creation, final-head check verification, ruleset-bypass comment, squash merge, merge read-back. |
 | `frontend-ui-engineering` | yes (Part 3) | Measured responsive fixes and clipboard fallback states. |
-| Project browser receipts (`tools/receipts`) | yes | Matrix, parity, contrast, rulings, performance after each part. |
+| Project browser receipts (`tools/receipts`) | yes | Matrix, parity, contrast, rulings, performance after each part; new committed `usability.mjs` (paste surfaces + 320/390/1440 layout) added to `run-all.sh`. |
 | `21st review` | no | Installed CLI has no review surface for the in-repo built SPA (same gap recorded in the previous round); project browser receipts are the evidence. |
 | Strix / dynamic scan | no | No new trust boundary or listener; the change adds DB columns/functions and admin UI only; static review via the project's existing security gates and the new migration's RLS/definer review. |
 
