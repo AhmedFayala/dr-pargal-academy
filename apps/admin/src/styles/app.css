@@ -663,6 +663,15 @@ html[lang="ar"] .field__label {
   padding-block-end: calc(var(--space-16) + var(--space-6));
 }
 
+/* ADR-0028 §3: at 1800 px and above the main column is wider than the reading
+   measure, so the page uses the available width instead of centring a narrow column
+   inside it. The 1120 px measure still governs every viewport below 1800 px. */
+@media (min-width: 1800px) {
+  .page {
+    max-inline-size: var(--layout-content-wide);
+  }
+}
+
 @media (max-width: 767px) {
   .page {
     padding-inline: var(--space-4);
@@ -1049,7 +1058,23 @@ html[lang="ar"] .kpi__value {
 }
 
 .table td {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+}
+
+/* Long single tokens (an email, a slug) may break only when the column is too
+   narrow for the whole token; the table scrolls first. A cell that must stay one
+   line carries `.cell--nowrap`; one that is allowed to truncate keeps its full text
+   in the DOM and gets a title, so the value stays accessible. */
+.table td.cell--wrap {
+  overflow-wrap: break-word;
+}
+
+.cell--truncate {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .table th,
@@ -1109,7 +1134,6 @@ html[lang="ar"] .table thead th {
 
 .table--audit .col--actor {
   inline-size: 16.5%;
-  overflow-wrap: anywhere;
 }
 
 .table--audit .col--outcome {
@@ -1176,7 +1200,7 @@ html[lang="ar"] .table thead th {
 
 .record__title {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
@@ -1211,7 +1235,7 @@ html[lang="ar"] .table thead th {
 
 .record__meta-row dd {
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .record__actions {
@@ -2816,7 +2840,6 @@ html[lang="ar"] .signin-card__title {
   font-family: var(--font-mono);
   font-size: var(--text-data);
   letter-spacing: var(--tracking-data);
-  overflow-wrap: anywhere;
 }
 
 .text-muted {

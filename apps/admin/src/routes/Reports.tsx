@@ -81,12 +81,14 @@ export function ReportsSection(): ReactNode {
       key: "refunds",
       header: t("reports.kpi.refunds"),
       meta: true,
+      nowrap: true,
       render: (row) => formatMoney(locale, row.refundsPiastres),
     },
     {
       key: "enrolments",
       header: t("reports.kpi.enrolments"),
       meta: true,
+      nowrap: true,
       render: (row) => formatCount(locale, row.enrolments),
     },
   ];

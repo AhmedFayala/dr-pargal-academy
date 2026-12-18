@@ -6,6 +6,7 @@ import { sectionsApi } from "../../lib/sections";
 import { useLocale } from "../../providers/LocaleProvider";
 import { useSession } from "../../providers/SessionProvider";
 import { Icon } from "../icons";
+import { BreakableEmail } from "../ui/BreakableEmail";
 import { Button } from "../ui/Button";
 
 /**
@@ -87,7 +88,9 @@ export function StudentPicker({
         <div className="picker__selected">
           <span className="picker__identity">
             <span className="picker__name">{value.label}</span>
-            <span className="picker__email">{value.email}</span>
+            <span className="picker__email">
+              <BreakableEmail value={value.email} />
+            </span>
           </span>
           <Button variant="secondary" onClick={() => onChange(null)}>
             {t("students.picker.change")}
@@ -157,7 +160,9 @@ export function StudentPicker({
               >
                 <span className="picker__name">{name}</span>
                 {student.name === undefined ? null : (
-                  <span className="picker__email">{student.email}</span>
+                  <span className="picker__email">
+                    <BreakableEmail value={student.email} />
+                  </span>
                 )}
               </li>
             );

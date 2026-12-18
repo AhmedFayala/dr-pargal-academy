@@ -52,6 +52,7 @@ export function StudentDetailSection({ id }: { id: string }): ReactNode {
     {
       key: "courseSlug",
       header: t("students.course"),
+      nowrap: true,
       render: (row) => <span className="mono">{row.courseSlug}</span>,
     },
     {

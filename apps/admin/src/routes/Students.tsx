@@ -15,6 +15,7 @@ import { EmptyState } from "../components/ui/Feedback";
 import { SearchField, Select } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
 import { formatCount, formatDateTime } from "../lib/format";
+import { BreakableEmail } from "../components/ui/BreakableEmail";
 import { useDebouncedValue } from "../lib/hooks";
 import { usePagedList } from "../lib/query";
 import { Link, useRouter } from "../lib/router";
@@ -74,6 +75,7 @@ export function StudentsSection(): ReactNode {
     {
       key: "student",
       header: t("students.name"),
+      titleText: (row) => studentLabel(row),
       render: (row) => (
         <Link className="link" to={`/students/${row.id}`}>
           {studentLabel(row)}
@@ -97,7 +99,8 @@ export function StudentsSection(): ReactNode {
       key: "email",
       header: t("students.email"),
       meta: true,
-      render: (row) => row.email,
+      titleText: (row) => row.email,
+      render: (row) => <BreakableEmail value={row.email} />,
     },
     {
       key: "lastOrderAt",

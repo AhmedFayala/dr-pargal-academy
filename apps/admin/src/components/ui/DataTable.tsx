@@ -24,6 +24,8 @@ export type Column<T> = {
   nowrap?: boolean;
   /** Optional class on the header and body cell (column widths, alignment). */
   cellClassName?: string;
+  /** The full value as text, used for a title when a cell or card truncates. */
+  titleText?: (row: T) => string;
 };
 
 export type SortState = { column: string; direction: "asc" | "desc" };
@@ -76,6 +78,7 @@ export function DataTable<T>({
             <li key={rowKey(row)}>
               <RecordCard
                 title={titleColumn === undefined ? null : titleColumn.render(row)}
+                titleText={titleColumn?.titleText?.(row)}
                 amount={amountColumn === undefined ? null : amountColumn.render(row)}
                 meta={metaColumns}
                 row={row}
@@ -101,10 +104,11 @@ export function DataTable<T>({
                 <th
                   key={column.key}
                   scope="col"
+                  data-column={column.key}
                   aria-sort={column.sortable === true ? ariaSort : undefined}
                   className={[
                     column.numeric === true ? "table__cell--numeric" : null,
-                    column.nowrap === true ? "cell--nowrap" : null,
+                    column.numeric === true || column.nowrap === true ? "cell--nowrap" : null,
                     column.cellClassName,
                   ]
                     .filter(Boolean)
@@ -137,9 +141,11 @@ export function DataTable<T>({
               {columns.map((column) => (
                 <td
                   key={column.key}
+                  data-column={column.key}
+                  {...(column.titleText === undefined ? {} : { title: column.titleText(row) })}
                   className={[
                     column.numeric === true ? "table__cell--numeric" : null,
-                    column.nowrap === true ? "cell--nowrap" : null,
+                    column.numeric === true || column.nowrap === true ? "cell--nowrap" : null,
                     column.cellClassName,
                   ]
                     .filter(Boolean)
@@ -161,12 +167,14 @@ export function DataTable<T>({
 
 function RecordCard<T>({
   title,
+  titleText,
   amount,
   meta,
   row,
   actions,
 }: {
   title: ReactNode;
+  titleText?: string | undefined;
   amount: ReactNode;
   meta: Column<T>[];
   row: T;
@@ -175,17 +183,33 @@ function RecordCard<T>({
   return (
     <article className="record">
       <div className="record__head">
-        <div className="record__title">{title}</div>
+        <div className="record__title" title={titleText}>
+          {title}
+        </div>
         <div className="record__amount">{amount}</div>
       </div>
       {meta.length === 0 ? null : (
         <dl className="record__meta">
-          {meta.map((column) => (
-            <div className="record__meta-row" key={column.key}>
-              <dt>{column.header}</dt>
-              <dd className={column.nowrap === true ? "cell--nowrap" : undefined}>{column.render(row)}</dd>
-            </div>
-          ))}
+          {meta.map((column) => {
+            const content = column.render(row);
+            const full =
+              column.titleText === undefined
+                ? typeof content === "string"
+                  ? content
+                  : undefined
+                : column.titleText(row);
+            return (
+              <div className="record__meta-row" key={column.key}>
+                <dt>{column.header}</dt>
+                <dd
+                  className={column.nowrap === true ? "cell--nowrap" : undefined}
+                  title={full}
+                >
+                  {content}
+                </dd>
+              </div>
+            );
+          })}
         </dl>
       )}
       {actions === null ? null : <div className="record__actions">{actions}</div>}

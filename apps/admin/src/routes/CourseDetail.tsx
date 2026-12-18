@@ -55,6 +55,7 @@ export function CourseDetailSection({ id }: { id: string }): ReactNode {
       key: "duration",
       header: t("courses.lesson.durationHeader"),
       meta: true,
+      nowrap: true,
       render: (row) =>
         t("common.minutes", { minutes: formatMinutes(locale, row.durationSeconds) }),
     },
