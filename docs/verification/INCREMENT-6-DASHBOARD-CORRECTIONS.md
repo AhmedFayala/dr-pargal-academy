@@ -304,10 +304,51 @@ Safari/Firefox date-dialog rendering; a real owner choosing a date in the deploy
 | Action labels | **36 states, 0 failures** |
 | `pnpm check` | forced, exit 0, **19/19 tasks, 401 tests / 48 files** |
 
-### 4.2 Deployment
+### 4.2 Deployment (OBSERVED)
 
-*(filled after the staging tag and receipt)*
+| Item | Value |
+|---|---|
+| Tag | annotated **`staging-2026.12.18.4`** → `9516a5f4b9bd1e015c65136ad3c1793f7c53ee15` (tag object verified) |
+| Previous tag | `staging-2026.12.18.3` → `9205116` |
+| Receipt | `/srv/drpargal/staging/receipts/20261218T184352Z-staging-2026.12.18.4.json` |
+| Images | api `sha256:52f668a5…`, worker `sha256:1e6078c7…`, admin `sha256:2e4105b3…` |
+| Static | `/srv/admin/index.html` sha256 **`15c4a7f8e7ab939aee8effa706e58ec29640fb6fd4dc536f54ac1a2f33b44ab7`** — byte-identical to a fresh build of `9516a5f` |
+| Pre-deploy backup | `/root/.hermes/backups/drpargal-corrections-deploy-20261218T184236Z/` — `dpa_stg-pre-0011.dump` sha256 `16ed286f542c8a691a75a80e9fb859e7f98520904816d07e06273852f353a633` (156 K, `pg_dump -Fc`), `/srv/admin` snapshot, ingress config copy |
+| Health | loopback live/ready **200/200**; dashboard origin **200**; edge dashboard/staging **302 → Access**; site **200**, site `/admin` **404**; loopback `/v1/admin/overview` **403 GATE_REQUIRED** |
+| Units | `drpargal-stg` active, `drpargal-stg-tunnel` active |
+| Database | **12 migrations**, `audit_log_outcome_ck = success|failure|denied`; orders unchanged (paid 15 / pending **2** / failed 1 / cancelled 1 / refunded 2); audit **97** rows unchanged; seed marker `SYNTHETIC_TEST_DATA` intact; active students **8**, active accesses **11** |
+| Gate | Access app `91500ada…` unchanged: **1 allow policy** (owner OTP), **0 service tokens** |
+| Deployed bundle probe | `/srv/admin` served on 4190 against the stub: corrections **160/0**, consistency **0**, action labels **36/0**, exit 0 |
 
-### 4.3 Owner re-check steps
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.18.4 bash infra/scripts/deploy-staging.sh
+staging-2026.12.18.3`. Migration 0011 is additive (the old code writes only `success`/`failure`,
+both still allowed), so a code rollback needs **no dump restore**; the dump is the restore path
+only if the schema itself must be reversed. The deploy itself changed no gate, owner account,
+seed meaning, session lifetime or step-up rule.
 
-*(filled after deployment)*
+### 4.3 Owner re-check steps (staging, behind the existing gate)
+
+1. **Search.** Sign in at `https://dashboard.ahmedsaleh.pro`. Type `student.05` in the top search:
+   the popover shows Students and Payments groups; press **Enter** → `/students?q=student.05`,
+   the Students field shows `student.05`, and the list is filtered to one row (currently the
+   disabled synthetic student 05). Type `zzzz` → "No results for “zzzz”."; clear once with the
+   single clear button; its accessible name is **Clear search** / **مسح البحث**.
+2. **Overview KPI.** The third card reads **Payments awaiting verification = 2** with the meta
+   "Orders in pending status". Payments → status **Pending** shows the same 2 orders.
+3. **Tables.** Plans prices are one line with EGP; Settings owner names/emails do not break inside
+   a word; the audit Actor/Target truncate with the full value on hover; Students/Payments
+   status/date/action cells are intact. At 1920 the content uses the wide measure; at 768 the
+   table scrolls inside its card instead of breaking tokens; at 320/390 cards wrap only at spaces
+   or address separators.
+4. **Reports dates.** Open **From**: an in-system calendar appears in the dashboard theme; in
+   Arabic the month and days are Arabic-Indic; choose a day, press **Apply**; the daily table uses
+   the same short date form as the tables.
+5. **Course affordances.** Courses: published rows say **Archive** with an archive icon; the
+   archived row says **Restore** (dialog explains it returns to published); the draft says
+   **Publish** with an eye icon. Open a course: a published lecture says **Unpublish** with the
+   eye-off icon. The Upcoming lectures card is two columns with compact rows.
+6. **Audit cancel.** Reports → **Export CSV** → cancel the confirmation. Settings → Audit log: the
+   newest `report.export` row reads **Denied**, not **Failed**. A real export error would read
+   **Failure** with `details.reason=export_failed`; a confirmed export still reads **Success**.
+7. **Unchanged.** No owner credentials, TOTP, seed content, gate policy, session lifetime or
+   step-up classification was touched; the owner account and Mohamed placeholder are untouched.
