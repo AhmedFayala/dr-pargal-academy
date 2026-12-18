@@ -88,3 +88,9 @@ export function formatCountdown(locale: Locale, remainingMs: number): string {
   });
   return `${minutes}:${seconds}`;
 }
+
+/** A human list in the page language ("student, course and plan"). */
+export function formatList(locale: Locale, parts: string[]): string {
+  return new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(parts);
+}
+

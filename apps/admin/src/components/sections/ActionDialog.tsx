@@ -22,6 +22,8 @@ export function ActionDialog({
   error,
   onClose,
   onSubmit,
+  submitDisabled = false,
+  requirements,
   children,
 }: {
   open: boolean;
@@ -31,10 +33,15 @@ export function ActionDialog({
   error: ApiError | null;
   onClose(): void;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
+  /** True while a required choice is missing; the primary action is then unavailable. */
+  submitDisabled?: boolean;
+  /** What is still missing, shown and referenced by the disabled primary action. */
+  requirements?: string | undefined;
   children: ReactNode;
 }): ReactNode {
   const { t } = useLocale();
   const formId = useId();
+  const requirementsId = `${formId}-requirements`;
 
   return (
     <Modal
@@ -46,7 +53,13 @@ export function ActionDialog({
           <Button variant="secondary" onClick={onClose} disabled={pending}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" form={formId} loading={pending} disabled={pending}>
+          <Button
+            type="submit"
+            form={formId}
+            loading={pending}
+            disabled={pending || submitDisabled}
+            {...(requirements === undefined ? {} : { "aria-describedby": requirementsId })}
+          >
             {submitLabel}
           </Button>
         </>
@@ -55,6 +68,11 @@ export function ActionDialog({
       <form id={formId} className="form" onSubmit={onSubmit} noValidate>
         {error === null ? null : (
           <InlineBanner tone="danger" message={t(`error.${error.code}` as MessageKey)} />
+        )}
+        {requirements === undefined ? null : (
+          <p className="form__requirements" id={requirementsId} role="status">
+            {requirements}
+          </p>
         )}
         {children}
       </form>

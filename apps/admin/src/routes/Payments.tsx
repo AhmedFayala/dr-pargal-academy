@@ -11,7 +11,7 @@ import { type Column, DataTable } from "../components/ui/DataTable";
 import { EmptyState, InlineBanner } from "../components/ui/Feedback";
 import { Input, SearchField, Select } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
-import { formatCount, formatDateTime, formatMoney } from "../lib/format";
+import { formatCount, formatDateTime, formatList, formatMoney } from "../lib/format";
 import { useDebouncedValue } from "../lib/hooks";
 import { useMutation, usePagedList, useApiQuery } from "../lib/query";
 import { providerKey } from "../lib/payments";
@@ -112,7 +112,7 @@ export function PaymentsSection(): ReactNode {
               value={search}
               onChange={setSearch}
               onClear={() => setSearch("")}
-              clearLabel={t("common.cancel")}
+              clearLabel={t("common.clearSearch")}
             />
             <p className="form__note">{t("payments.search.hint")}</p>
           </div>
@@ -189,6 +189,19 @@ function RecordPaymentDialog({
   );
   const due = quote.data;
 
+  // Missing requirements are stated, and the primary action is disabled while any
+  // of them is absent: a button that would only fail validation is not a button.
+  const missing = [
+    ...(student === null ? [t("students.picker.label")] : []),
+    ...(courseId === "" ? [t("payments.field.course")] : []),
+    ...(planId === "" ? [t("payments.field.plan")] : []),
+    ...(due === null ? [t("payments.quote.amountDue")] : []),
+    ...(reference.trim() === "" ? [t("payments.field.reference")] : []),
+    ...(reason.trim() === "" ? [t("common.reason")] : []),
+  ];
+  const requirements =
+    missing.length === 0 ? undefined : t("form.requirements", { items: formatList(locale, missing) });
+
   const planName = (plan: { nameAr: string; nameEn: string } | null): string =>
     plan === null ? t("common.none") : locale === "ar" ? plan.nameAr : plan.nameEn;
   const actionLabel = (action: AdminSubscriptionQuote["action"]): string =>
@@ -240,6 +253,8 @@ function RecordPaymentDialog({
       error={mutation.error}
       onClose={onClose}
       onSubmit={submit}
+      submitDisabled={missing.length > 0}
+      requirements={requirements}
     >
       <StudentPicker
         label={t("students.picker.label")}

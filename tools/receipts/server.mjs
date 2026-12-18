@@ -180,7 +180,37 @@ function api(req, res, url, body = null) {
   }
 
   if (path === "/admin/overview") return send(res, 200, F.overview);
-  if (path === "/admin/students") return send(res, 200, F.studentsList);
+  if (path === "/admin/students") {
+    const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+    const status = url.searchParams.get("status");
+    const limit = Math.min(Number(url.searchParams.get("limit") ?? "25") || 25, 100);
+    const items = F.students
+      .filter((student) => (status === null ? true : student.status === status))
+      .filter(
+        (student) =>
+          q === "" ||
+          (student.name ?? "").toLowerCase().includes(q) ||
+          student.email.toLowerCase().includes(q),
+      )
+      .slice(0, limit);
+    return send(res, 200, { items, nextCursor: null });
+  }
+  if (path.match(/^\/admin\/students\/[^/]+\/subscription-quote$/) && method === "GET") {
+    const plan =
+      F.plans.find((candidate) => candidate.id === url.searchParams.get("planId")) ?? F.plans[0];
+    return send(res, 200, {
+      action: "new",
+      planBeforeId: null,
+      planAfterId: plan.id,
+      planBefore: null,
+      planAfter: { id: plan.id, nameAr: plan.nameAr, nameEn: plan.nameEn },
+      durationDays: plan.durationDays,
+      remainingDays: 0,
+      deductedPiastres: 0,
+      amountDuePiastres: plan.pricePiastres,
+      newExpiry: "2027-03-18T00:00:00.000Z",
+    });
+  }
   if (path.startsWith("/admin/students/")) {
     if (method === "GET") return send(res, 200, F.studentDetail(id("/admin/students/")));
     return send(res, 200, { student: F.students[0] });
@@ -198,7 +228,19 @@ function api(req, res, url, body = null) {
         },
       });
     }
-    return send(res, 200, F.paymentsList);
+    const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+    const status = url.searchParams.get("status");
+    const limit = Math.min(Number(url.searchParams.get("limit") ?? "10") || 10, 100);
+    const items = F.payments
+      .filter((payment) => (status === null ? true : payment.status === status))
+      .filter(
+        (payment) =>
+          q === "" ||
+          (payment.studentName ?? "").toLowerCase().includes(q) ||
+          payment.studentEmail.toLowerCase().includes(q),
+      )
+      .slice(0, limit);
+    return send(res, 200, { items, nextCursor: null });
   }
   if (path.startsWith("/admin/payments/")) {
     if (path.endsWith("/refund")) {

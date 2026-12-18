@@ -1,5 +1,5 @@
 import { STUDENT_STATUSES, type AdminStudentSummary } from "@dr-pargal/contracts";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FixedActionBar } from "../components/shell/FixedActionBar";
 import { PageHeader } from "../components/shell/PageHeader";
 import {
@@ -17,7 +17,8 @@ import { StatusLabel } from "../components/ui/StatusPill";
 import { formatCount, formatDateTime } from "../lib/format";
 import { useDebouncedValue } from "../lib/hooks";
 import { usePagedList } from "../lib/query";
-import { Link } from "../lib/router";
+import { Link, useRouter } from "../lib/router";
+import { searchTermFromLocation } from "../lib/search";
 import { sectionsApi } from "../lib/sections";
 import { studentStatusKey, type StudentStatusValue } from "../lib/status";
 import { useLocale } from "../providers/LocaleProvider";
@@ -36,10 +37,18 @@ const PAGE_SIZE = 25;
 export function StudentsSection(): ReactNode {
   const { t, locale } = useLocale();
   const { api } = useSession();
-  const [search, setSearch] = useState("");
+  const { navigate, search: locationSearch } = useRouter();
+  const urlQuery = searchTermFromLocation(locationSearch);
+  const [search, setSearch] = useState(urlQuery);
   const [status, setStatus] = useState<StudentStatusValue | "">("");
   const [target, setTarget] = useState<StudentRef | null>(null);
   const [granting, setGranting] = useState(false);
+
+  // The global search navigates here with `?q=`; the destination must show that
+  // term in its own field and apply it to the list, not merely receive it.
+  useEffect(() => {
+    setSearch(urlQuery);
+  }, [urlQuery]);
 
   const settled = useDebouncedValue(search, 300).trim();
   const key = `students|${settled}|${status}`;
@@ -120,8 +129,11 @@ export function StudentsSection(): ReactNode {
               placeholder={t("students.search.placeholder")}
               value={search}
               onChange={setSearch}
-              onClear={() => setSearch("")}
-              clearLabel={t("common.cancel")}
+              onClear={() => {
+                setSearch("");
+                if (urlQuery !== "") navigate("/students", { replace: true });
+              }}
+              clearLabel={t("common.clearSearch")}
             />
             <p className="form__note">{t("students.search.hint")}</p>
           </div>

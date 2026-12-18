@@ -284,9 +284,14 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(Object.keys(body.kpis).sort()).toEqual([
       "activeEntitlements",
       "activeStudents",
+      "pendingPayments",
       "refundsPiastres",
       "revenuePiastres",
     ]);
+    const pending = await h.ownerSql<Array<{ n: number }>>`
+      select count(*)::int as n from orders where status = 'pending'
+    `;
+    expect((body.kpis as { pendingPayments: number }).pendingPayments).toBe(pending[0]?.n);
     expect(body.revenue).toHaveLength(12);
     expect(body.latestPayments.length).toBeGreaterThan(0);
     expect(Number.isNaN(Date.parse(body.generatedAt))).toBe(false);

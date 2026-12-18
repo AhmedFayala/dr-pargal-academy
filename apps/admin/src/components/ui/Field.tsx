@@ -173,7 +173,8 @@ export function SearchField({
       </span>
       <input
         className="search__input"
-        type="search"
+        type="text"
+        role="searchbox"
         aria-label={label}
         placeholder={placeholder}
         value={value}

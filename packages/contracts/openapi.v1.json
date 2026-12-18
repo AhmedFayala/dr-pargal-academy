@@ -1270,6 +1270,10 @@
             "type": "integer",
             "minimum": 0
           },
+          "pendingPayments": {
+            "type": "integer",
+            "minimum": 0
+          },
           "revenuePiastres": {
             "type": "integer",
             "minimum": 0,
@@ -1284,6 +1288,7 @@
         "required": [
           "activeStudents",
           "activeEntitlements",
+          "pendingPayments",
           "revenuePiastres",
           "refundsPiastres"
         ],
