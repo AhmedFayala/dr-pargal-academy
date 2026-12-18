@@ -106,6 +106,7 @@
               "INVALID_MFA_CODE",
               "SESSION_EXPIRED",
               "STEP_UP_REQUIRED",
+              "PLAN_CHANGE_NOT_ALLOWED",
               "INTERNAL_ERROR"
             ]
           },
@@ -928,6 +929,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -1497,10 +1502,194 @@
         ],
         "additionalProperties": false
       },
+      "AdminSubscriptionQuote": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "new",
+              "renewal",
+              "upgrade"
+            ]
+          },
+          "planBeforeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "planAfterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planBefore": {
+            "$ref": "#/components/schemas/AdminPlanRef"
+          },
+          "planAfter": {
+            "$ref": "#/components/schemas/AdminPlanRef"
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "remainingDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deductedPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "amountDuePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "newExpiry": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "action",
+          "planBeforeId",
+          "planAfterId",
+          "planBefore",
+          "planAfter",
+          "durationDays",
+          "remainingDays",
+          "deductedPiastres",
+          "amountDuePiastres",
+          "newExpiry"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPlanRef": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn"
+        ],
+        "additionalProperties": false
+      },
+      "AdminEntitlementGrantResponse": {
+        "type": "object",
+        "properties": {
+          "entitlementEvent": {
+            "$ref": "#/components/schemas/EntitlementEvent"
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/AdminSubscriptionRecord"
+          }
+        },
+        "required": [
+          "entitlementEvent",
+          "subscription"
+        ],
+        "additionalProperties": false
+      },
+      "AdminSubscriptionRecord": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "new",
+              "renewal",
+              "upgrade"
+            ]
+          },
+          "planBeforeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "planAfterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "amountPaidPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "deductedPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "remainingDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "newExpiry": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "action",
+          "planBeforeId",
+          "planAfterId",
+          "durationDays",
+          "amountPaidPiastres",
+          "deductedPiastres",
+          "remainingDays",
+          "newExpiry"
+        ],
+        "additionalProperties": false
+      },
       "AdminEntitlementGrantRequest": {
         "type": "object",
         "properties": {
           "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
             "type": "string",
             "format": "uuid"
           },
@@ -1517,6 +1706,7 @@
         },
         "required": [
           "courseId",
+          "planId",
           "reason"
         ],
         "additionalProperties": false
@@ -1623,7 +1813,7 @@
         ],
         "additionalProperties": false
       },
-      "AdminPaymentMutationResponse": {
+      "AdminRecordPaymentResponse": {
         "type": "object",
         "properties": {
           "payment": {
@@ -1631,11 +1821,15 @@
           },
           "entitlementEvent": {
             "$ref": "#/components/schemas/EntitlementEvent"
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/AdminSubscriptionRecord"
           }
         },
         "required": [
           "payment",
-          "entitlementEvent"
+          "entitlementEvent",
+          "subscription"
         ],
         "additionalProperties": false
       },
@@ -1650,9 +1844,13 @@
             "type": "string",
             "format": "uuid"
           },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "amountPiastres": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 100000000
           },
           "currency": {
@@ -1674,9 +1872,26 @@
         "required": [
           "userId",
           "courseId",
+          "planId",
           "amountPiastres",
           "reference",
           "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPaymentMutationResponse": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/AdminPaymentSummary"
+          },
+          "entitlementEvent": {
+            "$ref": "#/components/schemas/EntitlementEvent"
+          }
+        },
+        "required": [
+          "payment",
+          "entitlementEvent"
         ],
         "additionalProperties": false
       },
@@ -3990,7 +4205,7 @@
             ]
           },
           "404": {
-            "description": "The user or the course does not exist.",
+            "description": "The user, course or plan does not exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4001,7 +4216,7 @@
             "x-error-code": "NOT_FOUND"
           },
           "409": {
-            "description": "The same Idempotency-Key was reused with a different request body.",
+            "description": "Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5038,10 +5253,141 @@
         }
       }
     },
+    "/v1/admin/students/{id}/subscription-quote": {
+      "get": {
+        "operationId": "adminSubscriptionQuote",
+        "summary": "Quote a subscription or upgrade for one student and plan using the same rule the mutation applies.",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "planId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan transition and exact piastre amounts; a refused transition is 409 PLAN_CHANGE_NOT_ALLOWED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or the admin session is idle past 15 minutes, revoked, or past its 8-hour cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "SESSION_EXPIRED"
+            ]
+          },
+          "403": {
+            "description": "The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "GATE_REQUIRED",
+            "x-error-codes": [
+              "GATE_REQUIRED",
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "No such student or plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "A downgrade, equal-duration plan change, or any change from a lifetime plan is refused while the subscription is active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "PLAN_CHANGE_NOT_ALLOWED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
     "/v1/admin/students/{id}/entitlements": {
       "post": {
         "operationId": "adminGrantEntitlement",
-        "summary": "Grant a course entitlement; a sensitive action that needs an entitlement.grant step-up.",
+        "summary": "Grant a plan subscription; a sensitive action that needs an entitlement.grant step-up. Upgrades, renewals and deductions follow ADR-0027.",
         "tags": [
           "admin"
         ],
@@ -5097,7 +5443,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EntitlementEvent"
+                  "$ref": "#/components/schemas/AdminEntitlementGrantResponse"
                 }
               }
             }
@@ -5107,7 +5453,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EntitlementEvent"
+                  "$ref": "#/components/schemas/AdminEntitlementGrantResponse"
                 }
               }
             }
@@ -5155,7 +5501,7 @@
             ]
           },
           "404": {
-            "description": "The student or the course does not exist.",
+            "description": "The student, course or plan does not exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5166,7 +5512,7 @@
             "x-error-code": "NOT_FOUND"
           },
           "409": {
-            "description": "The same Idempotency-Key was reused with a different request body.",
+            "description": "Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5658,7 +6004,7 @@
       },
       "post": {
         "operationId": "adminRecordPayment",
-        "summary": "Record a manually verified transfer and grant the entitlement; needs a payment.verify step-up.",
+        "summary": "Record a manually verified transfer and subscribe the student to a plan; needs a payment.verify step-up. The server computes the upgrade deduction.",
         "tags": [
           "admin"
         ],
@@ -5705,17 +6051,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminPaymentMutationResponse"
+                  "$ref": "#/components/schemas/AdminRecordPaymentResponse"
                 }
               }
             }
           },
           "201": {
-            "description": "The paid order, the granted entitlement and the audit row were written in one transaction.",
+            "description": "The paid order, the subscribed entitlement, the subscription record and the audit row were written in one transaction.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminPaymentMutationResponse"
+                  "$ref": "#/components/schemas/AdminRecordPaymentResponse"
                 }
               }
             }
@@ -5763,7 +6109,7 @@
             ]
           },
           "404": {
-            "description": "The student or the course does not exist.",
+            "description": "The student, course or plan does not exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5774,7 +6120,7 @@
             "x-error-code": "NOT_FOUND"
           },
           "409": {
-            "description": "The same Idempotency-Key was reused with a different request body.",
+            "description": "Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED).",
             "content": {
               "application/json": {
                 "schema": {

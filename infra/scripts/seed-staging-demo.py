@@ -154,6 +154,12 @@ def build_sql(now: datetime) -> str:
             f"{q(created)}::timestamptz, {q(created)}::timestamptz) ON CONFLICT DO NOTHING;"
         )
 
+    def plan_for(course: str, amount: int) -> tuple[str, int | None, str]:
+        for p_idx, _p_slug, _p_ar, _p_en, p_price, p_duration, p_course, _p_status in PLANS:
+            if p_course == course and p_price == amount:
+                return uid("plan", p_idx), p_duration, p_idx
+        raise SystemExit(f"no seed plan for course {course} amount {amount}")
+
     events: list[str] = []
     for idx, days, student, course, amount, status, provider, updated_days in ORDERS:
         order_id = uid("order", idx)
@@ -168,13 +174,22 @@ def build_sql(now: datetime) -> str:
             f"{q(created)}::timestamptz, {q(updated)}::timestamptz) ON CONFLICT DO NOTHING;"
         )
         if status in ("paid", "refunded"):
+            plan_id, duration, _plan_idx = plan_for(course, amount)
+            duration_sql = "NULL" if duration is None else str(duration)
+            expires_sql = (
+                "NULL"
+                if duration is None
+                else f"{q(iso(days_ago(days) + timedelta(days=duration)))}::timestamptz"
+            )
             events.append(
                 "INSERT INTO public.entitlement_events (id, user_id, course_id, event_type, "
-                "actor_type, actor_id, reason, source, external_ref, idempotency_key, occurred_at, created_at) VALUES ("
+                "actor_type, actor_id, reason, source, external_ref, idempotency_key, occurred_at, "
+                "created_at, plan_id, plan_duration_days, amount_paid_piastres, expires_at) VALUES ("
                 f"{q(uid('event', 'grant-order-' + idx))}, {q(uid('student', student))}, "
                 f"{q(uid('course', course))}, 'grant', 'system', NULL, "
                 f"'synthetic test seed grant order {idx}', 'system', {q(order_id)}, "
-                f"{q('test-seed-grant-order-' + idx)}, {q(created)}::timestamptz, {q(created)}::timestamptz"
+                f"{q('test-seed-grant-order-' + idx)}, {q(created)}::timestamptz, "
+                f"{q(created)}::timestamptz, {q(plan_id)}, {duration_sql}, {amount}, {expires_sql}"
                 ") ON CONFLICT DO NOTHING;"
             )
         if status == "refunded":
@@ -192,10 +207,12 @@ def build_sql(now: datetime) -> str:
     extra_revoke = iso(days_ago(5))
     events.append(
         "INSERT INTO public.entitlement_events (id, user_id, course_id, event_type, actor_type, "
-        "actor_id, reason, source, external_ref, idempotency_key, occurred_at, created_at) VALUES ("
+        "actor_id, reason, source, external_ref, idempotency_key, occurred_at, created_at, "
+        "plan_id, plan_duration_days, amount_paid_piastres, expires_at) VALUES ("
         f"{q(uid('event', 'extra-grant-01'))}, {q(uid('student', '04'))}, {q(uid('course', '02'))}, "
         "'grant', 'system', NULL, 'synthetic test seed extra grant', 'system', 'TEST-SEED-EXTRA-01', "
-        f"'test-seed-grant-extra-01', {q(extra_grant)}::timestamptz, {q(extra_grant)}::timestamptz"
+        f"'test-seed-grant-extra-01', {q(extra_grant)}::timestamptz, {q(extra_grant)}::timestamptz, "
+        f"{q(uid('plan', '03'))}, NULL, 0, NULL"
         ") ON CONFLICT DO NOTHING;"
     )
     events.append(

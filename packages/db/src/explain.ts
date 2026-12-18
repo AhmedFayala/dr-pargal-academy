@@ -73,21 +73,33 @@ try {
   `;
 
   await admin`
+    insert into plans (id, slug, name_ar, name_en, price_piastres, duration_days, course_id, status)
+    select uuidv7(), 'seed-plan-' || c.rn, 'خطة ' || c.rn, 'Plan ' || c.rn, 49900, 30, c.id, 'active'
+    from (select id, row_number() over (order by slug) as rn from courses) c
+  `;
+
+  await admin`
     with u as (
       select id, row_number() over (order by email) as rn from users
     ), c as (
       select id, row_number() over (order by slug) as rn from courses
+    ), p as (
+      select id, course_id, row_number() over (order by slug) as rn from plans
     )
     insert into entitlement_events
       (user_id, course_id, event_type, actor_type, reason, source,
-       idempotency_key, occurred_at)
+       idempotency_key, occurred_at, plan_id, plan_duration_days, expires_at)
     select u.id, c.id,
            case when g % 9 = 0 then 'revoke' else 'grant' end,
            'system', 'seed', 'system', 'seed-' || g,
-           now() - (g || ' seconds')::interval
+           now() - (g || ' seconds')::interval,
+           case when g % 9 = 0 then null else p.id end,
+           case when g % 9 = 0 then null else 30 end,
+           case when g % 9 = 0 then null else now() + interval '30 days' end
     from generate_series(1, 100000) as g
     join u on u.rn = 1 + (g % 20000)
     join c on c.rn = 1 + (g % 200)
+    join p on p.rn = 1 + (g % 200)
   `;
 
   await admin`
@@ -123,12 +135,15 @@ try {
   await admin`
     insert into entitlement_events
       (user_id, course_id, event_type, actor_type, reason, source,
-       idempotency_key, occurred_at)
+       idempotency_key, occurred_at, plan_id, plan_duration_days, expires_at)
     select ${userId},
-           (select id from courses order by slug offset (g % 200) limit 1),
+           p.course_id,
            'grant', 'system', 'seed-target', 'system',
-           'seed-target-' || g, now() - (g || ' seconds')::interval
+           'seed-target-' || g, now() - (g || ' seconds')::interval,
+           p.id, 30, now() + interval '30 days'
     from generate_series(1, 100) as g
+    join (select id, course_id, row_number() over (order by slug) as rn from plans) p
+      on p.rn = 1 + (g % 200)
   `;
 
   await admin`

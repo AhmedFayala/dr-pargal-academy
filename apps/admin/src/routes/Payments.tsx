@@ -1,24 +1,25 @@
-import { ORDER_STATUSES, type AdminPaymentSummary } from "@dr-pargal/contracts";
+import type { MessageKey } from "@dr-pargal/i18n";
+import { ORDER_STATUSES, type AdminPaymentSummary, type AdminSubscriptionQuote } from "@dr-pargal/contracts";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FixedActionBar } from "../components/shell/FixedActionBar";
 import { PageHeader } from "../components/shell/PageHeader";
 import { ActionDialog } from "../components/sections/ActionDialog";
 import { StudentPicker, type PickedStudent } from "../components/sections/StudentPicker";
-import { ListError, ListPager } from "../components/sections/States";
+import { DefList, ListError, ListPager } from "../components/sections/States";
 import { Card } from "../components/ui/Card";
 import { type Column, DataTable } from "../components/ui/DataTable";
-import { EmptyState } from "../components/ui/Feedback";
+import { EmptyState, InlineBanner } from "../components/ui/Feedback";
 import { Input, SearchField, Select } from "../components/ui/Field";
 import { StatusLabel } from "../components/ui/StatusPill";
-import { formatDateTime, formatMoney } from "../lib/format";
+import { formatCount, formatDateTime, formatMoney } from "../lib/format";
 import { useDebouncedValue } from "../lib/hooks";
-import { parseEgpToPiastres } from "../lib/money";
+import { useMutation, usePagedList, useApiQuery } from "../lib/query";
 import { providerKey } from "../lib/payments";
-import { useMutation, usePagedList } from "../lib/query";
 import { Link } from "../lib/router";
 import { sectionsApi } from "../lib/sections";
 import { orderStatusKey, type OrderStatusValue } from "../lib/status";
 import { useCourseOptions } from "../lib/use-course-options";
+import { usePlanOptions } from "../lib/use-plan-options";
 import { useLocale } from "../providers/LocaleProvider";
 import { useSession } from "../providers/SessionProvider";
 
@@ -151,9 +152,10 @@ export function PaymentsSection(): ReactNode {
 }
 
 /**
- * `payment.verify`: a transfer that arrived outside the app. The amount is the
- * amount received, in EGP, converted to piastres by `parseEgpToPiastres` — the
- * request carries integers and the currency the API expects.
+ * `payment.verify`: a transfer that arrived outside the app. The operator chooses the
+ * plan; the API computes the amount due from the student's current subscription
+ * (ADR-0027) and the same quote is shown here before submitting — the received amount
+ * is never typed in by hand, so an upgrade cannot be charged as two full plans.
  */
 function RecordPaymentDialog({
   open,
@@ -164,34 +166,54 @@ function RecordPaymentDialog({
   onClose(): void;
   onDone(): void;
 }): ReactNode {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { api } = useSession();
   const courses = useCourseOptions();
   const mutation = useMutation();
   const [student, setStudent] = useState<PickedStudent | null>(null);
   const [courseId, setCourseId] = useState("");
-  const [amount, setAmount] = useState("");
+  const [planId, setPlanId] = useState("");
   const [reference, setReference] = useState("");
   const [reason, setReason] = useState("");
-  const [invalid, setInvalid] = useState<"student" | "course" | "amount" | "reference" | "reason" | null>(
-    null,
+  const [invalid, setInvalid] = useState<
+    "student" | "course" | "plan" | "reference" | "reason" | null
+  >(null);
+  const plans = usePlanOptions(courseId);
+  const targetId = student === null ? "" : student.id;
+  const quote = useApiQuery<AdminSubscriptionQuote | null>(
+    `quote|${targetId}|${planId}`,
+    (signal) =>
+      targetId !== "" && planId !== ""
+        ? sectionsApi.subscriptionQuote(api, targetId, planId, signal)
+        : Promise.resolve(null),
   );
+  const due = quote.data;
+
+  const planName = (plan: { nameAr: string; nameEn: string } | null): string =>
+    plan === null ? t("common.none") : locale === "ar" ? plan.nameAr : plan.nameEn;
+  const actionLabel = (action: AdminSubscriptionQuote["action"]): string =>
+    action === "new"
+      ? t("payments.quote.new")
+      : action === "renewal"
+        ? t("payments.quote.renewal")
+        : t("payments.quote.upgrade");
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
-    const piastres = parseEgpToPiastres(amount);
     if (student === null) return setInvalid("student");
     if (courseId === "") return setInvalid("course");
-    if (piastres === null) return setInvalid("amount");
+    if (planId === "") return setInvalid("plan");
     if (reference.trim() === "") return setInvalid("reference");
     if (reason.trim() === "") return setInvalid("reason");
+    if (due === null) return;
     setInvalid(null);
     const result = await mutation.run(
       () =>
         sectionsApi.recordPayment(api, {
           userId: student.id,
           courseId,
-          amountPiastres: piastres,
+          planId,
+          amountPiastres: due.amountDuePiastres,
           currency: "EGP",
           reference: reference.trim(),
           reason: reason.trim(),
@@ -201,7 +223,7 @@ function RecordPaymentDialog({
     if (result !== null) {
       setStudent(null);
       setCourseId("");
-      setAmount("");
+      setPlanId("");
       setReference("");
       setReason("");
       onDone();
@@ -232,17 +254,60 @@ function RecordPaymentDialog({
         label={t("payments.field.course")}
         options={courses.options}
         value={courseId}
-        onChange={(event) => setCourseId(event.target.value)}
+        onChange={(event) => {
+          setCourseId(event.target.value);
+          setPlanId("");
+        }}
         {...(invalid === "course" ? { error: t("auth.error.required") } : {})}
       />
-      <Input
-        label={t("payments.field.amount")}
-        hint={t("payments.field.amount.hint")}
-        inputMode="decimal"
-        value={amount}
-        onChange={(event) => setAmount(event.target.value)}
-        {...(invalid === "amount" ? { error: t("payments.amount.invalid") } : {})}
+      <Select
+        label={t("payments.field.plan")}
+        options={[{ value: "", label: t("payments.plan.placeholder") }, ...plans.options]}
+        value={planId}
+        disabled={courseId === "" || plans.loading}
+        onChange={(event) => setPlanId(event.target.value)}
+        {...(invalid === "plan" ? { error: t("auth.error.required") } : {})}
       />
+      {plans.empty ? <p className="form__note">{t("payments.plan.none")}</p> : null}
+      {targetId !== "" && planId !== "" ? (
+        quote.loading ? (
+          <p className="form__note">{t("payments.quote.loading")}</p>
+        ) : quote.error !== null ? (
+          <InlineBanner
+            tone="danger"
+            message={t(`error.${quote.error.code}` as MessageKey)}
+          />
+        ) : due === null ? null : (
+          <DefList
+            items={[
+              { label: t("payments.quote.action"), value: actionLabel(due.action) },
+              ...(due.planBefore === null
+                ? []
+                : [{ label: t("payments.quote.planBefore"), value: planName(due.planBefore) }]),
+              { label: t("payments.quote.planAfter"), value: planName(due.planAfter) },
+              {
+                label: t("payments.quote.remainingDays"),
+                value: formatCount(locale, due.remainingDays),
+              },
+              {
+                label: t("payments.quote.deducted"),
+                value: formatMoney(locale, due.deductedPiastres),
+              },
+              {
+                label: t("payments.quote.amountDue"),
+                value: formatMoney(locale, due.amountDuePiastres),
+              },
+              {
+                label: t("payments.quote.newExpiry"),
+                value:
+                  due.newExpiry === null
+                    ? t("payments.quote.openEnded")
+                    : formatDateTime(locale, due.newExpiry),
+              },
+            ]}
+          />
+        )
+      ) : null}
       <Input
         label={t("payments.field.reference")}
         value={reference}

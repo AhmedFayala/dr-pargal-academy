@@ -194,6 +194,27 @@ Migration `0004_*.sql` adds `entitlement_events.seq` (identity), rebuilds the de
 The app role still cannot `SELECT` another user's ledger row: the function returns only the row it
 wrote or the replayed row for the key it presented. The reporting role keeps its read-all policy.
 
+## Increment 6 — subscription upgrade (ADR-0027)
+
+Migration `0010_subscription_upgrade.sql` is additive and changes no role, grant, policy or
+`SECURITY DEFINER` property:
+
+- New nullable/defaulted columns on `entitlement_events` (`plan_id`, `plan_duration_days`,
+  `amount_paid_piastres`, `deducted_piastres`, `remaining_days`, `previous_plan_id`,
+  `expires_at`) are covered by the existing table-level `SELECT`/`INSERT` grants to `dpa_app`
+  and `SELECT` to `dpa_readonly`; no new table grant is issued. Check constraints require a
+  plan on every `grant` and on no other event type, and bind finite duration to an expiry.
+- The view `entitlement_access` remains `security_invoker = true` and keeps its existing
+  grants; two columns are appended and `has_access` now also requires expiry > `now()`.
+- `app.append_entitlement` keeps its `SECURITY DEFINER`, pinned `search_path`, active-admin
+  gate inside the inserting statement and `REVOKE ... FROM PUBLIC` / `GRANT ... TO dpa_app`
+  pattern; only its parameter/return lists are extended with the subscription snapshot and
+  its audit details carry the same fields.
+- The legacy-grant backfill temporarily disables the append-only trigger (`DISABLE TRIGGER`)
+  inside one PL/pgSQL block, re-enables it on both the normal and exception path, and fails
+  the migration loudly when a grant cannot be mapped to a plan. It starts each finite legacy
+  grant's expiry on the migration day (`now() + duration_days`), preserving access that
+  predates expiry. No other UPDATE path exists.
 
 ## Increment 6 additions — the admin surface (ADR-0024)
 

@@ -56,6 +56,7 @@ import {
   AdminCreateLessonRequestSchema,
   AdminCreatePlanRequestSchema,
   AdminEntitlementGrantRequestSchema,
+  AdminEntitlementGrantResponseSchema,
   AdminEntitlementRevokeRequestSchema,
   AdminLessonMutationResponseSchema,
   AdminLessonParamsSchema,
@@ -74,6 +75,7 @@ import {
   AdminPlanParamsSchema,
   AdminPlansListQuerySchema,
   AdminRecordPaymentRequestSchema,
+  AdminRecordPaymentResponseSchema,
   AdminRefundRequestSchema,
   AdminReportsQuerySchema,
   AdminReportsResponseSchema,
@@ -84,6 +86,8 @@ import {
   AdminStudentStatusRequestSchema,
   AdminStudentStatusResponseSchema,
   AdminStudentsListQuerySchema,
+  AdminSubscriptionQuoteQuerySchema,
+  AdminSubscriptionQuoteSchema,
   AdminUpdatePlanRequestSchema,
 } from "./admin-sections.js";
 import { HealthReadyResponseSchema, HealthResponseSchema } from "./health.js";
@@ -522,8 +526,12 @@ export const OPERATIONS: OperationDefinition[] = [
       400: VALIDATION,
       401: UNAUTHORIZED,
       403: GATE_OR_FORBIDDEN,
-      404: error("NOT_FOUND", "The user or the course does not exist."),
-      409: IDEMPOTENCY,
+      404: error("NOT_FOUND", "The user, course or plan does not exist."),
+      409: {
+        ...IDEMPOTENCY,
+        description:
+          "Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED).",
+      },
       429: RATE_LIMITED,
       500: INTERNAL,
     },
@@ -774,11 +782,38 @@ export const OPERATIONS: OperationDefinition[] = [
     },
   },
   {
+    method: "get",
+    path: "/v1/admin/students/{id}/subscription-quote",
+    operationId: "adminSubscriptionQuote",
+    summary:
+      "Quote a subscription or upgrade for one student and plan using the same rule the mutation applies.",
+    tags: ["admin"],
+    security: "admin",
+    request: { params: AdminStudentParamsSchema, query: AdminSubscriptionQuoteQuerySchema },
+    responses: {
+      200: {
+        description:
+          "The plan transition and exact piastre amounts; a refused transition is 409 PLAN_CHANGE_NOT_ALLOWED.",
+        schema: AdminSubscriptionQuoteSchema,
+      },
+      400: VALIDATION,
+      401: ADMIN_SESSION_UNAUTHORIZED,
+      403: GATE_OR_FORBIDDEN,
+      404: error("NOT_FOUND", "No such student or plan."),
+      409: error(
+        "PLAN_CHANGE_NOT_ALLOWED",
+        "A downgrade, equal-duration plan change, or any change from a lifetime plan is refused while the subscription is active.",
+      ),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
     method: "post",
     path: "/v1/admin/students/{id}/entitlements",
     operationId: "adminGrantEntitlement",
     summary:
-      "Grant a course entitlement; a sensitive action that needs an entitlement.grant step-up.",
+      "Grant a plan subscription; a sensitive action that needs an entitlement.grant step-up. Upgrades, renewals and deductions follow ADR-0027.",
     tags: ["admin"],
     security: "admin",
     request: { body: AdminEntitlementGrantRequestSchema, params: AdminStudentParamsSchema },
@@ -788,18 +823,22 @@ export const OPERATIONS: OperationDefinition[] = [
     responses: {
       201: {
         description: "The grant was appended to the ledger together with its audit row.",
-        schema: EntitlementEventSchema,
+        schema: AdminEntitlementGrantResponseSchema,
       },
       200: {
         description:
           "The Idempotency-Key already produced this event; the original event is returned and nothing is written.",
-        schema: EntitlementEventSchema,
+        schema: AdminEntitlementGrantResponseSchema,
       },
       400: VALIDATION,
       401: ADMIN_SESSION_UNAUTHORIZED,
       403: GATE_OR_FORBIDDEN_OR_STEP_UP,
-      404: error("NOT_FOUND", "The student or the course does not exist."),
-      409: IDEMPOTENCY,
+      404: error("NOT_FOUND", "The student, course or plan does not exist."),
+      409: {
+        ...IDEMPOTENCY,
+        description:
+          "Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED).",
+      },
       429: RATE_LIMITED,
       500: INTERNAL,
     },
@@ -907,7 +946,7 @@ export const OPERATIONS: OperationDefinition[] = [
     path: "/v1/admin/payments",
     operationId: "adminRecordPayment",
     summary:
-      "Record a manually verified transfer and grant the entitlement; needs a payment.verify step-up.",
+      "Record a manually verified transfer and subscribe the student to a plan; needs a payment.verify step-up. The server computes the upgrade deduction.",
     tags: ["admin"],
     security: "admin",
     request: { body: AdminRecordPaymentRequestSchema },
@@ -917,18 +956,22 @@ export const OPERATIONS: OperationDefinition[] = [
     responses: {
       201: {
         description:
-          "The paid order, the granted entitlement and the audit row were written in one transaction.",
-        schema: AdminPaymentMutationResponseSchema,
+          "The paid order, the subscribed entitlement, the subscription record and the audit row were written in one transaction.",
+        schema: AdminRecordPaymentResponseSchema,
       },
       200: {
         description: "The Idempotency-Key already produced this payment; nothing was written.",
-        schema: AdminPaymentMutationResponseSchema,
+        schema: AdminRecordPaymentResponseSchema,
       },
       400: VALIDATION,
       401: ADMIN_SESSION_UNAUTHORIZED,
       403: GATE_OR_FORBIDDEN_OR_STEP_UP,
-      404: error("NOT_FOUND", "The student or the course does not exist."),
-      409: IDEMPOTENCY,
+      404: error("NOT_FOUND", "The student, course or plan does not exist."),
+      409: {
+        ...IDEMPOTENCY,
+        description:
+          "Idempotency-Key reused with a different body (IDEMPOTENCY_CONFLICT), or the plan change is not allowed while the subscription is active (PLAN_CHANGE_NOT_ALLOWED).",
+      },
       429: RATE_LIMITED,
       500: INTERNAL,
     },

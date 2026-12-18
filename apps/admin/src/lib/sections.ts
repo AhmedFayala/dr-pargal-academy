@@ -7,6 +7,7 @@ import type {
   AdminCreateLessonRequest,
   AdminCreatePlanRequest,
   AdminEntitlementGrantRequest,
+  AdminEntitlementGrantResponse,
   AdminEntitlementRevokeRequest,
   AdminLessonMutationResponse,
   AdminLessonStatusRequest,
@@ -19,6 +20,7 @@ import type {
   AdminPlanListResponse,
   AdminPlanMutationResponse,
   AdminRecordPaymentRequest,
+  AdminRecordPaymentResponse,
   AdminRefundRequest,
   AdminReportsResponse,
   AdminSettingsResponse,
@@ -26,6 +28,7 @@ import type {
   AdminStudentListResponse,
   AdminStudentStatusRequest,
   AdminStudentStatusResponse,
+  AdminSubscriptionQuote,
   AdminUpdatePlanRequest,
   EntitlementEvent,
 } from "@dr-pargal/contracts";
@@ -87,8 +90,25 @@ export const sectionsApi = {
     api: AdminApi,
     id: string,
     body: AdminEntitlementGrantRequest,
-  ): Promise<EntitlementEvent> {
-    return api.mutate<EntitlementEvent>(`/admin/students/${id}/entitlements`, "POST", body);
+  ): Promise<AdminEntitlementGrantResponse> {
+    return api.mutate<AdminEntitlementGrantResponse>(
+      `/admin/students/${id}/entitlements`,
+      "POST",
+      body,
+    );
+  },
+
+  /** Read-only subscription quote: the same rule the payment mutation applies. */
+  subscriptionQuote(
+    api: AdminApi,
+    id: string,
+    planId: string,
+    signal: AbortSignal,
+  ): Promise<AdminSubscriptionQuote> {
+    return api.get<AdminSubscriptionQuote>(
+      `/admin/students/${id}/subscription-quote${qs({ planId })}`,
+      signal,
+    );
   },
 
   /** `entitlement.revoke`. */
@@ -130,8 +150,8 @@ export const sectionsApi = {
   recordPayment(
     api: AdminApi,
     body: AdminRecordPaymentRequest,
-  ): Promise<AdminPaymentMutationResponse> {
-    return api.mutate<AdminPaymentMutationResponse>("/admin/payments", "POST", body);
+  ): Promise<AdminRecordPaymentResponse> {
+    return api.mutate<AdminRecordPaymentResponse>("/admin/payments", "POST", body);
   },
 
   /** `payment.refund` — full only; the API refuses a partial amount. */

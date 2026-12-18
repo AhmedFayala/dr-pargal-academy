@@ -71,6 +71,13 @@
       "when": 1797595954511,
       "tag": "0009_admin_audit_total",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797601677807,
+      "tag": "0010_subscription_upgrade",
+      "breakpoints": true
     }
   ]
 }
