@@ -1,12 +1,19 @@
 import type { MessageKey } from "@dr-pargal/i18n";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { BrandLockup } from "../components/shell/BrandLockup";
 import { LanguageToggle } from "../components/shell/LanguageToggle";
 import { ThemeToggle } from "../components/shell/ThemeToggle";
 import { Button } from "../components/ui/Button";
 import { EyebrowRule } from "../components/ui/EyebrowRule";
 import { InlineBanner } from "../components/ui/Feedback";
-import { Input, OtpField } from "../components/ui/Field";
+import { Input } from "../components/ui/Field";
+import { OtpCode, type OtpCodeHandle, type OtpVerifyOutcome } from "../components/ui/OtpCode";
 import { QrCode } from "../components/ui/QrCode";
 import { useRouter } from "../lib/router";
 import { useLocale } from "../providers/LocaleProvider";
@@ -16,6 +23,11 @@ import { useLocale } from "../providers/LocaleProvider";
  * read from the URL fragment (never sent in a URL), posted only in request bodies,
  * and cleared after use. The TOTP seed returned by `begin` lives only in this
  * component; the password is typed by the owner and never echoed or stored.
+ *
+ * The confirmation code uses the shared OtpCode component: a complete paste fills
+ * and auto-submits only when both passwords are present, at least 12 characters and
+ * matching. Otherwise the code stays filled and focus moves to the first incomplete
+ * password field. Unrelated failures never mark the code invalid or discard it.
  */
 type Phase = "loading" | "ready" | "done" | "error";
 
@@ -67,16 +79,23 @@ export function EnrolRoute(): ReactNode {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [passwordIssue, setPasswordIssue] = useState<"short" | "mismatch" | null>(null);
   const [pending, setPending] = useState(false);
+  const [exiting, setExiting] = useState(false);
   const started = useRef(false);
+  const otpRef = useRef<OtpCodeHandle | null>(null);
+  const passwordRef = useRef<HTMLInputElement | null>(null);
+  const confirmRef = useRef<HTMLInputElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     if (token.length < 32) {
       setPhase("error");
-      setError(t("enrol.error.link"));
+      setPageError(t("enrol.error.link"));
       return;
     }
     window.history.replaceState(null, "", window.location.pathname);
@@ -88,7 +107,7 @@ export function EnrolRoute(): ReactNode {
       })
       .catch((cause: unknown) => {
         setPhase("error");
-        setError(messageFor(cause));
+        setPageError(messageFor(cause));
       });
     // The initial token is read once on mount; later renders never re-run begin.
   }, []);
@@ -103,28 +122,61 @@ export function EnrolRoute(): ReactNode {
     return t("enrol.error.link");
   }
 
-  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    if (password.length < 12) {
-      setError(t("enrol.error.password"));
-      return;
+  const checkPasswords = ():
+    | { ok: true }
+    | { ok: false; field: "password" | "confirm"; issue: "short" | "mismatch" } => {
+    if (password.length < 12) return { ok: false, field: "password", issue: "short" };
+    if (confirm === "" || confirm !== password) {
+      return { ok: false, field: "confirm", issue: "mismatch" };
     }
-    if (password !== confirm) {
-      setError(t("enrol.error.mismatch"));
-      return;
-    }
-    if (code.length !== 6) {
-      setError(t("enrol.error.code"));
-      return;
-    }
-    setError(null);
+    return { ok: true };
+  };
+
+  const verifyCode = async (entered: string): Promise<OtpVerifyOutcome> => {
     setPending(true);
+    setFormError(null);
+    setPasswordIssue(null);
     try {
       await postJson<{ status: string }>("/v1/admin/enrolment/complete", {
         token,
         password,
-        code,
+        code: entered,
       });
+      return { status: "success" };
+    } catch (cause) {
+      setPending(false);
+      if (cause instanceof EnrolFailure) {
+        if (cause.code === "INVALID_MFA_CODE") return { status: "invalid_code" };
+        if (cause.code === "RATE_LIMITED") return { status: "rate_limited" };
+        if (cause.code === "PASSWORD_BREACHED") {
+          setFormError(t("error.PASSWORD_BREACHED"));
+          window.requestAnimationFrame(() => passwordRef.current?.focus());
+          return { status: "rejected" };
+        }
+        if (cause.code === "GATE_REQUIRED") {
+          setFormError(t("enrol.error.access"));
+          return { status: "rejected" };
+        }
+        if (cause.code === "FORBIDDEN") {
+          setFormError(t("enrol.error.link"));
+          return { status: "rejected" };
+        }
+        if (cause.code === "VALIDATION_ERROR") {
+          setFormError(t("error.VALIDATION_ERROR"));
+          return { status: "rejected" };
+        }
+      }
+      return { status: "network" };
+    }
+  };
+
+  useEffect(() => {
+    if (!exiting || phase !== "ready") return;
+    const form = formRef.current;
+    let finished = false;
+    const go = (): void => {
+      if (finished) return;
+      finished = true;
       setPassword("");
       setConfirm("");
       setCode("");
@@ -132,11 +184,46 @@ export function EnrolRoute(): ReactNode {
       setSecret("");
       window.history.replaceState(null, "", window.location.pathname);
       setPhase("done");
-    } catch (cause) {
-      setError(messageFor(cause));
-    } finally {
-      setPending(false);
+      setExiting(false);
+    };
+    const onEnd = (event: TransitionEvent): void => {
+      if (event.target === form && event.propertyName === "opacity") go();
+    };
+    form?.addEventListener("transitionend", onEnd);
+    const computed =
+      form === null ? "0s" : window.getComputedStyle(form).transitionDuration.split(",")[0] ?? "0s";
+    const parsed = computed.endsWith("ms") ? Number.parseFloat(computed) : Number.parseFloat(computed) * 1000;
+    const fallback = window.setTimeout(go, Number.isFinite(parsed) ? parsed + 80 : 260);
+    return () => {
+      form?.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(fallback);
+    };
+  }, [exiting, phase]);
+
+  const submit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    if (pending || exiting || phase !== "ready") return;
+    const check = checkPasswords();
+    if (!check.ok) {
+      setPasswordIssue(check.issue);
+      setFormError(null);
+      if (check.field === "password") passwordRef.current?.focus();
+      else confirmRef.current?.focus();
+      return;
     }
+    setPasswordIssue(null);
+    setFormError(null);
+    otpRef.current?.submit();
+  };
+
+  const handlePasswordChange = (next: string): void => {
+    setPassword(next);
+    setPasswordIssue(null);
+  };
+
+  const handleConfirmChange = (next: string): void => {
+    setConfirm(next);
+    setPasswordIssue(null);
   };
 
   return (
@@ -160,10 +247,19 @@ export function EnrolRoute(): ReactNode {
           <p className="signin__step-sub">{t("enrol.loading")}</p>
         ) : null}
 
-        {phase === "error" ? <InlineBanner tone="danger" message={error ?? t("enrol.error.link")} /> : null}
+        {phase === "error" ? (
+          <InlineBanner tone="danger" message={pageError ?? t("enrol.error.link")} />
+        ) : null}
 
         {phase === "ready" ? (
-          <form className="signin__form" onSubmit={submit} noValidate>
+          <form
+            ref={formRef}
+            className={["signin__form", exiting ? "signin__form--leaving" : null]
+              .filter(Boolean)
+              .join(" ")}
+            onSubmit={submit}
+            noValidate
+          >
             <QrCode value={totpUri} label={t("enrol.qr.alt")} />
             <p className="signin__step-sub">{t("enrol.secret.label")}</p>
             <p className="enrol-secret" dir="ltr">
@@ -177,8 +273,10 @@ export function EnrolRoute(): ReactNode {
               autoComplete="new-password"
               icon="lock"
               value={password}
-              disabled={pending}
-              onChange={(event) => setPassword(event.target.value)}
+              disabled={pending || exiting}
+              inputRef={passwordRef}
+              onChange={(event) => handlePasswordChange(event.target.value)}
+              {...(passwordIssue === "short" ? { error: t("enrol.error.password") } : {})}
             />
             <Input
               label={t("enrol.passwordConfirm.label")}
@@ -187,22 +285,41 @@ export function EnrolRoute(): ReactNode {
               autoComplete="new-password"
               icon="lock"
               value={confirm}
-              disabled={pending}
-              onChange={(event) => setConfirm(event.target.value)}
+              disabled={pending || exiting}
+              inputRef={confirmRef}
+              onChange={(event) => handleConfirmChange(event.target.value)}
+              {...(passwordIssue === "mismatch" ? { error: t("enrol.error.mismatch") } : {})}
             />
-            <OtpField
+            <OtpCode
+              ref={otpRef}
               label={t("enrol.code.label")}
+              hint={t("enrol.code.helper")}
               value={code}
               onChange={(next) => {
                 setCode(next);
-                setError(null);
               }}
-              invalid={error !== null}
-              disabled={pending}
+              onVerify={verifyCode}
+              onSuccess={() => {
+                setExiting(true);
+              }}
+              beforeAutoSubmit={() => {
+                const check = checkPasswords();
+                if (check.ok) return { ok: true };
+                setFormError(null);
+                const target = check.field === "password" ? passwordRef.current : confirmRef.current;
+                if (target === null) return { ok: false, messageKey: "enrol.code.needPasswords" };
+                return {
+                  ok: false,
+                  messageKey: "enrol.code.needPasswords",
+                  focus: () => {
+                    target.focus();
+                  },
+                };
+              }}
+              disabled={pending || exiting}
             />
-            <p className="signin__note">{t("enrol.code.helper")}</p>
-            {error === null ? null : <InlineBanner tone="danger" message={error} />}
-            <Button type="submit" block loading={pending}>
+            {formError === null ? null : <InlineBanner tone="danger" message={formError} />}
+            <Button type="submit" block loading={pending || exiting} disabled={pending || exiting}>
               {t("enrol.submit")}
             </Button>
           </form>

@@ -36,8 +36,12 @@ function usePresence(open: boolean, closeMs: number): { mounted: boolean; closin
   return { mounted, closing };
 }
 
-function useDialogBehaviour(open: boolean, onClose: () => void) {
+function useDialogBehaviour(open: boolean, onClose: () => void, dismissible: boolean) {
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const dismissibleRef = useRef(dismissible);
+  dismissibleRef.current = dismissible;
   useOverlayLayer(open);
 
   useEffect(() => {
@@ -50,7 +54,7 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        if (dismissibleRef.current) onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || panel === null) return;
@@ -72,7 +76,7 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
       document.removeEventListener("keydown", onKeyDown);
       if (previous instanceof HTMLElement) previous.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return panelRef;
 }
@@ -83,21 +87,27 @@ export function Modal({
   onClose,
   children,
   footer,
+  dismissible = true,
 }: {
   open: boolean;
   title: string;
   onClose(): void;
   children: ReactNode;
   footer?: ReactNode;
+  dismissible?: boolean;
 }): ReactNode {
   const { t } = useLocale();
   const { mounted, closing } = usePresence(open, 160);
-  const panelRef = useDialogBehaviour(open && mounted, onClose);
+  const panelRef = useDialogBehaviour(open && mounted, onClose, dismissible);
   if (!mounted) return null;
 
   return createPortal(
     <div className={["overlay-layer", closing ? "overlay-layer--closing" : null].filter(Boolean).join(" ")}>
-      <div className="scrim" onClick={onClose} aria-hidden="true" />
+      <div
+        className="scrim"
+        onClick={dismissible ? onClose : undefined}
+        aria-hidden="true"
+      />
       <div
         className="modal"
         role="dialog"
@@ -113,6 +123,7 @@ export function Modal({
             label={t("common.close")}
             tone="quiet"
             onClick={onClose}
+            disabled={!dismissible}
             autoFocus={false}
           />
         </header>
@@ -139,7 +150,7 @@ export function Drawer({
 }): ReactNode {
   const { t } = useLocale();
   const { mounted, closing } = usePresence(open, 160);
-  const panelRef = useDialogBehaviour(open && mounted, onClose);
+  const panelRef = useDialogBehaviour(open && mounted, onClose, true);
   if (!mounted) return null;
 
   return createPortal(

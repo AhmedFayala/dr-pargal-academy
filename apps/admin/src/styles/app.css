@@ -304,11 +304,13 @@ html[dir="rtl"] .icon--mirror {
   }
 }
 
-/* 320 px: the wordmark plus three controls exceed the viewport by 55-63 px, which
-   made the layout scroll horizontally and pushed the navigation trigger off-screen.
-   The mark in the sidebar, the sign-in card and the page header still carry the brand,
-   so the top bar drops the wordmark at the narrowest width rather than truncating it. */
-@media (max-width: 359px) {
+/* 383 px: the wordmark plus the controls exceeds the viewport below this width,
+   which made the layout scroll horizontally and pushed the navigation trigger
+   off-screen. The mark in the sidebar, the sign-in card and the page header still
+   carry the brand, so the top bar drops the wordmark at the narrowest widths rather
+   than truncating it. (At 360 px the measured top bar minimum was 376 px in Arabic
+   and 383 px in English; 384 px is the first width where the full row fits.) */
+@media (max-width: 383px) {
   .topbar__start {
     flex: 0 0 auto;
     min-inline-size: 0;
@@ -1448,15 +1450,163 @@ html[lang="ar"] .table thead th {
   font-size: var(--text-caption);
 }
 
-/* one-time code */
+/* ---------------------------------------------------- confirmation code ---- */
+
+.otp-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: 100%;
+  max-inline-size: 328px;
+  margin-inline: auto;
+}
+
+.otp-field__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+}
+
+.otp-field__label {
+  min-inline-size: 0;
+}
+
+.otp-paste {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--c-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+.otp-paste:disabled {
+  cursor: not-allowed;
+}
+
+.otp-paste:disabled .otp-paste__face {
+  opacity: 0.55;
+}
+
+.otp-paste:focus-visible {
+  outline: none;
+}
+
+.otp-paste:focus-visible .otp-paste__face {
+  outline: var(--ring-width) solid var(--c-focus);
+  outline-offset: var(--ring-offset);
+}
+
+.otp-paste__face {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  block-size: 32px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-full);
+  background-color: var(--c-surface-raised);
+  color: var(--c-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+
+.otp-paste:hover:not(:disabled) .otp-paste__face {
+  border-color: var(--c-primary);
+}
+
+.otp-paste__label {
+  white-space: nowrap;
+}
+
+.otp-paste__spinner {
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 900ms linear infinite;
+}
+
+.otp-field[data-phase="success"] .otp-paste,
+.otp-field[data-phase="success"] .otp-paste__face {
+  color: var(--c-success);
+}
+
+.otp-field[data-phase="success"] .otp-paste__face {
+  border-color: var(--c-success);
+}
+
+.otp-field[data-phase="success"] .otp-paste__face svg {
+  animation: otp-check-in var(--motion-fast) var(--ease-enter) both;
+}
+
+@keyframes otp-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.otp-field[data-phase="invalid_code"] .otp-paste,
+.otp-field[data-phase="invalid_code"] .otp-paste__face {
+  color: var(--c-danger);
+}
+
+.otp-field[data-phase="invalid_code"] .otp-paste__face {
+  border-color: var(--c-danger);
+}
+
+.otp-field[data-phase="clipboard_denied"] .otp-paste,
+.otp-field[data-phase="clipboard_denied"] .otp-paste__face,
+.otp-field[data-phase="clipboard_invalid"] .otp-paste,
+.otp-field[data-phase="clipboard_invalid"] .otp-paste__face,
+.otp-field[data-phase="rate_limited"] .otp-paste,
+.otp-field[data-phase="rate_limited"] .otp-paste__face,
+.otp-field[data-phase="network"] .otp-paste,
+.otp-field[data-phase="network"] .otp-paste__face {
+  color: var(--c-warning);
+}
+
+.otp-field[data-phase="clipboard_denied"] .otp-paste__face,
+.otp-field[data-phase="clipboard_invalid"] .otp-paste__face,
+.otp-field[data-phase="rate_limited"] .otp-paste__face,
+.otp-field[data-phase="network"] .otp-paste__face {
+  border-color: var(--c-warning);
+}
 
 .otp {
-  display: flex;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(var(--space-1), 1.5vw, var(--space-2));
+  inline-size: 100%;
+  max-inline-size: 328px;
+  margin-inline: auto;
+  direction: ltr;
 }
 
 .otp__cell {
-  inline-size: var(--tap);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 48px;
   block-size: var(--tap);
   padding: 0;
   border: 1px solid var(--c-border-control);
@@ -1466,15 +1616,108 @@ html[lang="ar"] .table thead th {
   font: inherit;
   font-size: var(--text-h4);
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   text-align: center;
+  direction: ltr;
+  transition: border-color var(--motion-fast) var(--ease-standard);
 }
 
 .otp--invalid .otp__cell {
   border-color: var(--c-danger);
 }
 
+.otp--success .otp__cell {
+  border-color: var(--c-success);
+}
+
+.otp--warning .otp__cell {
+  border-color: var(--c-warning);
+}
+
 .otp__cell:focus-visible {
   border-color: var(--c-primary);
+  outline: var(--ring-width) solid var(--c-focus);
+  outline-offset: var(--ring-offset);
+}
+
+.otp__cell--enter {
+  animation: otp-cell-in var(--motion-micro) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-micro) * var(--otp-index, 0) / 2);
+}
+
+.otp--shake {
+  animation: otp-shake var(--motion-base) var(--ease-standard);
+}
+
+@keyframes otp-cell-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes otp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.otp-field__status {
+  min-block-size: calc(var(--text-caption) * var(--leading-body) * var(--arabic-leading-scale) * 2);
+  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+}
+
+.otp-field__status--danger {
+  color: var(--c-danger);
+}
+
+.otp-field__status--warning {
+  color: var(--c-warning);
+}
+
+.otp-field__status--success {
+  color: var(--c-success);
+}
+
+@media (forced-colors: active) {
+  .otp-paste__face,
+  .otp__cell {
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .otp-paste:focus-visible .otp-paste__face,
+  .otp__cell:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .otp-field__status {
+    color: CanvasText;
+  }
+
+  .otp-paste__spinner {
+    border-color: CanvasText;
+    border-block-start-color: transparent;
+  }
 }
 
 /* --------------------------------------------------------------- overlays ---- */
@@ -2237,6 +2480,12 @@ html[lang="ar"] .signin-card__title {
   margin-block-start: var(--space-5);
 }
 
+.signin__form--leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+
 .signin__note {
   display: flex;
   align-items: center;
@@ -2522,8 +2771,15 @@ html[lang="ar"] .signin-card__title {
     transform: none !important;
   }
 
+  .otp__cell--enter,
+  .otp--shake,
+  .otp-field[data-phase="success"] .otp-paste__face svg {
+    animation-name: none !important;
+  }
+
   .btn__spinner,
-  .search__spinner {
+  .search__spinner,
+  .otp-paste__spinner {
     animation-duration: 900ms !important;
     animation-iteration-count: infinite !important;
   }
