@@ -1838,13 +1838,64 @@ html[dir="rtl"] .overlay-layer--closing .drawer--start {
 }
 
 .chart__plot {
-  inline-size: 100%;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  direction: ltr;
+}
+
+.chart__yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   block-size: 220px;
+  padding-block: 16px;
+  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.chart__ylabel:first-child {
+  transform: translateY(-50%);
+}
+
+.chart__ylabel:last-child {
+  transform: translateY(50%);
+}
+
+.chart__canvas {
+  block-size: 220px;
+  min-inline-size: 0;
 }
 
 .chart__svg {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
+}
+
+.chart__xaxis {
+  grid-column: 2;
+  position: relative;
+  block-size: 18px;
+  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__xlabel {
+  position: absolute;
+  inset-block-start: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .chart__xlabel--minor {
+    display: none;
+  }
 }
 
 .chart__grid {
@@ -1871,14 +1922,6 @@ html[dir="rtl"] .overlay-layer--closing .drawer--start {
 .chart__line--previous {
   stroke: var(--c-chart-2);
   stroke-dasharray: 6 6;
-}
-
-.chart__axis {
-  display: flex;
-  justify-content: space-between;
-  color: var(--c-text-muted);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
 }
 
 .chart__summary {

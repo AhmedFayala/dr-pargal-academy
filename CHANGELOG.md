@@ -4,6 +4,12 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — dashboard UI defects, task 1: overview chart axes (2026-12-18)
+
+- Revenue chart now draws y-axis value labels at the three gridlines (max, half, zero, formatted in the locale's numerals and currency) and five weekly x-axis labels (three at phone width), laid out in a `dir="ltr"` grid so time runs left to right in Arabic and English and each label uses `<bdi>` for its own reading direction. Only the first/last label and the reversed RTL labels are fixed; plot, data-table disclosure, legend and tokens are unchanged.
+- `tools/receipts/rulings.mjs` replaces its placeholder chart check with measured assertions (plot dir, path direction, 3 numeric y labels left of the plot, x labels in order matching the first/last week, counts); pre-fix 10 failures, post-fix 0; `run-all.sh` 28/28 matrix, 0 parity delta, receipts regenerated.
+- Evidence: `docs/verification/INCREMENT-6-UI-FIXES.md` §Task 1.
+
 ### Added — step-up elevation window for routine section mutations (2026-12-15, ADR-0026, migration 0008)
 
 - Owner ruling recorded in ADR-0026 and spec 0006 §2.3a: one successful confirmation opens a ten-minute elevation window bound to the admin session for routine section mutations (`entitlement.grant`, `entitlement.revoke`, `payment.verify`, `course.create`, `course.publish`, `lesson.create`, `lesson.publish`, `plan.create`, `plan.change`). Per-action actions always need a fresh single-use confirmation even inside the window: `payment.refund`, `report.export`, `student.disable`, `student.enable` (ambiguous account-re-enable, held per-action), `settings.security.update`, `owner.session.revoke`.

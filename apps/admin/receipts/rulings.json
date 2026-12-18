@@ -28,7 +28,87 @@
       "pageHeaderAction": false,
       "chart": {
         "dir": "ltr",
-        "firstPointLeftOfLast": true
+        "firstPointX": 16,
+        "lastPointX": 624,
+        "svgRect": {
+          "left": 119.6,
+          "right": 349,
+          "top": 958,
+          "width": 229.4
+        },
+        "ylabels": [
+          {
+            "text": "‏٣٬٢٣٥ ج.م.‏",
+            "rect": {
+              "left": 41,
+              "right": 107.6,
+              "top": 962.9,
+              "width": 66.6
+            }
+          },
+          {
+            "text": "‏١٬٦١٧٫٥ ج.م.‏",
+            "rect": {
+              "left": 41,
+              "right": 107.6,
+              "top": 1056.9,
+              "width": 66.6
+            }
+          },
+          {
+            "text": "‏٠ ج.م.‏",
+            "rect": {
+              "left": 41,
+              "right": 107.6,
+              "top": 1150.9,
+              "width": 66.6
+            }
+          }
+        ],
+        "xlabels": [
+          {
+            "text": "٢١ سبتمبر",
+            "rect": {
+              "left": 119.6,
+              "right": 170.8,
+              "top": 1186,
+              "width": 51.2
+            }
+          },
+          {
+            "text": "٠٢ نوفمبر",
+            "rect": {
+              "left": 219.6,
+              "right": 268.8,
+              "top": 1186,
+              "width": 49.2
+            }
+          },
+          {
+            "text": "٠٧ ديسمبر",
+            "rect": {
+              "left": 295.7,
+              "right": 349,
+              "top": 1186,
+              "width": 53.3
+            }
+          }
+        ],
+        "xlabelCount": 3,
+        "weekCells": [
+          "٢١ سبتمبر",
+          "٢٨ سبتمبر",
+          "٠٥ أكتوبر",
+          "١٢ أكتوبر",
+          "١٩ أكتوبر",
+          "٢٦ أكتوبر",
+          "٠٢ نوفمبر",
+          "٠٩ نوفمبر",
+          "١٦ نوفمبر",
+          "٢٣ نوفمبر",
+          "٣٠ نوفمبر",
+          "٠٧ ديسمبر"
+        ]
       },
       "glass": 1,
       "bronze": [
@@ -84,7 +164,87 @@
       "pageHeaderAction": false,
       "chart": {
         "dir": "ltr",
-        "firstPointLeftOfLast": true
+        "firstPointX": 16,
+        "lastPointX": 624,
+        "svgRect": {
+          "left": 126.7,
+          "right": 349,
+          "top": 917.4,
+          "width": 222.3
+        },
+        "ylabels": [
+          {
+            "text": "EGP 3,235",
+            "rect": {
+              "left": 41,
+              "right": 114.7,
+              "top": 923.5,
+              "width": 73.7
+            }
+          },
+          {
+            "text": "EGP 1,617.5",
+            "rect": {
+              "left": 41,
+              "right": 114.7,
+              "top": 1017.5,
+              "width": 73.7
+            }
+          },
+          {
+            "text": "EGP 0",
+            "rect": {
+              "left": 41,
+              "right": 114.7,
+              "top": 1111.5,
+              "width": 73.7
+            }
+          }
+        ],
+        "xlabels": [
+          {
+            "text": "Sep 21",
+            "rect": {
+              "left": 126.7,
+              "right": 168.4,
+              "top": 1145.4,
+              "width": 41.7
+            }
+          },
+          {
+            "text": "Nov 02",
+            "rect": {
+              "left": 226.2,
+              "right": 268.7,
+              "top": 1145.4,
+              "width": 42.5
+            }
+          },
+          {
+            "text": "Dec 07",
+            "rect": {
+              "left": 306.7,
+              "right": 349,
+              "top": 1145.4,
+              "width": 42.3
+            }
+          }
+        ],
+        "xlabelCount": 3,
+        "weekCells": [
+          "Sep 21",
+          "Sep 28",
+          "Oct 05",
+          "Oct 12",
+          "Oct 19",
+          "Oct 26",
+          "Nov 02",
+          "Nov 09",
+          "Nov 16",
+          "Nov 23",
+          "Nov 30",
+          "Dec 07"
+        ]
       },
       "glass": 1,
       "bronze": [
@@ -694,7 +854,105 @@
       "pageHeaderAction": false,
       "chart": {
         "dir": "ltr",
-        "firstPointLeftOfLast": true
+        "firstPointX": 16,
+        "lastPointX": 624,
+        "svgRect": {
+          "left": 151.6,
+          "right": 1095,
+          "top": 545.1,
+          "width": 943.4
+        },
+        "ylabels": [
+          {
+            "text": "‏٣٬٢٣٥ ج.م.‏",
+            "rect": {
+              "left": 73,
+              "right": 139.6,
+              "top": 550,
+              "width": 66.6
+            }
+          },
+          {
+            "text": "‏١٬٦١٧٫٥ ج.م.‏",
+            "rect": {
+              "left": 73,
+              "right": 139.6,
+              "top": 644,
+              "width": 66.6
+            }
+          },
+          {
+            "text": "‏٠ ج.م.‏",
+            "rect": {
+              "left": 73,
+              "right": 139.6,
+              "top": 738,
+              "width": 66.6
+            }
+          }
+        ],
+        "xlabels": [
+          {
+            "text": "٢١ سبتمبر",
+            "rect": {
+              "left": 151.6,
+              "right": 202.8,
+              "top": 773.1,
+              "width": 51.2
+            }
+          },
+          {
+            "text": "١٢ أكتوبر",
+            "rect": {
+              "left": 396.8,
+              "right": 442.4,
+              "top": 773.1,
+              "width": 45.5
+            }
+          },
+          {
+            "text": "٠٢ نوفمبر",
+            "rect": {
+              "left": 639.4,
+              "right": 688.6,
+              "top": 773.1,
+              "width": 49.2
+            }
+          },
+          {
+            "text": "١٦ نوفمبر",
+            "rect": {
+              "left": 802.4,
+              "right": 851.6,
+              "top": 773.1,
+              "width": 49.2
+            }
+          },
+          {
+            "text": "٠٧ ديسمبر",
+            "rect": {
+              "left": 1041.7,
+              "right": 1095,
+              "top": 773.1,
+              "width": 53.3
+            }
+          }
+        ],
+        "xlabelCount": 5,
+        "weekCells": [
+          "٢١ سبتمبر",
+          "٢٨ سبتمبر",
+          "٠٥ أكتوبر",
+          "١٢ أكتوبر",
+          "١٩ أكتوبر",
+          "٢٦ أكتوبر",
+          "٠٢ نوفمبر",
+          "٠٩ نوفمبر",
+          "١٦ نوفمبر",
+          "٢٣ نوفمبر",
+          "٣٠ نوفمبر",
+          "٠٧ ديسمبر"
+        ]
       },
       "glass": 2,
       "bronze": [
@@ -743,7 +1001,105 @@
       "pageHeaderAction": false,
       "chart": {
         "dir": "ltr",
-        "firstPointLeftOfLast": true
+        "firstPointX": 16,
+        "lastPointX": 624,
+        "svgRect": {
+          "left": 430.7,
+          "right": 1367,
+          "top": 557,
+          "width": 936.3
+        },
+        "ylabels": [
+          {
+            "text": "EGP 3,235",
+            "rect": {
+              "left": 345,
+              "right": 418.7,
+              "top": 563.1,
+              "width": 73.7
+            }
+          },
+          {
+            "text": "EGP 1,617.5",
+            "rect": {
+              "left": 345,
+              "right": 418.7,
+              "top": 657.1,
+              "width": 73.7
+            }
+          },
+          {
+            "text": "EGP 0",
+            "rect": {
+              "left": 345,
+              "right": 418.7,
+              "top": 751.1,
+              "width": 73.7
+            }
+          }
+        ],
+        "xlabels": [
+          {
+            "text": "Sep 21",
+            "rect": {
+              "left": 430.7,
+              "right": 472.4,
+              "top": 785,
+              "width": 41.7
+            }
+          },
+          {
+            "text": "Oct 12",
+            "rect": {
+              "left": 676.8,
+              "right": 716.6,
+              "top": 785,
+              "width": 39.8
+            }
+          },
+          {
+            "text": "Nov 02",
+            "rect": {
+              "left": 918,
+              "right": 960.5,
+              "top": 785,
+              "width": 42.5
+            }
+          },
+          {
+            "text": "Nov 16",
+            "rect": {
+              "left": 1079.7,
+              "right": 1122.3,
+              "top": 785,
+              "width": 42.5
+            }
+          },
+          {
+            "text": "Dec 07",
+            "rect": {
+              "left": 1324.7,
+              "right": 1367,
+              "top": 785,
+              "width": 42.3
+            }
+          }
+        ],
+        "xlabelCount": 5,
+        "weekCells": [
+          "Sep 21",
+          "Sep 28",
+          "Oct 05",
+          "Oct 12",
+          "Oct 19",
+          "Oct 26",
+          "Nov 02",
+          "Nov 09",
+          "Nov 16",
+          "Nov 23",
+          "Nov 30",
+          "Dec 07"
+        ]
       },
       "glass": 2,
       "bronze": [
