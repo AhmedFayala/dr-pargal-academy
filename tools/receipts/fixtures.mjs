@@ -96,6 +96,7 @@ export const plans = PLAN.map((id, i) => ({
   durationDays: i === 3 ? null : [30, 90, 365, 30][i],
   courseId: COURSE[i],
   courseSlug: COURSE_SLUGS[i],
+  courseTitle: `SYNTH Course ${i + 1}`,
   status: i === 3 ? "archived" : "active",
   accessCount: [12, 7, 3, 0][i],
   createdAt: at(1, 7, 0),

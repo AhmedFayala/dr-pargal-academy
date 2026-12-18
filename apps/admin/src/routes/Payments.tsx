@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { FixedActionBar } from "../components/shell/FixedActionBar";
 import { PageHeader } from "../components/shell/PageHeader";
 import { ActionDialog } from "../components/sections/ActionDialog";
+import { StudentPicker, type PickedStudent } from "../components/sections/StudentPicker";
 import { ListError, ListPager } from "../components/sections/States";
 import { Card } from "../components/ui/Card";
 import { type Column, DataTable } from "../components/ui/DataTable";
@@ -167,7 +168,7 @@ function RecordPaymentDialog({
   const { api } = useSession();
   const courses = useCourseOptions();
   const mutation = useMutation();
-  const [studentId, setStudentId] = useState("");
+  const [student, setStudent] = useState<PickedStudent | null>(null);
   const [courseId, setCourseId] = useState("");
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
@@ -179,7 +180,7 @@ function RecordPaymentDialog({
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     const piastres = parseEgpToPiastres(amount);
-    if (studentId.trim() === "") return setInvalid("student");
+    if (student === null) return setInvalid("student");
     if (courseId === "") return setInvalid("course");
     if (piastres === null) return setInvalid("amount");
     if (reference.trim() === "") return setInvalid("reference");
@@ -188,7 +189,7 @@ function RecordPaymentDialog({
     const result = await mutation.run(
       () =>
         sectionsApi.recordPayment(api, {
-          userId: studentId.trim(),
+          userId: student.id,
           courseId,
           amountPiastres: piastres,
           currency: "EGP",
@@ -198,7 +199,7 @@ function RecordPaymentDialog({
       t("payments.record.done"),
     );
     if (result !== null) {
-      setStudentId("");
+      setStudent(null);
       setCourseId("");
       setAmount("");
       setReference("");
@@ -218,11 +219,13 @@ function RecordPaymentDialog({
       onClose={onClose}
       onSubmit={submit}
     >
-      <Input
-        label={t("payments.field.studentId")}
-        hint={t("students.field.studentId.hint")}
-        value={studentId}
-        onChange={(event) => setStudentId(event.target.value)}
+      <StudentPicker
+        label={t("students.picker.label")}
+        value={student}
+        onChange={(next) => {
+          setStudent(next);
+          if (next !== null && invalid === "student") setInvalid(null);
+        }}
         {...(invalid === "student" ? { error: t("auth.error.required") } : {})}
       />
       <Select

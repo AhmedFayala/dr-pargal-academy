@@ -663,6 +663,7 @@ export class AdminSectionsService {
       durationDays: row.duration_days,
       courseId: row.course_id,
       courseSlug: row.course_slug,
+      courseTitle: row.course_title,
       status: row.status as AdminPlanSummary["status"],
       accessCount: Number(row.access_count),
       createdAt: toIso(row.created_at),
@@ -673,6 +674,7 @@ export class AdminSectionsService {
   async plans(actorId: string, query: AdminPlansListQuery): Promise<AdminPlanListResponse> {
     const [rows, access] = await Promise.all([
       store.listPlans(this.rt.sql, {
+        subjectId: actorId,
         limit: query.limit + 1,
         beforeId: decodeCursor(query.cursor, "uuid"),
         status: query.status ?? null,

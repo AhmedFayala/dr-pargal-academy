@@ -218,6 +218,8 @@ export const AdminPlanSummarySchema = strictObject({
   durationDays: z.number().int().min(1).max(36_500).nullable(),
   courseId: UuidSchema,
   courseSlug: SlugSchema,
+  /** The catalog title of the course the plan grants (display name). */
+  courseTitle: z.string().min(1).max(160),
   status: PlanStatusSchema,
   /** Active entitlements for the plan's course, derived from the ledger. */
   accessCount: z.number().int().min(0),

@@ -218,3 +218,59 @@ the change, DB-backed), `frontend-ui-engineering` (measured min-width, 320 px ov
 `graphify` (payments/audit topology). **Not verified:** live staging (after all four tasks), owner browser.
 
 ---
+
+## Task 4 — Subscriptions and input dialogs
+
+**Branch:** `fix/plans-dialogs`. **Contract:** `AdminPlanSummary.courseTitle` (OpenAPI `69059151…`,
+client `3c951336…`). No step-up, session, or authorization change.
+
+### Defects: reproduced (OBSERVED, baseline probe + deployed API payload)
+
+| # | Defect | Baseline measurement |
+|---|---|---|
+| 4.1 | Per-plan active-access column zero for every plan | Deployed service payload: `accessCount: 0` for all four plans while DB truth is monthly 7, term 7, lifetime 3, physics 1; summary defs correctly showed 11 entitlements / 10 students. **Cause confirmed:** `listPlans` ran `withSubject(sql, null, …)`, so the `entitlement_access` subquery (security_invoker view over RLS-protected tables) returned no rows; the PATCH transaction also ran without a subject, returning `accessCount: 0` |
+| 4.2 | Course column shows raw slug | All four rows rendered `test-seed-course-01/02/03` in mono; `AdminPlanSummary` carried `courseSlug` only |
+| 4.3 | Dialogs require raw student identifier | Grant access and Record payment dialogs had `<Input label "Student identifier">` with helper "the API takes the id, not a name" and no search/selection control |
+| 4.4 | English course title wrong order in Arabic selector | Arabic `<select>` showed `Geometry Basics [SYNTHETIC TEST]` (bracket prefix moved to the end; before screenshot `before-light-ar-students-grant-dialog.png`). Cause: option text inherits the select's RTL paragraph direction |
+
+### Alternatives compared
+
+| Area | Chosen | Rejected and why |
+|---|---|---|
+| Per-plan counts | Run the plans read (and the PATCH transaction) under the active admin RLS subject — the same mechanism `readPlanAccess` already uses | Remove the column / show "unavailable" (the count is derivable from the ledger and the contract already defines it; hiding real data loses information); SECURITY DEFINER count view (new privileged object for a read the admin policy already permits) |
+| Course display name | Add `courseTitle` (1–160 chars) to `AdminPlanSummary`; the existing SQL join already reads `courses.title` | Client-side join through `useCourseOptions` (second request, 100-course cap, stale copy); keep slug (defect) |
+| Student chooser | `StudentPicker` combobox: debounced `/v1/admin/students?q=` search (≥2 chars, 10 results) showing name + email; selection resolves `{id,label,email}` and the dialogs send only `id`. Row-opened grant keeps the known student | A native `<select>` of all students (no search, bounded load, unusable past 100); keep id input (defect); free-text name resolved client-side (duplicate names) |
+| Bidi inside selector | `<option dir="auto">` on every Select option | Unicode FSI/PDI wrapping (works, but injects invisible characters into option text); `dir="ltr"` fixed (would misorder an Arabic course title); CSS `unicode-bidi` on option (not honoured by the native popup) |
+| Plan table title cell | `<bdi>{courseTitle}</bdi>` so a Latin title stays isolated in the RTL cell | Plain text (same bidi reorder); mono slug (defect) |
+
+### Change
+
+- `services/api`: `listPlans` takes `subjectId` and runs under it; `PlanRow`/`planSummary`/`plan()` carry
+  `course_title`/`courseTitle`; PATCH route wraps `planUpdateWork` in `withSubject(rt.sql, auth.userId, …)`
+  (route response now carries the real `accessCount`; step-up/audit unchanged).
+- `packages/contracts`: `AdminPlanSummary.courseTitle`; OpenAPI/client regenerated.
+- `apps/admin`: Plans course column renders `courseTitle` in `<bdi>`; `Select` options get `dir="auto"`;
+  new `StudentPicker` (combobox, listbox, keyboard arrows/Enter/Escape, loading/empty/hint states,
+  selected state with Change) used by Grant access (header flow) and Record payment; new en/ar picker
+  strings; picker CSS.
+- `tools/receipts/fixtures.mjs`: plans carry `courseTitle`.
+
+### Verification
+
+| Gate | Pre-fix | Post-fix |
+|---|---|---|
+| API (DB-backed, RED first) | **2 failed / 135 passed**: patched plan `accessCount` 0 (expected 1); list `accessCount` 0 and `courseTitle` undefined | **137/137 pass** — every plan's `accessCount` equals `entitlement_access` truth, `courseTitle` equals `courses.title`, at least one non-zero; PATCH response count 1 |
+| Contracts | — | 31/31 pass; check OK (`69059151…` / `3c951336…`) |
+| Fixtures | — | 15/15 validate |
+| Probe (staging payloads with the fixed API shape) | counts 0/0/0/0; course column slugs; dialog labels "Student identifier" + helper text | counts **7 / 3 / 1 / 7** ar/en; course titles `[SYNTHETIC TEST] Foundations of Mathematics / Geometry Basics / Physics Lab`; dialogs show combobox label `Student`/`الطالب` placeholder "Search by name or email", no identifier field; options carry `dir="auto"` |
+| Dialog interaction | — | Pickers: typing `student.05` → one option (name + email), select → selected row; submit POST body `userId = 647afd2b…` (= student 05 id), `amountPiastres 150000`. Grant flow: `student.03` → POST `/v1/admin/students/593d067f…/entitlements` (= student 03 id). IDs resolved internally |
+| Arabic selector order | `Geometry Basics [SYNTHETIC TEST]` | screenshot shows `[SYNTHETIC TEST] Physics Lab` selected in the Arabic Add-plan dialog; table cells also correct |
+| Mobile 320/390 | — | `/plans`, `/payments` 0 overflow ar/en; `/students@320 ar` 5 px pre-existing unchanged |
+| Receipts | — | `run-all.sh` matrix 28/28, parity 0, rulings 0 failures, contrast 282 pairs 0 failures |
+
+**Skills/tools used:** `systematic-debugging` (RLS subject traced as the count cause),
+`test-driven-development` (RED 2 failures → GREEN 137/137), `frontend-ui-engineering` (combobox
+a11y states, bidi isolation tested in the browser), `graphify` (plans/dialogs topology).
+**Not verified:** live staging (deploy after this merge); owner browser.
+
+---

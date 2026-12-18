@@ -543,6 +543,7 @@ export type PlanRow = {
   duration_days: number | null;
   course_id: string;
   course_slug: string;
+  course_title: string;
   status: string;
   access_count: string;
   created_at: Date;
@@ -552,7 +553,7 @@ export type PlanRow = {
 function planSummary(tx: Tx) {
   return tx`
     select p.id, p.slug, p.name_ar, p.name_en, p.price_piastres::text as price_piastres,
-           p.duration_days, p.course_id, c.slug as course_slug, p.status,
+           p.duration_days, p.course_id, c.slug as course_slug, c.title as course_title, p.status,
            p.created_at, p.updated_at,
            (select count(*) from entitlement_access e
              where e.course_id = p.course_id and e.has_access)::text as access_count
@@ -563,9 +564,9 @@ function planSummary(tx: Tx) {
 
 export async function listPlans(
   sql: postgres.Sql,
-  input: { limit: number; beforeId: string | null; status: string | null },
+  input: { subjectId: string; limit: number; beforeId: string | null; status: string | null },
 ): Promise<PlanRow[]> {
-  return withSubject(sql, null, (tx) => tx<PlanRow[]>`
+  return withSubject(sql, input.subjectId, (tx) => tx<PlanRow[]>`
     ${planSummary(tx)}
      where (${input.beforeId}::uuid is null or p.id < ${input.beforeId}::uuid)
        and (${input.status}::text is null or p.status = ${input.status})

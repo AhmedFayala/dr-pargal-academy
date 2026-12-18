@@ -33,6 +33,7 @@ import { globalAuthBucket, type TokenBucket } from "../../auth/limiter.js";
 import { bearer, context, failure, parseBody, requestId } from "../../auth/routes.js";
 import type { Runtime } from "../../auth/runtime.js";
 import { AuthFailure, type RequestContext } from "../../auth/service.js";
+import { withSubject } from "../../auth/store.js";
 import { EntitlementService } from "../../entitlements/service.js";
 import type { AdminAuth, AdminService, SensitiveAction } from "../service.js";
 import {
@@ -410,7 +411,9 @@ export function createAdminSectionRoutes(
       requireStepUp: () => svc.requireStepUp(auth, action, stepUpToken),
     });
     try {
-      const written = await rt.sql.begin((tx) => sections.planUpdateWork(id, input)(tx));
+      const written = await withSubject(rt.sql, auth.userId, (tx) =>
+        sections.planUpdateWork(id, input)(tx),
+      );
       await recordAudit(rt.sql, {
         actorId: auth.userId,
         actorEmail: auth.profile.email,

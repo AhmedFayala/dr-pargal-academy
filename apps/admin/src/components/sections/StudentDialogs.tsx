@@ -7,6 +7,7 @@ import { useLocale } from "../../providers/LocaleProvider";
 import { useSession } from "../../providers/SessionProvider";
 import { Input, Select } from "../ui/Field";
 import { ActionDialog } from "./ActionDialog";
+import { StudentPicker, type PickedStudent } from "./StudentPicker";
 
 /**
  * The three student dialogs, in one file because they share one shape: a short form
@@ -32,12 +33,12 @@ export function GrantAccessDialog({
   const { api } = useSession();
   const courses = useCourseOptions();
   const mutation = useMutation();
-  const [studentId, setStudentId] = useState("");
+  const [picked, setPicked] = useState<PickedStudent | null>(null);
   const [courseId, setCourseId] = useState("");
   const [reason, setReason] = useState("");
   const [invalid, setInvalid] = useState<"student" | "course" | "reason" | null>(null);
 
-  const targetId = student === null ? studentId.trim() : student.id;
+  const targetId = student === null ? (picked?.id ?? "") : student.id;
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -59,7 +60,7 @@ export function GrantAccessDialog({
       t("students.grant.done"),
     );
     if (result !== null) {
-      setStudentId("");
+      setPicked(null);
       setCourseId("");
       setReason("");
       onDone();
@@ -78,11 +79,13 @@ export function GrantAccessDialog({
       onSubmit={submit}
     >
       {student === null ? (
-        <Input
-          label={t("students.field.studentId")}
-          hint={t("students.field.studentId.hint")}
-          value={studentId}
-          onChange={(event) => setStudentId(event.target.value)}
+        <StudentPicker
+          label={t("students.picker.label")}
+          value={picked}
+          onChange={(next) => {
+            setPicked(next);
+            if (next !== null && invalid === "student") setInvalid(null);
+          }}
           {...(invalid === "student" ? { error: t("auth.error.required") } : {})}
         />
       ) : (

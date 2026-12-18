@@ -914,9 +914,11 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(refused.status).toBe(403);
     expect(((await refused.json()) as { error: string }).error).toBe("STEP_UP_REQUIRED");
     expect(patched.status).toBe(200);
-    expect(((await patched.json()) as { plan: { pricePiastres: number } }).plan.pricePiastres).toBe(
-      175_000,
-    );
+    const patchedBody = (await patched.json()) as {
+      plan: { pricePiastres: number; accessCount: number };
+    };
+    expect(patchedBody.plan.pricePiastres).toBe(175_000);
+    expect(patchedBody.plan.accessCount).toBe(1);
 
     const withStepUp = await app.request(`/v1/admin/plans/${plan.plan.id}`, {
       method: "PATCH",
@@ -929,11 +931,12 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     });
     expect(withStepUp.status).toBe(200);
     const body = (await withStepUp.json()) as {
-      plan: { pricePiastres: number; status: string; nameEn: string };
+      plan: { pricePiastres: number; status: string; nameEn: string; accessCount: number };
     };
     expect(body.plan.pricePiastres).toBe(175_000);
     expect(body.plan.status).toBe("archived");
     expect(body.plan.nameEn).toBe("Monthly");
+    expect(body.plan.accessCount).toBe(1);
 
     const empty = await app.request(`/v1/admin/plans/${plan.plan.id}`, {
       method: "PATCH",
@@ -953,6 +956,36 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       "pricePiastres",
       "status",
     ]);
+  });
+
+  test("the plans list reports real per-plan access counts and course titles", async () => {
+    const s = await session();
+    const list = await app.request("/v1/admin/plans?limit=100", { headers: authed(s) });
+    expect(list.status).toBe(200);
+    const body = (await list.json()) as {
+      items: Array<{
+        id: string;
+        courseId: string;
+        courseSlug: string;
+        courseTitle: string;
+        accessCount: number;
+      }>;
+    };
+    expect(body.items.length).toBeGreaterThan(0);
+    let nonZero = 0;
+    for (const item of body.items) {
+      const truth = await h.ownerSql<{ count: number }[]>`
+        select count(*)::int as count from entitlement_access
+         where course_id = ${item.courseId} and has_access
+      `;
+      expect(item.accessCount, item.id).toBe(truth[0]?.count ?? 0);
+      const course = await h.ownerSql<{ title: string }[]>`
+        select title from courses where id = ${item.courseId}
+      `;
+      expect(item.courseTitle, item.id).toBe(course[0]?.title);
+      if (item.accessCount > 0) nonZero += 1;
+    }
+    expect(nonZero).toBeGreaterThan(0);
   });
 
   // ------------------------------------------------------- reports and settings

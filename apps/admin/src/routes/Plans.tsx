@@ -88,10 +88,10 @@ export function PlansSection(): ReactNode {
       render: (row) => <StatusLabel statusKey={planStatusKey(row.status)} />,
     },
     {
-      key: "courseSlug",
+      key: "courseTitle",
       header: t("plans.course"),
       meta: true,
-      render: (row) => <span className="mono">{row.courseSlug}</span>,
+      render: (row) => <bdi>{row.courseTitle}</bdi>,
     },
   ];
 

@@ -1190,6 +1190,70 @@ html[lang="ar"] .table thead th {
   cursor: pointer;
 }
 
+.picker__list {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--space-2);
+  max-block-size: 264px;
+  overflow-y: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+
+.picker__option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.picker__option--active,
+.picker__option:hover {
+  background-color: var(--c-tint);
+}
+
+.picker__name {
+  color: var(--c-text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+.picker__email {
+  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+.picker__empty {
+  padding: var(--space-3) var(--space-4);
+  color: var(--c-text-muted);
+  font-size: var(--text-caption);
+}
+
+.picker__selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-lg);
+  background-color: var(--c-surface-raised);
+}
+
+.picker__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .datefield__native {
   position: absolute;
   inset: 0;
