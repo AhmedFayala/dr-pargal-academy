@@ -645,6 +645,7 @@ html[lang="ar"] .brand__wordmark {
   font-weight: var(--weight-semibold);
   font-size: var(--text-small);
   line-height: var(--leading-ui);
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--motion-micro) var(--ease-standard),
@@ -1017,8 +1018,14 @@ html[lang="ar"] .table thead th {
 }
 
 .table__cell--actions {
-  inline-size: var(--tap);
+  inline-size: 1%;
+  white-space: nowrap;
+  overflow-wrap: normal;
   text-align: end;
+}
+
+.table__cell--actions .row-actions {
+  flex-wrap: nowrap;
 }
 
 .table__sort {

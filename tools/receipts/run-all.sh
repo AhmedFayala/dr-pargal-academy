@@ -47,6 +47,9 @@ node tools/receipts/rulings.mjs --server-port "$PORT"
 echo "== usability (paste code, 320/390 overflow)"
 node tools/receipts/usability.mjs --server-port "$PORT"
 
+echo "== action labels (one line on Students/Plans/Settings)"
+node tools/receipts/action-labels.mjs --server-port "$PORT"
+
 echo "== package tests the contract names (D-01, D-02, D-08)"
 npx --no-install vitest run packages/design-tokens/src tools/guards/src/ui-guard.test.ts --reporter=verbose \
   > apps/admin/receipts/package-tests.txt 2>&1 || {

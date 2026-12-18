@@ -1,0 +1,8812 @@
+{
+  "generatedBy": "tools/receipts/action-labels.mjs",
+  "base": "http://127.0.0.1:4189",
+  "dataLabel": "SYNTHETIC — stub /v1, no student data",
+  "cells": [
+    {
+      "theme": "light",
+      "locale": "ar"
+    },
+    {
+      "theme": "light",
+      "locale": "en"
+    },
+    {
+      "theme": "dark",
+      "locale": "ar"
+    },
+    {
+      "theme": "dark",
+      "locale": "en"
+    }
+  ],
+  "widths": [
+    1440,
+    768,
+    390
+  ],
+  "states": 36,
+  "problems": [],
+  "results": [
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 1440,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "منح",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 372,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 445.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 518.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 591.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 664.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 737.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 810.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 883.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 956.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1029.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1102.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1175.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1248.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1321.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1394.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1467.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1540.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1613.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1686.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1759.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1832.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1905.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1978.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 2051.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 2124.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 1440,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "تعديل",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 692.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 765.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 838.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 911.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 1440,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "إبطال الجلسات",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 972,
+        "scrollW": 972
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 139,
+              "y": 366.1,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 139,
+              "y": 451.1,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 768,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "منح",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 730
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 452.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 192.6,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 610,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 731.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 852.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 973.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1094.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1215.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1336.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1457.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1578.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1699.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1820.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1941.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2062.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2183.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2304.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2426,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2547,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2668.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2789.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2910.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3031.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3152.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3273.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3394.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 768,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "تعديل",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 670
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 795.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 96.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 893,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 990,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 1087.1,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 768,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "إبطال الجلسات",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 620,
+        "scrollW": 823
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": -87.6,
+              "y": 390.1,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 120.6,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": -87.6,
+              "y": 547.2,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 193.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "card",
+      "width": 390,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "منح",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 25,
+      "actions": [
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 594.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 812.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1030.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1249,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1467,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1685.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1903.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2121.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2339.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2557.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2775.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2993.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3211.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3429.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3647.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3865.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4083.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4301.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4519.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4738,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4956,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5174.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5392.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5610.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5828.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "card",
+      "width": 390,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "تعديل",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 4,
+      "actions": [
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 892.5,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1084.4,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1276.3,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1468.2,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "card",
+      "width": 390,
+      "theme": "light",
+      "locale": "ar",
+      "expectedButton": "إبطال الجلسات",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 30,
+      "actions": [
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 104,
+              "y": 486.2,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 104,
+              "y": 778.7,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Grant",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 362.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 435.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 508.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 581.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 654.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 727.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 800.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 873.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 946.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1019.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1092.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1165.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1238.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1311.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1384.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1457.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1530.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1603.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1676.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1749.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1822.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1895.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1968.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 2041.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 2114.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Edit",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 672,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 745,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 818,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 891,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Revoke sessions",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 972,
+        "scrollW": 972
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1171.5,
+              "y": 362.1,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 88.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1171.5,
+              "y": 483.6,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 153.6,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 768,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Grant",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 766
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 445.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 238.9,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 631.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 763.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 895.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1027.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1160,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1292.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1424.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1556.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1688.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1820.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1953.1,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2085.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2217.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2349.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2481.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2614.1,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2746.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2878.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3010.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3142.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3275,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3407.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3539.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3671.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 768,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Edit",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 729
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 749.9,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.3,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 860.7,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 971.4,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 1082.2,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 768,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Revoke sessions",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 620,
+        "scrollW": 932
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 835.3,
+              "y": 383.6,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 131.7,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 835.3,
+              "y": 569.3,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 239.4,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "card",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Grant",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 25,
+      "actions": [
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 569.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 780.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 990.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1200.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1411.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1621.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1831.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2042.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2252.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2462.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2673.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2883.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3093.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3304.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3514.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3725,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3935.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4145.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4356,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4566.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4776.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4987,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 5197.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 5407.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 5618.1,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "card",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Edit",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 4,
+      "actions": [
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 960.9,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 1171.3,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 1381.6,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 1615.8,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "card",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "expectedButton": "Revoke sessions",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 30,
+      "actions": [
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 156.5,
+              "y": 442.5,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 156.5,
+              "y": 720.3,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "منح",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 372,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 445.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 518.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 591.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 664.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 737.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 810.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 883.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 956.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1029.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1102.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1175.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1248.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1321.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1394.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1467.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1540.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1613.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1686.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1759.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1832.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1905.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 1978.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 2051.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 2124.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "تعديل",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 692.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 765.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 838.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 114,
+              "y": 911.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "إبطال الجلسات",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 972,
+        "scrollW": 972
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 139,
+              "y": 366.1,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 139,
+              "y": 451.1,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 768,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "منح",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 730
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 452.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 192.6,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 610,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 731.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 852.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 973.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1094.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1215.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1336.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1457.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1578.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1699.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1820.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 1941.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2062.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2183.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2304.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2426,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2547,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2668.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2789.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 2910.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3031.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3152.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3273.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 30.3,
+              "y": 3394.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 130.5,
+            "h": 121.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 768,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "تعديل",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 670
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 795.9,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 96.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 893,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 990,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 90,
+              "y": 1087.1,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 145,
+            "h": 97,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 768,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "إبطال الجلسات",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 620,
+        "scrollW": 823
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": -87.6,
+              "y": 390.1,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 120.6,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": -87.6,
+              "y": 547.2,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 211.4,
+            "h": 193.1,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "card",
+      "width": 390,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "منح",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 25,
+      "actions": [
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 594.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 812.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1030.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1249,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1467,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1685.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1903.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2121.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2339.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2557.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2775.4,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 2993.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3211.5,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3429.6,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3647.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 3865.7,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4083.8,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4301.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4519.9,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4738,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 4956,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5174.1,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5392.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5610.2,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "منح",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 5828.3,
+              "w": 24.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 90.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "card",
+      "width": 390,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "تعديل",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 4,
+      "actions": [
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 892.5,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1084.4,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1276.3,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "تعديل",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 79,
+              "y": 1468.2,
+              "w": 39,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 105,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "card",
+      "width": 390,
+      "theme": "dark",
+      "locale": "ar",
+      "expectedButton": "إبطال الجلسات",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 30,
+      "actions": [
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 104,
+              "y": 486.2,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "إبطال الجلسات",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 104,
+              "y": 778.7,
+              "w": 105.4,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 171.4,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Grant",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 362.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 435.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 508.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 581.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 654.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 727.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 800.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 873.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 946.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1019.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1092.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1165.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1238.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1311.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1384.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1457.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1530.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1603.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1676.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1749.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1822.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1895.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 1968.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 2041.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1281.5,
+              "y": 2114.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Edit",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 1022,
+        "scrollW": 1022
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 672,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 72.5,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 745,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 818,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1294.9,
+              "y": 891,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 73,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Revoke sessions",
+      "overflow": 0,
+      "viewport": {
+        "cw": 1440,
+        "sw": 1440
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 972,
+        "scrollW": 972
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1171.5,
+              "y": 362.1,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 88.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 1171.5,
+              "y": 483.6,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 153.6,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "table",
+      "width": 768,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Grant",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 766
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 445.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 238.9,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 631.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 763.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 895.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1027.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1160,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1292.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1424.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1556.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1688.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1820.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 1953.1,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2085.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2217.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2349.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2481.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2614.1,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2746.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 2878.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3010.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3142.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3275,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3407.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3539.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 729.9,
+              "y": 3671.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 150.5,
+            "h": 132.2,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "table",
+      "width": 768,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Edit",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 670,
+        "scrollW": 729
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 749.9,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.3,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 860.7,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 971.4,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 706,
+              "y": 1082.2,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 137.1,
+            "h": 110.8,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "table",
+      "width": 768,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Revoke sessions",
+      "overflow": 0,
+      "viewport": {
+        "cw": 768,
+        "sw": 768
+      },
+      "tableVisible": true,
+      "tableWrapper": {
+        "w": 620,
+        "scrollW": 932
+      },
+      "recordCards": 0,
+      "actions": [
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 835.3,
+              "y": 383.6,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 131.7,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        },
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 835.3,
+              "y": 569.3,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": {
+            "w": 235.5,
+            "h": 239.4,
+            "paddingInline": "20px/20px"
+          },
+          "rowActionsWrap": "nowrap"
+        }
+      ]
+    },
+    {
+      "route": "/students",
+      "surface": "card",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Grant",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 25,
+      "actions": [
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 569.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 780.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 990.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1200.8,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1411.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1621.5,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 1831.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2042.2,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2252.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2462.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2673.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 2883.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3093.9,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3304.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3514.6,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3725,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 3935.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4145.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4356,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4566.3,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4776.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 4987,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 5197.4,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 5407.7,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Grant",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 266.5,
+              "y": 5618.1,
+              "w": 44.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 110.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/plans",
+      "surface": "card",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Edit",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 4,
+      "actions": [
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 960.9,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 1171.3,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 1381.6,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Edit",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 279.9,
+              "y": 1615.8,
+              "w": 31.1,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 97.1,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "surface": "card",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "expectedButton": "Revoke sessions",
+      "overflow": 0,
+      "viewport": {
+        "cw": 390,
+        "sw": 390
+      },
+      "tableVisible": false,
+      "tableWrapper": null,
+      "recordCards": 30,
+      "actions": [
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 156.5,
+              "y": 442.5,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        },
+        {
+          "text": "Revoke sessions",
+          "lines": 1,
+          "labelRects": [
+            {
+              "x": 156.5,
+              "y": 720.3,
+              "w": 129.5,
+              "h": 16
+            }
+          ],
+          "button": {
+            "w": 195.5,
+            "h": 48,
+            "whiteSpace": "nowrap"
+          },
+          "cell": null,
+          "rowActionsWrap": "wrap"
+        }
+      ]
+    }
+  ]
+}
