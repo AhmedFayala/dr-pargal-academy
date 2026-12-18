@@ -16,7 +16,7 @@ it is updated in each PR rather than rewritten at the end.
 | 1 global search | Fixed in PR 1 | Probe §1.1 |
 | 2 course detail header/dates | Fixed in PR 1 | Probe §1.2 |
 | 3 Overview pending KPI | Fixed in PR 1 (contract + API + UI) | Test + live count §1.3 |
-| 4 audit cancel semantics | PR 2 (migration 0011) | §1.4 |
+| 4 audit cancel semantics | Fixed in PR 2 (migration 0011) | Test + §1.4 |
 | 5 dialog primary gating | Fixed in PR 1 | Probe §1.5 |
 | 6 table column system | PR 3 | §2 |
 | 7 surface proof | PR 3 + receipt | §2 |
@@ -95,7 +95,33 @@ cancelled 1, refunded 2; the Payments `status=pending` filter is the same 2 rows
 
 ### 1.4 Audit semantics for a cancelled confirmation
 
-See ADR-0028 §2. Implemented in PR 2 with migration 0011; evidence recorded there.
+**Root cause (SOURCE-DERIVED).** A sensitive request without a step-up token was refused and
+audited with `outcome: "failure"` by `requireSensitiveStepUp`. The client opens the confirmation
+modal on that 403; cancelling it sends nothing, so the only row an operator sees for a cancelled
+export was `report.export — Failure`. A real export error was not recorded as its own failure at
+all, so the two states were not distinguishable.
+
+**Decision (ADR-0028 §2).** Extend the audit outcome enum with `denied` (migration 0011 relaxes
+`audit_log_outcome_ck` to `success|failure|denied`). `requireSensitiveStepUp` writes `denied`
+with `details.reason = "step_up_required"`; nothing ran. A real CSV generation error is caught by
+the export route and written as `failure` with `details.reason = "export_failed"` and the error
+code, while the error still surfaces as 500. A successful export after confirmation writes
+`denied` then `success`, which is the true history.
+
+**Evidence (OBSERVED, disposable DB):**
+
+- New API test `a denied export and a real export failure are distinguishable`:
+  no-token export → 403, newest `report.export` row `denied`, `details.reason=step_up_required`,
+  `target_type=report`; after a valid confirmation, a forced `reportsCsv` rejection → 500 and a
+  separate `failure` row with `details.reason=export_failed`, `code=INTERNAL_ERROR`.
+- Reconciliation test updated: every step-up refusal in the two-class window test is `denied`;
+  business failures introduced after step-up (e.g. duplicate lecture position) remain `failure`.
+- Section tests 34/34; DB suite 27/27 with **12 migrations** applied from zero.
+- UI: `status.denied` label in both locales and its own pill (muted tone), so the list says
+  "Denied" rather than "Failure".
+
+**Not verified:** a real owner cancel in the deployed dashboard (owner re-check below); the
+deployed API's audit list with existing `failure` rows is unchanged by the additive constraint.
 
 ### 1.5 Dialog primary actions
 
@@ -121,6 +147,8 @@ is enabled and the quote shows `Amount due EGP 450`. Screenshot
   **384 tests / 44 files** (api 161/15, email 34/4, core 32/5, contracts 31/1, db 27/1,
   worker 24/6, contracts-gen 17/2, design-tokens 15/3, admin 13/2, config 12/1, i18n 11/1,
   guards 7/3).
+- PR 2 forced check after migration 0011 and the audit tests: 19/19 tasks, **385 tests /
+  44 files** (api 162/15; db 27/1 applies 12 migrations from zero).
 - New tests: `apps/admin/src/lib/search.test.ts` 4, Overview API assertion, i18n key parity.
 - Rejected/alternative considered: a search results page (adds a route the brief did not ask
   for); filtering the destination client-side (the API already owns `q`; duplicating it would

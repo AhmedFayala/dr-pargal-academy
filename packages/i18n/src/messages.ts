@@ -132,6 +132,7 @@ const en = {
   "status.archived": "Archived",
   "status.success": "Success",
   "status.failure": "Failure",
+  "status.denied": "Denied",
   "status.muted": "Muted",
 
   "toast.region": "Notifications",
@@ -563,6 +564,7 @@ const ar: Record<MessageKey, string> = {
   "status.archived": "مؤرشف",
   "status.success": "ناجح",
   "status.failure": "فاشل",
+  "status.denied": "مرفوض",
   "status.muted": "محايد",
 
   "toast.region": "الإشعارات",

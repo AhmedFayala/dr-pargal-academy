@@ -1455,7 +1455,7 @@ export interface components {
             actorEmail: string | null;
             action: string;
             /** @enum {string} */
-            outcome: "success" | "failure";
+            outcome: "success" | "failure" | "denied";
             targetType: string | null;
             targetId: string | null;
             requestId: string | null;

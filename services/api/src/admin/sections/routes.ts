@@ -471,7 +471,27 @@ export function createAdminSectionRoutes(
       stepUpToken,
       requireStepUp: () => svc.requireStepUp(auth, action, stepUpToken),
     });
-    const csv = await sections.reportsCsv(auth.userId, query);
+    const csv = await sections.reportsCsv(auth.userId, query).catch(async (error: unknown) => {
+      // The export reads rather than mutates, so a failure has no transaction to roll
+      // back; it is recorded on its own as `failure` with a code, which keeps a real
+      // failure distinct from a `denied` refusal before execution (ADR-0028 §2).
+      await recordFailureAudit(rt.sql, {
+        actorId: auth.userId,
+        actorEmail: auth.profile.email,
+        action,
+        outcome: "failure",
+        targetType: "report",
+        targetId,
+        requestId: ctx.requestId,
+        ip: ctx.ip,
+        userAgent: ctx.userAgent,
+        details: {
+          reason: "export_failed",
+          code: error instanceof AuthFailure && error.status < 500 ? error.code : "INTERNAL_ERROR",
+        },
+      });
+      throw error;
+    });
     // An export changes nothing: there is no mutation for the audit row to be atomic
     // with, so it is written once the read has completed.
     await recordAudit(rt.sql, {

@@ -120,7 +120,7 @@ export const audit = Array.from({ length: 25 }, (_, i) => ({
     "owner.session.revoke",
     "settings.security.update",
   ][i % 7],
-  outcome: i % 9 === 8 ? "failure" : "success",
+  outcome: i % 9 === 8 ? "denied" : i % 11 === 10 ? "failure" : "success",
   targetType: ["payment", "student", "entitlement", "report", "plan", "owner", "settings"][i % 7],
   targetId: i % 7 === 6 ? null : U("20000000", (i % 25) + 1),
   requestId: `req_synth_${String(i + 1).padStart(4, "0")}`,

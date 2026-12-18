@@ -154,7 +154,7 @@ export async function requireSensitiveStepUp(
         actorId: input.auth.userId,
         actorEmail: input.auth.profile.email,
         action: input.action,
-        outcome: "failure",
+        outcome: "denied",
         targetType: input.targetType,
         targetId: input.targetId,
         requestId: input.ctx.requestId,
