@@ -2,8 +2,10 @@
  * Money in, money out. The API speaks integer piastres and never a float; this is
  * the only place an operator's decimal typing becomes an integer, and it refuses
  * anything it cannot represent exactly rather than rounding behind the operator's
- * back. The upper bound is the contract's `PiastresSchema` maximum (EGP 1,000,000).
+ * back. Arabic-Indic and Eastern Arabic digits are accepted and normalised, so the
+ * Arabic helper text describes input the parser actually takes.
  */
+import { normalizeDigits } from "./numbers";
 const AMOUNT = /^\d{1,7}([.]\d{1,2})?$/;
 const MAX_PIASTRES = 100_000_000;
 
@@ -11,7 +13,7 @@ export function parseEgpToPiastres(
   input: string,
   options: { allowZero?: boolean } = {},
 ): number | null {
-  const text = input.trim();
+  const text = normalizeDigits(input.trim());
   if (!AMOUNT.test(text)) return null;
   const [whole = "", fraction = ""] = text.split(".");
   const piastres = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));

@@ -50,6 +50,9 @@ node tools/receipts/usability.mjs --server-port "$PORT"
 echo "== corrections (table integrity and the wide shell)"
 node tools/receipts/corrections.mjs --server-port "$PORT"
 
+echo "== consistency (date control, numerals, affordances)"
+node tools/receipts/consistency.mjs --server-port "$PORT"
+
 echo "== action labels (one line on Students/Plans/Settings)"
 node tools/receipts/action-labels.mjs --server-port "$PORT"
 

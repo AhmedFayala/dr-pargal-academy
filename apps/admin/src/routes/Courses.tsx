@@ -16,6 +16,7 @@ import { Input, Select } from "../components/ui/Field";
 import { ScheduleList } from "../components/ui/ScheduleList";
 import { StatusLabel } from "../components/ui/StatusPill";
 import { formatCount, formatDateTime } from "../lib/format";
+import { courseAction } from "../lib/course-actions";
 import { useMutation, usePagedList } from "../lib/query";
 import { Link } from "../lib/router";
 import { sectionsApi } from "../lib/sections";
@@ -141,15 +142,16 @@ export function CoursesSection(): ReactNode {
             rowKey={(row) => row.id}
             loading={list.loading && list.items.length === 0}
             empty={<EmptyState icon="courses" title={t("courses.empty")} />}
-            rowActions={(row) => (
-              <div className="row-actions">
-                <Button variant="secondary" icon="check" onClick={() => setPublishing(row)}>
-                  {row.status === "published"
-                    ? t("courses.archive.action")
-                    : t("courses.publish.action")}
-                </Button>
-              </div>
-            )}
+            rowActions={(row) => {
+              const action = courseAction(row.status);
+              return (
+                <div className="row-actions">
+                  <Button variant="secondary" icon={action.icon} onClick={() => setPublishing(row)}>
+                    {t(action.labelKey)}
+                  </Button>
+                </div>
+              );
+            }}
           />
           <ListPager list={list} />
         </Card>
@@ -247,7 +249,8 @@ export function CourseStatusDialog({
   const [reason, setReason] = useState("");
   const [invalid, setInvalid] = useState(false);
 
-  const target = course === null ? "published" : course.status === "published" ? "archived" : "published";
+  const action = course === null ? courseAction("draft") : courseAction(course.status);
+  const target = action.key === "archive" ? "archived" : "published";
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -271,14 +274,15 @@ export function CourseStatusDialog({
   return (
     <ActionDialog
       open={course !== null}
-      title={t("courses.publish.title")}
-      submitLabel={target === "published" ? t("courses.publish.action") : t("courses.archive.action")}
+      title={t(action.titleKey)}
+      submitLabel={t(action.labelKey)}
       pending={mutation.pending}
       error={mutation.error}
       onClose={onClose}
       onSubmit={submit}
     >
       {course === null ? null : <p className="form__note">{course.title}</p>}
+      {action.key === "restore" ? <p className="form__note">{t("courses.restore.note")}</p> : null}
       <Input
         label={t("common.reason")}
         placeholder={t("common.reason.placeholder")}
