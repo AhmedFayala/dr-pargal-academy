@@ -56,6 +56,7 @@ export type StatusKey =
   | "status.archived"
   | "status.success"
   | "status.failure"
+  | "status.denied"
   | "status.muted";
 
 export function StatusLabel({ statusKey }: { statusKey: StatusKey }): ReactNode {

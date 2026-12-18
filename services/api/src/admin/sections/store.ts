@@ -33,7 +33,7 @@ export type AuditRecord = {
   actorId: string;
   actorEmail: string;
   action: string;
-  outcome: "success" | "failure";
+  outcome: "success" | "failure" | "denied";
   targetType: string;
   targetId: string | null;
   requestId: string;

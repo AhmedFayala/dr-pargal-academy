@@ -1,7 +1,8 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { sealJson } from "@dr-pargal/core";
 import { createApp } from "../app.js";
 import { createGateMiddleware } from "./gate.js";
+import { AdminSectionsService } from "./sections/service.js";
 import { totpCode } from "../auth/crypto.js";
 import { TokenBucket } from "../auth/limiter.js";
 import {
@@ -393,11 +394,11 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(body.error).toBe("STEP_UP_REQUIRED");
     expect(body.details.action).toBe("payment.verify");
 
-    // The refusal is audited as a failed attempt with no target yet, which is NULL —
-    // never an empty string — and nothing was written.
-    const failures = (await auditRows("payment.verify")).filter((row) => row.outcome === "failure");
-    expect(failures.length).toBeGreaterThan(0);
-    expect(failures[0]?.target_id).toBeNull();
+    // The refusal is audited as `denied` before execution with no target yet, which
+    // is NULL — never an empty string — and nothing was written.
+    const refusals = (await auditRows("payment.verify")).filter((row) => row.outcome === "denied");
+    expect(refusals.length).toBeGreaterThan(0);
+    expect(refusals[0]?.target_id).toBeNull();
     const orders = await h.ownerSql<{ count: string }[]>`
       select count(*)::text as count from orders where provider_order_id = 'transfer-1'
     `;
@@ -1066,6 +1067,40 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect((await auditRows("report.export"))[0]?.outcome).toBe("success");
   });
 
+  test("a denied export and a real export failure are distinguishable", async () => {
+    const s = await session();
+    const beforeId = Number((await auditRows("report.export"))[0]?.id ?? 0);
+
+    // Cancelling the confirmation leaves the initial request denied before execution.
+    const refused = await app.request("/v1/admin/reports/export.csv", {
+      headers: authed(s, { "x-csrf-token": s.csrfToken }),
+    });
+    expect(refused.status).toBe(403);
+    const deniedRow = (await auditRows("report.export")).find(
+      (row) => row.outcome === "denied" && Number(row.id) > beforeId,
+    );
+    expect(deniedRow?.details).toMatchObject({ reason: "step_up_required" });
+    expect(deniedRow?.target_type).toBe("report");
+
+    // A real failure after confirmation is `failure`, not `denied`, and carries a code.
+    const token = await stepUpFor(s, "report.export");
+    const spy = vi
+      .spyOn(AdminSectionsService.prototype, "reportsCsv")
+      .mockRejectedValueOnce(new Error("synthetic export failure"));
+    try {
+      const failed = await app.request("/v1/admin/reports/export.csv", {
+        headers: authed(s, { "x-csrf-token": s.csrfToken, "x-step-up-token": token }),
+      });
+      expect(failed.status).toBe(500);
+    } finally {
+      spy.mockRestore();
+    }
+    const failureRow = (await auditRows("report.export")).find(
+      (row) => row.outcome === "failure" && Number(row.id) > beforeId,
+    );
+    expect(failureRow?.details).toMatchObject({ reason: "export_failed", code: "INTERNAL_ERROR" });
+  });
+
   test("settings lists the owners, the policy, and this owner's sessions", async () => {
     const s = await session();
     const response = await app.request("/v1/admin/settings", { headers: authed(s) });
@@ -1165,16 +1200,16 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(body.details.targetId).toBeUndefined();
 
     const rows = await auditRows("course.create");
-    const failure = rows.find((row) => row.outcome === "failure");
-    expect(failure?.target_id).toBeNull();
+    const refusal = rows.find((row) => row.outcome === "denied");
+    expect(refusal?.target_id).toBeNull();
 
     const listed = await app.request("/v1/admin/audit?limit=100", { headers: authed(s) });
     expect(listed.status).toBe(200);
     const listBody = (await listed.json()) as {
       items: Array<{ id: string; action: string; outcome: string; targetId: string | null }>;
     };
-    const item = listBody.items.find((entry) => entry.id === failure?.id);
-    expect(item).toMatchObject({ action: "course.create", outcome: "failure", targetId: null });
+    const item = listBody.items.find((entry) => entry.id === refusal?.id);
+    expect(item).toMatchObject({ action: "course.create", outcome: "denied", targetId: null });
   });
 
   test("legacy empty targets are normalised to null and every audit row is listed", async () => {
@@ -1525,10 +1560,10 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       counts[key] = (counts[key] ?? 0) + 1;
     }
     expect(counts).toMatchObject({
-      "course.create:failure": 1,
+      "course.create:denied": 1,
       "course.create:success": 1,
       "course.publish:success": 1,
-      "course.publish:failure": 1,
+      "course.publish:denied": 1,
       "lesson.create:success": 1,
       "lesson.publish:success": 1,
       "plan.create:success": 1,
@@ -1537,11 +1572,11 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
       "entitlement.grant:success": 2,
       "entitlement.revoke:success": 1,
       "payment.verify:success": 1,
-      "report.export:failure": 1,
+      "report.export:denied": 1,
       "report.export:success": 1,
-      "payment.refund:failure": 1,
-      "student.disable:failure": 1,
-      "owner.session.revoke:failure": 1,
+      "payment.refund:denied": 1,
+      "student.disable:denied": 1,
+      "owner.session.revoke:denied": 1,
     });
   });
 });

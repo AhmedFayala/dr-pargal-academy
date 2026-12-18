@@ -78,6 +78,13 @@
       "when": 1797601677807,
       "tag": "0010_subscription_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797617183214,
+      "tag": "0011_audit_denied_outcome",
+      "breakpoints": true
     }
   ]
 }

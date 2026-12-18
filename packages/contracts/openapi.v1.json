@@ -2823,7 +2823,8 @@
             "type": "string",
             "enum": [
               "success",
-              "failure"
+              "failure",
+              "denied"
             ]
           },
           "targetType": {

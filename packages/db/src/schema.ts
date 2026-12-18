@@ -655,7 +655,7 @@ export const auditLog = pgTable(
       sql`${t.actorType} in ('user','admin','system')`,
     ),
     check("audit_log_action_ck", sql`length(${t.action}) between 1 and 120`),
-    check("audit_log_outcome_ck", sql`${t.outcome} in ('success','failure')`),
+    check("audit_log_outcome_ck", sql`${t.outcome} in ('success','failure','denied')`),
     index("audit_log_action_time_idx").on(t.action, t.createdAt.desc()),
   ],
 );

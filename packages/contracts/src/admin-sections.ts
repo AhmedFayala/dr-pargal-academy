@@ -47,7 +47,7 @@ export const PLAN_STATUSES = ["active", "archived"] as const;
 export const PlanStatusSchema = z.enum(PLAN_STATUSES);
 export const PlanStatusTargetSchema = z.enum(["active", "archived"]);
 
-export const AUDIT_OUTCOMES = ["success", "failure"] as const;
+export const AUDIT_OUTCOMES = ["success", "failure", "denied"] as const;
 export const AuditOutcomeSchema = z.enum(AUDIT_OUTCOMES);
 
 export const AUDIT_ACTOR_TYPES = ["user", "admin", "system"] as const;
