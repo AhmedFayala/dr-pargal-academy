@@ -62,7 +62,7 @@ const COPY = {
 
 const VALID_CODE = "135790";
 const INVALID_CODE = "000000";
-const ENROL_TOKEN = "0123456789abcdef0123456789abcdef";
+const ENROL_TOKEN = "synthetic-enrolment-token-for-receipts-only-000001";
 
 const OVERFLOW = `(() => {
   const cw = document.documentElement.clientWidth;
