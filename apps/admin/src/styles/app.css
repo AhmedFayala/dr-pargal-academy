@@ -793,6 +793,7 @@ html[lang="ar"] .brand__wordmark {
 /* ------------------------------------------------------------ surfaces ---- */
 
 .card {
+  min-inline-size: 0;
   border: 1px solid var(--c-border);
   border-radius: var(--radius-xl);
   background-color: var(--c-surface);
@@ -807,11 +808,16 @@ html[lang="ar"] .brand__wordmark {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-inline-size: 0;
   padding: var(--space-6);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-xl);
   background-color: var(--c-surface);
   box-shadow: var(--elevation-1);
+}
+
+.panel > * {
+  min-inline-size: 0;
 }
 
 .panel__header {
@@ -927,6 +933,8 @@ html[lang="ar"] .kpi__value {
 
 .table-wrap {
   inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
   overflow-x: auto;
 }
 
@@ -934,6 +942,10 @@ html[lang="ar"] .kpi__value {
   inline-size: 100%;
   border-collapse: collapse;
   font-size: var(--text-data);
+}
+
+.table td {
+  overflow-wrap: anywhere;
 }
 
 .table th,
@@ -1031,7 +1043,12 @@ html[lang="ar"] .table thead th {
   gap: var(--space-3);
 }
 
+.records > li {
+  min-inline-size: 0;
+}
+
 .record {
+  min-inline-size: 0;
   padding: var(--space-4);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-lg);
@@ -1040,12 +1057,16 @@ html[lang="ar"] .table thead th {
 
 .record__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
+  min-inline-size: 0;
 }
 
 .record__title {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);
 }
@@ -1060,6 +1081,7 @@ html[lang="ar"] .table thead th {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
+  min-inline-size: 0;
   margin-block-start: var(--space-2);
   color: var(--c-text-muted);
   font-size: var(--text-caption);
@@ -1067,11 +1089,19 @@ html[lang="ar"] .table thead th {
 
 .record__meta-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
+  min-inline-size: 0;
 }
 
 .record__meta-row dt {
+  flex: 0 0 auto;
   font-weight: var(--weight-medium);
+}
+
+.record__meta-row dd {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .record__actions {
@@ -2323,7 +2353,14 @@ html[lang="ar"] .signin-card__title {
 
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
+}
+
+/* A grid child keeps min-inline-size: auto by default, so an unbreakable value inside
+   one card can widen the track and the whole document. Constrain every direct child. */
+.section > * {
+  min-inline-size: 0;
 }
 
 .kpi-grid {
@@ -2390,7 +2427,7 @@ html[lang="ar"] .signin-card__title {
 
 .defs__row {
   display: grid;
-  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: baseline;
   gap: var(--space-4);
   padding-block-end: var(--space-2);

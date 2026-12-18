@@ -20,7 +20,7 @@ export type Column<T> = {
   /** Shown on the record card's meta line. */
   meta?: boolean;
   sortable?: boolean;
-  /** Keeps the cell on one line: dates, amounts and codes that must not wrap. */
+  /** Keeps the header and the cell on one line: dates, amounts and codes that must not wrap. */
   nowrap?: boolean;
   /** Optional class on the header and body cell (column widths, alignment). */
   cellClassName?: string;
@@ -102,7 +102,11 @@ export function DataTable<T>({
                   key={column.key}
                   scope="col"
                   aria-sort={column.sortable === true ? ariaSort : undefined}
-                  className={[column.numeric === true ? "table__cell--numeric" : null, column.cellClassName]
+                  className={[
+                    column.numeric === true ? "table__cell--numeric" : null,
+                    column.nowrap === true ? "cell--nowrap" : null,
+                    column.cellClassName,
+                  ]
                     .filter(Boolean)
                     .join(" ") || undefined}
                 >

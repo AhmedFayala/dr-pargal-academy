@@ -5,25 +5,25 @@
     "manifestEmitted": false,
     "manifestNote": "no .vite/manifest.json in this build; the first route is derived from dist/index.html references and the assets directory listing",
     "indexHtmlBytes": 1423,
-    "indexHtmlGzip": 655,
+    "indexHtmlGzip": 654,
     "referenced": [
-      "assets/index-JUQVGeQx.js",
-      "assets/style-B5Nw-n8y.css"
+      "assets/index-gCW9gkMr.js",
+      "assets/style-BKw4JMsf.css"
     ],
     "assets": [
       {
-        "file": "assets/index-JUQVGeQx.js",
-        "bytes": 486236,
-        "gzip6": 143769,
-        "gzip9": 143479,
+        "file": "assets/index-gCW9gkMr.js",
+        "bytes": 492442,
+        "gzip6": 145368,
+        "gzip9": 145057,
         "type": "js",
         "firstRoute": true
       },
       {
-        "file": "assets/style-B5Nw-n8y.css",
-        "bytes": 42450,
-        "gzip6": 7801,
-        "gzip9": 7753,
+        "file": "assets/style-BKw4JMsf.css",
+        "bytes": 42895,
+        "gzip6": 7853,
+        "gzip9": 7804,
         "type": "css",
         "firstRoute": true
       }
@@ -35,7 +35,7 @@
     {
       "metric": "route JS (gzip)",
       "budgetKb": 180,
-      "measuredKb": 140.1,
+      "measuredKb": 141.7,
       "pass": true
     },
     {
@@ -53,7 +53,7 @@
     {
       "metric": "total first route (gzip)",
       "budgetKb": 450,
-      "measuredKb": 148.3,
+      "measuredKb": 149.9,
       "pass": true
     }
   ],
@@ -73,7 +73,7 @@
           {
             "run": 1,
             "width": 390,
-            "frames": 242,
+            "frames": 241,
             "p50": 16.7,
             "p95": 16.7,
             "worst": 16.8,
@@ -81,10 +81,10 @@
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 1623,
-            "taskMs": 128,
+            "taskMs": 153,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 33,
+            "scriptMs": 45,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -99,10 +99,10 @@
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 1623,
-            "taskMs": 148,
+            "taskMs": 147,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 37,
+            "scriptMs": 42,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -117,7 +117,7 @@
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 1623,
-            "taskMs": 142,
+            "taskMs": 155,
             "layoutMs": 0,
             "styleMs": 0,
             "scriptMs": 37,
@@ -145,11 +145,11 @@
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
-            "scrolledPx": 5261,
-            "taskMs": 237,
+            "scrolledPx": 5309,
+            "taskMs": 342,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 54,
+            "scriptMs": 81,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -163,11 +163,11 @@
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
-            "scrolledPx": 5261,
-            "taskMs": 235,
+            "scrolledPx": 5309,
+            "taskMs": 278,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 54,
+            "scriptMs": 68,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -181,11 +181,11 @@
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
-            "scrolledPx": 5261,
-            "taskMs": 350,
+            "scrolledPx": 5309,
+            "taskMs": 285,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 85,
+            "scriptMs": 67,
             "compositorFrames": 0,
             "layouts": 0
           }
@@ -205,21 +205,21 @@
             "width": 1024,
             "frames": 242,
             "p50": 16.7,
-            "p95": 16.8,
+            "p95": 16.7,
             "worst": 16.8,
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 766,
-            "taskMs": 195,
+            "taskMs": 143,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 25,
-            "compositorFrames": -21,
+            "scriptMs": 41,
+            "compositorFrames": 0,
             "layouts": 0
           }
         ],
-        "medianP95": 16.8,
+        "medianP95": 16.7,
         "worstFrame": 16.8,
         "over33": 0,
         "over50": 0,
@@ -233,24 +233,24 @@
           {
             "run": 1,
             "width": 1024,
-            "frames": 242,
+            "frames": 241,
             "p50": 16.7,
             "p95": 16.7,
-            "worst": 16.8,
+            "worst": 33.3,
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 766,
-            "taskMs": 94,
+            "taskMs": 330,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 24,
-            "compositorFrames": 0,
+            "scriptMs": 54,
+            "compositorFrames": -24,
             "layouts": 0
           }
         ],
         "medianP95": 16.7,
-        "worstFrame": 16.8,
+        "worstFrame": 33.3,
         "over33": 0,
         "over50": 0,
         "role": "sensitivity control — 1024 without screencast (vsync only)"
@@ -261,37 +261,37 @@
         "page": "overview",
         "width": 390,
         "samplesMs": [
-          56,
-          66.3,
-          51,
-          67.7,
-          48.1
+          55.1,
+          63.3,
+          49.3,
+          70.2,
+          46.2
         ],
-        "medianMs": 56
+        "medianMs": 55.1
       },
       {
         "page": "students",
         "width": 390,
         "samplesMs": [
-          60.2,
-          63.6,
-          65.9,
-          49.8,
-          66.7
+          60.7,
+          65.8,
+          68.2,
+          66.1,
+          66.1
         ],
-        "medianMs": 63.6
+        "medianMs": 66.1
       },
       {
         "page": "overview-1024",
         "width": 1024,
         "samplesMs": [
-          95.8,
-          95.8,
-          100.8,
-          98.1,
-          97.3
+          119.1,
+          109.1,
+          108.3,
+          121,
+          107
         ],
-        "medianMs": 97.3
+        "medianMs": 109.1
       }
     ],
     "required": [
@@ -303,7 +303,7 @@
           {
             "run": 1,
             "width": 390,
-            "frames": 242,
+            "frames": 241,
             "p50": 16.7,
             "p95": 16.7,
             "worst": 16.8,
@@ -311,10 +311,10 @@
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 1623,
-            "taskMs": 128,
+            "taskMs": 153,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 33,
+            "scriptMs": 45,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -329,10 +329,10 @@
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 1623,
-            "taskMs": 148,
+            "taskMs": 147,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 37,
+            "scriptMs": 42,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -347,7 +347,7 @@
             "over50": 0,
             "over33Pct": 0,
             "scrolledPx": 1623,
-            "taskMs": 142,
+            "taskMs": 155,
             "layoutMs": 0,
             "styleMs": 0,
             "scriptMs": 37,
@@ -375,11 +375,11 @@
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
-            "scrolledPx": 5261,
-            "taskMs": 237,
+            "scrolledPx": 5309,
+            "taskMs": 342,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 54,
+            "scriptMs": 81,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -393,11 +393,11 @@
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
-            "scrolledPx": 5261,
-            "taskMs": 235,
+            "scrolledPx": 5309,
+            "taskMs": 278,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 54,
+            "scriptMs": 68,
             "compositorFrames": 0,
             "layouts": 0
           },
@@ -411,11 +411,11 @@
             "over33": 0,
             "over50": 0,
             "over33Pct": 0,
-            "scrolledPx": 5261,
-            "taskMs": 350,
+            "scrolledPx": 5309,
+            "taskMs": 285,
             "layoutMs": 0,
             "styleMs": 0,
-            "scriptMs": 85,
+            "scriptMs": 67,
             "compositorFrames": 0,
             "layouts": 0
           }
@@ -432,6 +432,6 @@
     "available": false,
     "version": null,
     "note": "`npx --no-install lighthouse` is not available: the package is not installed and this host is offline for npm. No Lighthouse score is reported.",
-    "stderr": "npm error npx canceled due to missing packages and no YES option: [\"lighthouse@13.9.0\"]\nnpm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-18T12_34_18_302Z-debug-0.log"
+    "stderr": "npm error npx canceled due to missing packages and no YES option: [\"lighthouse@13.9.0\"]\nnpm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-18T14_36_12_006Z-debug-0.log"
   }
 }

@@ -1,0 +1,536 @@
+{
+  "generatedBy": "tools/receipts/usability.mjs",
+  "base": "http://127.0.0.1:4188",
+  "dataLabel": "SYNTHETIC — stub /v1, no student data",
+  "responsiveStates": 24,
+  "pasteSurfaces": 6,
+  "problems": [],
+  "notes": [
+    "/signin/ar: console errors observed (expected for the refusal flow only): [\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\"]",
+    "/step-up/ar: console errors observed (expected for the refusal flow only): [\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"Failed to load resource: the server responded with a status of 403 (Forbidden)\"]",
+    "/enrol/ar: console errors observed (expected for the refusal flow only): [\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"Failed to load resource: the server responded with a status of 403 (Forbidden)\"]",
+    "/signin/en: console errors observed (expected for the refusal flow only): [\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"Failed to load resource: the server responded with a status of 403 (Forbidden)\"]",
+    "/step-up/en: console errors observed (expected for the refusal flow only): [\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"Failed to load resource: the server responded with a status of 403 (Forbidden)\"]",
+    "/enrol/en: console errors observed (expected for the refusal flow only): [\"Failed to load resource: the server responded with a status of 401 (Unauthorized)\",\"Failed to load resource: the server responded with a status of 403 (Forbidden)\"]"
+  ],
+  "results": [
+    {
+      "route": "/students",
+      "width": 320,
+      "theme": "light",
+      "locale": "ar",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-light-ar-320.png"
+    },
+    {
+      "route": "/settings",
+      "width": 320,
+      "theme": "light",
+      "locale": "ar",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-light-ar-320.png"
+    },
+    {
+      "route": "/students",
+      "width": 390,
+      "theme": "light",
+      "locale": "ar",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-light-ar-390.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "light",
+      "locale": "ar",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-light-ar-390.png"
+    },
+    {
+      "route": "/students",
+      "width": 1440,
+      "theme": "light",
+      "locale": "ar",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 1,
+      "recordCards": 0,
+      "bottomBarVisible": false,
+      "screenshot": "usability/students-light-ar-1440.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "light",
+      "locale": "ar",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 3,
+      "recordCards": 0,
+      "bottomBarVisible": false,
+      "screenshot": "usability/settings-light-ar-1440.png"
+    },
+    {
+      "route": "/students",
+      "width": 320,
+      "theme": "light",
+      "locale": "en",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-light-en-320.png"
+    },
+    {
+      "route": "/settings",
+      "width": 320,
+      "theme": "light",
+      "locale": "en",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-light-en-320.png"
+    },
+    {
+      "route": "/students",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-light-en-390.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "light",
+      "locale": "en",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-light-en-390.png"
+    },
+    {
+      "route": "/students",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 1,
+      "recordCards": 0,
+      "bottomBarVisible": false,
+      "screenshot": "usability/students-light-en-1440.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "light",
+      "locale": "en",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 3,
+      "recordCards": 0,
+      "bottomBarVisible": false,
+      "screenshot": "usability/settings-light-en-1440.png"
+    },
+    {
+      "route": "/students",
+      "width": 320,
+      "theme": "dark",
+      "locale": "ar",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-dark-ar-320.png"
+    },
+    {
+      "route": "/settings",
+      "width": 320,
+      "theme": "dark",
+      "locale": "ar",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-dark-ar-320.png"
+    },
+    {
+      "route": "/students",
+      "width": 390,
+      "theme": "dark",
+      "locale": "ar",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-dark-ar-390.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "dark",
+      "locale": "ar",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-dark-ar-390.png"
+    },
+    {
+      "route": "/students",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "ar",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 1,
+      "recordCards": 0,
+      "bottomBarVisible": false
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "ar",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 3,
+      "recordCards": 0,
+      "bottomBarVisible": false
+    },
+    {
+      "route": "/students",
+      "width": 320,
+      "theme": "dark",
+      "locale": "en",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-dark-en-320.png"
+    },
+    {
+      "route": "/settings",
+      "width": 320,
+      "theme": "dark",
+      "locale": "en",
+      "cw": 320,
+      "sw": 320,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-dark-en-320.png"
+    },
+    {
+      "route": "/students",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 25,
+      "bottomBarVisible": true,
+      "screenshot": "usability/students-dark-en-390.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "theme": "dark",
+      "locale": "en",
+      "cw": 390,
+      "sw": 390,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 0,
+      "recordCards": 30,
+      "bottomBarVisible": true,
+      "screenshot": "usability/settings-dark-en-390.png"
+    },
+    {
+      "route": "/students",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 1,
+      "recordCards": 0,
+      "bottomBarVisible": false
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "theme": "dark",
+      "locale": "en",
+      "cw": 1440,
+      "sw": 1440,
+      "overflow": 0,
+      "offenderCount": 0,
+      "offenders": [],
+      "tablesVisible": 3,
+      "recordCards": 0,
+      "bottomBarVisible": false
+    }
+  ],
+  "pasteResults": [
+    {
+      "surface": "/signin",
+      "locale": "ar",
+      "label": "لصق الرمز",
+      "checks": {
+        "invalidClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "deniedClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "validPaste": {
+          "cells": "135790",
+          "pasteError": null
+        },
+        "invalidCode": {
+          "message": true,
+          "cells": ""
+        },
+        "noLogOrStore": {
+          "leaked": [],
+          "logs": 0
+        }
+      }
+    },
+    {
+      "surface": "/step-up",
+      "locale": "ar",
+      "label": "لصق الرمز",
+      "checks": {
+        "invalidClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "deniedClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "validPaste": {
+          "cells": "135790",
+          "pasteError": null
+        },
+        "invalidCode": {
+          "message": true,
+          "cells": ""
+        },
+        "noLogOrStore": {
+          "leaked": [],
+          "logs": 0
+        }
+      }
+    },
+    {
+      "surface": "/enrol",
+      "locale": "ar",
+      "label": "لصق الرمز",
+      "checks": {
+        "invalidClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "deniedClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "validPaste": {
+          "cells": "135790",
+          "pasteError": null
+        },
+        "noLogOrStore": {
+          "leaked": [],
+          "logs": 0
+        },
+        "invalidCode": {
+          "message": true
+        }
+      }
+    },
+    {
+      "surface": "/signin",
+      "locale": "en",
+      "label": "Paste code",
+      "checks": {
+        "invalidClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "deniedClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "validPaste": {
+          "cells": "135790",
+          "pasteError": null
+        },
+        "invalidCode": {
+          "message": true,
+          "cells": ""
+        },
+        "noLogOrStore": {
+          "leaked": [],
+          "logs": 0
+        }
+      }
+    },
+    {
+      "surface": "/step-up",
+      "locale": "en",
+      "label": "Paste code",
+      "checks": {
+        "invalidClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "deniedClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "validPaste": {
+          "cells": "135790",
+          "pasteError": null
+        },
+        "invalidCode": {
+          "message": true,
+          "cells": ""
+        },
+        "noLogOrStore": {
+          "leaked": [],
+          "logs": 0
+        }
+      }
+    },
+    {
+      "surface": "/enrol",
+      "locale": "en",
+      "label": "Paste code",
+      "checks": {
+        "invalidClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "deniedClipboard": {
+          "message": true,
+          "cells": ""
+        },
+        "validPaste": {
+          "cells": "135790",
+          "pasteError": null
+        },
+        "noLogOrStore": {
+          "leaked": [],
+          "logs": 0
+        },
+        "invalidCode": {
+          "message": true
+        }
+      }
+    }
+  ]
+}

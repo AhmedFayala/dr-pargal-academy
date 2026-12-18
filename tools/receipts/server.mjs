@@ -59,7 +59,7 @@ function notFound(res) {
 }
 
 /** The stub API. Reads are typed by `packages/contracts`; writes are acknowledged only. */
-function api(req, res, url) {
+function api(req, res, url, body = null) {
   const path = url.pathname.replace(/^\/v1/, "");
   const method = req.method ?? "GET";
   const id = (prefix) => {
@@ -70,10 +70,43 @@ function api(req, res, url) {
 
   if (path === "/admin/auth/refresh" && method === "POST") return send(res, 200, F.session);
   if (path === "/admin/auth/login" && method === "POST") return send(res, 200, F.login);
-  if (path === "/admin/auth/confirm" && method === "POST") return send(res, 200, F.session);
+  if (path === "/admin/auth/confirm" && method === "POST") {
+    if (body !== null && typeof body === "object" && body.code === "000000") {
+      return send(res, 401, {
+        error: "INVALID_MFA_CODE",
+        messageKey: "error.INVALID_MFA_CODE",
+        requestId: "req_synth_invalid_mfa",
+      });
+    }
+    return send(res, 200, F.session);
+  }
   if (path === "/admin/auth/me") return send(res, 200, F.me);
   if (path === "/admin/auth/logout" && method === "POST") return send(res, 204, "");
-  if (path === "/admin/auth/step-up" && method === "POST") return send(res, 200, F.stepUp);
+  if (path === "/admin/auth/step-up" && method === "POST") {
+    if (body !== null && typeof body === "object" && body.code === "000000") {
+      return send(res, 401, {
+        error: "INVALID_MFA_CODE",
+        messageKey: "error.INVALID_MFA_CODE",
+        requestId: "req_synth_invalid_mfa",
+      });
+    }
+    return send(res, 200, F.stepUp);
+  }
+  if (path === "/admin/enrolment/begin" && method === "POST") {
+    return send(res, 200, {
+      totpUri: "otpauth://totp/DrPargal%20Academy:owner?secret=JBSWY3DPEHPK3PXP&issuer=DrPargal",
+    });
+  }
+  if (path === "/admin/enrolment/complete" && method === "POST") {
+    if (body !== null && typeof body === "object" && body.code === "000000") {
+      return send(res, 401, {
+        error: "INVALID_MFA_CODE",
+        messageKey: "error.INVALID_MFA_CODE",
+        requestId: "req_synth_invalid_mfa",
+      });
+    }
+    return send(res, 200, { status: "enrolled" });
+  }
 
   if (path === "/admin/overview") return send(res, 200, F.overview);
   if (path === "/admin/students") return send(res, 200, F.studentsList);
@@ -130,6 +163,15 @@ function api(req, res, url) {
   if (path.startsWith("/admin/plans/")) return send(res, 200, { plan: F.plans[0] });
 
   if (path === "/admin/reports/export.csv") {
+    const stepUpToken = req.headers["x-step-up-token"];
+    if (stepUpToken === undefined || stepUpToken === "") {
+      return send(res, 403, {
+        error: "STEP_UP_REQUIRED",
+        messageKey: "error.STEP_UP_REQUIRED",
+        details: { action: "report.export" },
+        requestId: "req_synth_step_up",
+      });
+    }
     res.writeHead(200, {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": 'attachment; filename="synth-report.csv"',
@@ -191,9 +233,21 @@ export function startServer(port = PORT) {
       return;
     }
     if (url.pathname.startsWith("/v1/")) {
-      // Drain the body so a keep-alive connection is reusable.
-      req.resume();
-      api(req, res, url);
+      // Drain the body so a keep-alive connection is reusable, and parse JSON for
+      // the confirmation surfaces (invalid-code refusal is exercised by the paste receipt).
+      const chunks = [];
+      req.on("data", (chunk) => { chunks.push(chunk); });
+      req.on("end", () => {
+        let body = null;
+        if (chunks.length > 0) {
+          try {
+            body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          } catch {
+            body = null;
+          }
+        }
+        api(req, res, url, body);
+      });
       return;
     }
     void serveStatic(req, res, url).catch(() => notFound(res));

@@ -100,6 +100,23 @@ const PROBE = `(() => {
       }
     }
   }
+  const kpiCount = document.querySelectorAll('.kpi').length;
+  const kpiLabels = [...document.querySelectorAll('.kpi')].map((el) => ((el.querySelector('.kpi__label') || {}).textContent || '').trim());
+  const kpiValues = [...document.querySelectorAll('.kpi__value')].map((el) => el.textContent.trim());
+  const lineCount = (el) => {
+    if (!el) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    return new Set(rects.map((r) => Math.round(r.top))).size;
+  };
+  const headers = [...document.querySelectorAll('table.table thead th')]
+    .filter(visible)
+    .map((th) => ({ text: (th.textContent || '').trim(), lines: lineCount(th) }));
+  const defs = [...document.querySelectorAll('.defs__row')].filter(visible).map((row) => ({
+    label: ((row.querySelector('.defs__label') || {}).textContent || '').trim(),
+    value: ((row.querySelector('.defs__value') || {}).textContent || '').trim(),
+  }));
   const glass = [...document.querySelectorAll('body *')].filter((el) => {
     const blur = getComputedStyle(el).backdropFilter || 'none';
     return blur !== 'none' && blur !== '' && visible(el);
@@ -112,7 +129,10 @@ const PROBE = `(() => {
     h1Count: document.querySelectorAll('h1').length,
     h1Text: h1 ? h1.textContent.trim() : null,
     kpiCount: document.querySelectorAll('.kpi').length,
+    kpiLabels,
     kpiValues: [...document.querySelectorAll('.kpi__value')].map((el) => el.textContent.trim()),
+    headers,
+    defs,
     sampleMoney: (document.querySelector('.kpi__meta') || {}).textContent || null,
     recordCards: document.querySelectorAll('article.record').length,
     tablesVisible: [...document.querySelectorAll('table.table')].filter(visible).length,
@@ -123,6 +143,12 @@ const PROBE = `(() => {
     defsMaxGap: (() => {
       const rows = [...document.querySelectorAll('.defs__row')].filter(visible);
       if (rows.length === 0) return null;
+      const textRect = (el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      };
       let max = 0;
       for (const row of rows) {
         const label = row.querySelector('.defs__label');
@@ -130,7 +156,14 @@ const PROBE = `(() => {
         if (label === null || value === null) continue;
         const lr = label.getBoundingClientRect();
         const vr = value.getBoundingClientRect();
-        const gap = Math.max(lr.left, vr.left) - Math.min(lr.right, vr.right);
+        const lt = textRect(label);
+        const vt = textRect(value);
+        const sameRow = Math.abs(lr.top - vr.top) < 8;
+        // Measure the rendered text edges, not the grid tracks: a fixed label track
+        // can report a 16 px element gap while the text sits 150 px apart.
+        const gap = sameRow
+          ? Math.max(lt.left, vt.left) - Math.min(lt.right, vt.right)
+          : Math.max(lt.top, vt.top) - Math.min(lt.bottom, vt.bottom);
         if (gap > max) max = gap;
       }
       return Math.round(max * 10) / 10;
@@ -287,6 +320,29 @@ for (const row of results) {
       }
       if (row.width >= 768 && chart.xlabelCount < 5) {
         problems.push(`${where}: x-axis shows ${chart.xlabelCount} labels at desktop width, expected 5`);
+      }
+    }
+  }
+  const LABELS = {
+    ar: { account: "الحسابات النشطة", access: "الطلاب الذين لديهم وصول نشط", old: "الطلاب النشطون" },
+    en: { account: "Active accounts", access: "Students with active access", old: "Active students" },
+  };
+  const expectedLabels = LABELS[row.locale];
+  if (row.section === "overview" || row.section === "reports") {
+    if (!row.kpiLabels.includes(expectedLabels.account)) {
+      problems.push(`${where}: active-accounts label missing (${row.kpiLabels.join(" | ")})`);
+    }
+    if (row.kpiLabels.includes(expectedLabels.old)) {
+      problems.push(`${where}: old active-students label is still rendered`);
+    }
+  }
+  if (row.section === "plans" && !row.defs.some((item) => item.label === expectedLabels.access)) {
+    problems.push(`${where}: students-with-active-access label missing`);
+  }
+  if (row.section === "students" && row.width >= 768) {
+    for (const header of row.headers) {
+      if (header.text !== "" && header.lines !== 1) {
+        problems.push(`${where}: column header "${header.text}" wraps to ${header.lines} lines`);
       }
     }
   }

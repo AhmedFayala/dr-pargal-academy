@@ -22,7 +22,10 @@ const SESSION = Array.from({ length: 3 }, (_, i) => U("70000000", i + 1));
 const at = (day, hour = 9, minute = 15) =>
   `2026-12-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00.000Z`;
 
-const email = (n) => `student.${String(n).padStart(2, "0")}@synth.invalid`;
+const email = (n) =>
+  n === 1
+    ? "student.01.with.a.long.address.for.layout@synth.invalid"
+    : `student.${String(n).padStart(2, "0")}@synth.invalid`;
 const name = (n) => `SYNTH Student ${String(n).padStart(2, "0")}`;
 
 export const COURSE_SLUGS = [
@@ -239,7 +242,10 @@ export const reports = (from, to) => {
 export const settings = {
   owners: OWNER.map((id, i) => ({
     id,
-    email: `owner.${i === 0 ? "one" : "two"}@synth.invalid`,
+    email:
+      i === 0
+        ? "owner.one@synth.invalid"
+        : "owner.two.with.a.long.address.for.layout@synth.invalid",
     name: `SYNTH Owner ${i + 1}`,
     status: "active",
     totpEnrolled: true,
