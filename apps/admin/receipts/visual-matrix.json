@@ -2,7 +2,7 @@
   "generatedBy": "tools/receipts/matrix.mjs",
   "artifact": "apps/admin/dist",
   "dataLabel": "SYNTHETIC — stub /v1, no student data",
-  "base": "http://127.0.0.1:4187",
+  "base": "http://127.0.0.1:4199",
   "chromium": "host chromium (headless=new, --disable-gpu, scrollbars hidden)",
   "viewports": [
     320,
@@ -253,7 +253,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-768.png",
-      "screenshotBytes": 137492,
+      "screenshotBytes": 138971,
       "consoleErrors": []
     },
     {
@@ -341,7 +341,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-1024.png",
-      "screenshotBytes": 146955,
+      "screenshotBytes": 150710,
       "consoleErrors": []
     },
     {
@@ -429,7 +429,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-ar-1440.png",
-      "screenshotBytes": 184951,
+      "screenshotBytes": 189247,
       "consoleErrors": []
     },
     {
@@ -648,7 +648,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-768.png",
-      "screenshotBytes": 142711,
+      "screenshotBytes": 145960,
       "consoleErrors": []
     },
     {
@@ -736,7 +736,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-1024.png",
-      "screenshotBytes": 154557,
+      "screenshotBytes": 158487,
       "consoleErrors": []
     },
     {
@@ -824,7 +824,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-light-en-1440.png",
-      "screenshotBytes": 191809,
+      "screenshotBytes": 196356,
       "consoleErrors": []
     },
     {
@@ -1043,7 +1043,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-768.png",
-      "screenshotBytes": 127096,
+      "screenshotBytes": 128528,
       "consoleErrors": []
     },
     {
@@ -1131,7 +1131,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-1024.png",
-      "screenshotBytes": 139730,
+      "screenshotBytes": 143463,
       "consoleErrors": []
     },
     {
@@ -1219,7 +1219,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-ar-1440.png",
-      "screenshotBytes": 168738,
+      "screenshotBytes": 172947,
       "consoleErrors": []
     },
     {
@@ -1438,7 +1438,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-768.png",
-      "screenshotBytes": 132972,
+      "screenshotBytes": 136438,
       "consoleErrors": []
     },
     {
@@ -1526,7 +1526,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-1024.png",
-      "screenshotBytes": 148407,
+      "screenshotBytes": 152118,
       "consoleErrors": []
     },
     {
@@ -1614,7 +1614,7 @@
       "shellOverlay": false,
       "skipLinkPresent": true,
       "screenshot": "matrix/overview-dark-en-1440.png",
-      "screenshotBytes": 174811,
+      "screenshotBytes": 179406,
       "consoleErrors": []
     }
   ],

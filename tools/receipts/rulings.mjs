@@ -119,11 +119,34 @@ const PROBE = `(() => {
     bottomBarVisible: bottombar === null ? false : visible(bottombar),
     fixedActions: fixed,
     pageHeaderAction: headerAction === null ? false : visible(headerAction),
-    chart: plot === null ? null : { dir: plot.getAttribute('dir'), firstPointLeftOfLast: (() => {
+    chart: plot === null ? null : (() => {
+      const svg = plot.querySelector('svg.chart__svg');
+      const rectOf = (el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10, top: Math.round(r.top * 10) / 10, width: Math.round(r.width * 10) / 10 }; };
+      const clean = (el) => (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
       const paths = plot.querySelectorAll('path.chart__line--current');
-      if (paths.length === 0) return null;
-      return true;
-    })() },
+      let firstPointX = null;
+      let lastPointX = null;
+      if (paths.length > 0) {
+        const d = paths[0].getAttribute('d') || '';
+        const points = d.trim().split(/\\s+/).filter((p) => p.startsWith('M') || p.startsWith('L')).map((p) => Number(p.slice(1).split(' ')[0]));
+        firstPointX = points[0] ?? null;
+        lastPointX = points[points.length - 1] ?? null;
+      }
+      const svgRect = svg ? rectOf(svg) : null;
+      const ylabels = [...plot.querySelectorAll('.chart__ylabel')].map((el) => ({ text: clean(el), rect: rectOf(el) }));
+      const xlabels = [...plot.querySelectorAll('.chart__xlabel')].filter(visible).map((el) => ({ text: clean(el), rect: rectOf(el) })).sort((a, b) => a.rect.left - b.rect.left);
+      const weekCells = [...document.querySelectorAll('.chart__data tbody tr th')].map(clean);
+      return {
+        dir: plot.getAttribute('dir'),
+        firstPointX,
+        lastPointX,
+        svgRect,
+        ylabels,
+        xlabels,
+        xlabelCount: xlabels.length,
+        weekCells,
+      };
+    })(),
     glass,
     bronze,
     scrollWidth: document.documentElement.scrollWidth,
@@ -200,6 +223,57 @@ for (const row of results) {
   if (row.width < 768 && expectsFixed && row.pageHeaderAction) problems.push(`${where}: M-1 both the header action and the fixed action are visible`);
   if (row.section === "overview" && row.width >= 768 && row.kpiCount !== 4) problems.push(`${where}: R-3 ${row.kpiCount} KPI cards, expected 4`);
   if (row.chart !== null && row.chart.dir !== "ltr") problems.push(`${where}: R-2 chart plot dir is ${row.chart.dir}, expected ltr`);
+  if (row.section === "overview") {
+    const chart = row.chart;
+    if (chart === null) {
+      problems.push(`${where}: chart missing on the overview`);
+    } else {
+      if (chart.firstPointX === null || chart.lastPointX === null || !(chart.firstPointX < chart.lastPointX)) {
+        problems.push(`${where}: R-2 current-series path does not run left to right (first ${chart.firstPointX}, last ${chart.lastPointX})`);
+      }
+      if (chart.ylabels.length !== 3) {
+        problems.push(`${where}: y-axis has ${chart.ylabels.length} value labels, expected 3`);
+      } else {
+        if (chart.ylabels.some((label) => label.text === "")) problems.push(`${where}: empty y-axis label`);
+        if (chart.svgRect !== null && chart.ylabels.some((label) => label.rect.right > chart.svgRect.left + 1)) {
+          problems.push(`${where}: y-axis labels overlap the plot area (${JSON.stringify(chart.ylabels.map((l) => l.rect.right))} vs svg ${chart.svgRect.left})`);
+        }
+        const digits = (text) => {
+          const ascii = text.replace(/[٠-٩]/g, (ch) => String(ch.charCodeAt(0) - 0x0660));
+          const match = /-?[0-9][0-9,٬.]*/.exec(ascii.replace(/٬/g, ","));
+          return match === null ? null : Number(match[0].replace(/,/g, ""));
+        };
+        const values = chart.ylabels.map((label) => digits(label.text));
+        const [top, middle, bottom] = values;
+        if (top === null || middle === null || bottom === null) {
+          problems.push(`${where}: y-axis label not numeric (${JSON.stringify(chart.ylabels.map((l) => l.text))})`);
+        } else if (!(top > middle && middle > bottom) || bottom !== 0) {
+          problems.push(`${where}: y-axis values are not descending to zero (${JSON.stringify(values)})`);
+        }
+      }
+      const minimumLabels = row.width < 768 ? 3 : 3;
+      if (chart.xlabelCount < minimumLabels) {
+        problems.push(`${where}: x-axis shows ${chart.xlabelCount} visible labels, expected at least ${minimumLabels}`);
+      }
+      const firstWeek = chart.weekCells[0];
+      const lastWeek = chart.weekCells[chart.weekCells.length - 1];
+      if (chart.xlabels.length > 0 && firstWeek !== undefined && chart.xlabels[0].text !== firstWeek) {
+        problems.push(`${where}: leftmost x-axis label "${chart.xlabels[0].text}" is not the first week "${firstWeek}"`);
+      }
+      if (chart.xlabels.length > 0 && lastWeek !== undefined && chart.xlabels[chart.xlabels.length - 1].text !== lastWeek) {
+        problems.push(`${where}: rightmost x-axis label "${chart.xlabels[chart.xlabels.length - 1].text}" is not the last week "${lastWeek}"`);
+      }
+      for (let i = 1; i < chart.xlabels.length; i += 1) {
+        if (chart.xlabels[i].rect.left <= chart.xlabels[i - 1].rect.left) {
+          problems.push(`${where}: x-axis labels do not progress left to right`);
+          break;
+        }
+      }
+      if (row.width >= 768 && chart.xlabelCount < 5) {
+        problems.push(`${where}: x-axis shows ${chart.xlabelCount} labels at desktop width, expected 5`);
+      }
+    }
+  }
   // D-04: Arabic numerals are Arabic-Indic, English numerals are Latin.
   if (row.locale === "ar" && row.kpiValues.length > 0) {
     const joined = row.kpiValues.join(" ");
