@@ -4,6 +4,14 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — dashboard UI defects, task 4: subscriptions and dialogs (2026-12-18)
+
+- Plans: per-plan `accessCount` is real (plans read runs under the active admin RLS subject; PATCH transaction too) — 7/3/1/7 instead of 0/0/0/0; `AdminPlanSummary.courseTitle` added (OpenAPI `69059151…`, client `3c951336…`) and the Course column shows the title, not the slug.
+- Dialogs: Grant access (header flow) and Record payment choose a student by name or email through a new searchable `StudentPicker` (combobox over `/v1/admin/students?q=`, keyboard + listbox states, selected row + Change); only the resolved id is sent; step-up/authorization unchanged.
+- Arabic course selector: `<option dir="auto">` fixes the reversed English-title order (`[SYNTHETIC TEST] Physics Lab`, was `Physics Lab [SYNTHETIC TEST]`).
+- Tests: API 137/137 (RED 2 → GREEN), contracts 31/31, fixtures 15/15, receipts 28/28 matrix / 0 failures; picker POST bodies verified with resolved ids.
+- Evidence: `docs/verification/INCREMENT-6-UI-FIXES.md` §Task 4.
+
 ### Fixed — dashboard UI defects, task 3: tables (2026-12-18)
 
 - Payments: API orders `created_at desc, id desc` with a composite keyset cursor (strict validation), adds `q` search (student name/email) and the SPA search field/status filter with 10 rows per page (`Page 1`…`Page 3` on 21 staging rows); contract regenerated.

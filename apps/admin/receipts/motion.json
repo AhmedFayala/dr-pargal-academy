@@ -141,7 +141,7 @@
     {
       "selector": ".choice__input--switch",
       "context": "",
-      "line": 1317,
+      "line": 1381,
       "property": "background-color",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -150,7 +150,7 @@
     {
       "selector": ".tooltip__bubble",
       "context": "",
-      "line": 1841,
+      "line": 1905,
       "property": "opacity",
       "durationMs": 140,
       "durationFrom": "--motion-fast",
@@ -171,7 +171,7 @@
     {
       "selector": ".modal",
       "context": "",
-      "line": 1395,
+      "line": 1459,
       "name": "modal-enter",
       "durationMs": 240,
       "durationFrom": "--motion-enter",
@@ -181,7 +181,7 @@
     {
       "selector": ".drawer--end",
       "context": "",
-      "line": 1446,
+      "line": 1510,
       "name": "drawer-in-end",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -191,7 +191,7 @@
     {
       "selector": ".drawer--start",
       "context": "",
-      "line": 1451,
+      "line": 1515,
       "name": "drawer-in-start",
       "durationMs": 280,
       "durationFrom": "--motion-drawer",
@@ -201,7 +201,7 @@
     {
       "selector": ".overlay-layer--closing .modal",
       "context": "",
-      "line": 1484,
+      "line": 1548,
       "name": "modal-exit",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -211,7 +211,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--end",
       "context": "",
-      "line": 1488,
+      "line": 1552,
       "name": "drawer-out-end",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -221,7 +221,7 @@
     {
       "selector": ".overlay-layer--closing .drawer--start",
       "context": "",
-      "line": 1492,
+      "line": 1556,
       "name": "drawer-out-start",
       "durationMs": 160,
       "durationFrom": "--motion-exit",
@@ -231,7 +231,7 @@
     {
       "selector": ".toast",
       "context": "",
-      "line": 1627,
+      "line": 1691,
       "name": "toast-in",
       "durationMs": 180,
       "durationFrom": "--motion-base",
@@ -371,19 +371,8 @@
       "locale": "ar",
       "reduce": true,
       "opened": true,
-      "count": 1,
-      "animations": [
-        {
-          "kind": "CSSAnimation",
-          "name": "drawer-in-end-rtl",
-          "duration": 0.01,
-          "iterations": 1,
-          "properties": [
-            "transform"
-          ],
-          "target": "drawer drawer--end"
-        }
-      ],
+      "count": 0,
+      "animations": [],
       "drawerPresent": true,
       "drawerTransform": "none"
     },

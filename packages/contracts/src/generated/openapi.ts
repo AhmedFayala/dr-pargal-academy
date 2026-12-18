@@ -1269,6 +1269,7 @@ export interface components {
             /** Format: uuid */
             courseId: string;
             courseSlug: string;
+            courseTitle: string;
             /** @enum {string} */
             status: "active" | "archived";
             accessCount: number;

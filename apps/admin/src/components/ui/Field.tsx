@@ -128,7 +128,7 @@ export function Select({
           aria-describedby={error === undefined ? undefined : errorId}
         >
           {options.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option key={option.value} value={option.value} dir="auto">
               {option.label}
             </option>
           ))}
