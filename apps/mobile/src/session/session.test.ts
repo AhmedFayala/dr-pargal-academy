@@ -1,0 +1,262 @@
+import { describe, expect, test } from "vitest";
+import type { AuthSessionResponse, UserProfile } from "@dr-pargal/contracts";
+import { ApiError, type ApiClient } from "../api/client";
+import {
+  SESSION_KEY,
+  SessionError,
+  createSessionManager,
+  type SessionApi,
+  type SessionStore,
+} from "./session";
+
+const user: UserProfile = {
+  id: "11111111-1111-4111-8111-111111111111",
+  email: "student@demo.invalid",
+  name: "Student",
+  locale: "ar",
+  emailVerified: true,
+  createdAt: "2026-12-19T10:00:00.000Z",
+};
+
+function sessionWith(access: string, refresh: string): AuthSessionResponse {
+  return {
+    user,
+    tokens: {
+      accessToken: access,
+      refreshToken: refresh,
+      tokenType: "Bearer",
+      expiresIn: 900,
+      refreshExpiresIn: 2592000,
+    },
+  };
+}
+
+function memoryStore(): SessionStore & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    get: async (key) => data.get(key) ?? null,
+    set: async (key, value) => {
+      data.set(key, value);
+    },
+    remove: async (key) => {
+      data.delete(key);
+    },
+  };
+}
+
+function harness(options: {
+  login?: SessionApi["login"];
+  verifyEmail?: SessionApi["verifyEmail"];
+  refresh?: SessionApi["refresh"];
+  logout?: SessionApi["logout"];
+  store?: ReturnType<typeof memoryStore>;
+  deviceId?: string;
+} = {}) {
+  const store = options.store ?? memoryStore();
+  let clock = 1_000_000;
+  const calls: string[] = [];
+  const api: SessionApi = {
+    login: options.login ?? (async () => sessionWith("access-1", "refresh-1")),
+    verifyEmail: options.verifyEmail ?? (async () => sessionWith("access-v", "refresh-v")),
+    refresh: options.refresh ?? (async () => sessionWith("access-2", "refresh-2")),
+    logout: options.logout ?? (async () => undefined),
+  };
+  const wrapped = {
+    login: (body: Parameters<ApiClient["login"]>[0]) => {
+      calls.push("login");
+      return api.login(body);
+    },
+    verifyEmail: (input: Parameters<ApiClient["verifyEmail"]>[0]) => {
+      calls.push("verifyEmail");
+      return api.verifyEmail(input);
+    },
+    refresh: (token: string, deviceId: string) => {
+      calls.push(`refresh:${token}:${deviceId}`);
+      return api.refresh(token, deviceId);
+    },
+    logout: (token: string) => {
+      calls.push("logout");
+      return api.logout(token);
+    },
+  };
+  const manager = createSessionManager({
+    api: wrapped,
+    kv: store,
+    deviceId: options.deviceId ?? "device-1",
+    appVersion: "1.0.0",
+    locale: () => "ar",
+    now: () => clock,
+  });
+  return {
+    manager,
+    store,
+    calls,
+    advance: (ms: number) => {
+      clock += ms;
+    },
+    snapshot: () => manager.getState(),
+  };
+}
+
+describe("session manager", () => {
+  test("sign in sends device truth, keeps access in memory only, persists refresh in the store", async () => {
+    const seen: unknown[] = [];
+    const h = harness({
+      login: async (body) => {
+        seen.push(body);
+        return sessionWith("access-1", "refresh-1");
+      },
+    });
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    expect(seen[0]).toEqual({
+      email: "student@demo.invalid",
+      password: "correct horse battery",
+      device: { deviceId: "device-1", platform: "android", appVersion: "1.0.0", locale: "ar" },
+    });
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: user.id } });
+    const stored = JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}");
+    expect(stored).toEqual({ refreshToken: "refresh-1", user, deviceId: "device-1" });
+    expect(JSON.stringify(stored)).not.toContain("access-1");
+  });
+
+  test("a request uses the access token and a 401 triggers one rotating refresh before retry", async () => {
+    const h = harness();
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    const tokens: string[] = [];
+    let first = true;
+    const result = await h.manager.request(async (token) => {
+      tokens.push(token);
+      if (first) {
+        first = false;
+        throw new ApiError("UNAUTHORIZED", { status: 401 });
+      }
+      // the rotated refresh token is already persisted when the retried call runs
+      expect(JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}").refreshToken).toBe("refresh-2");
+      return token;
+    });
+    expect(result).toBe("access-2");
+    expect(tokens).toEqual(["access-1", "access-2"]);
+    expect(h.calls.filter((c) => c.startsWith("refresh"))).toEqual([
+      "refresh:refresh-1:device-1",
+    ]);
+  });
+
+  test("concurrent requests share one refresh", async () => {
+    let refreshes = 0;
+    const h = harness({
+      refresh: async () => {
+        refreshes += 1;
+        await Promise.resolve();
+        return sessionWith("access-2", "refresh-2");
+      },
+    });
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    h.advance(900_000 + 1);
+    const [a, b] = await Promise.all([
+      h.manager.request(async (token) => token),
+      h.manager.request(async (token) => token),
+    ]);
+    expect(refreshes).toBe(1);
+    expect(a).toBe("access-2");
+    expect(b).toBe("access-2");
+  });
+
+  test("a rejected refresh expires the session and clears storage", async () => {
+    const h = harness({
+      refresh: async () => {
+        throw new ApiError("INVALID_REFRESH_TOKEN", { status: 401 });
+      },
+    });
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    h.advance(900_000 + 1);
+    await expect(h.manager.request(async () => "never")).rejects.toMatchObject({
+      name: "SessionError",
+      code: "SESSION_EXPIRED",
+    });
+    expect(h.snapshot().status).toBe("expired");
+    expect(h.store.data.has(SESSION_KEY)).toBe(false);
+  });
+
+  test("an ambiguous refresh failure blocks automatic retry until an explicit retry", async () => {
+    let refreshes = 0;
+    let mode: "fail" | "ok" = "fail";
+    const h = harness({
+      refresh: async (_token, _deviceId) => {
+        refreshes += 1;
+        if (mode === "fail") throw new ApiError("TIMEOUT");
+        return sessionWith("access-3", "refresh-3");
+      },
+    });
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    h.advance(900_000 + 1);
+    await expect(h.manager.request(async () => "never")).rejects.toMatchObject({
+      code: "SESSION_RECONNECT",
+    });
+    expect(h.snapshot().status).toBe("reconnect");
+    expect(h.store.data.has(SESSION_KEY)).toBe(true);
+    // automatic calls do not resubmit the old refresh token
+    await expect(h.manager.request(async () => "never")).rejects.toMatchObject({
+      code: "SESSION_RECONNECT",
+    });
+    expect(refreshes).toBe(1);
+    // an explicit retry is allowed; success restores the session
+    mode = "ok";
+    expect(await h.manager.retry()).toBe("ok");
+    expect(refreshes).toBe(2);
+    expect(h.snapshot().status).toBe("signed_in");
+    await expect(h.manager.request(async (token) => token)).resolves.toBe("access-3");
+  });
+
+  test("restore refreshes a stored session, and ignores a session bound to another device", async () => {
+    const store = memoryStore();
+    const h = harness({ store });
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    const restored = harness({ store });
+    expect(await restored.manager.restore()).toBe("signed_in");
+    expect(restored.calls[0]).toBe("refresh:refresh-1:device-1");
+    expect(restored.snapshot().status).toBe("signed_in");
+
+    // a stored session bound to another device is discarded without a network call
+    const mismatchHarness = harness({ store, deviceId: "device-2" });
+    expect(await mismatchHarness.manager.restore()).toBe("signed_out");
+    expect(mismatchHarness.calls).toEqual([]);
+    expect(store.data.has(SESSION_KEY)).toBe(false);
+  });
+
+  test("restore without a stored session is signed out", async () => {
+    const h = harness();
+    expect(await h.manager.restore()).toBe("signed_out");
+    expect(h.snapshot().status).toBe("signed_out");
+  });
+
+  test("sign out calls logout best effort and always clears local state", async () => {
+    const h = harness({
+      logout: async () => {
+        throw new ApiError("NETWORK");
+      },
+    });
+    await h.manager.signIn("student@demo.invalid", "correct horse battery");
+    const result = await h.manager.signOut();
+    expect(result).toEqual({ serverLogoutFailed: true });
+    expect(h.snapshot().status).toBe("signed_out");
+    expect(h.store.data.has(SESSION_KEY)).toBe(false);
+    expect(h.calls).toContain("logout");
+  });
+
+  test("verification adopts the session and profile updates persist", async () => {
+    const h = harness();
+    await h.manager.verifyEmail("student@demo.invalid", "123456");
+    expect(h.calls).toContain("verifyEmail");
+    const updated = { ...user, name: "New Name", locale: "en" as const };
+    await h.manager.updateStoredUser(updated);
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { name: "New Name" } });
+    expect(JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}").user.name).toBe("New Name");
+  });
+
+  test("SessionError is a typed class with a code", () => {
+    const error = new SessionError("SESSION_RECONNECT");
+    expect(error).toBeInstanceOf(Error);
+    expect(error.code).toBe("SESSION_RECONNECT");
+  });
+});

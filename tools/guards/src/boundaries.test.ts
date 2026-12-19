@@ -44,14 +44,16 @@ describe("documentation guard", () => {
 });
 
 describe("dependency boundaries", () => {
+  // The mobile module graph pushed the workspace cruise past vitest's 5 s
+  // default on CI runners; the assertion is unchanged, only the spawn budget.
   test("the workspace passes every boundary rule", () => {
     const result = runDepcruise("apps", "services", "packages");
     expect(result.status).toBe(0);
-  });
+  }, 30_000);
 
   test("the canary importing db from contracts is rejected by contracts-purity", () => {
     const result = runDepcruise("tools/fixtures/boundary-violation/src");
     expect(result.status).not.toBe(0);
     expect(result.stdout).toContain("contracts-purity");
-  });
+  }, 15_000);
 });

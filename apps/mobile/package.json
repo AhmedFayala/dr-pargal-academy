@@ -2,15 +2,45 @@
   "name": "@dr-pargal/mobile",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "index.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "start": "expo start",
+    "prebuild": "expo prebuild --platform android --no-install",
+    "build": "expo export --platform android --output-dir dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dr-pargal/contracts": "workspace:*",
+    "@dr-pargal/design-tokens": "workspace:*",
+    "@dr-pargal/i18n": "workspace:*",
+    "@expo-google-fonts/ibm-plex-sans-arabic": "0.4.2",
+    "@expo-google-fonts/inter": "0.4.3",
+    "expo": "58.1.4",
+    "expo-application": "58.1.2",
+    "expo-clipboard": "58.0.4",
+    "expo-constants": "58.0.16",
+    "expo-crypto": "58.0.9",
+    "expo-font": "58.0.12",
+    "expo-secure-store": "58.0.4",
+    "expo-splash-screen": "58.0.15",
+    "expo-status-bar": "58.0.6",
+    "expo-system-ui": "58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-svg": "15.16.0",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@testing-library/react": "16.3.3",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "31.3.0",
+    "react-dom": "19.3.0",
+    "react-native-web": "0.21.4",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

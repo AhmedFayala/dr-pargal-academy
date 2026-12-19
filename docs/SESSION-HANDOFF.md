@@ -1,4 +1,19 @@
-# Session Handover — B1–B4 hardening increment live on staging-2026.12.19.6 (PR #86)
+# Session Handover — A1 student Android app shell (PR #88, 2026-12-20)
+
+## A1 — student Android app shell (PR #88, 2026-12-20)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-19 A1 close-out: shell only, one PR, staging untouched, synthetic only, direct APK, no backend change. |
+| Partner checkpoint | §1 of verification doc (`e52d0c9`): stack choice, single-sourced design tokens, RTL and numeral rules, scoop bar path, refresh/device identity, scope gaps. |
+| Branch | `feat/a1-app-shell` from `1dcdf35`: `e52d0c9` checkpoint/ADR-0035/spec-0014; app shell + receipts; docs close-out. |
+| `main` | PR #88 squash; verify/security/analyze/CodeQL green on the final head; owner assignment 2026-12-19; ruleset bypass recorded in PR #88. |
+| Tests / gates | Forced `TURBO_FORCE=true pnpm check` exit 0, 20/20 tasks — **638 tests / 80 files** (+125/+23 vs 513/57; mobile 125/23); contract unchanged (`e96bb757…`/`aa1cfcbd…`); typecheck/lint/boundaries/guards/docs-check/naming green; graphify 4,378 / 10,460 / 222. |
+| Register-flow diagnosis | RN dev double-tap-R reload fired by harness password "correct…" — harness artefact, not an app defect (verification §2.2); `RegisterScreen.test.tsx` added; register→verify→Home proven on emulator. |
+| Emulator defects fixed | Hermes `Intl.PluralRules` absent → explicit CLDR `pluralCategory`; splash hide retry; `src/app`→`src/runtime/services`; `EXPO_NO_METRO_WORKSPACE_ROOT=1`; Arabic year grouping. |
+| Receipts | 84 PNGs (80 = 20 screens × ar/en × light/dark at 393dp + 4 at 320dp/font-1.3 verify/home) + `manifest.json`; debug APK + local mock; staging untouched. |
+| APK / signing | Debug APK 51,957,452 B, sha256 `467b1b26…`, x86_64, debug keystore; **no release APK signed**; template release block uses debug keystore — blocked until replaced with the Phase-0 keystore path (verification §2.6). |
+| Smallest next | Backend consent-requirements contract fix (empty list vs `min(1)` → 404) so registration can open truthfully; then student plan-options read; S0 glass gate still blocked. |
 
 ## Hardening increment — live on `staging-2026.12.19.6` (PR #86, 2026-12-19)
 

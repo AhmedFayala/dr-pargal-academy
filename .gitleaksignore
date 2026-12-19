@@ -41,3 +41,10 @@ df3d03b8485209018b1f9d12cfcf8c452104a4b6:.env.example:generic-api-key:74
 # it as a generic API key. The follow-up commit replaces it with a non-secret labelled
 # string; this exact fingerprint keeps the full-history scan clean.
 801ebd19ae382372fee25478f4cfc2cf08350d08:tools/receipts/usability.mjs:generic-api-key:65
+
+# A1 close-out: the first handover commit (5896fc3) wrote "single-sourced tokens,
+# direction/numerals without drift, …" in a prose table row; the generic-api-key
+# shape heuristic read "tokens, direction/numerals…" as a key/value pair. Not a
+# credential; the row is reworded in the next commit, this exact fingerprint keeps
+# the full-history scan clean.
+5896fc3213c4104efe637f6852f2c3159dcd3a2b:docs/SESSION-HANDOFF.md:generic-api-key:8

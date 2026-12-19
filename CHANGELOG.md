@@ -4,6 +4,16 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — A1 student Android app shell (2026-12-20)
+
+- New `apps/mobile` (package `@dr-pargal/mobile`, Android application id `pro.ahmedsaleh.drpargal`, Expo SDK 58 / React Native 0.88, CNG prebuild, no router/EAS/OTA/Play): design foundation from `@dr-pargal/design-tokens` (all 32 colour roles, light/dark geometry-identical), Arabic/English shell using `@dr-pargal/i18n` (RTL via Yoga `direction`, explicit text alignment, `Intl` with explicit numbering systems; explicit CLDR plural fallback for Hermes where `Intl.PluralRules` is absent), typed navigation state machine, session manager with single-flight rotating refresh bound to the derived device id, device-management scoped session, and API client over `@dr-pargal/contracts`.
+- Screens: splash/config gate (loading, essential update, maintenance, normal update sheet), welcome, sign-in, create account (form + closed state), verify email (six cells + paste pill, paste-only auto-submit), forgot password (request + token), consent gate, fourth-device refusal + limited device management, Home / Courses / course detail / My subscription (renewal quote + ledger history) / Account, session-expired and reconnect; four-destination floating scoop bar as one continuous SVG path (72/16/12/28dp, lens `min(segment−8, 60)`, 5dp active offset, 14×3 bronze indicator, 320ms travel, reduced motion, opaque-first with the glass gate constant null).
+- Tests: 125 mobile tests / 23 files (pure + component via react-native-web + jsdom); total **638 tests / 80 files** (+125/+23 vs 513/57); forced `pnpm check` 20/20.
+- Receipts: 84 emulator PNGs on Android 14 (API 34) with the debug APK + local contract mock (`apps/mobile/receipts/mock-api.mjs`): 20 screens × ar/en × light/dark + `verify`/`home` at 320dp and font scale 1.3; `apps/mobile/receipts/manifest.json` with SHA-256 and per-state mock drivers; staging untouched.
+- Debug APK x86_64: 51,957,452 bytes, SHA-256 `467b1b26…`; no release APK signed; the generated Gradle release block still points at the debug keystore — release signing stays a controlled-host gate (verification §2.6).
+- Register-flow return diagnosed as the RN dev-only double-tap-R reload triggered by the harness password (not an app defect; verification §2.2); emulator-only defects fixed: Hermes `Intl.PluralRules` crash (explicit CLDR plural), native splash hide retry, `src/app` Expo-Router auto-detection (moved to `src/runtime/services.tsx`), dev Metro monorepo root (`EXPO_NO_METRO_WORKSPACE_ROOT=1`), Arabic year grouping.
+- Docs: ADR-0035, spec 0014, `docs/verification/INCREMENT-A1-APP-SHELL.md` (§1 checkpoint, §2 close-out), `docs/STATE.md`, `docs/SESSION-HANDOFF.md`.
+
 ### Fixed — B1–B4 hardening increment (2026-12-19)
 
 - Consent selection is deterministic across locales: `GET /v1/app/config` consent and `GET /v1/consent/requirements` prefer the canonical Arabic row (`locale='ar'`) with English fallback; requirements returns newest-effective versions first so app-config mirrors its first item.

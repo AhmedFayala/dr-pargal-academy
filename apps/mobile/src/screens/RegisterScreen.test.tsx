@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { UiProvider } from "../ui/UiProvider";
+import { RegisterScreen } from "./RegisterScreen";
+
+const requirement = {
+  type: "terms_privacy" as const,
+  textVersion: "2026-12-19-v1",
+  textSha256: "b".repeat(64),
+  effectiveAt: "2026-12-19T00:00:00.000Z",
+};
+
+afterEach(() => cleanup());
+
+function renderRegister(
+  loadRequirements: () => Promise<(typeof requirement)[]>,
+  onSubmit: (input: {
+    email: string;
+    password: string;
+    name: string | undefined;
+    requirement: typeof requirement;
+  }) => Promise<void>,
+) {
+  return render(
+    <UiProvider locale="en" mode="light">
+      <RegisterScreen
+        loadRequirements={loadRequirements}
+        onSubmit={onSubmit}
+        onBack={() => undefined}
+        onSignIn={() => undefined}
+      />
+    </UiProvider>,
+  );
+}
+
+describe("register screen component", () => {
+  test("submits the form once with the loaded requirement and trimmed fields", async () => {
+    const onSubmit = vi.fn(async () => undefined);
+    renderRegister(async () => [requirement], onSubmit);
+    await waitFor(() => expect(screen.getByTestId("register-email")).toBeTruthy());
+    fireEvent.change(screen.getByTestId("register-name"), {
+      target: { value: "  Ahmed Student  " },
+    });
+    fireEvent.change(screen.getByTestId("register-email"), {
+      target: { value: " student@demo.invalid " },
+    });
+    fireEvent.change(screen.getByTestId("register-password"), {
+      target: { value: "long-secure-pass-2026" },
+    });
+    fireEvent.click(screen.getByTestId("register-consent"));
+    fireEvent.click(screen.getByTestId("register-submit"));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith({
+      email: "student@demo.invalid",
+      password: "long-secure-pass-2026",
+      name: "Ahmed Student",
+      requirement,
+    });
+  });
+
+  test("refuses to submit without consent and stays on the form", async () => {
+    const onSubmit = vi.fn(async () => undefined);
+    renderRegister(async () => [requirement], onSubmit);
+    await waitFor(() => expect(screen.getByTestId("register-submit")).toBeTruthy());
+    fireEvent.change(screen.getByTestId("register-email"), {
+      target: { value: "student@demo.invalid" },
+    });
+    fireEvent.change(screen.getByTestId("register-password"), {
+      target: { value: "long-secure-pass-2026" },
+    });
+    fireEvent.click(screen.getByTestId("register-submit"));
+    await waitFor(() =>
+      expect(screen.getByText("Accept the terms to continue.")).toBeTruthy(),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("shows the closed state when no requirement is published", async () => {
+    const onSubmit = vi.fn(async () => undefined);
+    renderRegister(async () => [], onSubmit);
+    await waitFor(() => expect(screen.getByText("Registration is not open yet")).toBeTruthy());
+    expect(screen.queryByTestId("register-submit")).toBeNull();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
