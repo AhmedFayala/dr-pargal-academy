@@ -66,3 +66,12 @@ export function localizedMessage(message: LocalizedMessage | null, locale: Local
   if (message === null) return null;
   return message[locale];
 }
+
+/** Normal update sheet is shown only after entry, never over auth or gate flows. */
+export function updateSheetVisible(
+  decision: GateDecision | null,
+  routeName: string,
+): boolean {
+  if (decision === null || !decision.updateSheet || decision.versionGate === null) return false;
+  return routeName === "shell" || routeName === "course_detail";
+}

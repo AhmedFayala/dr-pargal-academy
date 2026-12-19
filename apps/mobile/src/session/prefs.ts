@@ -7,6 +7,7 @@ export type Prefs = { locale: Locale; mode: ThemeMode };
 
 export const PREFS_KEY = "dpa.prefs.v1";
 export const APP_CONFIG_CACHE_KEY = "dpa.appconfig.v1";
+export const UPDATE_DISMISSED_KEY = "dpa.update.dismissed.v1";
 export const DEFAULT_PREFS: Prefs = { locale: "ar", mode: "light" };
 
 export function parsePrefs(raw: string | null): Prefs {
@@ -47,4 +48,21 @@ export async function readCachedConfig(kv: KeyValueStore): Promise<AppConfigResp
 
 export async function writeCachedConfig(kv: KeyValueStore, config: AppConfigResponse): Promise<void> {
   await kv.set(APP_CONFIG_CACHE_KEY, JSON.stringify(config));
+}
+
+export function parseDismissedVersion(raw: string | null): number | null {
+  if (raw === null || !/^\d+$/.test(raw)) return null;
+  const value = Number.parseInt(raw, 10);
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
+export async function loadDismissedVersion(kv: KeyValueStore): Promise<number | null> {
+  return parseDismissedVersion(await kv.get(UPDATE_DISMISSED_KEY));
+}
+
+export async function saveDismissedVersion(
+  kv: KeyValueStore,
+  versionCode: number,
+): Promise<void> {
+  await kv.set(UPDATE_DISMISSED_KEY, String(versionCode));
 }

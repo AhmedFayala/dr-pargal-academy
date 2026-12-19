@@ -5,7 +5,12 @@ import type { MessageKey } from "@dr-pargal/i18n";
 import type { Direction } from "../design/direction";
 import { SCOOP_BAR } from "../design/scoop-spec";
 import { barLayout, buildScoopPath, destinationBoxes } from "../design/scoop-path";
-import { scoopFrame, scoopTravel, type ScoopFrame } from "../design/scoop-motion";
+import {
+  anchorOf,
+  scoopFrame,
+  scoopTravel,
+  type ScoopFrame,
+} from "../design/scoop-motion";
 import type { MobileTheme } from "../design/theme";
 import type { Tab } from "../navigation/navigation";
 import { AppText } from "./AppText";
@@ -20,9 +25,11 @@ export const TAB_ITEMS: ReadonlyArray<{ tab: Tab; icon: IconName; labelKey: Mess
 ];
 
 /**
- * Props-driven bar view: one continuous SVG path, four quarter destinations,
- * active destination 5dp lower with the 14x3 bronze arch indicator. Always
- * opaque in this build; geometry is identical in light, dark, Arabic and English.
+ * Props-driven bar view: one continuous SVG path (scoop width segment + 12,
+ * smooth falloff) plus the rendered lens element (segment - 8 wide, 60 high,
+ * 22dp radius), active destination 5dp lower with the 14x3 bronze arch
+ * indicator. Always opaque in this build; geometry is identical in light,
+ * dark, Arabic and English.
  */
 export function ScoopBarView({
   width,
@@ -53,7 +60,8 @@ export function ScoopBarView({
   const d = buildScoopPath({
     width: layout.barWidth,
     scoopCenterX: frame.centerX,
-    lensWidth: frame.lensWidth,
+    scoopWidth: frame.scoopWidth,
+    depth: SCOOP_BAR.scoopDepth + frame.settleY,
   });
   const boxes = destinationBoxes(layout, direction, activeIndex);
   const colors = theme.colors;
@@ -73,6 +81,20 @@ export function ScoopBarView({
       <Svg width={layout.barWidth} height={layout.height} viewBox={`0 0 ${layout.barWidth} ${layout.height}`}>
         <Path d={d} fill={colors["surface-raised"]} stroke={colors.border} strokeWidth={1} />
       </Svg>
+      <View
+        testID="scoop-lens"
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          left: frame.centerX - frame.lensWidth / 2,
+          top: (layout.height - SCOOP_BAR.lensHeight) / 2 + SCOOP_BAR.activeOffset,
+          width: frame.lensWidth,
+          height: SCOOP_BAR.lensHeight,
+          borderRadius: SCOOP_BAR.lensRadius,
+          backgroundColor: colors["primary-soft"],
+          transform: [{ translateY: frame.settleY }],
+        }}
+      />
       <View
         style={{
           position: "absolute",
@@ -147,6 +169,13 @@ export function ScoopBarView({
   );
 }
 
+type Travel = {
+  fromIndex: number;
+  toIndex: number;
+  t: number;
+  fromAnchor: ReturnType<typeof anchorOf> | null;
+};
+
 export function ScoopBar({
   width,
   insetBottom,
@@ -165,26 +194,55 @@ export function ScoopBar({
     0,
     TAB_ITEMS.findIndex((item) => item.tab === activeTab),
   );
-  const [fromIndex, setFromIndex] = useState(activeIndex);
-  const [toIndex, setToIndex] = useState(activeIndex);
-  const [t, setT] = useState(1);
+  const [travel, setTravel] = useState<Travel>({
+    fromIndex: activeIndex,
+    toIndex: activeIndex,
+    t: 1,
+    fromAnchor: null,
+  });
   const raf = useRef<number | null>(null);
+  const currentAnchorRef = useRef<ReturnType<typeof anchorOf> | null>(null);
+
+  const layout = barLayout(width, insetBottom);
+  const frame = scoopFrame({
+    layout,
+    direction: ui.dir,
+    fromIndex: travel.fromIndex,
+    toIndex: travel.toIndex,
+    t: travel.t,
+    reducedMotion,
+    ...(travel.fromAnchor !== null ? { fromAnchor: travel.fromAnchor } : {}),
+  });
+  currentAnchorRef.current = anchorOf(frame);
 
   useEffect(() => {
-    if (activeIndex === toIndex) return;
+    // Resize / direction change snaps to the current destination.
+    setTravel({ fromIndex: activeIndex, toIndex: activeIndex, t: 1, fromAnchor: null });
+    // activeIndex intentionally excluded: that change is handled by the travel effect.
+  }, [width, ui.dir, insetBottom]);
+
+  useEffect(() => {
+    if (activeIndex === travel.toIndex) return;
     if (reducedMotion) {
-      setFromIndex(activeIndex);
-      setToIndex(activeIndex);
-      setT(1);
+      setTravel({ fromIndex: activeIndex, toIndex: activeIndex, t: 1, fromAnchor: null });
       return;
     }
-    setFromIndex(toIndex);
-    setToIndex(activeIndex);
-    setT(0);
+    // Retarget from the current visual position (interruption), not from the
+    // previous destination, so a mid-travel tap never jumps backwards.
+    const origin = currentAnchorRef.current;
+    const previousTarget = travel.toIndex;
+    setTravel({
+      fromIndex: previousTarget,
+      toIndex: activeIndex,
+      t: 0,
+      fromAnchor: origin,
+    });
     const started = Date.now();
     const tick = (): void => {
       const next = Math.min(1, (Date.now() - started) / scoopTravel.durationMs);
-      setT(next);
+      setTravel((current) =>
+        current.toIndex === activeIndex ? { ...current, t: next } : current,
+      );
       if (next < 1) {
         raf.current = requestAnimationFrame(tick);
       }
@@ -193,17 +251,10 @@ export function ScoopBar({
     return () => {
       if (raf.current !== null) cancelAnimationFrame(raf.current);
     };
+    // activeIndex/reducedMotion drive the travel; travel.toIndex is read as the
+    // previous target at the moment the active tab changes.
   }, [activeIndex, reducedMotion]);
 
-  const layout = barLayout(width, insetBottom);
-  const frame = scoopFrame({
-    layout,
-    direction: ui.dir,
-    fromIndex,
-    toIndex,
-    t,
-    reducedMotion,
-  });
   const labels: Record<Tab, string> = {
     home: ui.t("app.tab.home"),
     courses: ui.t("app.tab.courses"),
@@ -219,8 +270,8 @@ export function ScoopBar({
       labels={labels}
       tablistLabel={ui.t("app.tabs.label")}
       activeIndex={activeIndex}
-      fromIndex={fromIndex}
-      toIndex={toIndex}
+      fromIndex={travel.fromIndex}
+      toIndex={travel.toIndex}
       frame={frame}
       onSelect={onSelect}
     />

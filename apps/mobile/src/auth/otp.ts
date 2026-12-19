@@ -70,6 +70,32 @@ export function parseOtpText(text: string, length = 6): ParsedOtpText {
   return { kind: "invalid" };
 }
 
+export type OtpInputAction =
+  | { kind: "manual"; digits: string }
+  | { kind: "paste"; parsed: ParsedOtpText };
+
+/**
+ * Distinguish a normal single-character edit (typed digits, deletion) from a
+ * native paste/autofill into the hidden input. Native paste must take the same
+ * strict grammar path as the paste pill; manual typing never auto-submits.
+ */
+export function classifyOtpInput(
+  previous: string,
+  incoming: string,
+  length = 6,
+): OtpInputAction {
+  const normalized = normalizeDigits(typeof incoming === "string" ? incoming : "");
+  const digitsOnly = /^\d*$/.test(normalized);
+  if (
+    digitsOnly &&
+    normalized.length <= previous.length + 1 &&
+    (normalized.startsWith(previous) || previous.startsWith(normalized))
+  ) {
+    return { kind: "manual", digits: normalized.slice(0, length) };
+  }
+  return { kind: "paste", parsed: parseOtpText(incoming, length) };
+}
+
 export function otpReducer(phase: OtpPhase, action: OtpAction): OtpPhase {
   if (phase === "verifying" || phase === "success") {
     if (action.type === "verify_success") return "success";

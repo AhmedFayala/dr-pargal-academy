@@ -1,12 +1,14 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Pressable, TextInput, View, type TextInputInstance } from "react-native";
 import {
+  classifyOtpInput,
   isAssertivePhase,
   isVerificationLocked,
   otpReducer,
   parseOtpText,
   type OtpAction,
   type OtpPhase,
+  type ParsedOtpText,
 } from "../auth/otp";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
@@ -75,11 +77,31 @@ export function OtpCode({
     }
   };
 
+  const applyParsed = async (parsed: ParsedOtpText): Promise<void> => {
+    if (parsed.kind === "full") {
+      onChange(parsed.digits);
+      dispatch({ type: "fill", complete: true });
+      await verify(parsed.digits);
+    } else if (parsed.kind === "partial") {
+      onChange(parsed.digits);
+      dispatch({ type: "fill", complete: false });
+      inputRef.current?.focus();
+    } else {
+      dispatch({ type: "clipboard_invalid" });
+    }
+  };
+
   const handleTyping = (text: string): void => {
     if (locked) return;
-    const digits = text.replace(/[^0-9]/g, "").slice(0, 6);
-    onChange(digits);
-    dispatch({ type: "edit", complete: digits.length === 6 });
+    const action = classifyOtpInput(code, text, 6);
+    if (action.kind === "manual") {
+      onChange(action.digits);
+      dispatch({ type: "edit", complete: action.digits.length === 6 });
+      return;
+    }
+    // Native paste/autofill takes the same strict grammar and auto-submit path
+    // as the paste pill.
+    void applyParsed(action.parsed);
   };
 
   const handlePaste = async (): Promise<void> => {
@@ -92,18 +114,7 @@ export function OtpCode({
       dispatch({ type: "clipboard_denied" });
       return;
     }
-    const parsed = parseOtpText(text, 6);
-    if (parsed.kind === "full") {
-      onChange(parsed.digits);
-      dispatch({ type: "fill", complete: true });
-      await verify(parsed.digits);
-    } else if (parsed.kind === "partial") {
-      onChange(parsed.digits);
-      dispatch({ type: "fill", complete: false });
-      inputRef.current?.focus();
-    } else {
-      dispatch({ type: "clipboard_invalid" });
-    }
+    await applyParsed(parseOtpText(text, 6));
   };
 
   const statusText =

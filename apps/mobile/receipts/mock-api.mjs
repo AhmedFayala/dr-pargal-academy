@@ -17,6 +17,7 @@ const USER = {
 let state = {
   config: "normal", // normal | update | essential | maintenance
   consent: "granted", // granted | gate | closed
+  consentFail: false, // true makes consent reads return 500 (non-offline error)
   login: "ok", // ok | device_limit
   devices: 3,
   requestCount: 0,
@@ -93,22 +94,22 @@ function config() {
 const COURSES = [
   {
     id: "22222222-2222-4222-8222-222222222222",
-    slug: "arabic-grammar-basics",
-    title: { ar: "أساسيات النحو", en: "Arabic Grammar Basics" },
+    slug: "psychiatry-foundations",
+    title: { ar: "أساسيات الطب النفسي", en: "Psychiatry Foundations" },
     hasAccess: true,
     expiresAt: null,
   },
   {
     id: "22222222-2222-4222-8222-222222222223",
-    slug: "reading-skills",
-    title: { ar: "مهارات القراءة", en: "Reading Skills" },
+    slug: "neuroscience-foundations",
+    title: { ar: "أساسيات علم الأعصاب", en: "Neuroscience Foundations" },
     hasAccess: true,
     expiresAt: "2027-01-01T00:00:00.000Z",
   },
   {
     id: "22222222-2222-4222-8222-222222222224",
-    slug: "writing-skills",
-    title: { ar: "التعبير الكتابي", en: "Writing Skills" },
+    slug: "behavioral-science-foundations",
+    title: { ar: "أساسيات العلوم السلوكية", en: "Behavioral Science Foundations" },
     hasAccess: false,
     expiresAt: null,
   },
@@ -122,8 +123,16 @@ const PLANS = {
 function courseDetail(course) {
   const titles = {
     "22222222-2222-4222-8222-222222222222": {
-      ar: ["مقدمة في النحو", "المبتدأ والخبر", "الجملة الاسمية"],
-      en: ["Grammar introduction", "Subject and predicate", "The nominal sentence"],
+      ar: ["مقدمة في التقييم النفسي", "اضطرابات المزاج", "اضطرابات القلق"],
+      en: ["Introduction to psychiatric assessment", "Mood disorders", "Anxiety disorders"],
+    },
+    "22222222-2222-4222-8222-222222222223": {
+      ar: ["مراجعة التشريح العصبي", "النقل العصبي", "الفحص العصبي"],
+      en: ["Neuroanatomy review", "Neurotransmission", "Neurological examination"],
+    },
+    "22222222-2222-4222-8222-222222222224": {
+      ar: ["نماذج السلوك الصحي", "التواصل بين الطبيب والمريض", "تغيير السلوك"],
+      en: ["Health behavior models", "Doctor-patient communication", "Behavior change"],
     },
   };
   const names = titles[course.id] ?? {
@@ -277,7 +286,7 @@ const server = http.createServer((req, res) => {
     }
     if (url.pathname === "/__reset") {
       log = [];
-      state = { config: "normal", consent: "granted", login: "ok", devices: 3, requestCount: 0, configDelayMs: 0, refreshFail: false };
+      state = { config: "normal", consent: "granted", consentFail: false, login: "ok", devices: 3, requestCount: 0, configDelayMs: 0, refreshFail: false };
       send(res, 200, state);
       return;
     }
@@ -306,14 +315,23 @@ const server = http.createServer((req, res) => {
       return;
     }
     if (req.method === "GET" && path === "/v1/consent/requirements") {
+      if (state.consentFail) {
+        error(res, 500, "INTERNAL_ERROR");
+        return;
+      }
       send(res, 200, { items: state.consent === "closed" ? [] : [requirement()] });
       return;
     }
     if (req.method === "GET" && path === "/v1/consent/records") {
+      if (state.consentFail) {
+        error(res, 500, "INTERNAL_ERROR");
+        return;
+      }
       send(res, 200, { items: records() });
       return;
     }
     if (req.method === "POST" && path === "/v1/consent/accept") {
+      state.consent = "granted";
       send(res, 200, {
         recorded: [
           { type: "terms_privacy", textVersion: "2026-12-19-v1", textSha256: "b".repeat(64), acceptedAt: new Date().toISOString() },
@@ -406,12 +424,14 @@ const server = http.createServer((req, res) => {
       return;
     }
     if (req.method === "GET" && path === "/v1/courses") {
-      const limit = Number(url.searchParams.get("limit") ?? "20");
+      const limitRaw = Number(url.searchParams.get("limit") ?? "20");
+      const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(Math.floor(limitRaw), 100) : 20;
       const cursor = url.searchParams.get("cursor");
-      const start = cursor === "page2" ? 2 : 0;
-      const slice = COURSES.slice(start, start + Math.min(limit, 2));
-      const end = start + slice.length;
-      const nextCursor = limit <= 2 && end < COURSES.length ? "page2" : null;
+      const start = cursor !== null && cursor.startsWith("page") ? Number.parseInt(cursor.slice(4), 10) : 0;
+      const offset = Number.isFinite(start) && start >= 0 ? start : 0;
+      const slice = COURSES.slice(offset, offset + limit);
+      const end = offset + slice.length;
+      const nextCursor = end < COURSES.length ? `page${end}` : null;
       send(res, 200, { items: slice, nextCursor });
       return;
     }

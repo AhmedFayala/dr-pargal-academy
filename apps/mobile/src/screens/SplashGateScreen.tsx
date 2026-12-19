@@ -21,21 +21,22 @@ export function SplashGateScreen({
   onUpdate: (url: string) => void;
 }): ReactNode {
   const ui = useUi();
-  if (decision === null || loading) {
-    return (
-      <Screen contentStyle={{ justifyContent: "center", alignItems: "center" }}>
-        <View style={{ alignItems: "center", gap: 16 }}>
-          <BrandMark size={64} />
-          <AppText role="h2" align="center" accessibilityRole="header">
-            {ui.t("brand.short")}
-          </AppText>
-          <ActivityIndicator size="small" color={ui.theme.colors.primary} />
-          <AppText role="small" color="text-muted" align="center">
-            {ui.t("gate.loading")}
-          </AppText>
-        </View>
-      </Screen>
-    );
+  const loadingSurface = (
+    <Screen contentStyle={{ justifyContent: "center", alignItems: "center" }}>
+      <View style={{ alignItems: "center", gap: 16 }}>
+        <BrandMark size={64} />
+        <AppText role="h2" align="center" accessibilityRole="header">
+          {ui.t("brand.short")}
+        </AppText>
+        <ActivityIndicator size="small" color={ui.theme.colors.primary} />
+        <AppText role="small" color="text-muted" align="center">
+          {ui.t("gate.loading")}
+        </AppText>
+      </View>
+    </Screen>
+  );
+  if (decision === null || loading || decision.screen === "ready") {
+    return loadingSurface;
   }
 
   if (decision.screen === "essential_update" && decision.versionGate !== null) {
@@ -96,5 +97,5 @@ export function SplashGateScreen({
     );
   }
 
-  return null;
+  return loadingSurface;
 }

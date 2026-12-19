@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import type { Locale } from "@dr-pargal/i18n";
-import { assertSafeBaseUrl, DEFAULT_EMULATOR_API_BASE } from "../api/base-url";
+import { runtimeApiBaseUrlFrom } from "../api/base-url";
 import { createApiClient, fetchTransport } from "../api/client";
 import type { KeyValueStore } from "../runtime/services";
 import { resolveDeviceIdentity } from "../session/device";
@@ -16,12 +16,12 @@ export const kv: KeyValueStore = {
   remove: (key) => SecureStore.deleteItemAsync(key).then(() => undefined),
 };
 
+declare const __DEV__: boolean;
+
 export function runtimeApiBaseUrl(): string {
-  const configured =
-    process.env.EXPO_PUBLIC_API_BASE_URL ??
-    (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ??
-    DEFAULT_EMULATOR_API_BASE;
-  return assertSafeBaseUrl(configured);
+  const extra = (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl;
+  const configured = process.env.EXPO_PUBLIC_API_BASE_URL ?? extra ?? null;
+  return runtimeApiBaseUrlFrom(configured, __DEV__);
 }
 
 export function runtimeAppVersion(): { versionName: string; versionCode: number } {

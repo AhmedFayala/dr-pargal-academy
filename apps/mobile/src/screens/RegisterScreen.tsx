@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import { errorMessageKey, isOfflineError } from "../api/errors";
@@ -50,11 +50,18 @@ export function RegisterScreen({
   const [consentError, setConsentError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Callers may pass an inline loader; keep the newest one in a ref so parent
+  // re-renders (for example keyboard show/hide) cannot restart the fetch and
+  // unmount the form while the student is typing. The effect reruns only on an
+  // explicit retry token.
+  const loadRequirementsRef = useRef(loadRequirements);
+  loadRequirementsRef.current = loadRequirements;
 
   useEffect(() => {
     let cancelled = false;
     setLoad({ status: "loading" });
-    loadRequirements()
+    loadRequirementsRef
+      .current()
       .then((items) => {
         if (cancelled) return;
         const requirement = items.find((item) => item.type === "terms_privacy") ?? null;
@@ -67,7 +74,7 @@ export function RegisterScreen({
     return () => {
       cancelled = true;
     };
-  }, [loadRequirements, reloadToken]);
+  }, [reloadToken]);
 
   const submit = async (): Promise<void> => {
     if (busy || load.status !== "ready") return;
@@ -198,6 +205,7 @@ export function RegisterScreen({
         }}
         keyboardType="email-address"
         autoComplete="email"
+        ltr
         error={emailError}
         testID="register-email"
       />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   AccessibilityInfo,
   AppState,
+  BackHandler,
   Keyboard,
   Linking,
   View,
@@ -27,25 +28,29 @@ import type { DeviceListResponse } from "@dr-pargal/contracts";
 import type { Locale, MessageKey } from "@dr-pargal/i18n";
 import type { ThemeMode } from "@dr-pargal/design-tokens";
 import { ApiError } from "./api/client";
-import {
-  activeConsentRequirement,
-  consentAcceptance,
-  needsConsentGate,
-  type ConsentRequirementItem,
-} from "./auth/consent";
+import { consentAcceptance, type ConsentRequirementItem } from "./auth/consent";
+import { checkConsent, type ConsentCheckResult } from "./auth/consent-check";
 import { createDeviceManagement, type DeviceManagement } from "./auth/device-management";
 import { ServicesProvider, type AppServices } from "./runtime/services";
-import { decideGate, type GateDecision, type GateFetch } from "./gate/app-gate";
+import { decideGate, updateSheetVisible, type GateDecision, type GateFetch } from "./gate/app-gate";
 import {
   applyNav,
+  backDecision,
   barVisible,
   initialNav,
   type NavEvent,
   type NavState,
 } from "./navigation/navigation";
 import { createRuntime, kv } from "./runtime/native";
-import { loadPrefs, readCachedConfig, savePrefs, writeCachedConfig } from "./session/prefs";
-import type { SessionSnapshot } from "./session/session";
+import {
+  loadDismissedVersion,
+  loadPrefs,
+  readCachedConfig,
+  saveDismissedVersion,
+  savePrefs,
+  writeCachedConfig,
+} from "./session/prefs";
+import { SessionError, type SessionSnapshot } from "./session/session";
 import { InsetsProvider } from "./ui/insets";
 import { UiProvider, createUiValue } from "./ui/UiProvider";
 import { ScoopBar } from "./ui/ScoopBar";
@@ -56,6 +61,7 @@ import { OfflineState } from "./ui/States";
 import { Screen } from "./ui/Screen";
 import type { OtpOutcome } from "./ui/OtpCode";
 import { SplashGateScreen } from "./screens/SplashGateScreen";
+import { BootErrorScreen } from "./screens/BootErrorScreen";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { SignInScreen, type SignInOutcome } from "./screens/SignInScreen";
 import { RegisterScreen } from "./screens/RegisterScreen";
@@ -87,11 +93,18 @@ function hideSplash(attempt = 0): void {
 }
 
 const SITE_URL = "https://pargal.ahmedsaleh.pro";
+const CONSENT_RETRY_MS = 15_000;
 
 export function App(): ReactNode {
+  const [bootAttempt, setBootAttempt] = useState(0);
   return (
     <SafeAreaProvider>
-      <AppRoot />
+      <AppRoot
+        key={bootAttempt}
+        onRetryBoot={() => {
+          setBootAttempt((value) => value + 1);
+        }}
+      />
     </SafeAreaProvider>
   );
 }
@@ -104,10 +117,10 @@ function ReconnectScreen({ onRetry }: { onRetry: () => void }): ReactNode {
   );
 }
 
-function AppRoot(): ReactNode {
+function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     IBMPlexSansArabic_400Regular,
     IBMPlexSansArabic_500Medium,
     IBMPlexSansArabic_600SemiBold,
@@ -137,6 +150,8 @@ function AppRoot(): ReactNode {
   const [dismissedVersionCode, setDismissedVersionCode] = useState<number | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [bootFailure, setBootFailure] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   const localeRef = useRef<Locale>("ar");
   const modeRef = useRef<ThemeMode>("light");
@@ -148,6 +163,13 @@ function AppRoot(): ReactNode {
   const verifyEmailRef = useRef<string | null>(null);
   const deviceEmailRef = useRef<string | null>(null);
   const bootedRef = useRef(false);
+  const mountedRef = useRef(true);
+  const consentPendingRef = useRef(false);
+  const consentRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const consentErrorRef = useRef(false);
+  const consentCheckRef = useRef<(rt: AppServices, mode: "initial" | "resume") => Promise<void>>(
+    async () => undefined,
+  );
 
   localeRef.current = locale;
   modeRef.current = mode;
@@ -157,6 +179,7 @@ function AppRoot(): ReactNode {
   dismissedRef.current = dismissedVersionCode;
   verifyEmailRef.current = verifyEmail;
   deviceEmailRef.current = deviceEmail;
+  consentErrorRef.current = consentError;
 
   const dispatch = useCallback((event: NavEvent): void => {
     setNav((current) => applyNav(current, event));
@@ -212,31 +235,90 @@ function AppRoot(): ReactNode {
     return next;
   }, [decide]);
 
-  const afterAuthenticated = useCallback(async (rt: AppServices): Promise<void> => {
+  const clearConsentRetry = useCallback((): void => {
+    if (consentRetryTimerRef.current !== null) {
+      clearTimeout(consentRetryTimerRef.current);
+      consentRetryTimerRef.current = null;
+    }
+  }, []);
+
+  const runConsentCheck = async (
+    rt: AppServices,
+    mode: "initial" | "resume",
+  ): Promise<void> => {
+    let result: ConsentCheckResult;
     try {
-      const [requirements, records] = await Promise.all([
-        rt.api.getConsentRequirements(),
-        rt.session.request((token) => rt.api.listConsentRecords(token)),
-      ]);
-      const requirement = activeConsentRequirement(requirements.items);
-      if (requirement !== null && needsConsentGate(requirement, records.items)) {
-        setPendingRequirement(requirement);
-        pendingRequirementRef.current = requirement;
+      result = await checkConsent(rt.api, rt.session);
+    } catch (error) {
+      if (error instanceof SessionError) {
+        clearConsentRetry();
         dispatch({
-          type: "signed_in",
-          consentRequired: true,
-          textVersion: requirement.textVersion,
+          type: error.code === "SESSION_EXPIRED" ? "session_expired" : "reconnect",
         });
         return;
       }
-    } catch {
-      // Consent check could not complete (e.g. offline); the shell opens and the
-      // check runs again on the next authenticated refresh.
+      result = { status: "error" };
     }
-    setPendingRequirement(null);
-    pendingRequirementRef.current = null;
-    dispatch({ type: "signed_in", consentRequired: false });
-  }, [dispatch]);
+    if (!mountedRef.current) return;
+    if (result.status === "required") {
+      clearConsentRetry();
+      consentPendingRef.current = false;
+      setConsentError(false);
+      setPendingRequirement(result.requirement);
+      pendingRequirementRef.current = result.requirement;
+      if (mode === "initial") {
+        dispatch({
+          type: "signed_in",
+          consentRequired: true,
+          textVersion: result.requirement.textVersion,
+        });
+      } else {
+        dispatch({ type: "consent_required", textVersion: result.requirement.textVersion });
+      }
+      return;
+    }
+    if (result.status === "granted") {
+      clearConsentRetry();
+      consentPendingRef.current = false;
+      setConsentError(false);
+      setPendingRequirement(null);
+      pendingRequirementRef.current = null;
+      if (mode === "initial") {
+        dispatch({ type: "signed_in", consentRequired: false });
+      } else if (navRef.current.route.name === "consent_gate") {
+        dispatch({ type: "consent_accepted" });
+      }
+      return;
+    }
+    if (result.status === "offline") {
+      // Unknown, not "required": keep the student in the shell offline and
+      // recheck on foreground resume and a bounded foreground retry. Never trap
+      // an offline student on a gate they cannot satisfy.
+      consentPendingRef.current = true;
+      if (mode === "initial") {
+        dispatch({ type: "signed_in", consentRequired: false });
+      }
+      if (consentRetryTimerRef.current === null) {
+        consentRetryTimerRef.current = setTimeout(() => {
+          consentRetryTimerRef.current = null;
+          if (!mountedRef.current || !consentPendingRef.current) return;
+          const current = servicesRef.current;
+          if (!current || current.session.getState().status !== "signed_in") return;
+          void consentCheckRef.current(current, "resume");
+        }, CONSENT_RETRY_MS);
+      }
+      return;
+    }
+    // Non-offline failure: fail closed to a truthful retry screen, never shell.
+    clearConsentRetry();
+    consentPendingRef.current = false;
+    setConsentError(true);
+  };
+  consentCheckRef.current = runConsentCheck;
+
+  const afterAuthenticated = useCallback(async (rt: AppServices): Promise<void> => {
+    await consentCheckRef.current(rt, "initial");
+  }, []);
 
   const resolveSession = useCallback(async (rt: AppServices): Promise<void> => {
     const result = await rt.session.restore();
@@ -277,44 +359,69 @@ function AppRoot(): ReactNode {
     if (current === "maintenance" || current === "essential_update") {
       await resolveSession(rt);
     }
+    if (rt.session.getState().status === "signed_in") {
+      await consentCheckRef.current(rt, "resume");
+    }
   }, [dispatch, refreshGate, resolveSession]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearConsentRetry();
+    };
+  }, [clearConsentRetry]);
 
   useEffect(() => {
     if (!fontsLoaded) return;
     hideSplash();
     let cancelled = false;
     void (async () => {
-      const prefs = await loadPrefs(kv).catch(() => ({ locale: "ar" as const, mode: "light" as const }));
-      if (cancelled) return;
-      localeRef.current = prefs.locale;
-      modeRef.current = prefs.mode;
-      setLocale(prefs.locale);
-      setMode(prefs.mode);
-      const rt = await createRuntime(
-        () => localeRef.current,
-        (snapshot) => {
-          if (!cancelled) setSessionSnapshot(snapshot);
-        },
-      );
-      if (cancelled) return;
-      const servicesValue: AppServices = {
-        ...rt,
-        locale: () => localeRef.current,
-        notifySessionExpired: () => dispatch({ type: "session_expired" }),
-        notifySessionReconnect: () => dispatch({ type: "reconnect" }),
-      };
-      servicesRef.current = servicesValue;
-      setServices(servicesValue);
-      dmRef.current = createDeviceManagement({ api: rt.api, deviceId: rt.device.deviceId });
-      const gate = await refreshGate(servicesValue);
-      if (cancelled) return;
-      if (gate.screen === "maintenance" || gate.screen === "essential_update") {
-        dispatch({ type: "gate_blocked", screen: gate.screen });
+      try {
+        const prefs = await loadPrefs(kv).catch(() => ({ locale: "ar" as const, mode: "light" as const }));
+        if (cancelled) return;
+        localeRef.current = prefs.locale;
+        modeRef.current = prefs.mode;
+        setLocale(prefs.locale);
+        setMode(prefs.mode);
+        const storedDismissed = await loadDismissedVersion(kv).catch(() => null);
+        if (cancelled) return;
+        if (storedDismissed !== null) {
+          dismissedRef.current = storedDismissed;
+          setDismissedVersionCode(storedDismissed);
+        }
+        const rt = await createRuntime(
+          () => localeRef.current,
+          (snapshot) => {
+            if (!cancelled) setSessionSnapshot(snapshot);
+          },
+        );
+        if (cancelled) return;
+        const servicesValue: AppServices = {
+          ...rt,
+          locale: () => localeRef.current,
+          notifySessionExpired: () => dispatch({ type: "session_expired" }),
+          notifySessionReconnect: () => dispatch({ type: "reconnect" }),
+        };
+        servicesRef.current = servicesValue;
+        setServices(servicesValue);
+        dmRef.current = createDeviceManagement({ api: rt.api, deviceId: rt.device.deviceId });
+        const gate = await refreshGate(servicesValue);
+        if (cancelled) return;
+        if (gate.screen === "maintenance" || gate.screen === "essential_update") {
+          dispatch({ type: "gate_blocked", screen: gate.screen });
+          bootedRef.current = true;
+          return;
+        }
+        await resolveSession(servicesValue);
+        if (cancelled) return;
         bootedRef.current = true;
-        return;
+      } catch {
+        if (!cancelled) {
+          hideSplash();
+          setBootFailure(true);
+        }
       }
-      await resolveSession(servicesValue);
-      bootedRef.current = true;
     })();
     return () => {
       cancelled = true;
@@ -354,6 +461,32 @@ function AppRoot(): ReactNode {
     });
     return () => subscription.remove();
   }, [resumeCheck]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      // The retry surface owns the screen; back never sneaks into the shell
+      // behind it (Retry and Sign out are the explicit actions).
+      if (consentErrorRef.current) return true;
+      const decision = backDecision(navRef.current);
+      if (!decision.handled) return false;
+      if ("event" in decision && decision.event !== undefined) {
+        if (decision.event.type === "device_done") {
+          dmRef.current?.clear();
+          setManagedDevices(null);
+        }
+        dispatch(decision.event);
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [dispatch]);
+
+  const loadConsentRequirements = useCallback(async (): Promise<ConsentRequirementItem[]> => {
+    const rt = servicesRef.current;
+    if (!rt) throw new Error("services not ready");
+    const response = await rt.api.getConsentRequirements();
+    return response.items;
+  }, []);
 
   const submitSignIn = useCallback(async (email: string, password: string): Promise<SignInOutcome> => {
     const rt = servicesRef.current;
@@ -451,10 +584,13 @@ function AppRoot(): ReactNode {
     await rt.session.request((token) =>
       rt.api.acceptConsent(token, { acceptances: [consentAcceptance(requirement)] }),
     );
+    clearConsentRetry();
+    consentPendingRef.current = false;
+    setConsentError(false);
     setPendingRequirement(null);
     pendingRequirementRef.current = null;
     dispatch({ type: "consent_accepted" });
-  }, [dispatch]);
+  }, [clearConsentRetry, dispatch]);
 
   const deviceLimitVerify = useCallback(async (code: string): Promise<OtpOutcome> => {
     const dm = dmRef.current;
@@ -522,19 +658,33 @@ function AppRoot(): ReactNode {
     const rt = servicesRef.current;
     if (!rt) return;
     const result = await rt.session.signOut();
+    clearConsentRetry();
+    consentPendingRef.current = false;
+    setConsentError(false);
+    setPendingRequirement(null);
+    pendingRequirementRef.current = null;
     dmRef.current?.clear();
     setManagedDevices(null);
     if (result.serverLogoutFailed) setWelcomeNotice("account.signOut.error");
     dispatch({ type: "signed_out" });
-  }, [dispatch]);
+  }, [clearConsentRetry, dispatch]);
 
   const ui = createUiValue(locale, mode);
   const route = nav.route;
   const sheetVisible =
+    updateSheetVisible(decision, route.name) &&
     decision !== null &&
-    decision.updateSheet &&
     decision.versionGate !== null &&
     decision.versionGate.latestVersionCode !== dismissedVersionCode;
+
+  const dismissUpdate = (versionCode: number | null): void => {
+    setDismissedVersionCode(versionCode);
+    dismissedRef.current = versionCode;
+    const rt = servicesRef.current;
+    if (rt !== null && versionCode !== null) {
+      void saveDismissedVersion(rt.kv, versionCode).catch(() => undefined);
+    }
+  };
 
   const renderRoute = (): ReactNode => {
     if (decision === null) {
@@ -589,9 +739,7 @@ function AppRoot(): ReactNode {
       case "register":
         return (
           <RegisterScreen
-            loadRequirements={() =>
-              services!.api.getConsentRequirements().then((response) => response.items)
-            }
+            loadRequirements={loadConsentRequirements}
             onSubmit={submitRegister}
             onBack={() => dispatch({ type: "go", to: { name: "welcome" } })}
             onSignIn={() => dispatch({ type: "go", to: { name: "signin" } })}
@@ -740,8 +888,51 @@ function AppRoot(): ReactNode {
     }
   };
 
+  const insetsValue = { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right };
+
+  if (fontError !== null || bootFailure) {
+    return (
+      <UiProvider locale={locale} mode={mode}>
+        <InsetsProvider value={insetsValue}>
+          <BootErrorScreen kind="boot" onRetry={onRetryBoot} />
+        </InsetsProvider>
+      </UiProvider>
+    );
+  }
+
   if (!fontsLoaded || services === null) {
-    return <View style={{ flex: 1, backgroundColor: ui.theme.colors.bg }} />;
+    return (
+      <UiProvider locale={locale} mode={mode}>
+        <InsetsProvider value={insetsValue}>
+          <SplashGateScreen
+            decision={decision}
+            loading
+            onRetry={() => undefined}
+            onUpdate={() => undefined}
+          />
+        </InsetsProvider>
+      </UiProvider>
+    );
+  }
+
+  if (consentError) {
+    return (
+      <UiProvider locale={locale} mode={mode}>
+        <InsetsProvider value={insetsValue}>
+          <BootErrorScreen
+            kind="consent"
+            onRetry={() => {
+              const rt = servicesRef.current;
+              if (rt !== null) void consentCheckRef.current(rt, "resume");
+              else onRetryBoot();
+            }}
+            onSignOut={() => {
+              void signOut();
+            }}
+          />
+        </InsetsProvider>
+      </UiProvider>
+    );
   }
 
   const showBar = barVisible(nav, keyboardVisible) && route.name === "shell";
@@ -782,7 +973,7 @@ function AppRoot(): ReactNode {
                 title={ui.t("gate.update.title")}
                 onClose={() => {
                   const latest = decision.versionGate?.latestVersionCode ?? null;
-                  setDismissedVersionCode(latest);
+                  dismissUpdate(latest);
                 }}
                 testID="update-sheet"
               >
@@ -810,7 +1001,7 @@ function AppRoot(): ReactNode {
                   label={ui.t("update.action.later")}
                   variant="secondary"
                   onPress={() => {
-                    setDismissedVersionCode(decision.versionGate?.latestVersionCode ?? null);
+                    dismissUpdate(decision.versionGate?.latestVersionCode ?? null);
                   }}
                   testID="update-later"
                 />

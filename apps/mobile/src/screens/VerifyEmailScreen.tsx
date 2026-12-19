@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { errorMessageKey } from "../api/errors";
 import { AppText } from "../ui/AppText";
 import { Button } from "../ui/Button";
 import { OtpCode, type OtpOutcome } from "../ui/OtpCode";
@@ -44,8 +45,8 @@ export function VerifyEmailScreen({
       await onResend();
       setCooldown(30);
       setNotice(ui.t("verify.resend.done"));
-    } catch {
-      setResendError(ui.t("error.RATE_LIMITED"));
+    } catch (error) {
+      setResendError(ui.t(errorMessageKey(error)));
     } finally {
       setResendBusy(false);
     }

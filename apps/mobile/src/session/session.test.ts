@@ -18,9 +18,9 @@ const user: UserProfile = {
   createdAt: "2026-12-19T10:00:00.000Z",
 };
 
-function sessionWith(access: string, refresh: string): AuthSessionResponse {
+function sessionWith(access: string, refresh: string, account: UserProfile = user): AuthSessionResponse {
   return {
-    user,
+    user: account,
     tokens: {
       accessToken: access,
       refreshToken: refresh,
@@ -29,6 +29,25 @@ function sessionWith(access: string, refresh: string): AuthSessionResponse {
       refreshExpiresIn: 2592000,
     },
   };
+}
+
+const userB: UserProfile = {
+  ...user,
+  id: "22222222-2222-4222-8222-222222222222",
+  email: "second@demo.invalid",
+  name: "Second Student",
+};
+
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void };
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
 }
 
 function memoryStore(): SessionStore & { data: Map<string, string> } {
@@ -258,5 +277,76 @@ describe("session manager", () => {
     const error = new SessionError("SESSION_RECONNECT");
     expect(error).toBeInstanceOf(Error);
     expect(error.code).toBe("SESSION_RECONNECT");
+  });
+
+  test("sign-out during an in-flight refresh is not undone by the late response", async () => {
+    const gate = deferred<AuthSessionResponse>();
+    const h = harness({
+      login: async () => sessionWith("access-1", "refresh-1"),
+      refresh: async () => gate.promise,
+    });
+    await h.manager.signIn("student@demo.invalid", "long-secure-pass-2026");
+    h.advance(900_000 + 1);
+    const pending = h.manager.request(async (token) => token);
+    await Promise.resolve();
+    await h.manager.signOut();
+    expect(h.snapshot().status).toBe("signed_out");
+    expect(h.store.data.has(SESSION_KEY)).toBe(false);
+    gate.resolve(sessionWith("access-stale", "refresh-stale"));
+    await expect(pending).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+    expect(h.snapshot().status).toBe("signed_out");
+    expect(h.store.data.has(SESSION_KEY)).toBe(false);
+  });
+
+  test("an in-flight refresh from a previous account cannot overwrite a new account", async () => {
+    const gate = deferred<AuthSessionResponse>();
+    let logins = 0;
+    const h = harness({
+      login: async () => {
+        logins += 1;
+        return logins === 1
+          ? sessionWith("access-a", "refresh-a", user)
+          : sessionWith("access-b", "refresh-b", userB);
+      },
+      refresh: async () => gate.promise,
+    });
+    await h.manager.signIn(user.email, "long-secure-pass-2026");
+    h.advance(900_000 + 1);
+    const pending = h.manager.request(async (token) => token);
+    await Promise.resolve();
+    await h.manager.signOut();
+    await h.manager.signIn(userB.email, "long-secure-pass-2026");
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
+    gate.resolve(sessionWith("access-a-stale", "refresh-a-stale", user));
+    await expect(pending).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
+    expect(JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}")).toMatchObject({
+      refreshToken: "refresh-b",
+      user: { id: userB.id },
+    });
+  });
+
+  test("a stale fatal refresh failure does not expire the newer session", async () => {
+    const gate = deferred<AuthSessionResponse>();
+    let logins = 0;
+    const h = harness({
+      login: async () => {
+        logins += 1;
+        return logins === 1
+          ? sessionWith("access-a", "refresh-a", user)
+          : sessionWith("access-b", "refresh-b", userB);
+      },
+      refresh: async () => gate.promise,
+    });
+    await h.manager.signIn(user.email, "long-secure-pass-2026");
+    h.advance(900_000 + 1);
+    const pending = h.manager.request(async (token) => token);
+    await Promise.resolve();
+    await h.manager.signOut();
+    await h.manager.signIn(userB.email, "long-secure-pass-2026");
+    gate.reject(new ApiError("INVALID_REFRESH_TOKEN", { status: 401 }));
+    await expect(pending).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
+    expect(JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}").refreshToken).toBe("refresh-b");
   });
 });

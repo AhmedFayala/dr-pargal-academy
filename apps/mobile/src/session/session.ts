@@ -80,6 +80,15 @@ export function createSessionManager(deps: SessionDeps) {
   let user: UserProfile | null = null;
   let refreshBlocked = false;
   let inflight: Promise<RefreshResult> | null = null;
+  let inflightId: object | null = null;
+  // Identity generation: any sign-in, account switch, sign-out, restore or
+  // expiry moves it forward. An in-flight refresh that started in an older
+  // generation may neither adopt its session nor expire the current one.
+  let generation = 0;
+  const bumpGeneration = (): number => {
+    generation += 1;
+    return generation;
+  };
 
   const emit = (): void => {
     deps.onChange?.(snapshot);
@@ -94,6 +103,9 @@ export function createSessionManager(deps: SessionDeps) {
   };
 
   const expire = async (): Promise<void> => {
+    bumpGeneration();
+    inflight = null;
+    inflightId = null;
     accessToken = null;
     accessExpiresAt = 0;
     refreshToken = null;
@@ -104,14 +116,21 @@ export function createSessionManager(deps: SessionDeps) {
     emit();
   };
 
-  const adopt = async (session: AuthSessionResponse): Promise<void> => {
+  const adopt = async (
+    session: AuthSessionResponse,
+    ticket: number = generation,
+  ): Promise<boolean> => {
+    if (ticket !== generation) return false;
     const stored: StoredSession = {
       refreshToken: session.tokens.refreshToken,
       user: session.user,
       deviceId: deps.deviceId,
     };
-    // Persist the new refresh token before exposing the session in memory.
+    // Persist the new refresh token before exposing the session in memory, but
+    // never let a transition that happened while storage was writing resurrect
+    // an old identity.
     await persist(stored);
+    if (ticket !== generation) return false;
     refreshToken = stored.refreshToken;
     user = stored.user;
     accessToken = session.tokens.accessToken;
@@ -124,6 +143,7 @@ export function createSessionManager(deps: SessionDeps) {
       needsReconnect: false,
     };
     emit();
+    return true;
   };
 
   const refreshNow = (manual = false): Promise<RefreshResult> => {
@@ -131,12 +151,16 @@ export function createSessionManager(deps: SessionDeps) {
     if (refreshBlocked && !manual) return Promise.resolve("reconnect");
     if (refreshToken === null) return Promise.resolve("expired");
     const presented = refreshToken;
+    const ticket = generation;
+    const runId = {};
     const run = (async (): Promise<RefreshResult> => {
       try {
         const session = await deps.api.refresh(presented, deps.deviceId);
-        await adopt(session);
-        return "ok";
+        if (ticket !== generation) return "expired";
+        const adopted = await adopt(session, ticket);
+        return adopted ? "ok" : "expired";
       } catch (error) {
+        if (ticket !== generation) return "expired";
         if (error instanceof ApiError) {
           const fatal =
             error.code === "INVALID_REFRESH_TOKEN" ||
@@ -161,10 +185,14 @@ export function createSessionManager(deps: SessionDeps) {
         }
         return "reconnect";
       } finally {
-        inflight = null;
+        if (inflightId === runId) {
+          inflight = null;
+          inflightId = null;
+        }
       }
     })();
     inflight = run;
+    inflightId = runId;
     return run;
   };
 
@@ -192,6 +220,7 @@ export function createSessionManager(deps: SessionDeps) {
     },
 
     async signIn(email: string, password: string): Promise<UserProfile> {
+      const ticket = bumpGeneration();
       const session = await deps.api.login({
         email,
         password,
@@ -202,13 +231,18 @@ export function createSessionManager(deps: SessionDeps) {
           locale: deps.locale(),
         },
       });
-      await adopt(session);
+      if (ticket !== generation) throw new SessionError("SESSION_EXPIRED");
+      const adopted = await adopt(session, ticket);
+      if (!adopted) throw new SessionError("SESSION_EXPIRED");
       return session.user;
     },
 
     async verifyEmail(email: string, code: string): Promise<UserProfile> {
+      const ticket = bumpGeneration();
       const session = await deps.api.verifyEmail({ email, code, deviceId: deps.deviceId });
-      await adopt(session);
+      if (ticket !== generation) throw new SessionError("SESSION_EXPIRED");
+      const adopted = await adopt(session, ticket);
+      if (!adopted) throw new SessionError("SESSION_EXPIRED");
       return session.user;
     },
 
@@ -235,6 +269,9 @@ export function createSessionManager(deps: SessionDeps) {
     },
 
     async restore(): Promise<"signed_in" | "signed_out" | "expired" | "reconnect"> {
+      bumpGeneration();
+      inflight = null;
+      inflightId = null;
       const stored = parseStored(await deps.kv.get(SESSION_KEY));
       if (stored === null) {
         snapshot = { status: "signed_out" };
@@ -262,6 +299,11 @@ export function createSessionManager(deps: SessionDeps) {
     },
 
     async signOut(): Promise<{ serverLogoutFailed: boolean }> {
+      // Invalidate every in-flight refresh before the server call can yield so a
+      // late response can neither adopt this session nor expire a newer one.
+      bumpGeneration();
+      inflight = null;
+      inflightId = null;
       const token = refreshToken;
       let serverLogoutFailed = false;
       if (token !== null) {
@@ -284,7 +326,9 @@ export function createSessionManager(deps: SessionDeps) {
 
     async updateStoredUser(next: UserProfile): Promise<void> {
       if (refreshToken === null) return;
+      const ticket = generation;
       await persist({ refreshToken, user: next, deviceId: deps.deviceId });
+      if (ticket !== generation) return;
       user = next;
       if (snapshot.status === "signed_in") {
         snapshot = { ...snapshot, user: next };

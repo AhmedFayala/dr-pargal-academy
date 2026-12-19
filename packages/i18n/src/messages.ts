@@ -500,6 +500,10 @@ const en = {
   "gate.update.body": "A newer version is ready. You can update now or continue with this version.",
   "gate.update.notes": "Release notes",
   "gate.offline.cached": "The app status could not be refreshed. The last saved status is used.",
+  "boot.error.title": "Couldn’t start the app",
+  "boot.error.body": "Something went wrong while starting. Check your connection and try again.",
+  "consent.error.title": "Couldn’t verify the terms",
+  "consent.error.body": "We couldn’t confirm your consent status. Check your connection and try again.",
 
   "welcome.title": "Welcome",
   "welcome.body": "Sign in to see your courses and subscription.",
@@ -567,7 +571,7 @@ const en = {
 
   "device.limit.title": "Device limit reached",
   "device.limit.hint": "Enter the six-digit code we emailed you to manage your devices.",
-  "device.limit.resend": "Send the code again",
+  "device.limit.resend": "Sign in again for a new code",
   "device.manage.title": "Manage devices",
   "device.manage.sub": "Choose a device to sign out, then sign in again.",
   "device.manage.current": "This device",
@@ -1168,6 +1172,10 @@ const ar: Record<MessageKey, string> = {
   "gate.update.body": "يتوفر إصدار أحدث. يمكنك التحديث الآن أو المتابعة بهذا الإصدار.",
   "gate.update.notes": "ملاحظات الإصدار",
   "gate.offline.cached": "تعذّر تحديث حالة التطبيق. تُستخدم آخر حالة محفوظة.",
+  "boot.error.title": "تعذّر تشغيل التطبيق",
+  "boot.error.body": "حدث خطأ أثناء بدء التشغيل. تحقق من اتصالك ثم حاول مرة أخرى.",
+  "consent.error.title": "تعذّر التحقق من الشروط",
+  "consent.error.body": "لم نتمكن من تأكيد حالة موافقتك. تحقق من اتصالك ثم حاول مرة أخرى.",
 
   "welcome.title": "مرحبًا بك",
   "welcome.body": "سجّل الدخول لعرض كورساتك واشتراكك.",
@@ -1235,7 +1243,7 @@ const ar: Record<MessageKey, string> = {
 
   "device.limit.title": "تم بلوغ حد الأجهزة",
   "device.limit.hint": "أدخل الرمز المكوّن من ستة أرقام المرسل إليك لإدارة أجهزتك.",
-  "device.limit.resend": "إرسال الرمز مرة أخرى",
+  "device.limit.resend": "سجّل الدخول مجددًا للحصول على رمز جديد",
   "device.manage.title": "إدارة الأجهزة",
   "device.manage.sub": "اختر جهازًا لتسجيل خروجه ثم سجّل الدخول مرة أخرى.",
   "device.manage.current": "هذا الجهاز",

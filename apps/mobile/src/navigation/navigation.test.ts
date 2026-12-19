@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   applyNav,
+  backDecision,
   barVisible,
   initialNav,
   TABS,
@@ -108,5 +109,58 @@ describe("navigation state", () => {
     expect(applyNav(initialNav, { type: "gate_blocked", screen: "essential_update" }).route).toEqual({
       name: "essential_update",
     });
+  });
+
+  test("hardware back returns each non-root surface to its designed destination", () => {
+    const go = (route: NavRoute): { name: string; tab?: string } => {
+      const decision = backDecision(state(route));
+      expect(decision.handled, route.name).toBe(true);
+      const event = "event" in decision ? decision.event : undefined;
+      if (event === undefined) return { name: "consumed" };
+      return applyNav(state(route), event).route as { name: string; tab?: string };
+    };
+
+    expect(go({ name: "signin" })).toEqual({ name: "welcome" });
+    expect(go({ name: "register" })).toEqual({ name: "welcome" });
+    expect(go({ name: "verify", email: "a@b.c" })).toEqual({ name: "register" });
+    expect(go({ name: "forgot" })).toEqual({ name: "signin" });
+    expect(go({ name: "device_limit", email: "a@b.c" })).toEqual({ name: "signin" });
+    expect(go({ name: "device_manage", email: "a@b.c" })).toEqual({ name: "signin" });
+    expect(go({ name: "session_expired" })).toEqual({ name: "signin" });
+    expect(go({ name: "course_detail", courseId: "c1", tab: "courses" })).toEqual({
+      name: "shell",
+      tab: "courses",
+    });
+    expect(go({ name: "shell", tab: "courses" })).toEqual({ name: "shell", tab: "home" });
+    expect(go({ name: "shell", tab: "subscription" })).toEqual({ name: "shell", tab: "home" });
+    expect(go({ name: "shell", tab: "account" })).toEqual({ name: "shell", tab: "home" });
+  });
+
+  test("hardware back is consumed on the consent gate and exits only at root surfaces", () => {
+    const consent = backDecision(state({ name: "consent_gate", textVersion: "v2", next: "shell" }));
+    expect(consent).toEqual({ handled: true });
+
+    const rootRoutes: NavRoute[] = [
+      { name: "splash" },
+      { name: "welcome" },
+      { name: "shell", tab: "home" },
+      { name: "reconnect" },
+      { name: "essential_update" },
+      { name: "maintenance" },
+    ];
+    for (const route of rootRoutes) {
+      expect(backDecision(state(route)), route.name).toEqual({ handled: false });
+    }
+  });
+
+  test("consent_required re-gates the shell and the course detail route", () => {
+    for (const route of [
+      { name: "shell", tab: "home" } as const,
+      { name: "course_detail", courseId: "c1", tab: "courses" } as const,
+    ]) {
+      expect(
+        applyNav(state(route), { type: "consent_required", textVersion: "v3" }).route,
+      ).toEqual({ name: "consent_gate", textVersion: "v3", next: "shell" });
+    }
   });
 });
