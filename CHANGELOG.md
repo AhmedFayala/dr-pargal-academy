@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
-### Fixed — A1 hardening increment (2026-12-20, PR #TBD)
+### Fixed — A1 hardening increment (2026-12-20, PR #89)
 
 - **Session generation (H1/M4):** monotonic generation ticket on `session.ts` identity transitions; stale in-flight refresh success/fatal cannot adopt, expire or emit against a newer session, and only clears own inflight; regression tests for sign-out during refresh, account switch, stale fatal.
 - **Consent fail-closed + recheck (H2):** pure `checkConsent` (`granted`/`required`/`offline`/`error`); foreground resume rechecks consent and dispatches `consent_required` on authoritative mismatch; transport-offline keeps the shell usable and retries on a bounded timer without gating; non-offline failure lands on `BootErrorScreen kind="consent"` with Retry/Sign out.

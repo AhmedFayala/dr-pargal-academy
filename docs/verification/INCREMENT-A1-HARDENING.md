@@ -236,7 +236,7 @@ files left as-is.
   skipped or counted-externally tests.
 - Contract unchanged (no API/contract edits); typecheck, lint, naming, docs-check, staging and
   backup guards, boundaries, build/export all green as part of the 20 tasks.
-- **PR / CI / merge:** PR [to be recorded after opening] on branch `fix/a1-hardening` to `main`;
+- **PR / CI / merge:** PR #89 on branch `fix/a1-hardening` to `main`;
   `verify`, `security`, `analyze`, `CodeQL` required on the final head; owner assignment
   2026-12-20 authorizes this close-out PR; ruleset bypass/merge record in the PR.
 
