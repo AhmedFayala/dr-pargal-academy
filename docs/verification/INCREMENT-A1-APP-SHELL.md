@@ -280,7 +280,10 @@ follow-up, and A1 stays inside its fence. **No backend code is changed in this i
   locales. No change under `services/` or `packages/contracts` (contract unchanged:
   OpenAPI `e96bb757…` / client `aa1cfcbd…`).
 - `tools/guards/src/no-birth-date.test.ts`: skip generated `apps/mobile/android/` (gitignored
-  Gradle/prebuild output; CI never has it) — the only gate edit, no rule weakened.
+  Gradle/prebuild output; CI never has it). `tools/guards/src/boundaries.test.ts`: explicit
+  30 s timeout on the workspace dependency-cruiser spawn (vitest's 5 s default timed out twice
+  on CI runners once the mobile module graph was added; the boundary assertions are unchanged).
+  No gate rule was weakened.
 - `.gitignore`: `apps/mobile/android/` (CNG prebuild output not committed).
 - Receipts: `apps/mobile/receipts/` — 84 PNGs + `manifest.json` + `README.md` + `mock-api.mjs`.
 - Docs: ADR-0035, spec 0014 (checkpoint commit `e52d0c9`), this record, `STATE.md`,
