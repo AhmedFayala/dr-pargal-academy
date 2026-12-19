@@ -4,6 +4,14 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — B2b profile update and consent read-back (2026-12-19)
+
+- `PATCH /v1/auth/me`: strict `UpdateMeRequest` with optional `name` (trimmed 1–80 characters, no control characters, or `null` to clear) and `locale` (`ar`|`en`), at least one present; `email`, `password`, `role`, `status` and every other key rejected as `unrecognized_keys`; 200 returns updated `MeResponse`. One `withSubject` transaction guarded by `status='active'`, writes only `display_name`/`locale`/`updated_at` (existing grant; email has no UPDATE grant), and audits `auth.profile_updated` with changed field names only; full student token only (scoped `device_management` tokens 401), authenticated API limits plus auth bucket.
+- `GET /v1/consent/records`: truthful per-policy read-back `{items:[{policyKind,textVersion,textSha256,acceptedAt}]}`, one item per stored `consent_records` row (terms and privacy keep their distinct hashes), newest `acceptedAt` first with deterministic tie-breaks, max 500; own rows only (RLS + explicit `user_id`); disabled/scoped/wrong-audience tokens 401. Existing `terms_privacy` acceptance/requirements/registration unchanged (recorded limitation).
+- Contract regenerated: `UpdateMeRequest`, `ConsentPolicyKind`, `ConsentHistoryItem`, `ConsentRecordsResponse`; operations `updateMe`/`listConsentRecords`; OpenAPI `06ada16a…` / client `588d17c6…`; ADR-0031; spec 0010; no migration (14 migrations / 28 tables unchanged); `profile.*`/`consent.*` Arabic and English copy.
+- Tests: forced `pnpm check` 19/19 — **465 tests / 53 files** (+12/+1 vs B2); new `profile-consent.test.ts` 9 DB HTTP tests; TDD RED→GREEN recorded; graphify clean full rebuild 3,666 nodes / 8,391 links / 196 communities.
+- Deploy: annotated tag `staging-2026.12.19.3` → `0eb1bd6`, receipt `20261219T151727Z`, pre-deploy dump `4dc29a14…`, post-deploy baseline `96352e2f…`; live probe **25/25** with synthetic data, worker paused, baseline restored exactly; rollback to `.2` is code-only.
+
 ### Added — B2 device registry, three-device cap, scoped device-management session (2026-12-19)
 
 - Derived distinct-active-device model over `auth_sessions` (active = `revoked_at is null and expires_at > at`), cap **3** per account; atomic enforcement at login and email/verify in one `withSubject` transaction with a per-user `pg_advisory_xact_lock`, so concurrent fourth-device sign-ins cannot both take the last slot; re-login on an active device takes no slot.

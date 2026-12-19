@@ -1,4 +1,22 @@
-# Session Handover — Student app B2 live on staging-2026.12.19.2 (PR #77)
+# Session Handover — Student app B2b live on staging-2026.12.19.3 (PR #79)
+
+## 0.000000000000000 Student Android app programme — B2b live on `staging-2026.12.19.3` (2026-12-19, fifteenth session)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-19: B2b only — minimal PATCH `/v1/auth/me` for display name and locale, consent read-back for the signed-in student, contract + generated artifacts; no email/password/deletion/export, no catalog, no app UI. |
+| `main` | PR #79 squash `0eb1bd6072b5ccd3bbb0be3455490ad1c1b6c701` (2026-12-19T15:15:57Z); verify/security/analyze/CodeQL green on head `020bd738`; protected docs paths under assignment + ADR-0031; ruleset bypass recorded in PR #79. |
+| Profile | `PATCH /v1/auth/me`: strict `UpdateMeRequest` — optional `name` (trimmed 1–80, no control chars, or `null` to clear) and `locale` (`ar|en`), at least one; `email`/`password`/`role` rejected as `unrecognized_keys`; 200 `MeResponse`; active-status-guarded single `withSubject` transaction; audit `auth.profile_updated` with changed field names only; API limits + auth bucket; full student token only. |
+| Consent read-back | `GET /v1/consent/records`: `{items:[{policyKind,textVersion,textSha256,acceptedAt}]}`, one item per stored `consent_records` row (terms + privacy with their distinct hashes), `accepted_at DESC, policy_kind ASC, id ASC`, max 500; full student token only; active-status check; RLS + explicit `user_id`. Combined `terms_privacy` acceptance/requirements unchanged (recorded limitation). |
+| Contract | `UpdateMeRequest`, `ConsentPolicyKind`, `ConsentHistoryItem`, `ConsentRecordsResponse`; operations `updateMe`, `listConsentRecords`; OpenAPI `06ada16af499…` / client `588d17c615ab…`; `contracts:check` OK. No migration (14 migrations / 28 tables unchanged). |
+| Copy | `profile.*` and `consent.*` ar/en keys in `packages/i18n/src/messages.ts`; existing error/validation envelope unchanged. |
+| Tests | Forced `pnpm check` exit 0, 19/19 tasks, cached 0, **465 tests / 53 files** (+12/+1 vs B2: api 206/19 including new `profile-consent.test.ts` 9, contracts 41/1, i18n 14/1); TDD RED→GREEN recorded; one known KI-25 timing failure on an earlier forced run, green rerun with no test/threshold change. |
+| Deploy / live | Annotated tag `staging-2026.12.19.3` → `0eb1bd6` (previous `.2` → `db76701`); receipt `20261219T151727Z-staging-2026.12.19.3.json`; pre-deploy dump `/root/.hermes/backups/drpargal-b2b-deploy-20261219T151618Z/dpa_stg-pre-b2b.dump` sha256 `4dc29a14…`; post-deploy baseline dump `96352e2f…`; 14 migrations, 28 tables; health 200/200; units active; tunnel config sha unchanged; monitor 9 signals 0 open. **Live probe 25/25** (synthetic `b2bprobe.*@demo.invalid`, worker paused, sealed codes read with KEK): synthetic consent policy seed → register/verify user1 → consent read-back returns exact terms+privacy hashes; user2 empty; PATCH validation matrix 400; PATCH name/locale round-trip + null clear with GET/DB agreement and field-only audit; D4 refused → scoped token 401 on both new surfaces; disabled account 401; **baseline restored exactly** from post-deploy dump (`pg_restore --clean --if-exists --single-transaction`, rehearsed on dev scratch DB; exit 0, 0 warnings; counts 14/28/15/0/0/102 max 102/0/16/1/8/0/0; 0 synthetic rows; health 200/200). |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.3 bash infra/scripts/deploy-staging.sh staging-2026.12.19.2` — code-only; no migration; pre-deploy dump is the restore path. |
+| Graphify | Pre-change inventory + shallow queries captured (`/root/.hermes/cache/scratch/dpa-b2b-b3/graph-before/`); clean full rebuild on `52268f5`: 3,666 nodes / 8,391 links / 196 communities / 351 source files, 296/296 tracked code files covered (delta explained in verification §5.2). |
+| Records | ADR-0031; spec 0010; `docs/verification/INCREMENT-B2B-PROFILE-CONSENT.md`; STATE/CHANGELOG in docs close-out PR. |
+| Scope fence | B2b only; staging only; synthetic data only; no catalog/playback/push/account-deletion/app-UI; gates unchanged. |
+| Not verified / next | Android client absent; edge probed for redirects only (loopback endpoints probed); combined `terms_privacy` acceptance remains until a consent-gate decision; disk monitor one consecutive warning at 80.5% used / 23.9 GiB free (pre-existing host capacity, no prune per KI-33). **Smallest next: B3** (student catalog read API), or S0 once a device is attached. |
 
 ## 0.00000000000000 Student Android app programme — B2 live on `staging-2026.12.19.2` (2026-12-19, fourteenth session)
 
