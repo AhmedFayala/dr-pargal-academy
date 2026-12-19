@@ -259,9 +259,17 @@ trigger/function, check, columns; the pre-deploy dump is the full data restore p
 - `courses.title` remains the admin API field; an admin localized-title edit surface is not part
   of B3.
 - Host disk capacity: the monitor `disk` signal was open at close-out (82.1 % used, 21.5 GiB
-  free at its last run, open since 15:22:02Z) from accumulated images/build cache; safe cleanup
-  (`docker builder prune -af`, `docker image prune -af`) and its measurement are recorded in the
-  close-out report, not in this increment record.
+  free at its last run, open since 15:22:02Z) from accumulated images/build cache. Owner-
+  authorized safe cleanup (`docker builder prune -af` only, then `docker image prune -af` only;
+  no volumes, containers, backups, database files, or configuration) was executed after the
+  close-out merge: 34.71 GB build cache and 26.98 GB of unused images reclaimed (71 → 13 images,
+  all 13 referenced by the 12 running containers); `df /` 86 % / 22 GiB free → 50 % / 76 GiB free
+  (57.7 GB freed); the 12 containers stayed running, loopback live/ready 200/200 and
+  `verify-state: PASS`; the 15:42:02Z scheduled monitor run reports 9 signals, 0 open, disk
+  47.5 % used / 75.3 GiB free. Note: the unused `drpargal-admin` staging images (including
+  `.4`) were removed because admin is a static bundle served by Caddy, not a container image;
+  `drpargal-api`/`drpargal-worker` `.4` images are kept in use. Rollback builds from the git
+  tag, so no rollback path depended on the pruned images.
 
 ## 8. Smallest next increment
 
