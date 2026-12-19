@@ -117,6 +117,7 @@ export default function config({ config }: ConfigContext): ExpoConfig {
       },
     },
     plugins: [
+      "./plugins/with-release-signing",
       [
         "expo-splash-screen",
         {

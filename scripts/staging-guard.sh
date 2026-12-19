@@ -79,6 +79,13 @@ check "provisioning covers dashboard hostname" grep -q 'DASHBOARD_HOSTNAME' infr
 check "deploy builds admin bundle" grep -q 'apps/admin/Dockerfile' infra/scripts/deploy-staging.sh
 check "dashboard smoke gates path variants" grep -q 'path-as-is' infra/scripts/smoke-dashboard.sh
 
+# Dedicated app API door (ADR-0038): API-only origin route, no admin or UI.
+check "caddy app api host route" grep -Fq 'staging-api.ahmedsaleh.pro' "$CADDY"
+check "caddy app api admin denied" grep -Fq 'respond @app_api_admin 404' "$CADDY"
+check "caddy app api path allowlist" grep -Fq '@app_api_api path /v1/* /health/*' "$CADDY"
+check "provisioning covers app api hostname" grep -Fq 'APP_API_HOSTNAME' infra/scripts/provision-staging-ingress.py
+check "app api host refuses an existing Access app" grep -Fq 'intentionally outside the browser gate' infra/scripts/provision-staging-ingress.py
+
 # Access before DNS.
 access_line="$(grep -n 'access/apps' infra/scripts/provision-staging-ingress.py | head -1 | cut -d: -f1)"
 dns_line="$(grep -n 'dns_records' infra/scripts/provision-staging-ingress.py | head -1 | cut -d: -f1)"

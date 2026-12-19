@@ -8,6 +8,7 @@ import {
   ConsentAcceptResponseSchema,
   ConsentRecordsResponseSchema,
   ConsentRequirementSchema,
+  ConsentRequirementsResponseSchema,
   DeviceListResponseSchema,
   DeviceManagementSessionResponseSchema,
   EntitlementHistoryResponseSchema,
@@ -26,6 +27,7 @@ import {
   type ConsentAcceptResponse,
   type ConsentRecord,
   type ConsentRecordsResponse,
+  type ConsentRequirementsResponse,
   type DeviceListResponse,
   type DeviceManagementSessionResponse,
   type EntitlementHistoryResponse,
@@ -97,16 +99,6 @@ export type ApiClientOptions = {
   idempotencyKey?: () => string;
   timeoutMs?: number;
 };
-
-/**
- * The published requirements schema requires at least one item, but the
- * running staging API answers `{"items":[]}` while no policy is published.
- * The client tolerates an empty list, validates every returned item, and the
- * shell blocks registration when the list is empty (see verification §1.7).
- */
-const ConsentRequirementsLenientSchema = z.object({
-  items: z.array(ConsentRequirementSchema),
-});
 
 export function fetchTransport(request: TransportRequest, signal: AbortSignal): Promise<TransportResponse> {
   const init: RequestInit = {
@@ -243,8 +235,8 @@ export function createApiClient(options: ApiClientOptions) {
       });
     },
 
-    getConsentRequirements(): Promise<{ items: Array<z.infer<typeof ConsentRequirementSchema>> }> {
-      return request(ConsentRequirementsLenientSchema, {
+    getConsentRequirements(): Promise<ConsentRequirementsResponse> {
+      return request(ConsentRequirementsResponseSchema, {
         method: "GET",
         path: "/v1/consent/requirements",
       });

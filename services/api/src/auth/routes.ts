@@ -7,6 +7,7 @@ import {
   AcceptedResponseSchema,
   ConsentAcceptRequestSchema,
   ConsentRecordsResponseSchema,
+  ConsentRequirementsResponseSchema,
   DeviceManagementVerifyRequestSchema,
   EmailResendRequestSchema,
   EmailVerificationRequestSchema,
@@ -384,7 +385,10 @@ export function createAuthRoutes(
 
   app.get("/v1/consent/requirements", async (c) => {
     const items = await svc.consentRequirements();
-    return c.json({ items } as never, 200);
+    // Parse the response through the published contract so a server drift is a
+    // loud 500 here instead of a contract violation for every client (ADR-0038).
+    const body = ConsentRequirementsResponseSchema.parse({ items });
+    return c.json(body, 200);
   });
 
   app.post(

@@ -34,8 +34,13 @@ export const ConsentRequirementSchema = strictObject({
   effectiveAt: IsoDateTimeSchema,
 }).meta({ id: "ConsentRequirement" });
 
+/**
+ * Current requirements may be empty: no policy is published until consent text
+ * is ratified. The empty list is a valid answer and means registration stays
+ * closed, never a contract violation (ADR-0038).
+ */
 export const ConsentRequirementsResponseSchema = strictObject({
-  items: z.array(ConsentRequirementSchema).min(1).max(10),
+  items: z.array(ConsentRequirementSchema).max(10),
 }).meta({ id: "ConsentRequirementsResponse" });
 
 export type ConsentRequirementsResponse = z.infer<
