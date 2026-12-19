@@ -460,6 +460,8 @@ export const OPERATIONS: OperationDefinition[] = [
     responses: {
       200: { description: "App configuration.", schema: AppConfigResponseSchema },
       400: VALIDATION,
+      404: error("NOT_FOUND", "No active release is published for this platform."),
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },

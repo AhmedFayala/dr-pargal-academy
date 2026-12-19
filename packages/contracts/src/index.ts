@@ -3,9 +3,11 @@ export { CONTRACT_DOC_VERSION, CONTRACT_VERSION, type ContractVersion } from "./
 export {
   AppConfigQuerySchema,
   AppConfigResponseSchema,
+  LocalizedMessageSchema,
   VersionGateSchema,
   type AppConfigQuery,
   type AppConfigResponse,
+  type LocalizedMessage,
   type VersionGate,
 } from "./app-config.js";
 

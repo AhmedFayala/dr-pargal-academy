@@ -11,6 +11,8 @@ import {
   AppConfigQuerySchema,
   AppConfigResponseSchema,
   AuthSessionResponseSchema,
+  LocalizedMessageSchema,
+  VersionGateSchema,
   CONTRACT_DOC_VERSION,
   CONTRACT_VERSION,
   EmailVerificationCodeSchema,
@@ -195,25 +197,71 @@ describe("app config and version gate", () => {
     ).toBe(false);
   });
 
-  test("config response fixture parses and carries no extra fields", () => {
+  test("config response fixture parses with reconciled names and no extra fields", () => {
     const fixture = {
       platform: "android",
       serverTime: "2026-12-10T12:00:00Z",
       versionGate: {
-        minVersionCode: 1,
-        latestVersionCode: 2,
-        latestVersionName: "1.0.1",
-        downloadUrl: "https://get.ahmedsaleh.pro/latest.apk",
+        minVersionCode: 3,
+        latestVersionCode: 5,
+        latestVersionName: "1.2.0",
+        essential: false,
+        apkUrl: "https://get.ahmedsaleh.pro/dr-pargal-academy-5.apk",
         sha256: "a".repeat(64),
+        releaseNotesUrl: "https://academy.ahmedsaleh.pro/releases/1.2.0",
         updateRequired: false,
         updateAvailable: true,
       },
+      maintenance: false,
+      message: null,
       features: { minorsEnabled: false },
       consent: { textVersion: "2026-12-10-v1", textSha256: "b".repeat(64) },
     };
     expect(AppConfigResponseSchema.safeParse(fixture).success).toBe(true);
     expect(
+      AppConfigResponseSchema.safeParse({ ...fixture, consent: null }).success,
+    ).toBe(true);
+    expect(
+      AppConfigResponseSchema.safeParse({
+        ...fixture,
+        maintenance: true,
+        message: { ar: "صيانة مجدولة", en: "Scheduled maintenance" },
+      }).success,
+    ).toBe(true);
+    expect(
       AppConfigResponseSchema.safeParse({ ...fixture, extra: true }).success,
+    ).toBe(false);
+  });
+
+  test("the gate carries apkUrl, release notes and essential; downloadUrl is gone", () => {
+    const gate = {
+      minVersionCode: 1,
+      latestVersionCode: 2,
+      latestVersionName: "1.0.1",
+      essential: false,
+      apkUrl: "https://get.ahmedsaleh.pro/latest.apk",
+      sha256: "a".repeat(64),
+      releaseNotesUrl: null,
+      updateRequired: false,
+      updateAvailable: true,
+    };
+    expect(VersionGateSchema.safeParse(gate).success).toBe(true);
+    const { essential: _essential, ...noEssential } = gate;
+    expect(VersionGateSchema.safeParse(noEssential).success).toBe(false);
+    expect(
+      VersionGateSchema.safeParse({ ...gate, downloadUrl: gate.apkUrl }).success,
+    ).toBe(false);
+  });
+
+  test("a maintenance message requires both locales", () => {
+    expect(
+      LocalizedMessageSchema.safeParse({ ar: "صيانة", en: "Maintenance" }).success,
+    ).toBe(true);
+    expect(
+      LocalizedMessageSchema.safeParse({ ar: "صيانة" }).success,
+    ).toBe(false);
+    expect(
+      LocalizedMessageSchema.safeParse({ ar: "", en: "Maintenance" }).success,
     ).toBe(false);
   });
 });

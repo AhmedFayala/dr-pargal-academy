@@ -961,24 +961,33 @@ export interface components {
             /** Format: date-time */
             serverTime: string;
             versionGate: components["schemas"]["VersionGate"];
+            maintenance: boolean;
+            message: components["schemas"]["LocalizedMessage"];
             features: {
                 minorsEnabled: boolean;
             };
             consent: {
                 textVersion: string;
                 textSha256: string;
-            };
+            } | null;
         };
         VersionGate: {
             minVersionCode: number;
             latestVersionCode: number;
             latestVersionName: string;
+            essential: boolean;
             /** Format: uri */
-            downloadUrl: string;
+            apkUrl: string;
             sha256: string;
+            /** Format: uri */
+            releaseNotesUrl: string | null;
             updateRequired: boolean;
             updateAvailable: boolean;
         };
+        LocalizedMessage: {
+            ar: string;
+            en: string;
+        } | null;
         EntitlementListResponse: {
             items: components["schemas"]["EntitlementSummary"][];
             nextCursor: string | null;
@@ -2227,6 +2236,24 @@ export interface operations {
             };
             /** @description Request failed schema validation. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No active release is published for this platform. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
