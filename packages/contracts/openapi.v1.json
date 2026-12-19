@@ -38,7 +38,7 @@
     },
     {
       "name": "entitlements",
-      "description": "Derived course access reads."
+      "description": "Derived course access reads, student history, and subscription quotes."
     },
     {
       "name": "devices",
@@ -1076,8 +1076,9 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EntitlementSummary"
-            }
+              "$ref": "#/components/schemas/StudentEntitlementSummary"
+            },
+            "maxItems": 100
           },
           "nextCursor": {
             "type": [
@@ -1094,7 +1095,7 @@
         ],
         "additionalProperties": false
       },
-      "EntitlementSummary": {
+      "StudentEntitlementSummary": {
         "type": "object",
         "properties": {
           "courseId": {
@@ -1104,6 +1105,9 @@
           "courseSlug": {
             "type": "string",
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/StudentPlan"
           },
           "grantedAt": {
             "type": "string",
@@ -1115,15 +1119,276 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "daysRemaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
           "courseId",
           "courseSlug",
+          "plan",
           "grantedAt",
-          "expiresAt"
+          "expiresAt",
+          "daysRemaining"
         ],
         "additionalProperties": false
+      },
+      "StudentPlan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "durationDays"
+        ],
+        "additionalProperties": false
+      },
+      "EntitlementHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementHistoryItem"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "EntitlementHistoryItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/EntitlementHistoryKind"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseSlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "planBefore": {
+            "$ref": "#/components/schemas/StudentPlanRef"
+          },
+          "planAfter": {
+            "$ref": "#/components/schemas/StudentPlanRef"
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "amountPaidPiastres": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "deductedPiastres": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "remainingDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "newExpiry": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "occurredAt",
+          "courseId",
+          "courseSlug",
+          "planBefore",
+          "planAfter",
+          "durationDays",
+          "amountPaidPiastres",
+          "deductedPiastres",
+          "remainingDays",
+          "newExpiry"
+        ],
+        "additionalProperties": false
+      },
+      "EntitlementHistoryKind": {
+        "type": "string",
+        "enum": [
+          "grant",
+          "upgrade",
+          "renewal",
+          "revoke",
+          "refund",
+          "chargeback",
+          "expired"
+        ]
+      },
+      "StudentPlanRef": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "StudentSubscriptionQuote": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/StudentSubscriptionAction"
+          },
+          "planBeforeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "planAfterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planBefore": {
+            "$ref": "#/components/schemas/StudentPlanRef"
+          },
+          "planAfter": {
+            "$ref": "#/components/schemas/StudentPlanRef"
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "remainingDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fullPricePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "deductedPiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "amountDuePiastres": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "newExpiry": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "action",
+          "planBeforeId",
+          "planAfterId",
+          "planBefore",
+          "planAfter",
+          "durationDays",
+          "remainingDays",
+          "fullPricePiastres",
+          "deductedPiastres",
+          "amountDuePiastres",
+          "newExpiry"
+        ],
+        "additionalProperties": false
+      },
+      "StudentSubscriptionAction": {
+        "type": "string",
+        "enum": [
+          "new",
+          "renewal",
+          "upgrade"
+        ]
       },
       "EntitlementReadResponse": {
         "type": "object",
@@ -1135,6 +1400,19 @@
           "active": {
             "type": "boolean"
           },
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlan"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
           "grantedAt": {
             "type": [
               "string",
@@ -1148,13 +1426,22 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "daysRemaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
           "courseId",
           "active",
+          "plan",
           "grantedAt",
-          "expiresAt"
+          "expiresAt",
+          "daysRemaining"
         ],
         "additionalProperties": false
       },
@@ -1797,6 +2084,37 @@
           "student",
           "entitlements",
           "payments"
+        ],
+        "additionalProperties": false
+      },
+      "EntitlementSummary": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "courseSlug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "courseId",
+          "courseSlug",
+          "grantedAt",
+          "expiresAt"
         ],
         "additionalProperties": false
       },
@@ -4724,7 +5042,7 @@
     "/v1/entitlements": {
       "get": {
         "operationId": "listEntitlements",
-        "summary": "List the authenticated student's active entitlements, paginated.",
+        "summary": "List the authenticated student's active entitlements with plan snapshot, start, expiry, and server-computed days remaining, paginated.",
         "tags": [
           "entitlements"
         ],
@@ -4758,7 +5076,7 @@
         ],
         "responses": {
           "200": {
-            "description": "One bounded page of active entitlements.",
+            "description": "One bounded page of active entitlements; each carries the plan snapshot (duration from the grant), grantedAt, expiresAt, and daysRemaining (null only for lifetime).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4814,10 +5132,215 @@
         }
       }
     },
+    "/v1/entitlements/history": {
+      "get": {
+        "operationId": "listEntitlementHistory",
+        "summary": "List the authenticated student's entitlement history newest-first: grants, upgrades, renewals, revocations, refunds, chargebacks, and derived expiries.",
+        "tags": [
+          "entitlements"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One bounded page ordered by ledger sequence descending (a derived expiry follows its grant); amounts and plan refs are present only on grant entries; internal ledger fields (reason, actor, source, external reference, idempotency key, sequence) are never included.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/entitlements/{courseId}/subscription-quote": {
+      "get": {
+        "operationId": "studentSubscriptionQuote",
+        "summary": "Quote a renewal or upgrade for a chosen plan on a course the student actively holds, using the same pure rule as the admin quote.",
+        "tags": [
+          "entitlements"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "courseId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "planId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan transition plus remaining days, deducted value (from the amount actually paid for the current plan), the chosen plan's full price, amount due (never below zero), and new expiry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentSubscriptionQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "No actively held course, or no active plan for this course (identical envelope; no probing oracle).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "409": {
+            "description": "A shorter plan, an equal-duration different plan, or any change from a lifetime plan is refused while the subscription is active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "PLAN_CHANGE_NOT_ALLOWED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
     "/v1/entitlements/{courseId}": {
       "get": {
         "operationId": "readEntitlement",
-        "summary": "Read the authenticated student's entitlement for one course.",
+        "summary": "Read the authenticated student's entitlement for one course with plan snapshot, start, expiry, and server-computed days remaining.",
         "tags": [
           "entitlements"
         ],
@@ -4839,7 +5362,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Derived access for the course.",
+            "description": "Derived access for the course: active grants (and expired grants) carry the plan snapshot, grantedAt, expiresAt, and daysRemaining; a revoked or absent grant has null plan and daysRemaining 0; lifetime active access has expiresAt null and daysRemaining null.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4847,6 +5370,17 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
           },
           "401": {
             "description": "Access token missing, invalid, or expired.",

@@ -331,6 +331,34 @@ describe("OpenAPI snapshot", () => {
   });
 });
 
+describe("B4 student entitlement document", () => {
+  test("student entitlement surfaces are published without internal ledger fields", () => {
+    const doc = loadDocument();
+    expect(doc.paths["/v1/entitlements/history"]?.get?.operationId).toBe("listEntitlementHistory");
+    expect(doc.paths["/v1/entitlements/{courseId}/subscription-quote"]?.get?.operationId).toBe(
+      "studentSubscriptionQuote",
+    );
+    const historyProps = Object.keys(
+      doc.components.schemas.EntitlementHistoryItem?.properties ?? {},
+    );
+    expect(historyProps).toContain("amountPaidPiastres");
+    for (const forbidden of [
+      "reason",
+      "actorId",
+      "actorType",
+      "source",
+      "externalRef",
+      "idempotencyKey",
+      "seq",
+    ]) {
+      expect(historyProps).not.toContain(forbidden);
+    }
+    expect(doc.components.schemas.StudentEntitlementSummary?.additionalProperties).toBe(false);
+    expect(doc.components.schemas.EntitlementHistoryItem?.additionalProperties).toBe(false);
+    expect(doc.components.schemas.StudentSubscriptionQuote?.additionalProperties).toBe(false);
+  });
+});
+
 describe("generated client", () => {
   test("contains the operation paths and no birth date field", () => {
     const client = read(CLIENT_PATH);

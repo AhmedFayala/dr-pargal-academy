@@ -1,25 +1,37 @@
 import type postgres from "postgres";
 import {
+  EntitlementHistoryResponseSchema,
   EntitlementListResponseSchema,
+  EntitlementReadResponseSchema,
+  StudentSubscriptionQuoteSchema,
   type AdminSubscriptionRecord,
   type EntitlementEvent,
   type EntitlementEventType,
+  type EntitlementHistoryQuery,
+  type EntitlementHistoryResponse,
   type EntitlementListQuery,
   type EntitlementListResponse,
   type EntitlementReadResponse,
+  type StudentPlan,
+  type StudentPlanRef,
+  type StudentSubscriptionQuote,
 } from "@dr-pargal/contracts";
 import { AuthFailure } from "../auth/service.js";
 import { findUserById, withSubject } from "../auth/store.js";
 import * as store from "./store.js";
-import {
-  quoteSubscription,
-  SubscriptionRuleError,
-  type CurrentSubscription,
-} from "./subscription.js";
+import { computeSubscriptionQuoteInTx } from "./quote.js";
+import { remainingWholeDays } from "./subscription.js";
 import { toEntitlementEvent, toSubscriptionRecord } from "./records.js";
 
 const CURSOR_PREFIX = "v1:";
+const HISTORY_CURSOR_PREFIX = "h1:";
 const MAX_SEQ = 9223372036854775807n;
+
+function invalidCursor(): never {
+  throw new AuthFailure(400, "VALIDATION_ERROR", {
+    details: [{ path: "cursor", code: "invalid_format" }],
+  });
+}
 
 /** Opaque, bounded, and strict: the client may only echo it back. */
 export function encodeCursor(seq: string): string {
@@ -29,18 +41,23 @@ export function encodeCursor(seq: string): string {
 export function decodeCursor(cursor: string): string {
   const decoded = Buffer.from(cursor, "base64url").toString("utf8");
   const match = /^v1:([0-9]{1,19})$/.exec(decoded);
-  if (!match) {
-    throw new AuthFailure(400, "VALIDATION_ERROR", {
-      details: [{ path: "cursor", code: "invalid_format" }],
-    });
-  }
+  if (!match) invalidCursor();
   const value = BigInt(match[1]!);
-  if (value <= 0n || value > MAX_SEQ) {
-    throw new AuthFailure(400, "VALIDATION_ERROR", {
-      details: [{ path: "cursor", code: "invalid_format" }],
-    });
-  }
+  if (value <= 0n || value > MAX_SEQ) invalidCursor();
   return match[1]!;
+}
+
+export function encodeHistoryCursor(seq: string, rank: number): string {
+  return Buffer.from(`${HISTORY_CURSOR_PREFIX}${seq}:${rank}`, "utf8").toString("base64url");
+}
+
+export function decodeHistoryCursor(cursor: string): { seq: string; rank: number } {
+  const decoded = Buffer.from(cursor, "base64url").toString("utf8");
+  const match = /^h1:([0-9]{1,19}):([01])$/.exec(decoded);
+  if (!match) invalidCursor();
+  const value = BigInt(match[1]!);
+  if (value <= 0n || value > MAX_SEQ) invalidCursor();
+  return { seq: match[1]!, rank: Number(match[2]) };
 }
 
 export type AppendAdminInput = {
@@ -73,28 +90,59 @@ function isPostgresError(error: unknown): error is { code: string } {
   return typeof error === "object" && error !== null && "code" in error;
 }
 
-function currentFromLatest(row: store.LatestEventRow | null): CurrentSubscription | null {
-  if (!row || row.event_type !== "grant" || row.plan_id === null) return null;
-  return {
-    planId: row.plan_id,
-    durationDays: row.plan_duration_days,
-    amountPaidPiastres: Number(row.amount_paid_piastres),
-    deductedPiastres: Number(row.deducted_piastres),
-    expiresAt: row.expires_at,
-  };
-}
-
 function invalidPlan(): never {
   throw new AuthFailure(400, "VALIDATION_ERROR", {
     details: [{ path: "planId", code: "invalid_value" }],
   });
 }
 
-function mapRuleError(error: unknown): never {
-  if (error instanceof SubscriptionRuleError) {
-    throw new AuthFailure(409, "PLAN_CHANGE_NOT_ALLOWED");
-  }
-  throw error;
+/** Server-side bilingual plan name with the same fallback rule as catalog titles. */
+export function planName(
+  ar: string | null | undefined,
+  en: string | null | undefined,
+  slug: string,
+): { ar: string; en: string } {
+  const arabic = (ar ?? "").trim();
+  const english = (en ?? "").trim();
+  return {
+    ar: arabic || english || slug,
+    en: english || arabic || slug,
+  };
+}
+
+export function planFromRow(row: store.PlanSnapshotFields): StudentPlan | null {
+  if (row.plan_id === null || row.plan_slug === null) return null;
+  return {
+    id: row.plan_id,
+    slug: row.plan_slug,
+    name: planName(row.plan_name_ar, row.plan_name_en, row.plan_slug),
+    durationDays: row.plan_duration_days,
+  };
+}
+
+export function planRefFromParts(
+  id: string | null,
+  slug: string | null,
+  ar: string | null,
+  en: string | null,
+): StudentPlanRef | null {
+  if (id === null || slug === null) return null;
+  return { id, slug, name: planName(ar, en, slug) };
+}
+
+function studentPlanRefFromRecord(row: store.PlanRecord): StudentPlanRef {
+  return { id: row.id, slug: row.slug, name: planName(row.name_ar, row.name_en, row.slug) };
+}
+
+/** 0 when no access remains; null only when active access is open-ended; else ceil(ms/day). */
+export function daysRemainingFor(
+  active: boolean,
+  expiresAt: Date | null,
+  now: Date,
+): number | null {
+  if (!active) return 0;
+  if (expiresAt === null) return null;
+  return remainingWholeDays(now, expiresAt);
 }
 
 export class EntitlementService {
@@ -102,37 +150,154 @@ export class EntitlementService {
 
   async list(userId: string, query: EntitlementListQuery): Promise<EntitlementListResponse> {
     const beforeSeq = query.cursor ? decodeCursor(query.cursor) : null;
-    const rows = await store.listActiveEntitlements(this.rt.sql, {
+    const result = await store.listActiveEntitlements(this.rt.sql, {
       userId,
       limit: query.limit + 1,
       beforeSeq,
     });
-    const page = rows.slice(0, query.limit);
+    if (!result.accountActive) {
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
+    const page = result.rows.slice(0, query.limit);
     const last = page[page.length - 1];
     return EntitlementListResponseSchema.parse({
       items: page.map((row) => ({
         courseId: row.course_id,
         courseSlug: row.course_slug,
+        plan: planFromRow(row),
         grantedAt: row.occurred_at.toISOString(),
         expiresAt: row.expires_at === null ? null : row.expires_at.toISOString(),
+        daysRemaining: daysRemainingFor(true, row.expires_at, row.db_now),
       })),
       nextCursor:
-        rows.length > query.limit && last !== undefined ? encodeCursor(last.seq) : null,
+        result.rows.length > query.limit && last !== undefined ? encodeCursor(last.seq) : null,
     });
   }
 
   async read(userId: string, courseId: string): Promise<EntitlementReadResponse> {
-    if (!(await store.courseExists(this.rt.sql, courseId))) {
+    const result = await store.readAccessState(this.rt.sql, { userId, courseId });
+    if (!result.accountActive) {
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
+    if (!result.courseExists) {
       throw new AuthFailure(404, "NOT_FOUND");
     }
-    const row = await store.readAccess(this.rt.sql, { userId, courseId });
-    const active = row?.has_access === true;
-    return {
+    const row = result.row;
+    if (row === null || row.event_type !== "grant") {
+      return EntitlementReadResponseSchema.parse({
+        courseId,
+        active: false,
+        plan: null,
+        grantedAt: null,
+        expiresAt: null,
+        daysRemaining: 0,
+      });
+    }
+    const active = row.has_access;
+    return EntitlementReadResponseSchema.parse({
       courseId,
       active,
-      grantedAt: active && row ? row.occurred_at.toISOString() : null,
-      expiresAt: row?.expires_at == null ? null : row.expires_at.toISOString(),
-    };
+      plan: planFromRow(row),
+      grantedAt: row.occurred_at.toISOString(),
+      expiresAt: row.expires_at === null ? null : row.expires_at.toISOString(),
+      daysRemaining: daysRemainingFor(active, row.expires_at, result.now),
+    });
+  }
+
+  async history(
+    userId: string,
+    query: EntitlementHistoryQuery,
+  ): Promise<EntitlementHistoryResponse> {
+    const cursor = query.cursor ? decodeHistoryCursor(query.cursor) : null;
+    const result = await store.listEntitlementHistory(this.rt.sql, {
+      userId,
+      limit: query.limit + 1,
+      beforeSeq: cursor?.seq ?? null,
+      beforeRank: cursor?.rank ?? null,
+    });
+    if (!result.accountActive) {
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
+    const page = result.rows.slice(0, query.limit);
+    const last = page[page.length - 1];
+    return EntitlementHistoryResponseSchema.parse({
+      items: page.map((row) => ({
+        kind: row.kind,
+        occurredAt: row.occurred_at.toISOString(),
+        courseId: row.course_id,
+        courseSlug: row.course_slug,
+        planBefore: planRefFromParts(
+          row.plan_before_id,
+          row.plan_before_slug,
+          row.plan_before_name_ar,
+          row.plan_before_name_en,
+        ),
+        planAfter: planRefFromParts(
+          row.plan_after_id,
+          row.plan_after_slug,
+          row.plan_after_name_ar,
+          row.plan_after_name_en,
+        ),
+        durationDays: row.duration_days,
+        amountPaidPiastres:
+          row.amount_paid_piastres === null ? null : Number(row.amount_paid_piastres),
+        deductedPiastres:
+          row.deducted_piastres === null ? null : Number(row.deducted_piastres),
+        remainingDays: row.remaining_days,
+        newExpiry: row.new_expiry === null ? null : row.new_expiry.toISOString(),
+      })),
+      nextCursor:
+        result.rows.length > query.limit && last !== undefined
+          ? encodeHistoryCursor(last.seq, last.entry_rank)
+          : null,
+    });
+  }
+
+  /**
+   * Student quote for a course the caller actively holds. The arithmetic comes
+   * from `computeSubscriptionQuoteInTx` — the same helper the admin quote and
+   * grant paths use — so the two surfaces cannot diverge. The route only exposes
+   * active plans on a held course; a blind 404 hides both course and plan
+   * existence from students who hold nothing.
+   */
+  async subscriptionQuote(
+    userId: string,
+    courseId: string,
+    planId: string,
+  ): Promise<StudentSubscriptionQuote> {
+    return withSubject(this.rt.sql, userId, async (tx) => {
+      const statusRows = await tx<{ status: string }[]>`
+        select status from users where id = ${userId}
+      `;
+      if (statusRows[0]?.status !== "active") {
+        throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+      }
+      if (!(await store.hasActiveAccessInTx(tx, { userId, courseId }))) {
+        throw new AuthFailure(404, "NOT_FOUND");
+      }
+      const plan = await store.readPlanInTx(tx, planId);
+      if (plan === null || plan.status !== "active" || plan.course_id !== courseId) {
+        throw new AuthFailure(404, "NOT_FOUND");
+      }
+      const { quote, planBeforeRow, planAfterRow } = await computeSubscriptionQuoteInTx(tx, {
+        userId,
+        courseId,
+        plan,
+      });
+      return StudentSubscriptionQuoteSchema.parse({
+        action: quote.action,
+        planBeforeId: quote.planBeforeId,
+        planAfterId: quote.planAfterId,
+        planBefore: planBeforeRow === null ? null : studentPlanRefFromRecord(planBeforeRow),
+        planAfter: studentPlanRefFromRecord(planAfterRow),
+        durationDays: quote.durationDays,
+        remainingDays: quote.remainingDays,
+        fullPricePiastres: Number(planAfterRow.price_piastres),
+        deductedPiastres: quote.deductedPiastres,
+        amountDuePiastres: quote.amountDuePiastres,
+        newExpiry: quote.newExpiry === null ? null : quote.newExpiry.toISOString(),
+      });
+    });
   }
 
   /**
@@ -232,25 +397,11 @@ export class EntitlementService {
           userId: input.userId,
           courseId: input.courseId,
         });
-        const latest = await store.readLatestEventInTx(tx, {
+        const { quote } = await computeSubscriptionQuoteInTx(tx, {
           userId: input.userId,
           courseId: input.courseId,
+          plan,
         });
-        const now = await store.databaseNowInTx(tx);
-        let quote;
-        try {
-          quote = quoteSubscription({
-            now,
-            plan: {
-              id: plan.id,
-              pricePiastres: Number(plan.price_piastres),
-              durationDays: plan.duration_days,
-            },
-            current: currentFromLatest(latest),
-          });
-        } catch (error) {
-          mapRuleError(error);
-        }
 
         const row = await store.appendEntitlementInTx(tx, {
           actorId: input.actorId,

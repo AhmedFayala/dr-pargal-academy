@@ -3,8 +3,10 @@ import { bodyLimit } from "hono/body-limit";
 import type { Context } from "hono";
 import {
   AdminEntitlementAppendRequestSchema,
+  EntitlementHistoryQuerySchema,
   EntitlementParamsSchema,
   EntitlementListQuerySchema,
+  EntitlementQuoteQuerySchema,
   errorResponse,
   toValidationIssues,
 } from "@dr-pargal/contracts";
@@ -40,6 +42,40 @@ export function createEntitlementRoutes(
       });
     }
     const body = await svc.list(claims.sub, parsed.data);
+    return c.json(body as never, 200);
+  });
+
+  // Registered before `/v1/entitlements/:courseId` so "history" is a static
+  // route, never parsed as a course id.
+  app.get("/v1/entitlements/history", async (c) => {
+    const claims = rt.service.readStudentClaims(bearer(c));
+    await enforceApiLimits(rt, limits, claims.sub, context(c, rt.trustedProxyCidrs).ip);
+    const parsed = EntitlementHistoryQuerySchema.safeParse(c.req.query());
+    if (!parsed.success) {
+      throw new AuthFailure(400, "VALIDATION_ERROR", {
+        details: toValidationIssues(parsed.error),
+      });
+    }
+    const body = await svc.history(claims.sub, parsed.data);
+    return c.json(body as never, 200);
+  });
+
+  app.get("/v1/entitlements/:courseId/subscription-quote", async (c) => {
+    const claims = rt.service.readStudentClaims(bearer(c));
+    await enforceApiLimits(rt, limits, claims.sub, context(c, rt.trustedProxyCidrs).ip);
+    const params = EntitlementParamsSchema.safeParse(c.req.param());
+    if (!params.success) {
+      throw new AuthFailure(400, "VALIDATION_ERROR", {
+        details: toValidationIssues(params.error),
+      });
+    }
+    const query = EntitlementQuoteQuerySchema.safeParse(c.req.query());
+    if (!query.success) {
+      throw new AuthFailure(400, "VALIDATION_ERROR", {
+        details: toValidationIssues(query.error),
+      });
+    }
+    const body = await svc.subscriptionQuote(claims.sub, params.data.courseId, query.data.planId);
     return c.json(body as never, 200);
   });
 

@@ -51,10 +51,14 @@ import {
 import {
   AdminEntitlementAppendRequestSchema,
   EntitlementEventSchema,
+  EntitlementHistoryQuerySchema,
+  EntitlementHistoryResponseSchema,
   EntitlementListQuerySchema,
   EntitlementListResponseSchema,
   EntitlementParamsSchema,
+  EntitlementQuoteQuerySchema,
   EntitlementReadResponseSchema,
+  StudentSubscriptionQuoteSchema,
 } from "./entitlements.js";
 import { ErrorResponseSchema, type ErrorCode } from "./errors.js";
 import {
@@ -572,13 +576,15 @@ export const OPERATIONS: OperationDefinition[] = [
     method: "get",
     path: "/v1/entitlements",
     operationId: "listEntitlements",
-    summary: "List the authenticated student's active entitlements, paginated.",
+    summary:
+      "List the authenticated student's active entitlements with plan snapshot, start, expiry, and server-computed days remaining, paginated.",
     tags: ["entitlements"],
     security: "bearer",
     request: { query: EntitlementListQuerySchema },
     responses: {
       200: {
-        description: "One bounded page of active entitlements.",
+        description:
+          "One bounded page of active entitlements; each carries the plan snapshot (duration from the grant), grantedAt, expiresAt, and daysRemaining (null only for lifetime).",
         schema: EntitlementListResponseSchema,
       },
       400: VALIDATION,
@@ -589,17 +595,70 @@ export const OPERATIONS: OperationDefinition[] = [
   },
   {
     method: "get",
+    path: "/v1/entitlements/history",
+    operationId: "listEntitlementHistory",
+    summary:
+      "List the authenticated student's entitlement history newest-first: grants, upgrades, renewals, revocations, refunds, chargebacks, and derived expiries.",
+    tags: ["entitlements"],
+    security: "bearer",
+    request: { query: EntitlementHistoryQuerySchema },
+    responses: {
+      200: {
+        description:
+          "One bounded page ordered by ledger sequence descending (a derived expiry follows its grant); amounts and plan refs are present only on grant entries; internal ledger fields (reason, actor, source, external reference, idempotency key, sequence) are never included.",
+        schema: EntitlementHistoryResponseSchema,
+      },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/entitlements/{courseId}/subscription-quote",
+    operationId: "studentSubscriptionQuote",
+    summary:
+      "Quote a renewal or upgrade for a chosen plan on a course the student actively holds, using the same pure rule as the admin quote.",
+    tags: ["entitlements"],
+    security: "bearer",
+    request: { params: EntitlementParamsSchema, query: EntitlementQuoteQuerySchema },
+    responses: {
+      200: {
+        description:
+          "The plan transition plus remaining days, deducted value (from the amount actually paid for the current plan), the chosen plan's full price, amount due (never below zero), and new expiry.",
+        schema: StudentSubscriptionQuoteSchema,
+      },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      404: error(
+        "NOT_FOUND",
+        "No actively held course, or no active plan for this course (identical envelope; no probing oracle).",
+      ),
+      409: error(
+        "PLAN_CHANGE_NOT_ALLOWED",
+        "A shorter plan, an equal-duration different plan, or any change from a lifetime plan is refused while the subscription is active.",
+      ),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
     path: "/v1/entitlements/{courseId}",
     operationId: "readEntitlement",
-    summary: "Read the authenticated student's entitlement for one course.",
+    summary:
+      "Read the authenticated student's entitlement for one course with plan snapshot, start, expiry, and server-computed days remaining.",
     tags: ["entitlements"],
     security: "bearer",
     request: { params: EntitlementParamsSchema },
     responses: {
       200: {
-        description: "Derived access for the course.",
+        description:
+          "Derived access for the course: active grants (and expired grants) carry the plan snapshot, grantedAt, expiresAt, and daysRemaining; a revoked or absent grant has null plan and daysRemaining 0; lifetime active access has expiresAt null and daysRemaining null.",
         schema: EntitlementReadResponseSchema,
       },
+      400: VALIDATION,
       401: UNAUTHORIZED,
       404: error("NOT_FOUND", "Course not found."),
       429: RATE_LIMITED,

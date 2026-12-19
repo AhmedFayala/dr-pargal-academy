@@ -21,9 +21,17 @@ import {
   DeviceParamsSchema,
   EmailVerificationCodeSchema,
   EmailVerificationRequestSchema,
+  EntitlementHistoryItemSchema,
+  EntitlementHistoryQuerySchema,
+  EntitlementHistoryResponseSchema,
   EntitlementListQuerySchema,
   EntitlementListResponseSchema,
   EntitlementParamsSchema,
+  EntitlementQuoteQuerySchema,
+  EntitlementReadResponseSchema,
+  EntitlementSummarySchema,
+  StudentEntitlementSummarySchema,
+  StudentSubscriptionQuoteSchema,
   ERROR_CODES,
   ErrorResponseSchema,
   HealthResponseSchema,
@@ -899,4 +907,210 @@ describe("response fixtures and version constants", () => {
       }).success,
     ).toBe(true);
   });
+});
+
+describe("B4 student entitlement contracts", () => {
+  const PLAN_REF = {
+    id: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8d",
+    slug: "term-120",
+    name: { ar: "خطة الترم", en: "Term plan" },
+  };
+  const PLAN = { ...PLAN_REF, durationDays: 120 };
+  const SUMMARY = {
+    courseId: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8e",
+    courseSlug: "algebra-foundations",
+    plan: PLAN,
+    grantedAt: "2026-12-19T10:00:00.000Z",
+    expiresAt: "2027-04-18T10:00:00.000Z",
+    daysRemaining: 120,
+  };
+  const HISTORY_ITEM = {
+    kind: "upgrade",
+    occurredAt: "2026-12-19T10:00:00.000Z",
+    courseId: SUMMARY.courseId,
+    courseSlug: SUMMARY.courseSlug,
+    planBefore: PLAN_REF,
+    planAfter: PLAN_REF,
+    durationDays: 120,
+    amountPaidPiastres: 96_633,
+    deductedPiastres: 33_267,
+    remainingDays: 20,
+    newExpiry: "2027-04-18T10:00:00.000Z",
+  };
+  const QUOTE: components["schemas"]["StudentSubscriptionQuote"] = {
+    action: "upgrade",
+    planBeforeId: PLAN_REF.id,
+    planAfterId: PLAN_REF.id,
+    planBefore: PLAN_REF,
+    planAfter: PLAN_REF,
+    durationDays: 120,
+    remainingDays: 20,
+    fullPricePiastres: 129_900,
+    deductedPiastres: 33_267,
+    amountDuePiastres: 96_633,
+    newExpiry: "2027-04-18T10:00:00.000Z",
+  };
+
+  test("enriched read schemas accept plan snapshots and stay strict; the admin summary is unchanged", () => {
+    expect(StudentEntitlementSummarySchema.keyof().options.sort()).toEqual([
+      "courseId",
+      "courseSlug",
+      "daysRemaining",
+      "expiresAt",
+      "grantedAt",
+      "plan",
+    ]);
+    expect(StudentEntitlementSummarySchema.safeParse(SUMMARY).success).toBe(true);
+    expect(
+      StudentEntitlementSummarySchema.safeParse({ ...SUMMARY, daysRemaining: null }).success,
+    ).toBe(true);
+    expect(
+      StudentEntitlementSummarySchema.safeParse({ ...SUMMARY, daysRemaining: -1 }).success,
+    ).toBe(false);
+    expect(
+      StudentEntitlementSummarySchema.safeParse({ ...SUMMARY, pricePiastres: 129_900 }).success,
+    ).toBe(false);
+    const { plan: _plan, ...withoutPlan } = SUMMARY;
+    expect(StudentEntitlementSummarySchema.safeParse(withoutPlan).success).toBe(false);
+
+    expect(EntitlementReadResponseSchema.keyof().options.sort()).toEqual([
+      "active",
+      "courseId",
+      "daysRemaining",
+      "expiresAt",
+      "grantedAt",
+      "plan",
+    ]);
+    expect(
+      EntitlementReadResponseSchema.safeParse({
+        courseId: SUMMARY.courseId,
+        active: true,
+        plan: PLAN,
+        grantedAt: SUMMARY.grantedAt,
+        expiresAt: null,
+        daysRemaining: null,
+      }).success,
+    ).toBe(true);
+    expect(
+      EntitlementReadResponseSchema.safeParse({
+        courseId: SUMMARY.courseId,
+        active: false,
+        plan: null,
+        grantedAt: null,
+        expiresAt: null,
+        daysRemaining: 0,
+      }).success,
+    ).toBe(true);
+    expect(
+      EntitlementReadResponseSchema.safeParse({ ...SUMMARY, active: true, reason: "internal" })
+        .success,
+    ).toBe(false);
+
+    // Admin detail lines keep their four-field shape (B4 does not alter admin contracts).
+    expect(EntitlementSummarySchema.keyof().options.sort()).toEqual([
+      "courseId",
+      "courseSlug",
+      "expiresAt",
+      "grantedAt",
+    ]);
+
+    const generatedSummary: components["schemas"]["StudentEntitlementSummary"] = SUMMARY;
+    const generatedPlan: components["schemas"]["StudentPlan"] = PLAN;
+    expect(generatedSummary.plan.durationDays).toBe(120);
+    expect(generatedPlan.slug).toBe("term-120");
+  });
+
+  test("history schema is a strict safe projection with no internal ledger fields", () => {
+    expect(EntitlementHistoryItemSchema.keyof().options.sort()).toEqual([
+      "amountPaidPiastres",
+      "courseId",
+      "courseSlug",
+      "deductedPiastres",
+      "durationDays",
+      "kind",
+      "newExpiry",
+      "occurredAt",
+      "planAfter",
+      "planBefore",
+      "remainingDays",
+    ]);
+    expect(EntitlementHistoryItemSchema.safeParse(HISTORY_ITEM).success).toBe(true);
+    expect(
+      EntitlementHistoryItemSchema.safeParse({
+        ...HISTORY_ITEM,
+        kind: "expired",
+        planBefore: PLAN_REF,
+        planAfter: null,
+        amountPaidPiastres: null,
+        deductedPiastres: null,
+        remainingDays: null,
+        newExpiry: null,
+        durationDays: null,
+      }).success,
+    ).toBe(true);
+    expect(
+      EntitlementHistoryItemSchema.safeParse({ ...HISTORY_ITEM, kind: "mystery" }).success,
+    ).toBe(false);
+
+    for (const key of [
+      "reason",
+      "actorId",
+      "actorType",
+      "source",
+      "externalRef",
+      "idempotencyKey",
+      "seq",
+    ]) {
+      const parsed = EntitlementHistoryItemSchema.safeParse({ ...HISTORY_ITEM, [key]: "canary" });
+      expect(parsed.success, key).toBe(false);
+      if (!parsed.success) {
+        expect(toValidationIssues(parsed.error)).toContainEqual({
+          path: key,
+          code: "unrecognized_keys",
+        });
+      }
+    }
+
+    expect(EntitlementHistoryQuerySchema.parse({})).toEqual({ limit: 20 });
+    expect(EntitlementHistoryQuerySchema.safeParse({ limit: 100 }).success).toBe(true);
+    expect(EntitlementHistoryQuerySchema.safeParse({ limit: 101 }).success).toBe(false);
+    expect(EntitlementHistoryQuerySchema.safeParse({ limit: 0 }).success).toBe(false);
+    expect(EntitlementHistoryQuerySchema.safeParse({ cursor: "x".repeat(257) }).success).toBe(false);
+    expect(
+      EntitlementHistoryResponseSchema.safeParse({ items: [HISTORY_ITEM], nextCursor: null })
+        .success,
+    ).toBe(true);
+  });
+
+  test("quote contract carries the worked arithmetic and strict inputs", () => {
+    expect(EntitlementQuoteQuerySchema.safeParse({ planId: PLAN_REF.id }).success).toBe(true);
+    expect(EntitlementQuoteQuerySchema.safeParse({}).success).toBe(false);
+    expect(EntitlementQuoteQuerySchema.safeParse({ planId: "not-a-uuid" }).success).toBe(false);
+    expect(
+      EntitlementQuoteQuerySchema.safeParse({ planId: PLAN_REF.id, now: "2026-12-19" }).success,
+    ).toBe(false);
+
+    expect(StudentSubscriptionQuoteSchema.safeParse(QUOTE).success).toBe(true);
+    expect(Object.keys(QUOTE).sort()).toEqual([
+      "action",
+      "amountDuePiastres",
+      "deductedPiastres",
+      "durationDays",
+      "fullPricePiastres",
+      "newExpiry",
+      "planAfter",
+      "planAfterId",
+      "planBefore",
+      "planBeforeId",
+      "remainingDays",
+    ]);
+    expect(
+      StudentSubscriptionQuoteSchema.safeParse({ ...QUOTE, amountDuePiastres: -1 }).success,
+    ).toBe(false);
+    expect(
+      StudentSubscriptionQuoteSchema.safeParse({ ...QUOTE, computedOnClient: true }).success,
+    ).toBe(false);
+    expect(QUOTE.amountDuePiastres).toBe(96_633);
+  });
+
 });
