@@ -63,11 +63,7 @@ import {
   ADMIN_IDLE_SECONDS,
 } from "../../auth/params.js";
 import * as ledger from "../../entitlements/store.js";
-import {
-  quoteSubscription,
-  SubscriptionRuleError,
-  type CurrentSubscription,
-} from "../../entitlements/subscription.js";
+import { computeSubscriptionQuoteInTx } from "../../entitlements/quote.js";
 import { quoteRecord } from "../../entitlements/records.js";
 import { decodeCursor, decodePaymentCursor, paginate } from "./pagination.js";
 import * as store from "./store.js";
@@ -135,28 +131,10 @@ function notFound(): never {
   throw new AuthFailure(404, "NOT_FOUND");
 }
 
-function currentFromLatest(row: ledger.LatestEventRow | null): CurrentSubscription | null {
-  if (!row || row.event_type !== "grant" || row.plan_id === null) return null;
-  return {
-    planId: row.plan_id,
-    durationDays: row.plan_duration_days,
-    amountPaidPiastres: Number(row.amount_paid_piastres),
-    deductedPiastres: Number(row.deducted_piastres),
-    expiresAt: row.expires_at,
-  };
-}
-
 function invalidPlan(): never {
   throw new AuthFailure(400, "VALIDATION_ERROR", {
     details: [{ path: "planId", code: "invalid_value" }],
   });
-}
-
-function mapSubscriptionError(error: unknown): never {
-  if (error instanceof SubscriptionRuleError) {
-    throw new AuthFailure(409, "PLAN_CHANGE_NOT_ALLOWED");
-  }
-  throw error;
 }
 
 /**
@@ -310,36 +288,21 @@ export class AdminSectionsService {
       const plan = await ledger.readPlanInTx(tx, planId);
       if (plan === null) notFound();
       if (plan.status !== "active") invalidPlan();
-      const latest = await ledger.readLatestEventInTx(tx, {
-        userId: studentId,
-        courseId: plan.course_id,
-      });
-      const now = await ledger.databaseNowInTx(tx);
-      let quote;
-      try {
-        quote = quoteSubscription({
-          now,
-          plan: {
-            id: plan.id,
-            pricePiastres: Number(plan.price_piastres),
-            durationDays: plan.duration_days,
-          },
-          current: currentFromLatest(latest),
+      const { quote, planBeforeRow: before, planAfterRow: after } =
+        await computeSubscriptionQuoteInTx(tx, {
+          userId: studentId,
+          courseId: plan.course_id,
+          plan,
         });
-      } catch (error) {
-        mapSubscriptionError(error);
-      }
-      const before =
-        quote.planBeforeId === null ? null : await ledger.readPlanInTx(tx, quote.planBeforeId);
       return AdminSubscriptionQuoteSchema.parse({
         action: quote.action,
         planBeforeId: quote.planBeforeId,
-        planAfterId: plan.id,
+        planAfterId: after.id,
         planBefore:
           before === null
             ? null
             : { id: before.id, nameAr: before.name_ar, nameEn: before.name_en },
-        planAfter: { id: plan.id, nameAr: plan.name_ar, nameEn: plan.name_en },
+        planAfter: { id: after.id, nameAr: after.name_ar, nameEn: after.name_en },
         durationDays: quote.durationDays,
         remainingDays: quote.remainingDays,
         deductedPiastres: quote.deductedPiastres,
@@ -464,25 +427,11 @@ export class AdminSectionsService {
         userId: input.userId,
         courseId: input.courseId,
       });
-      const latest = await ledger.readLatestEventInTx(tx, {
+      const { quote } = await computeSubscriptionQuoteInTx(tx, {
         userId: input.userId,
         courseId: input.courseId,
+        plan,
       });
-      const now = await ledger.databaseNowInTx(tx);
-      let quote;
-      try {
-        quote = quoteSubscription({
-          now,
-          plan: {
-            id: plan.id,
-            pricePiastres: Number(plan.price_piastres),
-            durationDays: plan.duration_days,
-          },
-          current: currentFromLatest(latest),
-        });
-      } catch (error) {
-        mapSubscriptionError(error);
-      }
       if (input.amountPiastres !== quote.amountDuePiastres) {
         throw new AuthFailure(400, "VALIDATION_ERROR", {
           details: [{ path: "amountPiastres", code: "invalid_value" }],

@@ -301,8 +301,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the authenticated student's active entitlements, paginated. */
+        /** List the authenticated student's active entitlements with plan snapshot, start, expiry, and server-computed days remaining, paginated. */
         get: operations["listEntitlements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/entitlements/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated student's entitlement history newest-first: grants, upgrades, renewals, revocations, refunds, chargebacks, and derived expiries. */
+        get: operations["listEntitlementHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/entitlements/{courseId}/subscription-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quote a renewal or upgrade for a chosen plan on a course the student actively holds, using the same pure rule as the admin quote. */
+        get: operations["studentSubscriptionQuote"];
         put?: never;
         post?: never;
         delete?: never;
@@ -318,7 +352,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the authenticated student's entitlement for one course. */
+        /** Read the authenticated student's entitlement for one course with plan snapshot, start, expiry, and server-computed days remaining. */
         get: operations["readEntitlement"];
         put?: never;
         post?: never;
@@ -1148,26 +1182,83 @@ export interface components {
         /** @enum {string} */
         CatalogLessonState: "available" | "locked";
         EntitlementListResponse: {
-            items: components["schemas"]["EntitlementSummary"][];
+            items: components["schemas"]["StudentEntitlementSummary"][];
             nextCursor: string | null;
         };
-        EntitlementSummary: {
+        StudentEntitlementSummary: {
             /** Format: uuid */
             courseId: string;
             courseSlug: string;
+            plan: components["schemas"]["StudentPlan"];
             /** Format: date-time */
             grantedAt: string;
             /** Format: date-time */
             expiresAt: string | null;
+            daysRemaining: number | null;
         };
+        StudentPlan: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+            durationDays: number | null;
+        };
+        EntitlementHistoryResponse: {
+            items: components["schemas"]["EntitlementHistoryItem"][];
+            nextCursor: string | null;
+        };
+        EntitlementHistoryItem: {
+            kind: components["schemas"]["EntitlementHistoryKind"];
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: uuid */
+            courseId: string;
+            courseSlug: string;
+            planBefore: components["schemas"]["StudentPlanRef"];
+            planAfter: components["schemas"]["StudentPlanRef"];
+            durationDays: number | null;
+            amountPaidPiastres: number | null;
+            deductedPiastres: number | null;
+            remainingDays: number | null;
+            /** Format: date-time */
+            newExpiry: string | null;
+        };
+        /** @enum {string} */
+        EntitlementHistoryKind: "grant" | "upgrade" | "renewal" | "revoke" | "refund" | "chargeback" | "expired";
+        StudentPlanRef: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+        } | null;
+        StudentSubscriptionQuote: {
+            action: components["schemas"]["StudentSubscriptionAction"];
+            /** Format: uuid */
+            planBeforeId: string | null;
+            /** Format: uuid */
+            planAfterId: string;
+            planBefore: components["schemas"]["StudentPlanRef"];
+            planAfter: components["schemas"]["StudentPlanRef"];
+            durationDays: number | null;
+            remainingDays: number;
+            fullPricePiastres: number;
+            deductedPiastres: number;
+            amountDuePiastres: number;
+            /** Format: date-time */
+            newExpiry: string | null;
+        };
+        /** @enum {string} */
+        StudentSubscriptionAction: "new" | "renewal" | "upgrade";
         EntitlementReadResponse: {
             /** Format: uuid */
             courseId: string;
             active: boolean;
+            plan: components["schemas"]["StudentPlan"] & (Record<string, never> | null);
             /** Format: date-time */
             grantedAt: string | null;
             /** Format: date-time */
             expiresAt: string | null;
+            daysRemaining: number | null;
         };
         EntitlementEvent: {
             /** Format: uuid */
@@ -1316,6 +1407,15 @@ export interface components {
             student: components["schemas"]["AdminStudentSummary"];
             entitlements: components["schemas"]["EntitlementSummary"][];
             payments: components["schemas"]["AdminPaymentSummary"][];
+        };
+        EntitlementSummary: {
+            /** Format: uuid */
+            courseId: string;
+            courseSlug: string;
+            /** Format: date-time */
+            grantedAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
         };
         AdminSubscriptionQuote: {
             /** @enum {string} */
@@ -2720,7 +2820,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One bounded page of active entitlements. */
+            /** @description One bounded page of active entitlements; each carries the plan snapshot (duration from the grant), grantedAt, expiresAt, and daysRemaining (null only for lifetime). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2767,6 +2867,143 @@ export interface operations {
             };
         };
     };
+    listEntitlementHistory: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One bounded page ordered by ledger sequence descending (a derived expiry follows its grant); amounts and plan refs are present only on grant entries; internal ledger fields (reason, actor, source, external reference, idempotency key, sequence) are never included. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementHistoryResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    studentSubscriptionQuote: {
+        parameters: {
+            query: {
+                planId: string;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan transition plus remaining days, deducted value (from the amount actually paid for the current plan), the chosen plan's full price, amount due (never below zero), and new expiry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentSubscriptionQuote"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No actively held course, or no active plan for this course (identical envelope; no probing oracle). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A shorter plan, an equal-duration different plan, or any change from a lifetime plan is refused while the subscription is active. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     readEntitlement: {
         parameters: {
             query?: never;
@@ -2778,13 +3015,22 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Derived access for the course. */
+            /** @description Derived access for the course: active grants (and expired grants) carry the plan snapshot, grantedAt, expiresAt, and daysRemaining; a revoked or absent grant has null plan and daysRemaining 0; lifetime active access has expiresAt null and daysRemaining null. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EntitlementReadResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Access token missing, invalid, or expired. */
