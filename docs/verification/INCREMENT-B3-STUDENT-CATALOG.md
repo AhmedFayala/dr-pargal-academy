@@ -97,19 +97,85 @@
 
 ## 2. Implementation
 
-_Pending._
+| Area | Change |
+|---|---|
+| Contract | `packages/contracts/src/catalog.ts` (`LocalizedText`, `CatalogCourseSummary`, `CatalogLessonState`, `CatalogLesson`, `CatalogCourseDetail`, `CatalogListQuery`, `CatalogCourseListResponse`, `CatalogCourseParams`), `operations.ts` (`listCourses`, `readCourse`, tag `catalog`), `index.ts`; regenerated `openapi.v1.json` and `src/generated/openapi.ts`; `tools/contracts-gen/src/document.ts` catalog tag |
+| Migration | `packages/db/migrations/0014_bilingual_catalog.sql` (15th): `courses.title_ar`/`title_en` + checks + `title_en = title` backfill; `lessons.published_at` + `updated_at` backfill for published rows + `lessons_published_at_ck` + `app.set_lesson_published_at()` trigger (path-pinned, not SECURITY DEFINER, EXECUTE to `dpa_app`); `meta/_journal.json` idx 14; `schema.ts` columns/checks; `seed-staging-demo.py` writes `title_en` and published lesson `published_at`; admin `createCourse` writes `title_en = title` |
+| API — catalog | `services/api/src/catalog/{store,service,routes}.ts`: `withSubject` transaction per read with active-status check; published-only list (`hasAccess DESC, slug ASC`, keyset cursor `v1:<0|1>:<slug>`); detail with published lessons ordered by position, `state` available/locked, stored `durationSeconds`, `publishedAt`; `entitlement_access` LEFT JOIN on `(user_id, course_id)` plus explicit `user_id`; `readStudentClaims` + `enforceApiLimits`; mounted in `app.ts` |
+| Copy | `packages/i18n/src/messages.ts` `catalog.*` ar/en entries (title, empty, owned, available, locked, lessons empty, duration unknown, new) |
+| Tests | `services/api/src/catalog/catalog.test.ts` (6 DB HTTP), `packages/db/src/catalog-migration.test.ts` (8 migration/trigger/check), `packages/contracts/src/contract.test.ts` (+2), `packages/i18n/src/i18n.test.ts` (+catalog assertions), `packages/db/src/database.test.ts` and `device-trim.test.ts` 15-migration expectation, admin section test asserts created `title_en` |
+| Docs | ADR-0032, spec 0011, this record; ADR index row |
 
 ## 3. Contract changes and digests
 
-_Pending._
+- `GET /v1/courses` — `listCourses`; bearer; query `CatalogListQuery` (`limit` 1–100 default 20,
+  `cursor` ≤ 256); 200 `CatalogCourseListResponse`
+  (`items: [{id, slug, title:{ar,en}, hasAccess, expiresAt}]`, `nextCursor`); 400, 401, 429, 500.
+- `GET /v1/courses/{id}` — `readCourse`; bearer; params `CatalogCourseParams` (`id` uuid); 200
+  `CatalogCourseDetail` (summary fields + `lessons: [{id, position, title:{ar,en}, durationSeconds,
+  publishedAt, state:"available"|"locked"}]`); 400, 401, 404 `NOT_FOUND`, 429, 500.
+- `LocalizedText` trims and requires both languages non-empty (1–200); no ratings, counts,
+  discounts, progress, or playback fields exist in any catalog schema.
+- Regenerated with `pnpm contracts:generate`; `pnpm contracts:check` OK inside the forced check:
+  - `packages/contracts/openapi.v1.json` sha256
+    `0fede297087b6d2b91cce3edd423a8cea175b1877f006e737592c924604b8e9b`
+  - `packages/contracts/src/generated/openapi.ts` sha256
+    `127b8e300a0304a99397e548e6cd203c6d162aa4d993184b7f4ada417a1bc268`
 
 ## 4. TDD record (RED → GREEN)
 
-_Pending._
+| Step | RED observed | GREEN observed |
+|---|---|---|
+| Migration slice | `catalog-migration.test.ts` 8 failed / 8 (0014 absent: 14 migrations, columns/trigger/function missing; `database.test` expected 15) | db 42/42 (34 + 8; device-trim count expectation updated 14 → 15, database.test 15) |
+| Catalog slice — contract + i18n | contracts 2 failed / 41 passed (`CatalogListQuerySchema`/`CatalogCourseDetailSchema` undefined); i18n 1 failed / 13 passed (`catalog.empty` undefined) | — |
+| Catalog slice — HTTP | API `catalog.test.ts` 6 failed / 6 (both routes 404) | `catalog.test.ts` 6/6; contracts 43/43; i18n 14/14 |
+| Green fix | `LocalizedTextSchema` accepted `" "` because min(1) counts a space; added `.trim()` to both fields | contract test green; OpenAPI digest unchanged (min/max identical) |
+| Admin assertion | added check that `course.create` stores `title_en = title` in `sections.test.ts` | full admin suite 29/29 |
+| Lint fix | final check-1 stopped on one unused test constant (`publishedAtSeed`) | check-3 exit 0 |
 
 ## 5. Verification — local gates and graphify
 
-_Pending._
+`TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check`
+→ **exit 0, 19/19 tasks, `Cached: 0 cached`**, **481 tests / 55 files**
+(`/root/.hermes/cache/scratch/dpa-b2b-b3/b3-check-3.log`):
+
+| Package | Files / tests | Package | Files / tests |
+|---|---|---|---|
+| api | 20 / 212 | email | 4 / 34 |
+| contracts | 1 / 43 | core | 5 / 32 |
+| i18n | 1 / 14 | design-tokens | 3 / 15 |
+| config | 1 / 12 | db | 3 / 42 |
+| worker | 6 / 24 | admin | 6 / 29 |
+| guards | 3 / 7 | contracts-gen | 2 / 17 |
+
+Delta vs B2b (465 tests / 53 files): **+16 tests / +2 files** — api +6 (new `catalog.test.ts`),
+db +8 (new `catalog-migration.test.ts`; 34 → 42), contracts +2; i18n count unchanged (catalog keys
+asserted inside the existing copy test). Guards (naming, docs, staging, backup, monitor), build
+12/12, boundaries, typecheck 20/20, lint exit 0 and contract check all passed inside the final
+forced run.
+
+### 5.2 Graphify
+
+- **Pre-change (baseline `built_at_commit 52268f5`, 3,666 nodes / 8,391 links / 196 communities,
+  351 source files):** inventory copied to
+  `/root/.hermes/cache/scratch/dpa-b2b-b3/graph-before-b3/`; `git diff --name-only 52268f5..HEAD`
+  = docs files only (source topology current); bounded `graphify query` for courses/lessons and
+  `entitlement_access` plus `explain courses` / `explain lessons` captured before any edit (BFS
+  results budget-truncated — grade **shallow**).
+- **Post-change clean rebuild** on code commit `c506c91` (existing graph, manifest and cache
+  parked, `graphify extract . --code-only` + `cluster-only . --no-label`): **3,724 nodes / 8,575
+  links / 192 communities / 358 source files**; all **303/303** tracked code files covered. Added
+  source files = the 7 new tracked files (`catalog.ts`, `0014_bilingual_catalog.sql`,
+  `catalog-migration.test.ts`, `catalog.test.ts`, `catalog/{routes,service,store}.ts`); no source
+  file removed. New symbols present: `CatalogService`, `localizedTitle`, `listCatalogCourses`,
+  `readCatalogCourse`, `CatalogCourseDetailSchema`, migration 0014 trigger nodes. Node-id delta
+  +65 / −7: the −7 are clean cross-file dedup of `public_*` alias nodes (`public_courses`,
+  `public_users`, `public_audit_log`, `public_email_outbox`, `public_entitlement_events`, `path`)
+  also re-expressed by the new migration and `public_lessons`; a from-scratch build includes the
+  external `node:crypto` pseudo-node again. Community count is recomputed per build (not
+  comparable). Extractor warnings unchanged: 2 `tokens.css` files skipped by the sensitive-name
+  heuristic and symbol-less data/helper files; no CSS grammar blind spot change. Graph is ignored
+  by git.
 
 ## 6. Staging deploy and live probe
 
@@ -117,8 +183,15 @@ _Pending._
 
 ## 7. Not verified
 
-_Pending._
+- The Android client does not exist; no app UI consumes the catalog endpoints yet.
+- The Cloudflare edge is checked only for redirect/landing status; catalog endpoints are
+  exercised on the loopback origin the tunnel targets (same method as B1/B2b).
+- No progress, playback, payment, or subject metadata exists in B3 (by scope and ADR-0032).
+- `courses.title` remains the admin API field; an admin localized-title edit surface is not part
+  of B3.
 
 ## 8. Smallest next increment
 
-_Pending._
+The programme's next student-app backend increment as the owner sequences it (B4 entitlement
+read enrichment/history or the next assigned increment), or S0 once a low-end physical Android
+device is attached. B3 closes with its staging deploy, live probe, and restored baseline.
