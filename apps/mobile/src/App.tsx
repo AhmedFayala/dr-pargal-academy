@@ -373,8 +373,13 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   }, [clearConsentRetry]);
 
   useEffect(() => {
+    // Fonts settled — loaded or failed — so the native splash must never keep
+    // covering the boot screen (a font error still renders BootErrorScreen).
+    if (fontsLoaded || fontError !== null) hideSplash();
+  }, [fontsLoaded, fontError]);
+
+  useEffect(() => {
     if (!fontsLoaded) return;
-    hideSplash();
     let cancelled = false;
     void (async () => {
       try {

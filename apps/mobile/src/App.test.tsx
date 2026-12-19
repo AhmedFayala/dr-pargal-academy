@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 const mocks = vi.hoisted(() => ({
   useFonts: vi.fn(),
   createRuntime: vi.fn(),
+  hideAsync: vi.fn(() => Promise.resolve(true)),
 }));
 
 vi.mock("expo-font", () => ({ useFonts: mocks.useFonts }));
@@ -23,7 +24,7 @@ vi.mock("@expo-google-fonts/inter", () => ({
 }));
 vi.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: () => Promise.resolve(true),
-  hideAsync: () => Promise.resolve(true),
+  hideAsync: mocks.hideAsync,
 }));
 vi.mock("expo-clipboard", () => ({ getStringAsync: () => Promise.resolve("") }));
 vi.mock("react-native-safe-area-context", () => ({
@@ -46,24 +47,78 @@ afterEach(() => {
   cleanup();
   mocks.useFonts.mockReset();
   mocks.createRuntime.mockReset();
+  mocks.hideAsync.mockClear();
 });
 
+const readyConfig = {
+  platform: "android",
+  serverTime: "2026-12-20T12:00:00.000Z",
+  versionGate: {
+    minVersionCode: 1,
+    latestVersionCode: 1,
+    latestVersionName: "1.0.0",
+    essential: false,
+    apkUrl: "https://get.ahmedsaleh.pro/app-1.apk",
+    sha256: "a".repeat(64),
+    releaseNotesUrl: null,
+    updateRequired: false,
+    updateAvailable: false,
+  },
+  maintenance: false,
+  message: null,
+  features: { minorsEnabled: false },
+  consent: null,
+};
+
 describe("boot failure surfaces", () => {
-  test("a font load error lands on the truthful retry screen, not a blank view", () => {
+  test("a font load error lands on the truthful retry screen and hides the native splash", async () => {
     mocks.useFonts.mockReturnValue([false, new Error("font load failed")]);
     render(<App />);
     expect(screen.getByText("تعذّر تشغيل التطبيق")).toBeTruthy();
     expect(screen.getByTestId("boot-error-retry")).toBeTruthy();
+    await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
   });
 
-  test("a boot sequence rejection lands on the retry screen and Retry restarts the boot", async () => {
+  test("a boot sequence rejection lands on the retry screen, hides the splash and Retry restarts the boot", async () => {
     mocks.useFonts.mockReturnValue([true, null]);
     mocks.createRuntime.mockRejectedValue(new Error("runtime down"));
     render(<App />);
     await waitFor(() => expect(screen.getByText("Couldn’t start the app")).toBeTruthy());
+    await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
     expect(mocks.createRuntime).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByTestId("boot-error-retry"));
     await waitFor(() => expect(mocks.createRuntime).toHaveBeenCalledTimes(2));
+  });
+
+  test("a successful boot hides the native splash", async () => {
+    mocks.useFonts.mockReturnValue([true, null]);
+    const kv = {
+      get: async (key: string) =>
+        key === "dpa.prefs.v1" ? JSON.stringify({ locale: "en", mode: "light" }) : null,
+      set: async () => undefined,
+      remove: async () => undefined,
+    };
+    const session = {
+      getState: () => ({ status: "signed_out" }),
+      request: async <T,>(fn: (token: string) => Promise<T>): Promise<T> => fn("token"),
+      restore: async () => "signed_out",
+      signOut: async () => ({ serverLogoutFailed: false }),
+    };
+    mocks.createRuntime.mockResolvedValue({
+      api: { getAppConfig: async () => readyConfig },
+      session,
+      device: {
+        deviceId: "11111111-1111-4111-8111-111111111111",
+        source: "android_id",
+        stableAcrossReinstall: true,
+      },
+      appVersion: "1.0.0",
+      versionCode: 1,
+      kv,
+    });
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Welcome")).toBeTruthy());
+    await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
   });
 
   test("a consent check failure fails closed to the retry screen, never the shell", async () => {
@@ -73,25 +128,6 @@ describe("boot failure surfaces", () => {
         key === "dpa.prefs.v1" ? JSON.stringify({ locale: "en", mode: "light" }) : null,
       set: async () => undefined,
       remove: async () => undefined,
-    };
-    const readyConfig = {
-      platform: "android",
-      serverTime: "2026-12-20T12:00:00.000Z",
-      versionGate: {
-        minVersionCode: 1,
-        latestVersionCode: 1,
-        latestVersionName: "1.0.0",
-        essential: false,
-        apkUrl: "https://get.ahmedsaleh.pro/app-1.apk",
-        sha256: "a".repeat(64),
-        releaseNotesUrl: null,
-        updateRequired: false,
-        updateAvailable: false,
-      },
-      maintenance: false,
-      message: null,
-      features: { minorsEnabled: false },
-      consent: null,
     };
     const session = {
       getState: () => ({ status: "signed_in", user: {}, accessExpiresAt: Date.now(), needsReconnect: false }),
