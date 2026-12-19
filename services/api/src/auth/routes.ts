@@ -6,6 +6,7 @@ import type { ZodType } from "zod";
 import {
   AcceptedResponseSchema,
   ConsentAcceptRequestSchema,
+  DeviceManagementVerifyRequestSchema,
   EmailResendRequestSchema,
   EmailVerificationRequestSchema,
   LoginRequestSchema,
@@ -15,6 +16,7 @@ import {
   PasswordResetRequestSchema,
   RefreshRequestSchema,
   RegisterRequestSchema,
+  UuidSchema,
   errorResponse,
   toValidationIssues,
 } from "@dr-pargal/contracts";
@@ -262,6 +264,31 @@ export function createAuthRoutes(
     },
   );
 
+  /**
+   * Device-management code redemption (ADR-0030): after the fourth-device
+   * refusal queued a code bound to this account and device id, the client
+   * exchanges it for a ten-minute token scoped to the device endpoints only.
+   * The code is single-use, so the operation carries no Idempotency-Key.
+   */
+  app.post(
+    "/v1/auth/device-management/verify",
+    bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400) }),
+    async (c) => {
+      const input = await parseBody(c, DeviceManagementVerifyRequestSchema);
+      const parsedDevice = UuidSchema.safeParse(c.req.header("x-device-id"));
+      if (!parsedDevice.success) {
+        throw new AuthFailure(400, "VALIDATION_ERROR", {
+          details: [{ path: "x-device-id", code: "invalid_format" }],
+        });
+      }
+      const result = await svc.startDeviceManagementSession(
+        { email: input.email, code: input.code, deviceId: parsedDevice.data },
+        context(c, rt.trustedProxyCidrs),
+      );
+      return c.json(result as never, 200);
+    },
+  );
+
   app.post(
     "/v1/auth/refresh",
     bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400) }),
@@ -287,7 +314,7 @@ export function createAuthRoutes(
   );
 
   app.get("/v1/auth/me", async (c) => {
-    const claims = svc.readClaims(bearer(c), "dr-pargal-app");
+    const claims = svc.readStudentClaims(bearer(c));
     const result = await svc.me(claims);
     return c.json(MeResponseSchema.parse(result) as never, 200);
   });
@@ -336,7 +363,7 @@ export function createAuthRoutes(
     "/v1/consent/accept",
     bodyLimit({ maxSize: 8 * 1024, onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400) }),
     async (c) => {
-      const claims = svc.readClaims(bearer(c), "dr-pargal-app");
+      const claims = svc.readStudentClaims(bearer(c));
       const input = await parseBody(c, ConsentAcceptRequestSchema);
       const recorded = await svc.acceptConsent(claims.sub, input.acceptances, context(c, rt.trustedProxyCidrs));
       return c.json({ recorded } as never, 201);

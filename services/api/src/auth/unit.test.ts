@@ -57,6 +57,26 @@ describe("access tokens", () => {
     }
   });
 
+  test("carries a scope claim only when signed with one", () => {
+    const scoped = signAccessToken({ ...baseClaims, scope: "device_management" }, key);
+    const scopedClaims = verifyAccessToken(scoped, {
+      keys,
+      issuer: "dr-pargal-api",
+      audience: "dr-pargal-app",
+      now: baseClaims.now,
+    });
+    expect(scopedClaims.scope).toBe("device_management");
+
+    const plain = signAccessToken(baseClaims, key);
+    const plainClaims = verifyAccessToken(plain, {
+      keys,
+      issuer: "dr-pargal-api",
+      audience: "dr-pargal-app",
+      now: baseClaims.now,
+    });
+    expect(plainClaims).not.toHaveProperty("scope");
+  });
+
   test("rejects a tampered payload and a tampered signature", () => {
     const token = signAccessToken(baseClaims, key);
     const [h, , s] = token.split(".");
