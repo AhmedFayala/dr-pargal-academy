@@ -76,6 +76,29 @@ describe("i18n catalogs", () => {
     expect(mod!.messages.ar["error.DEVICE_LIMIT_REACHED"]).toContain("الأجهزة");
   });
 
+  test("profile and consent copy exists in both locales", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    expect(mod!.messages.en["profile.name.label"]).toBe("Display name");
+    expect(mod!.messages.ar["profile.name.label"]).toBe("الاسم المعروض");
+    expect(mod!.messages.en["profile.name.invalid"]).toContain("1 and 80");
+    expect(mod!.messages.ar["profile.name.invalid"]).toContain("٨٠");
+    expect(mod!.messages.en["profile.locale.invalid"]).toContain("Arabic or English");
+    expect(mod!.messages.ar["profile.locale.invalid"]).toContain("العربية");
+    expect(mod!.messages.en["profile.updated"]).toContain("updated");
+    expect(mod!.messages.ar["profile.updated"]).toContain("تم تحديث");
+
+    expect(mod!.messages.en["consent.title"]).toBe("Consents");
+    expect(mod!.messages.ar["consent.title"]).toBe("الموافقات");
+    expect(mod!.messages.en["consent.empty"]).toContain("No consent");
+    expect(mod!.messages.ar["consent.empty"]).toContain("لم تُسجَّل");
+    expect(mod!.messages.en["consent.kind.terms"]).toBe("Terms of use");
+    expect(mod!.messages.ar["consent.kind.terms"]).toBe("شروط الاستخدام");
+    expect(mod!.messages.en["consent.kind.privacy"]).toBe("Privacy policy");
+    expect(mod!.messages.ar["consent.kind.privacy"]).toBe("سياسة الخصوصية");
+  });
+
   test("renders the device-management code template in both locales", async () => {
     const mod = await loadI18n();
     expect(mod).not.toBeNull();

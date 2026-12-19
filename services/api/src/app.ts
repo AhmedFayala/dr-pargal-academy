@@ -117,7 +117,7 @@ export function createApp(options: AppOptions = {}): Hono {
     if (options.runtime.admin) {
       app.use("/v1/admin/*", options.runtime.admin.gate);
     }
-    app.route("/", createAuthRoutes(options.runtime, options.buckets));
+    app.route("/", createAuthRoutes(options.runtime, options.buckets, options.apiLimits));
     // Unauthenticated version gate and runtime app configuration (spec 0001, ADR-0029).
     app.route("/", createAppConfigRoutes(options.runtime, options.apiLimits));
     app.route(

@@ -419,6 +419,20 @@ const en = {
   "auth.code.network": "Could not verify right now. Your code is kept; try again.",
   "auth.challenge.expired": "Your confirmation window expired. Sign in again.",
 
+  "profile.name.label": "Display name",
+  "profile.name.invalid": "Enter a display name between 1 and 80 characters.",
+  "profile.locale.label": "Language",
+  "profile.locale.invalid": "Choose Arabic or English.",
+  "profile.updated": "Your profile was updated.",
+
+  "consent.title": "Consents",
+  "consent.empty": "No consent has been recorded yet.",
+  "consent.kind.terms": "Terms of use",
+  "consent.kind.privacy": "Privacy policy",
+  "consent.kind.rights": "Content rights",
+  "consent.kind.refund": "Refund policy",
+  "consent.acceptedAt": "Accepted",
+
   "enrol.eyebrow": "Owner enrolment",
   "enrol.title": "Set your password and enrol your phone",
   "enrol.sub":
@@ -860,6 +874,20 @@ const ar: Record<MessageKey, string> = {
   "auth.code.rateLimited": "محاولات كثيرة. انتظر قليلاً قبل المحاولة مرة أخرى.",
   "auth.code.network": "تعذّر التحقق الآن. تم الاحتفاظ برمزك؛ حاول مرة أخرى.",
   "auth.challenge.expired": "انتهت مهلة التأكيد. سجّل الدخول مرة أخرى.",
+
+  "profile.name.label": "الاسم المعروض",
+  "profile.name.invalid": "أدخل اسماً معروضاً بين حرف واحد و٨٠ حرفاً.",
+  "profile.locale.label": "اللغة",
+  "profile.locale.invalid": "اختر العربية أو الإنجليزية.",
+  "profile.updated": "تم تحديث ملفك الشخصي.",
+
+  "consent.title": "الموافقات",
+  "consent.empty": "لم تُسجَّل أي موافقة بعد.",
+  "consent.kind.terms": "شروط الاستخدام",
+  "consent.kind.privacy": "سياسة الخصوصية",
+  "consent.kind.rights": "حقوق المحتوى",
+  "consent.kind.refund": "سياسة الاسترداد",
+  "consent.acceptedAt": "تاريخ الموافقة",
 
   "enrol.eyebrow": "تسجيل المالك",
   "enrol.title": "عيّن كلمة المرور وفعّل هاتفك",

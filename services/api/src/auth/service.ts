@@ -846,6 +846,42 @@ export class AuthService {
     return { user: profile };
   }
 
+  /**
+   * Minimal profile edit (B2b): display name and locale only. The UPDATE is
+   * guarded by an active status and writes its audit row in the same
+   * transaction; email, password, role, and status are unreachable here.
+   */
+  async updateMe(
+    claims: AccessTokenClaims,
+    input: { name?: string | null | undefined; locale?: string | undefined },
+    ctx: RequestContext,
+  ): Promise<{ user: NonNullable<Awaited<ReturnType<typeof store.updateProfile>>> }> {
+    if (input.name === undefined && input.locale === undefined) {
+      throw new AuthFailure(400, "VALIDATION_ERROR", {
+        details: [{ path: "", code: "invalid_value" }],
+      });
+    }
+    const fields: string[] = [];
+    if (input.name !== undefined) fields.push("name");
+    if (input.locale !== undefined) fields.push("locale");
+    const user = await store.updateProfile(this.rt.sql, {
+      userId: claims.sub,
+      at: new Date(this.now()),
+      hasName: input.name !== undefined,
+      name: input.name ?? null,
+      hasLocale: input.locale !== undefined,
+      locale: input.locale ?? "ar",
+      audit: {
+        requestId: ctx.requestId,
+        ip: ctx.ip,
+        userAgent: ctx.userAgent,
+        fields,
+      },
+    });
+    if (!user) this.reject(401, "UNAUTHORIZED", "token_invalid");
+    return { user };
+  }
+
   // ------------------------------------------------------------ password reset
 
   async requestPasswordReset(input: { email: string }, ctx: RequestContext): Promise<void> {
@@ -996,6 +1032,33 @@ export class AuthService {
       }
     }
     return recorded;
+  }
+
+  /**
+   * Read back the caller's stored consent rows (B2b): one item per stored
+   * policy row, newest first, with the true policy kind and hash. Disabled or
+   * absent accounts are refused like an invalid token.
+   */
+  async listConsentRecords(
+    userId: string,
+  ): Promise<{
+    items: Array<{
+      policyKind: string;
+      textVersion: string;
+      textSha256: string;
+      acceptedAt: string;
+    }>;
+  }> {
+    const result = await store.listConsentRecords(this.rt.sql, userId);
+    if (!result.active) this.reject(401, "UNAUTHORIZED", "token_invalid");
+    return {
+      items: result.rows.map((row) => ({
+        policyKind: row.policy_kind,
+        textVersion: row.policy_version,
+        textSha256: row.text_hash,
+        acceptedAt: row.accepted_at.toISOString(),
+      })),
+    };
   }
 
   // -------------------------------------------------------------------- admin

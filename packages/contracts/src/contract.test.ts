@@ -181,6 +181,68 @@ describe("auth contracts", () => {
   });
 });
 
+describe("student profile update contract", () => {
+  test("UpdateMeRequest accepts name and locale, and rejects empty, unknown-key and invalid payloads", async () => {
+    const mod = (await import("./index.js")) as Record<string, unknown>;
+    const schema = mod["UpdateMeRequestSchema"] as
+      | {
+          safeParse: (value: unknown) => {
+            success: boolean;
+            error?: { issues: Array<{ path: PropertyKey[]; code: string; keys?: string[] }> };
+          };
+        }
+      | undefined;
+    expect(schema).toBeDefined();
+    if (!schema) return;
+
+    expect(schema.safeParse({ name: "Ahmed", locale: "en" }).success).toBe(true);
+    expect(schema.safeParse({ name: "  Trimmed name  ", locale: "ar" }).success).toBe(true);
+    expect(schema.safeParse({ name: null }).success).toBe(true);
+    expect(schema.safeParse({ locale: "ar" }).success).toBe(true);
+
+    expect(schema.safeParse({}).success).toBe(false);
+    expect(schema.safeParse({ email: "other@example.com" }).success).toBe(false);
+    expect(schema.safeParse({ password: "new-password-value" }).success).toBe(false);
+    expect(schema.safeParse({ name: "   " }).success).toBe(false);
+    expect(schema.safeParse({ name: "x".repeat(81) }).success).toBe(false);
+    expect(schema.safeParse({ name: "bad\u0007name" }).success).toBe(false);
+    expect(schema.safeParse({ locale: "fr" }).success).toBe(false);
+    expect(schema.safeParse({ name: "Ahmed", role: "admin" }).success).toBe(false);
+
+    const unknown = schema.safeParse({ email: "other@example.com" });
+    expect(unknown.success).toBe(false);
+    expect(
+      unknown.error?.issues.some(
+        (issue) => issue.code === "unrecognized_keys" && issue.keys?.includes("email"),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("consent read-back contract", () => {
+  test("ConsentRecordsResponse carries per-policy rows and rejects a collapsed or malformed record", async () => {
+    const mod = (await import("./index.js")) as Record<string, unknown>;
+    const schema = mod["ConsentRecordsResponseSchema"] as
+      | { safeParse: (value: unknown) => { success: boolean } }
+      | undefined;
+    expect(schema).toBeDefined();
+    if (!schema) return;
+
+    const record = {
+      policyKind: "terms",
+      textVersion: "2026-12-01-v1",
+      textSha256: "a".repeat(64),
+      acceptedAt: "2026-12-19T12:00:00.000Z",
+    };
+    expect(schema.safeParse({ items: [] }).success).toBe(true);
+    expect(schema.safeParse({ items: [record] }).success).toBe(true);
+    expect(schema.safeParse({ items: [{ ...record, policyKind: "privacy" }] }).success).toBe(true);
+    expect(schema.safeParse({ items: [{ ...record, policyKind: "terms_privacy" }] }).success).toBe(false);
+    expect(schema.safeParse({ items: [{ ...record, textSha256: "short" }] }).success).toBe(false);
+    expect(schema.safeParse({ items: [{ policyKind: "terms" }] }).success).toBe(false);
+  });
+});
+
 describe("app config and version gate", () => {
   test("query coerces versionCode and rejects bad values", () => {
     const ok = AppConfigQuerySchema.safeParse({

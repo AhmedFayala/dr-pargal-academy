@@ -537,6 +537,28 @@
         ],
         "additionalProperties": false
       },
+      "UpdateMeRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "EmailVerificationRequest": {
         "type": "object",
         "properties": {
@@ -683,6 +705,58 @@
           "acceptances"
         ],
         "additionalProperties": false
+      },
+      "ConsentRecordsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentHistoryItem"
+            },
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentHistoryItem": {
+        "type": "object",
+        "properties": {
+          "policyKind": {
+            "$ref": "#/components/schemas/ConsentPolicyKind"
+          },
+          "textVersion": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}-v\\d+$"
+          },
+          "textSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "policyKind",
+          "textVersion",
+          "textSha256",
+          "acceptedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentPolicyKind": {
+        "type": "string",
+        "enum": [
+          "terms",
+          "privacy",
+          "rights",
+          "refund"
+        ]
       },
       "AppConfigResponse": {
         "type": "object",
@@ -3558,6 +3632,85 @@
             "x-error-code": "INTERNAL_ERROR"
           }
         }
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "summary": "Update the authenticated student's display name and locale. Email, password, role and status are not editable.",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
       }
     },
     "/v1/auth/email/verify": {
@@ -4066,6 +4219,65 @@
           }
         },
         "x-max-body-bytes": 8192
+      }
+    },
+    "/v1/consent/records": {
+      "get": {
+        "operationId": "listConsentRecords",
+        "summary": "Read back the authenticated student's stored consent records, one item per accepted policy (newest first).",
+        "tags": [
+          "consent"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored consent records for the caller only, ordered by acceptedAt descending with policyKind ascending tie-break.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentRecordsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
       }
     },
     "/v1/app/config": {

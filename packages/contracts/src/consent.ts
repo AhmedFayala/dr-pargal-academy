@@ -53,3 +53,30 @@ export const ConsentAcceptResponseSchema = strictObject({
 }).meta({ id: "ConsentAcceptResponse" });
 
 export type ConsentAcceptResponse = z.infer<typeof ConsentAcceptResponseSchema>;
+
+/**
+ * Stored policy kinds (B2b read-back). The acceptance unit remains the combined
+ * `terms_privacy` type in `ConsentAcceptance`; a stored record is one row per
+ * policy and reports its true kind, never a collapsed `terms_privacy` entry.
+ */
+export const CONSENT_POLICY_KINDS = ["terms", "privacy", "rights", "refund"] as const;
+export const ConsentPolicyKindSchema = z
+  .enum(CONSENT_POLICY_KINDS)
+  .meta({ id: "ConsentPolicyKind" });
+
+export type ConsentPolicyKind = z.infer<typeof ConsentPolicyKindSchema>;
+
+export const ConsentHistoryItemSchema = strictObject({
+  policyKind: ConsentPolicyKindSchema,
+  textVersion: ConsentTextVersionSchema,
+  textSha256: Sha256HexSchema,
+  acceptedAt: IsoDateTimeSchema,
+}).meta({ id: "ConsentHistoryItem" });
+
+export type ConsentHistoryItem = z.infer<typeof ConsentHistoryItemSchema>;
+
+export const ConsentRecordsResponseSchema = strictObject({
+  items: z.array(ConsentHistoryItemSchema).max(500),
+}).meta({ id: "ConsentRecordsResponse" });
+
+export type ConsentRecordsResponse = z.infer<typeof ConsentRecordsResponseSchema>;

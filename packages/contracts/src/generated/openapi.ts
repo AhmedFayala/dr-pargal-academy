@@ -120,7 +120,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update the authenticated student's display name and locale. Email, password, role and status are not editable. */
+        patch: operations["updateMe"];
         trace?: never;
     };
     "/v1/auth/email/verify": {
@@ -219,6 +220,23 @@ export interface paths {
         put?: never;
         /** Record consent acceptance for the authenticated student. */
         post: operations["acceptConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/consent/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read back the authenticated student's stored consent records, one item per accepted policy (newest first). */
+        get: operations["listConsentRecords"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -972,6 +990,11 @@ export interface components {
         MeResponse: {
             user: components["schemas"]["UserProfile"];
         };
+        UpdateMeRequest: {
+            name?: string | null;
+            /** @enum {string} */
+            locale?: "ar" | "en";
+        };
         EmailVerificationRequest: {
             /** Format: email */
             email: string;
@@ -1006,6 +1029,18 @@ export interface components {
         ConsentAcceptRequest: {
             acceptances: components["schemas"]["ConsentAcceptance"][];
         };
+        ConsentRecordsResponse: {
+            items: components["schemas"]["ConsentHistoryItem"][];
+        };
+        ConsentHistoryItem: {
+            policyKind: components["schemas"]["ConsentPolicyKind"];
+            textVersion: string;
+            textSha256: string;
+            /** Format: date-time */
+            acceptedAt: string;
+        };
+        /** @enum {string} */
+        ConsentPolicyKind: "terms" | "privacy" | "rights" | "refund";
         AppConfigResponse: {
             /** @enum {string} */
             platform: "android";
@@ -1939,6 +1974,66 @@ export interface operations {
             };
         };
     };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     verifyEmail: {
         parameters: {
             query?: never;
@@ -2290,6 +2385,53 @@ export interface operations {
             };
             /** @description The same Idempotency-Key was reused with a different request body. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listConsentRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stored consent records for the caller only, ordered by acceptedAt descending with policyKind ascending tie-break. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRecordsResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

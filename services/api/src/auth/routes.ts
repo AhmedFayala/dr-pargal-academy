@@ -6,6 +6,7 @@ import type { ZodType } from "zod";
 import {
   AcceptedResponseSchema,
   ConsentAcceptRequestSchema,
+  ConsentRecordsResponseSchema,
   DeviceManagementVerifyRequestSchema,
   EmailResendRequestSchema,
   EmailVerificationRequestSchema,
@@ -16,6 +17,7 @@ import {
   PasswordResetRequestSchema,
   RefreshRequestSchema,
   RegisterRequestSchema,
+  UpdateMeRequestSchema,
   UuidSchema,
   errorResponse,
   toValidationIssues,
@@ -24,6 +26,8 @@ import { jwksDocument, sha256Hex } from "./crypto.js";
 import { isTrustedProxy } from "@dr-pargal/core";
 import { requestIdFor } from "../logging.js";
 import { globalAuthBucket, TokenBucket } from "./limiter.js";
+import { enforceApiLimits } from "./api-limits.js";
+import { LIMITS, type LimitPolicies } from "./params.js";
 import { AuthFailure, type RequestContext, type SessionResult } from "./service.js";
 import type { Runtime } from "./runtime.js";
 import * as store from "./store.js";
@@ -124,6 +128,7 @@ export function bearer(c: Context): string {
 export function createAuthRoutes(
   rt: Runtime,
   buckets: { auth: TokenBucket } = { auth: globalAuthBucket },
+  limits: LimitPolicies = LIMITS,
 ): Hono<{ Variables: AuthenticatedVars }> {
   const app = new Hono<{ Variables: AuthenticatedVars }>();
   const svc = rt.service;
@@ -319,6 +324,24 @@ export function createAuthRoutes(
     return c.json(MeResponseSchema.parse(result) as never, 200);
   });
 
+  /**
+   * Minimal profile edit (B2b): display name and locale only. Full student
+   * tokens only — `readStudentClaims` refuses scoped device-management tokens —
+   * and the authenticated API limits plus the auth bucket both apply.
+   */
+  app.patch(
+    "/v1/auth/me",
+    bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400) }),
+    async (c) => {
+      const claims = svc.readStudentClaims(bearer(c));
+      const ctx = context(c, rt.trustedProxyCidrs);
+      await enforceApiLimits(rt, limits, claims.sub, ctx.ip);
+      const input = await parseBody(c, UpdateMeRequestSchema);
+      const result = await svc.updateMe(claims, input, ctx);
+      return c.json(MeResponseSchema.parse(result) as never, 200);
+    },
+  );
+
   app.post(
     "/v1/auth/password-reset/request",
     bodyLimit({ maxSize: 4 * 1024, onError: (c) => c.json(errorResponse("VALIDATION_ERROR"), 400) }),
@@ -369,6 +392,19 @@ export function createAuthRoutes(
       return c.json({ recorded } as never, 201);
     },
   );
+
+  /**
+   * Consent read-back (B2b): the caller's stored rows, one item per policy, with
+   * the true policy kind and hash. Full student tokens only; scoped tokens are
+   * refused by `readStudentClaims`.
+   */
+  app.get("/v1/consent/records", async (c) => {
+    const claims = svc.readStudentClaims(bearer(c));
+    const ctx = context(c, rt.trustedProxyCidrs);
+    await enforceApiLimits(rt, limits, claims.sub, ctx.ip);
+    const result = await svc.listConsentRecords(claims.sub);
+    return c.json(ConsentRecordsResponseSchema.parse(result) as never, 200);
+  });
 
   // The admin auth surface is mounted from ./admin/routes.ts under the gate (ADR-0024).
 
