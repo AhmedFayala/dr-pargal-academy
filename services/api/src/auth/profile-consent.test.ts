@@ -405,6 +405,43 @@ describe.skipIf(!adminUrl)("student profile update and consent read-back", () =>
       expect(seenByC).toEqual([]);
     });
 
+    test("bounds the read at 500 rows in SQL and returns the newest 500", async () => {
+      const userId = await seedUser(`consent-bound-${uuid().slice(0, 8)}@example.com`);
+      await h.ownerSql`
+        insert into consent_policies (kind, version, locale, text_hash, effective_at)
+        select 'terms', '2026-01-01-v' || g, 'ar', repeat('a', 64),
+               timestamptz '2026-01-01T00:00:00Z'
+          from generate_series(1, 501) g
+      `;
+      await h.ownerSql`
+        insert into consent_records
+          (user_id, policy_id, policy_kind, policy_version, text_hash, accepted_at)
+        select ${userId}, p.id, 'terms', p.version, p.text_hash,
+               timestamptz '2026-01-01T00:00:00Z'
+                 + (substring(p.version from 'v([0-9]+)$')::int || ' minutes')::interval
+          from consent_policies p
+         where p.kind = 'terms' and p.version like '2026-01-01-v%'
+      `;
+      try {
+        const response = await getRecords(tokenFor(userId));
+        expect(response.status).toBe(200);
+        const body = (await response.json()) as ConsentRecordsBody;
+        expect(body.items).toHaveLength(500);
+        expect(body.items[0]!.textVersion).toBe("2026-01-01-v501");
+        expect(body.items[499]!.textVersion).toBe("2026-01-01-v2");
+        const stored = await h.ownerSql<{ n: number }[]>`
+          select count(*)::int as n from consent_records where user_id = ${userId}
+        `;
+        expect(stored[0]!.n).toBe(501);
+      } finally {
+        await h.ownerSql`delete from consent_records where user_id = ${userId}`;
+        await h.ownerSql`
+          delete from consent_policies
+           where kind = 'terms' and version like '2026-01-01-v%'
+        `;
+      }
+    });
+
     test("rejects missing, scoped, wrong-audience tokens and disabled accounts", async () => {
       const activeId = await seedUser(`consent-auth-${uuid().slice(0, 8)}@example.com`);
       const missing = await getRecords();

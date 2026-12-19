@@ -482,6 +482,7 @@ export async function listConsentRecords(
         from consent_records
        where user_id = ${userId}
        order by accepted_at desc, policy_kind asc, id asc
+       limit 500
     `;
     return { active: true, rows };
   });
