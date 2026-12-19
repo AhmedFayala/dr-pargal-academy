@@ -28,10 +28,12 @@ import {
   PasswordResetRequestSchema,
   RefreshRequestSchema,
   RegisterRequestSchema,
+  UpdateMeRequestSchema,
 } from "./auth.js";
 import {
   ConsentAcceptRequestSchema,
   ConsentAcceptResponseSchema,
+  ConsentRecordsResponseSchema,
   ConsentRequirementsResponseSchema,
 } from "./consent.js";
 import {
@@ -333,6 +335,24 @@ export const OPERATIONS: OperationDefinition[] = [
     },
   },
   {
+    method: "patch",
+    path: "/v1/auth/me",
+    operationId: "updateMe",
+    summary:
+      "Update the authenticated student's display name and locale. Email, password, role and status are not editable.",
+    tags: ["auth"],
+    security: "bearer",
+    request: { body: UpdateMeRequestSchema },
+    maxBodyBytes: BODY_SMALL,
+    responses: {
+      200: { description: "Updated profile.", schema: MeResponseSchema },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
     method: "post",
     path: "/v1/auth/email/verify",
     operationId: "verifyEmail",
@@ -457,6 +477,25 @@ export const OPERATIONS: OperationDefinition[] = [
       400: VALIDATION,
       401: UNAUTHORIZED,
       409: IDEMPOTENCY,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/consent/records",
+    operationId: "listConsentRecords",
+    summary:
+      "Read back the authenticated student's stored consent records, one item per accepted policy (newest first).",
+    tags: ["consent"],
+    security: "bearer",
+    responses: {
+      200: {
+        description:
+          "Stored consent records for the caller only, ordered by acceptedAt descending with policyKind ascending tie-break.",
+        schema: ConsentRecordsResponseSchema,
+      },
+      401: UNAUTHORIZED,
+      429: RATE_LIMITED,
       500: INTERNAL,
     },
   },

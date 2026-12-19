@@ -78,6 +78,7 @@ export {
   PasswordResetTokenSchema,
   RefreshRequestSchema,
   RegisterRequestSchema,
+  UpdateMeRequestSchema,
   UserProfileSchema,
   type AcceptedResponse,
   type AuthSessionResponse,
@@ -92,22 +93,30 @@ export {
   type PasswordResetRequest,
   type RefreshRequest,
   type RegisterRequest,
+  type UpdateMeRequest,
   type UserProfile,
 } from "./auth.js";
 
 export {
+  CONSENT_POLICY_KINDS,
   CONSENT_TYPES,
   ConsentAcceptRequestSchema,
   ConsentAcceptResponseSchema,
   ConsentAcceptanceSchema,
+  ConsentHistoryItemSchema,
+  ConsentPolicyKindSchema,
   ConsentRecordSchema,
+  ConsentRecordsResponseSchema,
   ConsentRequirementSchema,
   ConsentRequirementsResponseSchema,
   ConsentTypeSchema,
   type ConsentAcceptRequest,
   type ConsentAcceptResponse,
   type ConsentAcceptance,
+  type ConsentHistoryItem,
+  type ConsentPolicyKind,
   type ConsentRecord,
+  type ConsentRecordsResponse,
   type ConsentRequirementsResponse,
 } from "./consent.js";
 

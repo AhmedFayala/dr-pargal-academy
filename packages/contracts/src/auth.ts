@@ -139,3 +139,27 @@ export const MeResponseSchema = strictObject({
 }).meta({ id: "MeResponse" });
 
 export type MeResponse = z.infer<typeof MeResponseSchema>;
+
+/**
+ * Student profile edit (B2b): display name and locale only. Email is account
+ * identity and is not editable in v1; a strict object rejects every other key
+ * (`email`, `password`, `role`, …) at the boundary.
+ */
+export const UpdateMeRequestSchema = strictObject({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[^\u0000-\u001F\u007F]+$/)
+    .nullable()
+    .optional(),
+  locale: LocaleSchema.optional(),
+})
+  .refine((value) => value.name !== undefined || value.locale !== undefined, {
+    message: "at least one field is required",
+    path: [],
+  })
+  .meta({ id: "UpdateMeRequest" });
+
+export type UpdateMeRequest = z.infer<typeof UpdateMeRequestSchema>;

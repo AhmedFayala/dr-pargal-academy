@@ -125,22 +125,16 @@ export async function touchLastLogin(sql: postgres.Sql, userId: string): Promise
   `);
 }
 
-export async function readProfile(sql: postgres.Sql, userId: string): Promise<PublicUser | null> {
-  const rows = await withSubject(sql, userId, (tx) => tx<
-    Array<{
-      id: string;
-      email: string;
-      display_name: string | null;
-      locale: string;
-      email_verified_at: Date | null;
-      created_at: Date;
-    }>
-  >`
-    select id, email, display_name, locale, email_verified_at, created_at
-      from users where id = ${userId}
-  `);
-  const row = rows[0];
-  if (!row) return null;
+type ProfileRow = {
+  id: string;
+  email: string;
+  display_name: string | null;
+  locale: string;
+  email_verified_at: Date | null;
+  created_at: Date;
+};
+
+function toPublicUser(row: ProfileRow): PublicUser {
   return {
     id: row.id,
     email: row.email,
@@ -149,6 +143,61 @@ export async function readProfile(sql: postgres.Sql, userId: string): Promise<Pu
     emailVerified: row.email_verified_at !== null,
     createdAt: row.created_at.toISOString(),
   };
+}
+
+export async function readProfile(sql: postgres.Sql, userId: string): Promise<PublicUser | null> {
+  const rows = await withSubject(sql, userId, (tx) => tx<ProfileRow[]>`
+    select id, email, display_name, locale, email_verified_at, created_at
+      from users where id = ${userId}
+  `);
+  const row = rows[0];
+  return row ? toPublicUser(row) : null;
+}
+
+/**
+ * Updates only the caller's own profile columns (B2b). The row is guarded by
+ * `status = 'active'`, and the audit row carries changed field names only —
+ * never the display name value. Returns null when no active row was written.
+ */
+export async function updateProfile(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    at: Date;
+    hasName: boolean;
+    name: string | null;
+    hasLocale: boolean;
+    locale: string;
+    audit: {
+      requestId: string;
+      ip: string | null;
+      userAgent: string | null;
+      fields: string[];
+    };
+  },
+): Promise<PublicUser | null> {
+  return withSubject(sql, input.userId, async (tx) => {
+    const rows = await tx<ProfileRow[]>`
+      update users
+         set display_name = case when ${input.hasName} then ${input.name} else display_name end,
+             locale = case when ${input.hasLocale} then ${input.locale} else locale end,
+             updated_at = ${input.at}
+       where id = ${input.userId} and status = 'active'
+      returning id, email, display_name, locale, email_verified_at, created_at
+    `;
+    const row = rows[0];
+    if (!row) return null;
+    await tx`
+      insert into audit_log
+        (actor_type, actor_id, action, outcome, target_type, target_id,
+         request_id, ip, user_agent, details)
+      values
+        ('user', ${input.userId}, 'auth.profile_updated', 'success', 'user', ${input.userId},
+         ${input.audit.requestId}, ${input.audit.ip}, ${input.audit.userAgent},
+         ${tx.json({ fields: input.audit.fields })})
+    `;
+    return toPublicUser(row);
+  });
 }
 
 export type TokenRow = {
@@ -376,6 +425,37 @@ export async function listConsentPolicies(
      order by version, effective_at desc
      limit 10
   `;
+}
+
+export type ConsentRecordRow = {
+  policy_kind: string;
+  policy_version: string;
+  text_hash: string;
+  accepted_at: Date;
+};
+
+/**
+ * Read-back of the caller's stored consent rows (B2b). The status check and the
+ * query share one subject transaction; RLS confines consent_records to the
+ * caller and the explicit user_id predicate is defence in depth.
+ */
+export async function listConsentRecords(
+  sql: postgres.Sql,
+  userId: string,
+): Promise<{ active: boolean; rows: ConsentRecordRow[] }> {
+  return withSubject(sql, userId, async (tx) => {
+    const statusRows = await tx<{ status: string }[]>`
+      select status from users where id = ${userId}
+    `;
+    if (statusRows[0]?.status !== "active") return { active: false, rows: [] };
+    const rows = await tx<ConsentRecordRow[]>`
+      select policy_kind, policy_version, text_hash, accepted_at
+        from consent_records
+       where user_id = ${userId}
+       order by accepted_at desc, policy_kind asc, id asc
+    `;
+    return { active: true, rows };
+  });
 }
 
 /**
