@@ -93,6 +93,7 @@ export const LIMITS = {
   refreshIp: { scope: "refresh:ip", limit: 300, windowSeconds: 3600, burst: 300 },
   apiUser: { scope: "api:user", limit: 300, windowSeconds: 60, burst: 100 },
   apiIp: { scope: "api:ip", limit: 600, windowSeconds: 60, burst: 300 },
+  appConfigIp: { scope: "appconfig:ip", limit: 600, windowSeconds: 60, burst: 300 },
   adminConfirmAccount: { scope: "admin:confirm", limit: 10, windowSeconds: 900, burst: 10 },
   adminStepUpSession: { scope: "admin:stepup", limit: 10, windowSeconds: 900, burst: 10 },
   adminApiUser: { scope: "admin:api", limit: 600, windowSeconds: 60, burst: 200 },

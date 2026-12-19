@@ -85,6 +85,13 @@
       "when": 1797617183214,
       "tag": "0011_audit_denied_outcome",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797688439464,
+      "tag": "0012_app_release_notes",
+      "breakpoints": true
     }
   ]
 }

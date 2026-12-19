@@ -83,6 +83,7 @@ export const appReleases = pgTable(
     essential: boolean("essential").notNull().default(false),
     apkUrl: text("apk_url").notNull(),
     apkSha256: text("apk_sha256").notNull(),
+    releaseNotesUrl: text("release_notes_url"),
     status: text("status").notNull().default("draft"),
     releasedAt: timestamp("released_at", { withTimezone: true, mode: "date" }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
@@ -99,6 +100,10 @@ export const appReleases = pgTable(
       sql`${t.minSupportedVersionCode} > 0 and ${t.minSupportedVersionCode} <= ${t.versionCode}`,
     ),
     check("app_releases_sha_ck", sql`${t.apkSha256} ~ '^[0-9a-f]{64}$'`),
+    check(
+      "app_releases_notes_url_ck",
+      sql`${t.releaseNotesUrl} is null or (${t.releaseNotesUrl} ~ '^https://' and length(${t.releaseNotesUrl}) between 1 and 2048)`,
+    ),
     check(
       "app_releases_status_ck",
       sql`${t.status} in ('draft','active','revoked')`,

@@ -695,6 +695,12 @@
           "versionGate": {
             "$ref": "#/components/schemas/VersionGate"
           },
+          "maintenance": {
+            "type": "boolean"
+          },
+          "message": {
+            "$ref": "#/components/schemas/LocalizedMessage"
+          },
           "features": {
             "type": "object",
             "properties": {
@@ -708,7 +714,10 @@
             "additionalProperties": false
           },
           "consent": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "properties": {
               "textVersion": {
                 "type": "string",
@@ -730,6 +739,8 @@
           "platform",
           "serverTime",
           "versionGate",
+          "maintenance",
+          "message",
           "features",
           "consent"
         ],
@@ -750,7 +761,10 @@
             "type": "string",
             "pattern": "^\\d+\\.\\d+\\.\\d+$"
           },
-          "downloadUrl": {
+          "essential": {
+            "type": "boolean"
+          },
+          "apkUrl": {
             "type": "string",
             "maxLength": 2048,
             "format": "uri"
@@ -758,6 +772,14 @@
           "sha256": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
+          },
+          "releaseNotesUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "format": "uri"
           },
           "updateRequired": {
             "type": "boolean"
@@ -770,10 +792,35 @@
           "minVersionCode",
           "latestVersionCode",
           "latestVersionName",
-          "downloadUrl",
+          "essential",
+          "apkUrl",
           "sha256",
+          "releaseNotesUrl",
           "updateRequired",
           "updateAvailable"
+        ],
+        "additionalProperties": false
+      },
+      "LocalizedMessage": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "ar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "ar",
+          "en"
         ],
         "additionalProperties": false
       },
@@ -3918,6 +3965,28 @@
               }
             },
             "x-error-code": "VALIDATION_ERROR"
+          },
+          "404": {
+            "description": "No active release is published for this platform.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
           },
           "500": {
             "description": "Unexpected server error.",
