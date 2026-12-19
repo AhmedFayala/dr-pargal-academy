@@ -21,6 +21,9 @@
 	}
 
 	@dashboard host dashboard.ahmedsaleh.pro
+	@app_api host staging-api.ahmedsaleh.pro
+	@app_api_admin path /v1/admin /v1/admin/*
+	@app_api_api path /v1/* /health/*
 
 	handle @dashboard {
 		handle /v1/* {
@@ -54,6 +57,21 @@
 			root * /srv/admin
 			try_files {path} /index.html
 			file_server
+		}
+	}
+
+	# Dedicated staging API door for the student app (ADR-0038). No Access
+	# application fronts this hostname; the origin refuses the dashboard and
+	# every admin path and exposes only the API and its health probes.
+	handle @app_api {
+		route {
+			respond @app_api_admin 404
+			reverse_proxy @app_api_api api:3000 {
+				header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+				header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+				header_up X-Forwarded-Proto https
+			}
+			respond 404
 		}
 	}
 

@@ -758,7 +758,6 @@
             "items": {
               "$ref": "#/components/schemas/ConsentRequirement"
             },
-            "minItems": 1,
             "maxItems": 10
           }
         },

@@ -149,12 +149,19 @@ describe("API client", () => {
     expect(JSON.parse(seen[1]!.body ?? "null")).toEqual({ name: "New Name", locale: "en" });
   });
 
-  test("consent requirements tolerate an empty list (staging contract drift) and validate items", async () => {
+  test("consent requirements accept the empty published state and validate items", async () => {
     const { api } = setup(() => ({ status: 200, bodyText: json({ items: [] }) }));
     const result = await api.getConsentRequirements();
     expect(result).toEqual({ items: [] });
     const bad = setup(() => ({ status: 200, bodyText: json({ items: [{ type: "terms_privacy" }] }) }));
     await expect(bad.api.getConsentRequirements()).rejects.toMatchObject({
+      code: "INVALID_RESPONSE",
+    });
+    const extra = setup(() => ({
+      status: 200,
+      bodyText: json({ items: [], extra: true }),
+    }));
+    await expect(extra.api.getConsentRequirements()).rejects.toMatchObject({
       code: "INVALID_RESPONSE",
     });
   });

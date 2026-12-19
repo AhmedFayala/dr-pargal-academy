@@ -248,6 +248,29 @@ describe("student profile update contract", () => {
 });
 
 describe("consent read-back contract", () => {
+  test("ConsentRequirementsResponse accepts the empty published state and validates every item", async () => {
+    const mod = (await import("./index.js")) as Record<string, unknown>;
+    const schema = mod["ConsentRequirementsResponseSchema"] as
+      | { safeParse: (value: unknown) => { success: boolean } }
+      | undefined;
+    expect(schema).toBeDefined();
+    if (!schema) return;
+
+    const requirement = {
+      type: "terms_privacy",
+      textVersion: "2026-12-20-v1",
+      textSha256: "a".repeat(64),
+      effectiveAt: "2026-12-20T00:00:00.000Z",
+    };
+    expect(schema.safeParse({ items: [] }).success).toBe(true);
+    expect(schema.safeParse({ items: [requirement] }).success).toBe(true);
+    expect(schema.safeParse({ items: Array.from({ length: 10 }, () => requirement) }).success).toBe(true);
+    expect(schema.safeParse({ items: Array.from({ length: 11 }, () => requirement) }).success).toBe(false);
+    expect(schema.safeParse({ items: [{ ...requirement, textVersion: "draft" }] }).success).toBe(false);
+    expect(schema.safeParse({ items: [{ ...requirement, textSha256: "short" }] }).success).toBe(false);
+    expect(schema.safeParse({ items: [requirement], extra: true }).success).toBe(false);
+  });
+
   test("ConsentRecordsResponse carries per-policy rows and rejects a collapsed or malformed record", async () => {
     const mod = (await import("./index.js")) as Record<string, unknown>;
     const schema = mod["ConsentRecordsResponseSchema"] as

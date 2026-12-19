@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Provision the staging Cloudflare Tunnel, Access applications, and DNS records.
 
-The staging tunnel carries two hostnames through its one loopback origin:
-`staging.ahmedsaleh.pro` (the API surface) and `dashboard.ahmedsaleh.pro` (the
-admin dashboard behind its own Access application). Order is deliberate: Access
-applications before DNS, so a hostname is never publicly reachable without its
-gate. Idempotent; never touches another project's tunnel. Prints only
-identifiers, fingerprints and status, never a credential or an email address.
+The staging tunnel carries three hostnames through its one loopback origin:
+`staging.ahmedsaleh.pro` (the gated API surface), `dashboard.ahmedsaleh.pro`
+(the admin dashboard behind its own Access application), and
+`staging-api.ahmedsaleh.pro` (the student app's API door, intentionally without
+a browser Access gate because a native app cannot complete one; the origin
+serves only `/v1/*` and `/health/*` there and refuses `/v1/admin/*` and all
+dashboard paths — ADR-0038). Order is deliberate: Access applications before
+DNS, so no gated hostname is ever publicly reachable without its gate.
+Idempotent; never touches another project's tunnel. Prints only identifiers,
+fingerprints and status, never a credential or an email address.
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ from typing import Any
 API = "https://api.cloudflare.com/client/v4"
 STAGING_HOSTNAME = "staging.ahmedsaleh.pro"
 DASHBOARD_HOSTNAME = "dashboard.ahmedsaleh.pro"
+APP_API_HOSTNAME = "staging-api.ahmedsaleh.pro"
 TUNNEL_NAME = "drpargal-stg-ingress"
 ZONE_ID = "54b60d8f9cb079b9a56db5088413c224"
 ENV_FILE = Path(os.environ.get("HERMES_HOME", "/root/.hermes")) / ".env"
@@ -149,6 +154,10 @@ ingress:
     service: {ORIGIN}
     originRequest:
       connectTimeout: 10s
+  - hostname: {APP_API_HOSTNAME}
+    service: {ORIGIN}
+    originRequest:
+      connectTimeout: 10s
   - service: http_status:404
 """
     tmp = CONFIG_FILE.with_suffix(".tmp")
@@ -163,6 +172,20 @@ ingress:
 
     # 3. Access applications before DNS.
     apps = api(token, "GET", f"/accounts/{account}/access/apps?per_page=100")
+    # The app API hostname is intentionally outside the browser gate. An Access
+    # application on it (or a path under it) would break the native client, so
+    # refuse to proceed instead of silently mutating or relying on a gate.
+    app_api_gated = [
+        item
+        for item in apps
+        if item.get("domain") == APP_API_HOSTNAME
+        or str(item.get("domain", "")).startswith(f"{APP_API_HOSTNAME}/")
+    ]
+    if app_api_gated:
+        raise SystemExit(
+            "an Access application already fronts the staging API app hostname; "
+            "refusing to modify it (the app hostname is intentionally outside the browser gate)"
+        )
     owner_email = (
         args.owner_email.strip().lower()
         if args.owner_email
@@ -248,6 +271,7 @@ ingress:
     for hostname, comment in (
         (STAGING_HOSTNAME, "Dr. Pargal Academy staging via drpargal-stg-ingress"),
         (DASHBOARD_HOSTNAME, "Dr. Pargal Academy dashboard via drpargal-stg-ingress"),
+        (APP_API_HOSTNAME, "Dr. Pargal Academy staging app API via drpargal-stg-ingress (API-only, no Access gate)"),
     ):
         records = api(token, "GET", f"/zones/{ZONE_ID}/dns_records?name={hostname}&per_page=100")
         record = next((item for item in records if item.get("name") == hostname), None)
@@ -295,6 +319,10 @@ ingress:
                         "aud": dashboard_app.get("aud"),
                         "policies": len(dashboard_app.get("policies", [])),
                         "options_preflight_bypass": dashboard_app.get("options_preflight_bypass"),
+                    },
+                    "app_api": {
+                        "hostname": APP_API_HOSTNAME,
+                        "access": "none (intentional; API-only Caddy route)",
                     },
                 },
                 "dns_records": records_out,
