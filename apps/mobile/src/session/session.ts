@@ -270,11 +270,17 @@ export function createSessionManager(deps: SessionDeps) {
 
     async request<T>(fn: (token: string) => Promise<T>): Promise<T> {
       const token = await ensureAccess();
+      const ticket = generation;
       try {
         return await fn(token);
       } catch (error) {
         if (!(error instanceof ApiError) || error.code !== "UNAUTHORIZED") throw error;
+        // A retry belongs to the identity that started the call; after a
+        // sign-out or account switch it must not refresh or re-run as the new
+        // account.
+        if (ticket !== generation) throw new SessionError("SESSION_EXPIRED");
         const result = await refreshNow();
+        if (ticket !== generation) throw new SessionError("SESSION_EXPIRED");
         if (result === "expired") throw new SessionError("SESSION_EXPIRED");
         if (result === "reconnect") throw new SessionError("SESSION_RECONNECT");
         if (accessToken === null) throw new SessionError("SESSION_EXPIRED");
@@ -282,6 +288,7 @@ export function createSessionManager(deps: SessionDeps) {
           return await fn(accessToken);
         } catch (retryError) {
           if (retryError instanceof ApiError && retryError.code === "UNAUTHORIZED") {
+            if (ticket !== generation) throw new SessionError("SESSION_EXPIRED");
             await expire();
             throw new SessionError("SESSION_EXPIRED");
           }

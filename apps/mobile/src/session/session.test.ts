@@ -430,4 +430,39 @@ describe("session manager", () => {
     expect(await restored.manager.restore()).toBe("signed_in");
     expect(restored.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
   });
+
+  test("a request that fails after an account switch is not retried under the new account", async () => {
+    let logins = 0;
+    const h = harness({
+      login: async () => {
+        logins += 1;
+        return logins === 1
+          ? sessionWith("access-a", "refresh-a", user)
+          : sessionWith("access-b", "refresh-b", userB);
+      },
+      refresh: async () => sessionWith("access-b2", "refresh-b2", userB),
+    });
+    await h.manager.signIn(user.email, "long-secure-pass-2026");
+    const callStarted = deferred<void>();
+    const release = deferred<void>();
+    const tokens: string[] = [];
+    const pending = h.manager.request(async (token) => {
+      tokens.push(token);
+      if (tokens.length === 1) {
+        callStarted.resolve(undefined);
+        await release.promise;
+        throw new ApiError("UNAUTHORIZED", { status: 401 });
+      }
+      return token;
+    });
+    await callStarted.promise;
+    await h.manager.signOut();
+    await h.manager.signIn(userB.email, "long-secure-pass-2026");
+    release.resolve(undefined);
+    await expect(pending).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+    expect(tokens).toEqual(["access-a"]);
+    expect(h.calls.some((call) => call.startsWith("refresh"))).toBe(false);
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
+    expect(JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}").refreshToken).toBe("refresh-b");
+  });
 });
