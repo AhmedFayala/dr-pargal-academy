@@ -415,6 +415,25 @@ export async function findSessionById(
   return row ? { ...row, user_status: "active" } : null;
 }
 
+/** True while the session row exists for the subject and is not revoked or expired. */
+export async function hasActiveSession(
+  sql: postgres.Sql,
+  userId: string,
+  sessionId: string,
+  at: Date,
+): Promise<boolean> {
+  const rows = await withSubject(sql, userId, (tx) => tx<Array<{ id: string }>>`
+    select id
+      from auth_sessions
+     where id = ${sessionId}
+       and user_id = ${userId}
+       and revoked_at is null
+       and expires_at > ${at}
+     limit 1
+  `);
+  return rows.length > 0;
+}
+
 /**
  * Effective terms versions, newest first. Each version is deduped on its latest
  * effective row with the Arabic row canonical (spec 0002: both locales share the

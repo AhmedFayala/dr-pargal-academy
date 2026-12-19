@@ -361,6 +361,43 @@ describe.skipIf(!adminUrl)("student device registry", () => {
     expect(refreshed.status).toBe(401);
   });
 
+  test("a revoked device's access token cannot list or revoke other devices", async () => {
+    const email = `revtok-${uuid().slice(0, 8)}@example.com`;
+    const password = fixturePassword("device-revtok-passphrase-14");
+    const d1 = device();
+    const { session: s1 } = await registerAndVerify(email, password, d1);
+    const d2 = device();
+    const s2 = await loginOk(email, password, d2);
+
+    const revoked = await request(`/v1/devices/${d1.deviceId}`, {
+      method: "DELETE",
+      headers: bearer(s2.tokens.accessToken),
+    });
+    expect(revoked.status).toBe(204);
+
+    // d1's access token is still inside its 15-minute JWT window, but its
+    // session is revoked: no device read or destructive revoke may succeed.
+    const listed = await request("/v1/devices", { headers: bearer(s1.tokens.accessToken) });
+    expect(listed.status).toBe(401);
+    expect(((await listed.json()) as ErrorBody).error).toBe("UNAUTHORIZED");
+
+    const attack = await request(`/v1/devices/${d2.deviceId}`, {
+      method: "DELETE",
+      headers: bearer(s1.tokens.accessToken),
+    });
+    expect(attack.status).toBe(401);
+    expect(((await attack.json()) as ErrorBody).error).toBe("UNAUTHORIZED");
+
+    // The surviving device session is untouched.
+    const refreshed = await request("/v1/auth/refresh", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-device-id": d2.deviceId },
+      body: JSON.stringify({ refreshToken: s2.tokens.refreshToken }),
+    });
+    expect(refreshed.status).toBe(200);
+    expect(await distinctActiveDevices(s1.user.id)).toBe(1);
+  });
+
   // --------------------------------------------------- limited management session
 
   test("the device-management code is device-bound, single-use, and yields only a scoped token", async () => {

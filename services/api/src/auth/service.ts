@@ -254,7 +254,7 @@ export class AuthService {
     device: { deviceId: string; platform: string },
     ctx: RequestContext,
   ): Promise<SessionResult | null> {
-    const sessionId = randomUUID();
+    const familyId = randomUUID();
     const refreshToken = randomToken(32);
     const refreshHash = opaqueTokenHash(refreshToken);
     const at = new Date(this.now());
@@ -262,7 +262,7 @@ export class AuthService {
 
     const created = await store.createSessionWithinDeviceLimit(this.rt.sql, {
       userId: user.id,
-      familyId: sessionId,
+      familyId,
       deviceId: device.deviceId,
       platform: device.platform,
       refreshHash,
@@ -273,6 +273,9 @@ export class AuthService {
       userAgent: ctx.userAgent,
     });
     if ("limitReached" in created) return null;
+    // The token's `sid` must name the inserted session row so session-bound
+    // checks (device routes, reissue) resolve the same identity.
+    const sessionId = created.sessionId;
 
     const accessToken = signAccessToken(
       {
@@ -836,6 +839,26 @@ export class AuthService {
       throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
     }
     return claims;
+  }
+
+  /**
+   * Unscoped access tokens are bound to a live session row: a revoked or
+   * expired device session must stop reaching list/revoke before the 15-minute
+   * JWT expires. Scoped device_management tokens have no session row (their
+   * `sid` is an auth_tokens id) and are exempt.
+   */
+  async requireActiveDeviceSession(claims: AccessTokenClaims): Promise<void> {
+    if (claims.scope !== undefined) return;
+    const active = await store.hasActiveSession(
+      this.rt.sql,
+      claims.sub,
+      claims.sid,
+      this.currentTime(),
+    );
+    if (!active) {
+      this.log({ level: "warn", msg: "auth_rejected", reason: "token_invalid", detail: "session_inactive" });
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
   }
 
   async me(claims: AccessTokenClaims): Promise<{ user: NonNullable<Awaited<ReturnType<typeof store.readProfile>>> }> {
