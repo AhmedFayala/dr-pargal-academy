@@ -120,3 +120,49 @@ export function applyNav(state: NavState, event: NavEvent): NavState {
 export function barVisible(state: NavState, keyboardVisible: boolean): boolean {
   return state.route.name === "shell" && !keyboardVisible;
 }
+
+export type BackDecision =
+  | { handled: false }
+  | { handled: true; event?: NavEvent };
+
+/**
+ * Android hardware back per surface. `handled: false` lets the system
+ * background/exit the app; `handled: true` consumes the event, optionally
+ * dispatching a navigation event. The consent gate is consumed (never
+ * bypassed, never exited); non-home tabs return Home; every auth, verify,
+ * device and course-detail surface follows its visible back destination.
+ */
+export function backDecision(state: NavState): BackDecision {
+  const route = state.route;
+  switch (route.name) {
+    case "signin":
+    case "register":
+      return { handled: true, event: { type: "go", to: { name: "welcome" } } };
+    case "verify":
+      return { handled: true, event: { type: "go", to: { name: "register" } } };
+    case "forgot":
+    case "device_limit":
+    case "device_list":
+      return { handled: true, event: { type: "go", to: { name: "signin" } } };
+    case "device_manage":
+      return { handled: true, event: { type: "device_done" } };
+    case "session_expired":
+      return { handled: true, event: { type: "session_expired_sign_in" } };
+    case "course_detail":
+      return { handled: true, event: { type: "close_course" } };
+    case "shell":
+      return route.tab === "home"
+        ? { handled: false }
+        : { handled: true, event: { type: "select_tab", tab: "home" } };
+    case "consent_gate":
+      return { handled: true };
+    case "splash":
+    case "welcome":
+    case "reconnect":
+    case "essential_update":
+    case "maintenance":
+      return { handled: false };
+    default:
+      return { handled: false };
+  }
+}

@@ -3,9 +3,11 @@ import { SCOOP_BAR } from "./scoop-spec";
 
 /**
  * Pure geometry for the floating bottom bar. The whole outline is one closed
- * SVG path: rounded rectangle (28dp radius) with a concave pocket dipping 11dp
- * from the top edge around the active destination. Nothing in this module
- * imports React or the native runtime, so every coordinate is unit-tested.
+ * SVG path: rounded rectangle (28dp radius) with a concave scoop dipping 11dp
+ * from the top edge around the active destination. Scoop width is one quarter
+ * segment plus 12dp with smooth falloff; lens width is one quarter segment
+ * minus 8dp, both clamped to the straight top edge beside the corner arcs.
+ * Nothing in this module imports React or the native runtime.
  */
 export type BarLayout = {
   viewportWidth: number;
@@ -52,24 +54,15 @@ export function destinationCenters(barWidth: number, direction: Direction): numb
 }
 
 export function lensWidthFor(segmentWidth: number): number {
-  return Math.max(0, Math.min(segmentWidth - SCOOP_BAR.lensInset, SCOOP_BAR.lensMaxWidth));
+  return Math.max(0, segmentWidth - SCOOP_BAR.lensInset);
 }
 
-/**
- * Lens width for one destination: the segment rule, clamped to the straight top
- * edge between the 28dp corner arcs so the scoop can never cut a corner.
- */
-export function lensWidthAt(layout: BarLayout, index: number, direction: Direction = "ltr"): number {
-  const center = destinationCenters(layout.barWidth, direction)[index];
-  if (center === undefined) return 0;
-  const availableHalf = Math.min(
-    Math.max(0, center - layout.radius),
-    Math.max(0, layout.barWidth - layout.radius - center),
-  );
-  return Math.min(lensWidthFor(layout.segmentWidth), availableHalf * 2);
+export function scoopWidthFor(segmentWidth: number): number {
+  return Math.max(0, segmentWidth + SCOOP_BAR.scoopWidthExtra);
 }
 
-export function availableLensWidthAtX(layout: BarLayout, centerX: number): number {
+/** Straight top-edge span available between the 28dp corner arcs at a centre. */
+export function availableWidthAtX(layout: BarLayout, centerX: number): number {
   const availableHalf = Math.min(
     Math.max(0, centerX - layout.radius),
     Math.max(0, layout.barWidth - layout.radius - centerX),
@@ -77,22 +70,39 @@ export function availableLensWidthAtX(layout: BarLayout, centerX: number): numbe
   return availableHalf * 2;
 }
 
-export function lensWidthAtX(layout: BarLayout, centerX: number): number {
-  return Math.min(lensWidthFor(layout.segmentWidth), availableLensWidthAtX(layout, centerX));
+/**
+ * Lens width for one destination: one quarter segment minus 8dp, never width
+ * capped by the corner rule (the 60dp-high, 22dp-radius lens sits 4dp inside
+ * the bar and inside its 28dp corner arcs at the edge destinations).
+ */
+export function lensWidthAt(layout: BarLayout, index: number, _direction: Direction = "ltr"): number {
+  const center = destinationCenters(layout.barWidth, _direction)[index];
+  if (center === undefined) return 0;
+  return lensWidthFor(layout.segmentWidth);
+}
+
+/**
+ * Scoop width for one destination: segment plus 12dp, clamped by the same
+ * corner rule that protects the 28dp corner radius.
+ */
+export function scoopWidthAt(layout: BarLayout, index: number, direction: Direction = "ltr"): number {
+  const center = destinationCenters(layout.barWidth, direction)[index];
+  if (center === undefined) return 0;
+  return Math.min(scoopWidthFor(layout.segmentWidth), availableWidthAtX(layout, center));
+}
+
+
+export function scoopWidthAtX(layout: BarLayout, centerX: number): number {
+  return Math.min(scoopWidthFor(layout.segmentWidth), availableWidthAtX(layout, centerX));
 }
 
 /**
  * Two mirrored cubic curves from the lips to the bottom centre. The horizontal
  * cubic constant 0.5523 keeps tangents horizontal at the lips, the centre and
- * the mirror; the brief's 22dp lens radius caps the handle length.
+ * the mirror, giving a smooth falloff over the scoop width.
  */
-export function scoopCurve(
-  centerX: number,
-  halfWidth: number,
-  depth: number = SCOOP_BAR.scoopDepth,
-  lensRadius: number = SCOOP_BAR.lensRadius,
-): ScoopCurve {
-  const handle = 0.5523 * Math.min(halfWidth, lensRadius);
+export function scoopCurve(centerX: number, halfWidth: number, depth: number = SCOOP_BAR.scoopDepth): ScoopCurve {
+  const handle = 0.5523 * halfWidth;
   return {
     left: {
       start: { x: centerX - halfWidth, y: 0 },
@@ -119,9 +129,8 @@ export type ScoopPathParams = {
   height?: number;
   radius?: number;
   scoopCenterX: number;
-  lensWidth: number;
+  scoopWidth: number;
   depth?: number;
-  lensRadius?: number;
 };
 
 export function buildScoopPath(params: ScoopPathParams): string {
@@ -129,17 +138,17 @@ export function buildScoopPath(params: ScoopPathParams): string {
   const height = params.height ?? SCOOP_BAR.height;
   const radius = Math.min(params.radius ?? SCOOP_BAR.radius, Math.min(width, height) / 2);
   const depth = params.depth ?? SCOOP_BAR.scoopDepth;
-  // Keep the pocket inside the straight top edge.
+  // Keep the pocket inside the straight top edge beside the corner arcs.
   const half = Math.max(
     0,
     Math.min(
-      params.lensWidth / 2,
+      params.scoopWidth / 2,
       params.scoopCenterX - radius,
       width - radius - params.scoopCenterX,
     ),
   );
   const centerX = Math.min(Math.max(params.scoopCenterX, radius + half), width - radius - half);
-  const curve = scoopCurve(centerX, half, depth, params.lensRadius);
+  const curve = scoopCurve(centerX, half, depth);
 
   const parts: string[] = [];
   parts.push(`M ${fmt(radius)} 0`);

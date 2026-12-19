@@ -9,6 +9,9 @@ import { AppText } from "./AppText";
 import { IconButton } from "./Button";
 import { useUi } from "./UiProvider";
 
+/** Inputs share AppText's 1.3 font-scale ceiling. */
+export const TEXT_INPUT_MAX_FONT_SCALE = 1.3;
+
 export function TextField({
   label,
   value,
@@ -27,6 +30,7 @@ export function TextField({
   returnKeyType,
   testID,
   accessibilityLabel,
+  ltr = false,
 }: {
   label: string;
   value: string;
@@ -45,6 +49,8 @@ export function TextField({
   returnKeyType?: TextInputProps["returnKeyType"] | undefined;
   testID?: string | undefined;
   accessibilityLabel?: string | undefined;
+  /** Bidi isolation for LTR identifiers (email, password, tokens). */
+  ltr?: boolean | undefined;
 }): ReactNode {
   const ui = useUi();
   const [focused, setFocused] = useState(false);
@@ -84,6 +90,8 @@ export function TextField({
           autoCorrect={false}
           maxLength={maxLength}
           editable={editable}
+          allowFontScaling
+          maxFontSizeMultiplier={TEXT_INPUT_MAX_FONT_SCALE}
           onSubmitEditing={onSubmitEditing}
           returnKeyType={returnKeyType}
           selectionColor={colors.primary}
@@ -96,7 +104,8 @@ export function TextField({
             fontFamily: body.fontFamily,
             fontSize: body.fontSize,
             lineHeight: body.lineHeight,
-            textAlign: ui.textAlign,
+            textAlign: ltr ? "left" : ui.textAlign,
+            ...(ltr ? { direction: "ltr" as const, writingDirection: "ltr" as const } : {}),
             paddingVertical: 8,
           }}
         />
@@ -143,6 +152,7 @@ export function PasswordField({
       autoComplete={autoComplete}
       onSubmitEditing={onSubmitEditing}
       testID={testID}
+      ltr
       trailing={
         <IconButton
           label={ui.t(visible ? "auth.password.hide" : "auth.password.show")}

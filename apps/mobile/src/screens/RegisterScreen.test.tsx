@@ -34,6 +34,30 @@ function renderRegister(
   );
 }
 
+function RegisterWithLoader({
+  loadRequirements,
+  onSubmit,
+}: {
+  loadRequirements: () => Promise<(typeof requirement)[]>;
+  onSubmit: (input: {
+    email: string;
+    password: string;
+    name: string | undefined;
+    requirement: typeof requirement;
+  }) => Promise<void>;
+}) {
+  return (
+    <UiProvider locale="en" mode="light">
+      <RegisterScreen
+        loadRequirements={loadRequirements}
+        onSubmit={onSubmit}
+        onBack={() => undefined}
+        onSignIn={() => undefined}
+      />
+    </UiProvider>
+  );
+}
+
 describe("register screen component", () => {
   test("submits the form once with the loaded requirement and trimmed fields", async () => {
     const onSubmit = vi.fn(async () => undefined);
@@ -82,5 +106,27 @@ describe("register screen component", () => {
     await waitFor(() => expect(screen.getByText("Registration is not open yet")).toBeTruthy());
     expect(screen.queryByTestId("register-submit")).toBeNull();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("a parent re-render with a fresh loader identity keeps the typed form mounted and loads once", async () => {
+    const onSubmit = vi.fn(async () => undefined);
+    const firstLoader = vi.fn(async () => [requirement]);
+    const view = render(
+      <RegisterWithLoader loadRequirements={firstLoader} onSubmit={onSubmit} />,
+    );
+    await waitFor(() => expect(screen.getByTestId("register-email")).toBeTruthy());
+    fireEvent.change(screen.getByTestId("register-email"), {
+      target: { value: "student@demo.invalid" },
+    });
+    expect(firstLoader).toHaveBeenCalledTimes(1);
+
+    const secondLoader = vi.fn(async () => [requirement]);
+    view.rerender(<RegisterWithLoader loadRequirements={secondLoader} onSubmit={onSubmit} />);
+    await Promise.resolve();
+    expect(secondLoader).not.toHaveBeenCalled();
+    expect((screen.getByTestId("register-email") as HTMLInputElement).value).toBe(
+      "student@demo.invalid",
+    );
+    expect(firstLoader).toHaveBeenCalledTimes(1);
   });
 });

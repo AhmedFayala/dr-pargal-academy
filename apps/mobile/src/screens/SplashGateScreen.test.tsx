@@ -82,4 +82,31 @@ describe("gate blocking screens", () => {
     );
     expect(markup).toContain("Checking the app status");
   });
+
+  test("a ready decision during the splash route renders the loading surface, never null", () => {
+    const ready = decideGate({
+      config: {
+        ...config,
+        versionGate: {
+          ...config.versionGate,
+          minVersionCode: 1,
+          essential: false,
+          updateRequired: false,
+          updateAvailable: false,
+        },
+      },
+      fetched: "ok",
+      cached: false,
+      currentVersionCode: 1,
+      dismissedVersionCode: null,
+    });
+    expect(ready.screen).toBe("ready");
+    const markup = renderToStaticMarkup(
+      <UiProvider locale="en" mode="light">
+        <SplashGateScreen decision={ready} loading={false} onRetry={() => undefined} onUpdate={() => undefined} />
+      </UiProvider>,
+    );
+    expect(markup).toContain("Checking the app status");
+    expect(markup).toContain(t("en", "brand.short"));
+  });
 });

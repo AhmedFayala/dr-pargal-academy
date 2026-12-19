@@ -74,6 +74,10 @@ describe("i18n catalogs", () => {
     expect(mod!.messages.en["error.DEVICE_LIMIT_REACHED"]).toContain("3 active devices");
     expect(mod!.messages.ar["error.DEVICE_LIMIT_REACHED"]).toMatch(/[٣3]/);
     expect(mod!.messages.ar["error.DEVICE_LIMIT_REACHED"]).toContain("الأجهزة");
+    // No device-management resend endpoint exists: the action returns to sign-in
+    // and must not claim it sent a code.
+    expect(mod!.messages.en["device.limit.resend"]).toBe("Sign in again for a new code");
+    expect(mod!.messages.ar["device.limit.resend"]).toBe("سجّل الدخول مجددًا للحصول على رمز جديد");
   });
 
   test("profile and consent copy exists in both locales", async () => {

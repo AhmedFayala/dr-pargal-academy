@@ -24,7 +24,7 @@ export function Sheet({
   const ui = useUi();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: ui.theme.colors.overlay, justifyContent: "flex-end", padding: 12 }}>
+      <View style={{ flex: 1, direction: ui.dir, backgroundColor: ui.theme.colors.overlay, justifyContent: "flex-end", padding: 12 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={ui.t("common.close")}
@@ -35,6 +35,7 @@ export function Sheet({
           testID={testID}
           accessibilityViewIsModal
           style={{
+            direction: ui.dir,
             backgroundColor: ui.theme.colors["surface-raised"],
             borderRadius: ui.theme.radius["radius-xxl"],
             borderWidth: 1,

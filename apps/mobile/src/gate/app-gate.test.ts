@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { AppConfigResponse } from "@dr-pargal/contracts";
-import { decideGate, localizedMessage } from "./app-gate";
+import { decideGate, localizedMessage, updateSheetVisible } from "./app-gate";
 
 const baseConfig: AppConfigResponse = {
   platform: "android",
@@ -163,5 +163,44 @@ describe("app-config gate decisions (spec 0001)", () => {
     expect(decision.screen).toBe("ready");
     expect(decision.rateLimited).toBe(true);
     expect(decision.retryAfterSeconds).toBe(30);
+  });
+
+  test("the update sheet is shown only after entry, never over auth or gate flows", () => {
+    const decision = decideGate({
+      config: withGate({ updateAvailable: true }),
+      fetched: "ok",
+      cached: false,
+      currentVersionCode: 1,
+      dismissedVersionCode: null,
+    });
+    expect(decision.updateSheet).toBe(true);
+    expect(updateSheetVisible(decision, "shell")).toBe(true);
+    expect(updateSheetVisible(decision, "course_detail")).toBe(true);
+    for (const route of [
+      "splash",
+      "welcome",
+      "signin",
+      "register",
+      "verify",
+      "forgot",
+      "consent_gate",
+      "device_limit",
+      "device_manage",
+      "session_expired",
+      "reconnect",
+      "essential_update",
+      "maintenance",
+    ]) {
+      expect(updateSheetVisible(decision, route), route).toBe(false);
+    }
+    expect(updateSheetVisible(null, "shell")).toBe(false);
+    const dismissed = decideGate({
+      config: withGate({ updateAvailable: true }),
+      fetched: "ok",
+      cached: false,
+      currentVersionCode: 1,
+      dismissedVersionCode: 3,
+    });
+    expect(updateSheetVisible(dismissed, "shell")).toBe(false);
   });
 });

@@ -20,7 +20,9 @@ export function CoursesScreen({
   const services = useServices();
   const [query, setQuery] = useState("");
   const [extra, setExtra] = useState<CatalogCourseSummary[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  // undefined = no load-more yet (use the first page's cursor); null = the
+  // last page was reached and there is nothing more to fetch.
+  const [cursorState, setCursorState] = useState<string | null | undefined>(undefined);
   const [moreBusy, setMoreBusy] = useState(false);
   const [state, reload] = useRemote(
     () =>
@@ -39,7 +41,7 @@ export function CoursesScreen({
   const firstPageCursor = state.status === "ready" ? state.data.nextCursor : null;
   const items =
     state.status === "ready" ? [...state.data.items, ...extra] : [];
-  const cursor = nextCursor ?? firstPageCursor;
+  const cursor = cursorState === undefined ? firstPageCursor : cursorState;
   const term = query.trim().toLowerCase();
   const visible =
     term.length === 0
@@ -53,8 +55,12 @@ export function CoursesScreen({
       const page = await services.session.request((token) =>
         services.api.listCourses(token, { limit: 100, cursor }),
       );
-      setExtra((current) => [...current, ...page.items]);
-      setNextCursor(page.nextCursor);
+      const firstPage = state.status === "ready" ? state.data.items : [];
+      setExtra((current) => {
+        const seen = new Set([...firstPage, ...current].map((course) => course.id));
+        return [...current, ...page.items.filter((course) => !seen.has(course.id))];
+      });
+      setCursorState(page.nextCursor);
     } catch {
       // keep current list; the retry is the same button
     } finally {
@@ -85,12 +91,18 @@ export function CoursesScreen({
         <OfflineState
           onRetry={() => {
             setExtra([]);
-            setNextCursor(null);
+            setCursorState(undefined);
             reload();
           }}
         />
       ) : state.status === "error" ? (
-        <ErrorState onRetry={reload} />
+        <ErrorState
+          onRetry={() => {
+            setExtra([]);
+            setCursorState(undefined);
+            reload();
+          }}
+        />
       ) : items.length === 0 ? (
         <Card>
           <EmptyState icon="courses" title={ui.t("catalog.empty")} />

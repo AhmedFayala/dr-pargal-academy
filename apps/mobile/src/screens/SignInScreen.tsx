@@ -82,6 +82,7 @@ export function SignInScreen({
         }}
         keyboardType="email-address"
         autoComplete="email"
+        ltr
         error={emailError}
         testID="signin-email"
       />

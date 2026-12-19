@@ -46,11 +46,48 @@ describe("OtpCode paste-only auto-submit", () => {
   test("manual typing six digits never auto-submits; the Verify button submits", async () => {
     const onComplete = vi.fn(async () => "success" as OtpOutcome);
     render(<Harness onComplete={onComplete} readClipboard={async () => ""} />);
-    fireEvent.change(input(), { target: { value: "123456" } });
+    for (const partial of ["1", "12", "123", "1234", "12345", "123456"]) {
+      fireEvent.change(input(), { target: { value: partial } });
+    }
     expect(onComplete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("otp-submit"));
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
     expect(onComplete).toHaveBeenCalledWith("123456");
+  });
+
+  test("native paste of a grouped code uses the strict grammar and auto-submits once", async () => {
+    const onComplete = vi.fn(async () => "success" as OtpOutcome);
+    render(<Harness onComplete={onComplete} readClipboard={async () => ""} />);
+    fireEvent.change(input(), { target: { value: "123 456" } });
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    expect(onComplete).toHaveBeenCalledWith("123456");
+    expect(input().value).toBe("123456");
+  });
+
+  test("native paste of Arabic-Indic grouped digits normalises and auto-submits", async () => {
+    const onComplete = vi.fn(async () => "success" as OtpOutcome);
+    render(<Harness onComplete={onComplete} readClipboard={async () => ""} />);
+    fireEvent.change(input(), { target: { value: "١٢٣ ٤٥٦" } });
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith("123456"));
+  });
+
+  test("native paste of unrelated text is rejected and leaves the cells unchanged", async () => {
+    const onComplete = vi.fn(async () => "success" as OtpOutcome);
+    render(<Harness onComplete={onComplete} readClipboard={async () => ""} />);
+    fireEvent.change(input(), { target: { value: "call 123456" } });
+    await waitFor(() =>
+      expect(screen.getByTestId("otp-status").textContent).toContain("not a six-digit code"),
+    );
+    expect(input().value).toBe("");
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  test("native paste of a partial code fills cells without auto-submitting", async () => {
+    const onComplete = vi.fn(async () => "success" as OtpOutcome);
+    render(<Harness onComplete={onComplete} readClipboard={async () => ""} />);
+    fireEvent.change(input(), { target: { value: "123" } });
+    await waitFor(() => expect(input().value).toBe("123"));
+    expect(onComplete).not.toHaveBeenCalled();
   });
 
   test("Arabic-Indic digits pasted are normalised before submission", async () => {

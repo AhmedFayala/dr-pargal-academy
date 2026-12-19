@@ -145,6 +145,7 @@ export function ForgotPasswordScreen({
         }}
         keyboardType="email-address"
         autoComplete="email"
+        ltr
         error={emailError}
         testID="forgot-email"
       />

@@ -52,19 +52,25 @@ export function SubscriptionScreen(): ReactNode {
     },
   );
   const [historyExtra, setHistoryExtra] = useState<EntitlementHistoryItem[]>([]);
-  const [historyCursor, setHistoryCursor] = useState<string | null>(null);
+  // undefined = no load-more yet (use the first page's cursor); null = terminal.
+  const [historyCursor, setHistoryCursor] = useState<string | null | undefined>(undefined);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [quotes, setQuotes] = useState<Record<string, QuoteState>>({});
 
   const reload = (): void => {
     setHistoryExtra([]);
-    setHistoryCursor(null);
+    setHistoryCursor(undefined);
     setQuotes({});
     rawReload();
   };
 
   const loadMoreHistory = async (): Promise<void> => {
-    const cursor = historyCursor ?? (state.status === "ready" ? state.data.historyCursor : null);
+    const cursor =
+      historyCursor === undefined
+        ? state.status === "ready"
+          ? state.data.historyCursor
+          : null
+        : historyCursor;
     if (historyBusy || cursor === null) return;
     setHistoryBusy(true);
     try {
@@ -269,16 +275,19 @@ export function SubscriptionScreen(): ReactNode {
               renderHistoryItem(item, state.data.courses, index),
             )
           )}
-          {state.data.historyCursor !== null || historyCursor !== null ? (
-            <Button
-              label={ui.t("courses.loadMore")}
-              onPress={() => {
-                void loadMoreHistory();
-              }}
-              variant="secondary"
-              loading={historyBusy}
-            />
-          ) : null}
+          {(() => {
+            const historyCursorNow = historyCursor === undefined ? state.data.historyCursor : historyCursor;
+            return historyCursorNow !== null ? (
+              <Button
+                label={ui.t("courses.loadMore")}
+                onPress={() => {
+                  void loadMoreHistory();
+                }}
+                variant="secondary"
+                loading={historyBusy}
+              />
+            ) : null;
+          })()}
         </>
       )}
     </Screen>
