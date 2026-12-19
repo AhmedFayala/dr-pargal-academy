@@ -748,13 +748,37 @@ export const authTokens = pgTable(
     uniqueIndex("auth_tokens_hash_uq").on(t.kind, t.tokenHash),
     check(
       "auth_tokens_kind_ck",
-      sql`${t.kind} in ('email_verification','password_reset','admin_mfa')`,
+      sql`${t.kind} in ('email_verification','password_reset','admin_mfa','device_management')`,
     ),
     check("auth_tokens_hash_ck", sql`${t.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check(
       "auth_tokens_attempts_ck",
       sql`${t.attemptsUsed} >= 0 and ${t.maxAttempts} between 1 and 20`,
     ),
+  ],
+);
+
+/**
+ * Student device notices (ADR-0030): a user-facing record written when an
+ * existing account was trimmed to the three-device cap. Own-row readable only;
+ * the app role holds SELECT and nothing else.
+ */
+export const deviceNotices = pgTable(
+  "device_notices",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    details: jsonb("details").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("device_notices_user_idx").on(t.userId, t.createdAt.desc()),
+    check("device_notices_kind_ck", sql`${t.kind} in ('devices_trimmed')`),
   ],
 );
 

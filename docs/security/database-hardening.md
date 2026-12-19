@@ -38,6 +38,7 @@ only. No role is a member of another.
 | `email_provider_daily` | `SELECT`, `INSERT`, `UPDATE` | `SELECT` |
 | `email_provider_health` | `SELECT`, `INSERT`, `UPDATE` | `SELECT` |
 | `audit_log` | `INSERT` + sequence usage | `SELECT` |
+| `device_notices` | `SELECT` | — |
 | `entitlement_access` (view) | `SELECT` | `SELECT` |
 
 No table grants `DELETE` to `dpa_app`. The append-only tables (`entitlement_events`,
@@ -263,3 +264,19 @@ below any future code path.
 All are `SECURITY DEFINER`, owned by the migrator, with a pinned `search_path`, revoked from
 `PUBLIC`, and granted only to `dpa_app`. The TOTP secret is stored as AES-256-GCM ciphertext under
 `DPA_KEY_KEK` with AAD `admin_totp:<user id>`; a database or backup reader sees no usable secret.
+
+## Student device registry — B2 (ADR-0030)
+
+Migration `0013_device_registry.sql` adds one user-subject table and widens one check constraint.
+No role, `BYPASSRLS`, or definer function is added.
+
+| Table / change | `dpa_app` | RLS | Reason |
+|---|---|---|---|
+| `device_notices` | `SELECT` only | **Enabled** — own-row select (`user_id = app.current_user_id()`); no insert/update/delete policy | User-facing record of a migration-time device trim; written by the migrator only, read by the student through `GET /v1/devices` |
+| `auth_tokens_kind_ck` | — | — | Widened with `device_management`: the emailed fourth-device code kind; no new grant or policy |
+
+`auth_sessions` gains no grant or policy change: the device cap, device list, and device revoke
+all read and update the existing own-row policies. The per-user advisory lock
+(`pg_advisory_xact_lock(hashtextextended(user_id || ':student-devices', 0))`) is a transaction
+lock, not object access — it grants nothing. The trim runs once as the migrator (table owner) in
+the same statement that revokes the older devices' sessions and writes the notice and audit rows.

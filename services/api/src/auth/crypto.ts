@@ -146,6 +146,15 @@ export function verificationCodeHash(userId: string, code: string): string {
   return sha256Hex(`${userId}:${code}`);
 }
 
+/**
+ * Device-management codes are salted with both the user id and the device id:
+ * the code only redeems from the refused device and a 10^6 preimage space cannot
+ * be enumerated offline.
+ */
+export function deviceManagementCodeHash(userId: string, deviceId: string, code: string): string {
+  return sha256Hex(`${userId}:${deviceId}:${code}`);
+}
+
 export function opaqueTokenHash(token: string): string {
   return sha256Hex(token);
 }
@@ -160,6 +169,12 @@ export type AccessTokenClaims = {
   aud: string;
   sub: string;
   sid: string;
+  /**
+   * Present only on scoped tokens (ADR-0030): `device_management` tokens may
+   * only list and revoke devices. Student sessions carry no scope claim, and
+   * every full-session surface refuses a token that carries one.
+   */
+  scope?: string;
   iat: number;
   exp: number;
   jti: string;
@@ -212,6 +227,7 @@ export function signAccessToken(
     aud: claims.aud,
     sub: claims.sub,
     sid: claims.sid,
+    ...(claims.scope !== undefined ? { scope: claims.scope } : {}),
     iat: now,
     exp: now + (claims.ttlSeconds ?? ACCESS_TOKEN_TTL_SECONDS),
     jti: claims.jti ?? randomUUID(),
@@ -277,6 +293,12 @@ export function verifyAccessToken(
   if (typeof payload.exp !== "number" || now - skew > payload.exp) throw new TokenError("expired");
   if (typeof payload.iat === "number" && payload.iat - skew > now) throw new TokenError("not_yet_valid");
   if (typeof payload.sub !== "string" || typeof payload.sid !== "string") {
+    throw new TokenError("malformed");
+  }
+  if (
+    payload.scope !== undefined &&
+    (typeof payload.scope !== "string" || payload.scope.length === 0 || payload.scope.length > 64)
+  ) {
     throw new TokenError("malformed");
   }
 

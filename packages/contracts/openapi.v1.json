@@ -37,6 +37,10 @@
       "description": "Derived course access reads."
     },
     {
+      "name": "devices",
+      "description": "Student device registry: active devices, cap, notice, and revocation."
+    },
+    {
       "name": "admin",
       "description": "Admin authentication; session cookie plus CSRF."
     }
@@ -107,6 +111,7 @@
               "SESSION_EXPIRED",
               "STEP_UP_REQUIRED",
               "PLAN_CHANGE_NOT_ALLOWED",
+              "DEVICE_LIMIT_REACHED",
               "INTERNAL_ERROR"
             ]
           },
@@ -2916,6 +2921,141 @@
           "createdAt"
         ],
         "additionalProperties": false
+      },
+      "DeviceManagementSession": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4096
+          },
+          "tokenType": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expiresIn": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 3600
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "device_management"
+            ]
+          }
+        },
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresIn",
+          "scope"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceManagementVerifyRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceListResponse": {
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceSummary"
+            }
+          },
+          "maxDevices": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceNotice"
+            }
+          }
+        },
+        "required": [
+          "devices",
+          "maxDevices",
+          "notices"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceSummary": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android"
+            ]
+          },
+          "firstSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "deviceId",
+          "platform",
+          "firstSeenAt",
+          "lastSeenAt"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceNotice": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "devices_trimmed"
+            ]
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "removedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "kind",
+          "recordedAt",
+          "removedCount"
+        ],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -3161,7 +3301,7 @@
             "x-error-code": "INVALID_CREDENTIALS"
           },
           "403": {
-            "description": "Returned only after the password is verified; it never reveals account existence to a caller without the correct password.",
+            "description": "Returned only after the password is verified. EMAIL_NOT_VERIFIED means the address is unconfirmed; DEVICE_LIMIT_REACHED means the account already has the maximum active devices and an emailed device-management code was queued so the student can list and revoke devices.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3169,7 +3309,11 @@
                 }
               }
             },
-            "x-error-code": "EMAIL_NOT_VERIFIED"
+            "x-error-code": "EMAIL_NOT_VERIFIED",
+            "x-error-codes": [
+              "EMAIL_NOT_VERIFIED",
+              "DEVICE_LIMIT_REACHED"
+            ]
           },
           "409": {
             "description": "The same Idempotency-Key was reused with a different request body.",
@@ -3467,6 +3611,17 @@
               }
             },
             "x-error-code": "VALIDATION_ERROR"
+          },
+          "403": {
+            "description": "The account is already at the active-device cap; the email is verified and an emailed device-management code was queued instead of a session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "DEVICE_LIMIT_REACHED"
           },
           "409": {
             "description": "The same Idempotency-Key was reused with a different request body.",
@@ -8306,6 +8461,227 @@
               "GATE_REQUIRED",
               "FORBIDDEN"
             ]
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/auth/device-management/verify": {
+      "post": {
+        "operationId": "verifyDeviceManagementCode",
+        "summary": "Exchange the emailed device-management code for a short-lived, device-management-only access token.",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceManagementVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device-management token issued: app audience, scope device_management, ten minutes, no refresh token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceManagementSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "422": {
+            "description": "The device-management code is invalid, expired, exhausted, was issued for another device, or the account is not eligible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INVALID_VERIFICATION_CODE"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        },
+        "x-max-body-bytes": 4096
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "operationId": "listDevices",
+        "summary": "List the authenticated student's active devices (distinct device ids with an active session), the cap, and any recorded notice. Accepts a full student token or a device_management token.",
+        "tags": [
+          "devices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active devices ordered by most recent activity, the account device cap, and recorded notices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "429": {
+            "description": "Too many attempts; retry after the indicated delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "RATE_LIMITED"
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "INTERNAL_ERROR"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}": {
+      "delete": {
+        "operationId": "revokeDevice",
+        "summary": "Revoke every active session on one device of the authenticated student, freeing its slot. Accepts a full student token or a device_management token.",
+        "tags": [
+          "devices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "deviceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Device revoked: every active session on it is revoked and the slot is freed immediately."
+          },
+          "400": {
+            "description": "Request failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Access token missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "UNAUTHORIZED"
+          },
+          "404": {
+            "description": "No active device with this id belongs to the authenticated student.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "x-error-code": "NOT_FOUND"
           },
           "429": {
             "description": "Too many attempts; retry after the indicated delay.",

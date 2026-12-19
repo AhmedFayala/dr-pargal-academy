@@ -22,6 +22,16 @@ export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 /** Refresh token lifetime: 30 days absolute per session. */
 export const REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60;
 
+/** Student device cap: three distinct active devices per account (owner decision, ADR-0030). */
+export const MAX_STUDENT_DEVICES = 3;
+
+/** Device-management code: 6 digits, 15 minutes, five attempts, single-use. */
+export const DEVICE_MANAGEMENT_CODE_TTL_SECONDS = 15 * 60;
+export const DEVICE_MANAGEMENT_CODE_MAX_ATTEMPTS = 5;
+
+/** Scoped device-management access token: ten minutes, no refresh token. */
+export const DEVICE_MANAGEMENT_SESSION_TTL_SECONDS = 10 * 60;
+
 /** ADR-0014 item 7: verifiers accept at most 60 seconds of skew. */
 export const CLOCK_SKEW_SECONDS = 60;
 
@@ -91,6 +101,8 @@ export const LIMITS = {
   resetConfirmIp: { scope: "resetconfirm:ip", limit: 20, windowSeconds: 3600, burst: 20 },
   refreshSession: { scope: "refresh:sess", limit: 60, windowSeconds: 3600, burst: 60 },
   refreshIp: { scope: "refresh:ip", limit: 300, windowSeconds: 3600, burst: 300 },
+  deviceManageAccount: { scope: "device-manage:acct", limit: 10, windowSeconds: 900, burst: 10 },
+  deviceManageIp: { scope: "device-manage:ip", limit: 30, windowSeconds: 3600, burst: 30 },
   apiUser: { scope: "api:user", limit: 300, windowSeconds: 60, burst: 100 },
   apiIp: { scope: "api:ip", limit: 600, windowSeconds: 60, burst: 300 },
   appConfigIp: { scope: "appconfig:ip", limit: 600, windowSeconds: 60, burst: 300 },
@@ -130,6 +142,7 @@ export const REJECTION_REASONS = [
   "session_expired",
   "mfa_invalid",
   "step_up_required",
+  "device_limit_reached",
 ] as const;
 
 export type RejectionReason = (typeof REJECTION_REASONS)[number];

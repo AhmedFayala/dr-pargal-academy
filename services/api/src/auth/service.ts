@@ -3,7 +3,11 @@ import type postgres from "postgres";
 import type { ErrorCode, ErrorDetails } from "@dr-pargal/contracts";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
+  DEVICE_MANAGEMENT_CODE_MAX_ATTEMPTS,
+  DEVICE_MANAGEMENT_CODE_TTL_SECONDS,
+  DEVICE_MANAGEMENT_SESSION_TTL_SECONDS,
   LIMITS,
+  MAX_STUDENT_DEVICES,
   RESET_MAX_ATTEMPTS,
   RESET_TTL_SECONDS,
   VERIFICATION_MAX_ATTEMPTS,
@@ -12,6 +16,7 @@ import {
   type RejectionReason,
 } from "./params.js";
 import {
+  deviceManagementCodeHash,
   opaqueTokenHash,
   randomNumericCode,
   randomToken,
@@ -110,6 +115,11 @@ export class AuthService {
 
   private now(): number {
     return this.rt.now ? this.rt.now() : Date.now();
+  }
+
+  /** The service clock as a Date, for callers that stamp or compare timestamps. */
+  currentTime(): Date {
+    return new Date(this.now());
   }
 
   private log(line: Record<string, unknown>): void {
@@ -229,6 +239,209 @@ export class AuthService {
         expiresIn: ACCESS_TOKEN_TTL_SECONDS,
         refreshExpiresIn: ttlSeconds,
       },
+    };
+  }
+
+  // ------------------------------------------------------- student device cap
+
+  /**
+   * Opens a student session if the account has a device slot (ADR-0030). Returns
+   * null when the account already holds MAX_STUDENT_DEVICES distinct active
+   * devices and the presented device is not one of them.
+   */
+  private async openStudentSession(
+    user: { id: string; email: string; locale: string },
+    device: { deviceId: string; platform: string },
+    ctx: RequestContext,
+  ): Promise<SessionResult | null> {
+    const sessionId = randomUUID();
+    const refreshToken = randomToken(32);
+    const refreshHash = opaqueTokenHash(refreshToken);
+    const at = new Date(this.now());
+    const expiresAt = new Date(at.getTime() + REFRESH_TTL_SECONDS * 1000);
+
+    const created = await store.createSessionWithinDeviceLimit(this.rt.sql, {
+      userId: user.id,
+      familyId: sessionId,
+      deviceId: device.deviceId,
+      platform: device.platform,
+      refreshHash,
+      expiresAt,
+      at,
+      maxDevices: MAX_STUDENT_DEVICES,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+    });
+    if ("limitReached" in created) return null;
+
+    const accessToken = signAccessToken(
+      {
+        iss: this.rt.issuer,
+        aud: STUDENT_AUDIENCE,
+        sub: user.id,
+        sid: sessionId,
+        now: Math.floor(this.now() / 1000),
+      },
+      this.rt.signing,
+    );
+
+    return {
+      sessionId,
+      user: {
+        id: user.id,
+        email: user.email,
+        locale: user.locale,
+        emailVerified: true,
+        createdAt: new Date(this.now()).toISOString(),
+      },
+      tokens: {
+        accessToken,
+        refreshToken,
+        tokenType: "Bearer",
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        refreshExpiresIn: REFRESH_TTL_SECONDS,
+      },
+    };
+  }
+
+  /**
+   * The device cap refused a fresh session after the password (or the
+   * verification code) was already verified: queue a device-management code
+   * bound to this account and device, record the refusal, and let the caller
+   * answer DEVICE_LIMIT_REACHED.
+   */
+  private async recordDeviceLimitRefusal(
+    user: { id: string; email: string },
+    device: { deviceId: string },
+    ctx: RequestContext,
+    stage: "login" | "email_verification",
+  ): Promise<void> {
+    const code = randomNumericCode();
+    const tokenId = await store.insertToken(this.rt.sql, {
+      userId: user.id,
+      kind: "device_management",
+      tokenHash: deviceManagementCodeHash(user.id, device.deviceId, code),
+      expiresAt: new Date(this.now() + DEVICE_MANAGEMENT_CODE_TTL_SECONDS * 1000),
+      maxAttempts: DEVICE_MANAGEMENT_CODE_MAX_ATTEMPTS,
+    });
+    await store.enqueueEmail(
+      this.rt.sql,
+      {
+        kind: "auth",
+        to: user.email,
+        template: "device_management",
+        params: { code, expiresInMinutes: DEVICE_MANAGEMENT_CODE_TTL_SECONDS / 60 },
+        dedupeKey: `device-management:${tokenId}`,
+      },
+      this.kek(),
+    );
+    await store.writeAudit(this.rt.sql, {
+      actorType: "user",
+      actorId: user.id,
+      action: "auth.device_limit_refused",
+      outcome: "denied",
+      targetType: "device",
+      targetId: device.deviceId,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+      details: { stage },
+    });
+    this.log({
+      level: "warn",
+      msg: "auth_rejected",
+      reason: "device_limit_reached",
+      stage,
+      subject_hash: this.subject(user.email).slice(0, 8),
+    });
+  }
+
+  /**
+   * Redeems the emailed device-management code for a ten-minute token scoped to
+   * device management only. The code is single-use, device-bound, and yields no
+   * refresh token and no auth_sessions row, so it can neither refresh nor widen.
+   */
+  async startDeviceManagementSession(
+    input: { email: string; code: string; deviceId: string },
+    ctx: RequestContext,
+  ): Promise<{
+    accessToken: string;
+    tokenType: "Bearer";
+    expiresIn: number;
+    scope: "device_management";
+  }> {
+    const email = input.email.toLowerCase();
+    await this.enforce([
+      { policy: LIMITS.deviceManageIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
+      { policy: LIMITS.deviceManageAccount, value: email, reason: "rate_limited_account" },
+    ]);
+
+    const user = await store.findUserByEmail(this.rt.sql, email);
+    if (!user || user.status === "disabled" || user.email_verified_at === null) {
+      this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+    }
+
+    const token = await store.findActiveToken(this.rt.sql, {
+      userId: user.id,
+      kind: "device_management",
+    });
+    if (!token) this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+    if (token.expires_at.getTime() <= this.now()) {
+      this.reject(422, "INVALID_VERIFICATION_CODE", "token_expired");
+    }
+    if (token.attempts_used >= token.max_attempts) {
+      this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+    }
+
+    const presented = deviceManagementCodeHash(user.id, input.deviceId, input.code);
+    if (!safeEqual(presented, token.token_hash)) {
+      await store.claimTokenAttempt(this.rt.sql, { userId: user.id, tokenId: token.id });
+      this.log({
+        level: "warn",
+        msg: "auth_rejected",
+        reason: "token_invalid",
+        subject_hash: this.subject(email).slice(0, 8),
+      });
+      throw new AuthFailure(422, "INVALID_VERIFICATION_CODE", { reason: "token_invalid" });
+    }
+
+    const consumed = await store.consumeTokenIfUnconsumed(this.rt.sql, {
+      userId: user.id,
+      tokenId: token.id,
+      at: new Date(this.now()),
+    });
+    if (!consumed) this.reject(422, "INVALID_VERIFICATION_CODE", "token_invalid");
+
+    const accessToken = signAccessToken(
+      {
+        iss: this.rt.issuer,
+        aud: STUDENT_AUDIENCE,
+        sub: user.id,
+        sid: token.id,
+        scope: "device_management",
+        ttlSeconds: DEVICE_MANAGEMENT_SESSION_TTL_SECONDS,
+        now: Math.floor(this.now() / 1000),
+      },
+      this.rt.signing,
+    );
+
+    await store.writeAudit(this.rt.sql, {
+      actorType: "user",
+      actorId: user.id,
+      action: "auth.device_management_started",
+      targetType: "user",
+      targetId: user.id,
+      requestId: ctx.requestId,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+      details: { scope: "device_management" },
+    });
+
+    return {
+      accessToken,
+      tokenType: "Bearer",
+      expiresIn: DEVICE_MANAGEMENT_SESSION_TTL_SECONDS,
+      scope: "device_management",
     };
   }
 
@@ -356,8 +569,6 @@ export class AuthService {
     await store.consumeToken(this.rt.sql, { userId: user.id, tokenId: token.id });
     await store.markEmailVerified(this.rt.sql, user.id, new Date(this.now()));
     await store.touchLastLogin(this.rt.sql, user.id);
-
-    const session = await this.issueSession(user, input.device, ctx, STUDENT_AUDIENCE);
     await store.writeAudit(this.rt.sql, {
       actorType: "user",
       actorId: user.id,
@@ -369,6 +580,11 @@ export class AuthService {
       userAgent: ctx.userAgent,
     });
 
+    const session = await this.openStudentSession(user, input.device, ctx);
+    if (!session) {
+      await this.recordDeviceLimitRefusal(user, input.device, ctx, "email_verification");
+      throw new AuthFailure(403, "DEVICE_LIMIT_REACHED", { reason: "device_limit_reached" });
+    }
     return session;
   }
 
@@ -460,9 +676,13 @@ export class AuthService {
     }
 
     await this.rt.limiter.reset(LIMITS.loginAccount, this.subject(email));
-    await store.touchLastLogin(this.rt.sql, user.id);
 
-    const session = await this.issueSession(user, input.device, ctx, STUDENT_AUDIENCE);
+    const session = await this.openStudentSession(user, input.device, ctx);
+    if (!session) {
+      await this.recordDeviceLimitRefusal(user, input.device, ctx, "login");
+      throw new AuthFailure(403, "DEVICE_LIMIT_REACHED", { reason: "device_limit_reached" });
+    }
+    await store.touchLastLogin(this.rt.sql, user.id);
     await store.writeAudit(this.rt.sql, {
       actorType: "user",
       actorId: user.id,
@@ -589,6 +809,33 @@ export class AuthService {
       this.log({ level: "warn", msg: "auth_rejected", reason: "token_invalid", detail: reason });
       throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
     }
+  }
+
+  /**
+   * Claims for a full student surface (me, consent, entitlements). Any token that
+   * carries a `scope` claim is refused: a device-management token reaches the
+   * device endpoints only (ADR-0030).
+   */
+  readStudentClaims(token: string): AccessTokenClaims {
+    const claims = this.readClaims(token, STUDENT_AUDIENCE);
+    if (claims.scope !== undefined) {
+      this.log({ level: "warn", msg: "auth_rejected", reason: "token_invalid", detail: "scope_not_allowed" });
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
+    return claims;
+  }
+
+  /**
+   * Claims for the device list/revoke endpoints: a full student session or a
+   * device_management token; any other scope is refused.
+   */
+  readDeviceManagementClaims(token: string): AccessTokenClaims {
+    const claims = this.readClaims(token, STUDENT_AUDIENCE);
+    if (claims.scope !== undefined && claims.scope !== "device_management") {
+      this.log({ level: "warn", msg: "auth_rejected", reason: "token_invalid", detail: "scope_not_allowed" });
+      throw new AuthFailure(401, "UNAUTHORIZED", { reason: "token_invalid" });
+    }
+    return claims;
   }
 
   async me(claims: AccessTokenClaims): Promise<{ user: NonNullable<Awaited<ReturnType<typeof store.readProfile>>> }> {

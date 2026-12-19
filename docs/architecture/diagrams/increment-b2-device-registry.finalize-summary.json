@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/root/.hermes/cache/scratch/dpa-b2/archify/b2-workflow.candidate.json",
+    "sha256": "a93330eb877282934d03697e46531b957b448bb84f007fdfd1ca9f6b16694fe5",
+    "bytes": 6398
+  },
+  "artifact": {
+    "path": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-b2-device-registry.html",
+    "sha256": "23be64475cc5fe88da076d344c09bd4b394d1f745b51298b625b5eaa85f360b4",
+    "bytes": 848393
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-b2-device-registry.finalize.json",
+    "summaryReceipt": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-b2-device-registry.finalize-summary.json",
+    "browserCheckReceipt": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-b2-device-registry.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-19T14:28:02.449Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.4.0. A previous check at 2026-12-19T14:28:02.449Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3456,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

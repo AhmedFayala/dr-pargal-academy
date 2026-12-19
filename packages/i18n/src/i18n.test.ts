@@ -67,6 +67,31 @@ describe("i18n catalogs", () => {
     expect(mod!.messages.ar["auth.code.cell"]).toContain("{label}");
   });
 
+  test("device limit and device-management copy exists in both locales", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    expect(mod!.messages.en["error.DEVICE_LIMIT_REACHED"]).toContain("3 active devices");
+    expect(mod!.messages.ar["error.DEVICE_LIMIT_REACHED"]).toMatch(/[٣3]/);
+    expect(mod!.messages.ar["error.DEVICE_LIMIT_REACHED"]).toContain("الأجهزة");
+  });
+
+  test("renders the device-management code template in both locales", async () => {
+    const mod = await loadI18n();
+    expect(mod).not.toBeNull();
+
+    const en = mod!.renderEmail("device_management", { code: "654321", expiresInMinutes: 15 }, "en");
+    expect(en.subject).toContain("Dr. Pargal Academy");
+    expect(en.text).toContain("654321");
+    expect(en.text).toContain("15 minutes");
+
+    const ar = mod!.renderEmail("device_management", { code: "654321", expiresInMinutes: 15 }, "ar");
+    expect(ar.text).toMatch(/[\u0600-\u06FF]/);
+    expect(ar.text).toContain("654321");
+    expect(ar.text).not.toBe(en.text);
+    expect(() => mod!.renderEmail("device_management", {}, "en")).toThrow(/email_params_missing_code/);
+  });
+
   test("t interpolates named values in both locales", async () => {
     const mod = await loadI18n();
     expect(mod).not.toBeNull();

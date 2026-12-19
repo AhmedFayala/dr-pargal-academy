@@ -162,11 +162,13 @@ export type TokenRow = {
   consumed_at: Date | null;
 };
 
+export type TokenKind = "email_verification" | "password_reset" | "device_management";
+
 export async function insertToken(
   sql: postgres.Sql,
   input: {
     userId: string;
-    kind: "email_verification" | "password_reset";
+    kind: TokenKind;
     tokenHash: string;
     expiresAt: Date;
     maxAttempts: number;
@@ -191,7 +193,7 @@ export async function insertToken(
 
 export async function findActiveToken(
   sql: postgres.Sql,
-  input: { userId: string; kind: "email_verification" | "password_reset" },
+  input: { userId: string; kind: TokenKind },
 ): Promise<TokenRow | null> {
   const rows = await withSubject(sql, input.userId, (tx) => tx<TokenRow[]>`
     select id, user_id, kind, token_hash, expires_at, attempts_used, max_attempts, consumed_at
@@ -224,6 +226,29 @@ export async function consumeToken(
   await withSubject(sql, input.userId, (tx) => tx`
     update auth_tokens set consumed_at = now() where id = ${input.tokenId}
   `);
+}
+
+/**
+ * Consumes a token only while it is still unconsumed and unexpired, judged by the
+ * caller's clock. Two racing redemptions of the same code therefore succeed at
+ * most once; false means the token was taken or has expired.
+ */
+export async function consumeTokenIfUnconsumed(
+  sql: postgres.Sql,
+  input: { userId: string; tokenId: string; at: Date },
+): Promise<boolean> {
+  return withSubject(sql, input.userId, async (tx) => {
+    const rows = await tx<{ id: string }[]>`
+      update auth_tokens
+         set consumed_at = now()
+       where id = ${input.tokenId}
+         and user_id = ${input.userId}
+         and consumed_at is null
+         and expires_at > ${input.at}
+      returning id
+    `;
+    return rows.length === 1;
+  });
 }
 
 /**
@@ -353,6 +378,52 @@ export async function listConsentPolicies(
   `;
 }
 
+/**
+ * Creates a session only when the user still has a device slot left (ADR-0030).
+ * The per-user advisory lock serializes every concurrent sign-in for this
+ * account, so two racing fourth-device logins cannot both observe the same count:
+ * the first inserts, the second sees the device cap and returns limitReached.
+ * An already-active device never consumes a new slot.
+ */
+export async function createSessionWithinDeviceLimit(
+  sql: postgres.Sql,
+  input: {
+    userId: string;
+    familyId: string;
+    deviceId: string;
+    platform: string;
+    refreshHash: string;
+    expiresAt: Date;
+    at: Date;
+    maxDevices: number;
+    ip: string | null;
+    userAgent: string | null;
+  },
+): Promise<{ sessionId: string } | { limitReached: true }> {
+  return withSubject(sql, input.userId, async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtextextended(${input.userId}::text || ':student-devices', 0))`;
+    const active = await tx<{ device_id: string }[]>`
+      select distinct device_id
+        from auth_sessions
+       where user_id = ${input.userId}
+         and revoked_at is null
+         and expires_at > ${input.at}
+    `;
+    const alreadyActive = active.some((row) => row.device_id === input.deviceId);
+    if (!alreadyActive && active.length >= input.maxDevices) {
+      return { limitReached: true as const };
+    }
+    const rows = await tx<{ id: string }[]>`
+      insert into auth_sessions
+        (user_id, family_id, device_id, device_platform, refresh_hash, expires_at, ip, user_agent)
+      values (${input.userId}, ${input.familyId}, ${input.deviceId}, ${input.platform},
+              ${input.refreshHash}, ${input.expiresAt}, ${input.ip}, ${input.userAgent})
+      returning id
+    `;
+    return { sessionId: rows[0]!.id };
+  });
+}
+
 export async function createSession(
   sql: postgres.Sql,
   input: {
@@ -411,11 +482,16 @@ export async function flagReuse(sql: postgres.Sql, session: SessionRow): Promise
 }
 
 export async function revokeSession(sql: postgres.Sql, session: SessionRow): Promise<void> {
-  await withSubject(sql, session.user_id, (tx) => tx`
-    update auth_sessions
-       set revoked_at = coalesce(revoked_at, now()), updated_at = now()
-     where id = ${session.id}
-  `);
+  await withSubject(sql, session.user_id, async (tx) => {
+    // Same per-user lock as sign-in: a logout frees a device slot linearizably
+    // with respect to a concurrent sign-in for the same account (ADR-0030).
+    await tx`select pg_advisory_xact_lock(hashtextextended(${session.user_id}::text || ':student-devices', 0))`;
+    await tx`
+      update auth_sessions
+         set revoked_at = coalesce(revoked_at, now()), updated_at = now()
+       where id = ${session.id}
+    `;
+  });
 }
 
 export async function revokeAllSessions(sql: postgres.Sql, userId: string): Promise<void> {
@@ -449,14 +525,6 @@ export async function revokeSessionById(
        set revoked_at = coalesce(revoked_at, now()), updated_at = now()
      where id = ${sessionId} and user_id = ${userId}
   `);
-}
-
-export async function countActiveSessions(sql: postgres.Sql, userId: string): Promise<number> {
-  const rows = await withSubject(sql, userId, (tx) => tx<{ count: string }[]>`
-    select count(*)::text as count from auth_sessions
-     where user_id = ${userId} and revoked_at is null and expires_at > now()
-  `);
-  return Number(rows[0]?.count ?? "0");
 }
 
 export async function enqueueEmail(
@@ -572,7 +640,7 @@ export async function writeAudit(
     actorType: "user" | "admin" | "system";
     actorId: string | null;
     action: string;
-    outcome?: "success" | "failure";
+    outcome?: "success" | "failure" | "denied";
     targetType?: string;
     targetId?: string;
     requestId?: string;
