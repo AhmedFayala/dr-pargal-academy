@@ -24,6 +24,7 @@ coverage/
 # Expo / Android
 .expo/
 .expo-shared/
+apps/mobile/android/
 android/.gradle/
 android/app/build/
 android/build/

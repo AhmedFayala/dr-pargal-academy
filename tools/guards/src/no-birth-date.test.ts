@@ -11,6 +11,8 @@ const SKIP_DIRS = new Set([
   "graphify-out",
   ".archify",
   "coverage",
+  // Generated Android build tree from `expo prebuild`/Gradle; gitignored, never source.
+  "android",
 ]);
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|js|mjs|cjs)$/;
 const BIRTH_DATE = /(birthDate|birth_date|dateOfBirth|date_of_birth)/i;
