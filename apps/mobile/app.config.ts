@@ -4,14 +4,62 @@ import appJson from "./app.json";
 
 const DEFAULT_EMULATOR_API_BASE = "http://10.0.2.2:18080";
 
+function normalizedHost(hostname: string): string {
+  const lower = hostname.toLowerCase();
+  return lower.startsWith("[") && lower.endsWith("]") ? lower.slice(1, -1) : lower;
+}
+
+function parseIpv4(host: string): number[] | null {
+  const parts = host.split(".");
+  if (parts.length !== 4) return null;
+  const octets: number[] = [];
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const value = Number.parseInt(part, 10);
+    if (value > 255) return null;
+    octets.push(value);
+  }
+  return octets;
+}
+
+function ipv4MappedOctets(host: string): number[] | null {
+  if (!host.startsWith("::ffff:")) return null;
+  const tail = host.slice("::ffff:".length);
+  const hex = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(tail);
+  if (hex !== null) {
+    const hi = Number.parseInt(hex[1] as string, 16);
+    const lo = Number.parseInt(hex[2] as string, 16);
+    return [(hi >> 8) & 0xff, hi & 0xff, (lo >> 8) & 0xff, lo & 0xff];
+  }
+  return parseIpv4(tail);
+}
+
+/** Mirrors src/api/base-url.ts `isLoopbackHost` (Expo loads this config without TS imports). */
 function isLoopbackHost(hostname: string): boolean {
-  return (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "10.0.2.2" ||
-    hostname === "::1" ||
-    hostname === "[::1]"
-  );
+  const host = normalizedHost(hostname);
+  if (
+    host === "localhost" ||
+    host === "localhost." ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".localhost.")
+  ) {
+    return true;
+  }
+  if (host === "10.0.2.2") return true;
+  if (host === "::1") return true;
+  const mapped = ipv4MappedOctets(host);
+  if (mapped !== null) return mapped[0] === 127;
+  const v4 = parseIpv4(host);
+  return v4 !== null && v4[0] === 127;
+}
+
+function isUnspecifiedHost(hostname: string): boolean {
+  const host = normalizedHost(hostname);
+  if (host === "::") return true;
+  const mapped = ipv4MappedOctets(host);
+  if (mapped !== null) return mapped[0] === 0;
+  const v4 = parseIpv4(host);
+  return v4 !== null && v4[0] === 0;
 }
 
 /**
@@ -36,7 +84,7 @@ function resolveBuildApiBaseUrl(): string | null {
       if (parsed.protocol !== "https:") {
         throw new Error("API base URL must use https in release builds");
       }
-      if (isLoopbackHost(parsed.hostname)) {
+      if (isLoopbackHost(parsed.hostname) || isUnspecifiedHost(parsed.hostname)) {
         throw new Error(
           "API base URL must not point to a loopback or emulator host in release builds",
         );

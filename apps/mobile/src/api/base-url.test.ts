@@ -18,8 +18,12 @@ describe("API base URL gate", () => {
     expect(assertSafeBaseUrl(DEFAULT_EMULATOR_API_BASE)).toBe(DEFAULT_EMULATOR_API_BASE);
     expect(assertSafeBaseUrl("http://127.0.0.1:18080")).toBe("http://127.0.0.1:18080");
     expect(assertSafeBaseUrl("http://localhost:18080")).toBe("http://localhost:18080");
+    expect(assertSafeBaseUrl("http://127.0.0.2:18080")).toBe("http://127.0.0.2:18080");
+    expect(assertSafeBaseUrl("http://[::1]:18080")).toBe("http://[::1]:18080");
     expect(() => assertSafeBaseUrl("http://staging.ahmedsaleh.pro")).toThrow();
     expect(() => assertSafeBaseUrl("http://10.0.2.3:18080")).toThrow();
+    expect(() => assertSafeBaseUrl("http://0.0.0.0:18080")).toThrow();
+    expect(() => assertSafeBaseUrl("http://[::]:18080")).toThrow();
   });
 
   test("malformed values throw", () => {
@@ -36,6 +40,20 @@ describe("API base URL gate", () => {
     expect(() => assertReleaseBaseUrl("https://127.0.0.1")).toThrow();
     expect(() => assertReleaseBaseUrl("https://[::1]")).toThrow();
     expect(() => assertReleaseBaseUrl("not a url")).toThrow();
+    for (const variant of [
+      "https://127.0.0.2",
+      "https://127.255.255.254",
+      "https://0.0.0.0",
+      "https://0.1.2.3",
+      "https://localhost.",
+      "https://api.localhost",
+      "https://[::]",
+      "https://[::ffff:127.0.0.1]",
+      "https://[::ffff:127.0.0.2]",
+      "https://10.0.2.2",
+    ]) {
+      expect(() => assertReleaseBaseUrl(variant), variant).toThrow();
+    }
   });
 
   test("a production build configuration without a base URL embeds no emulator fallback", () => {

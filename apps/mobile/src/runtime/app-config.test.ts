@@ -50,6 +50,24 @@ describe("Android permission policy", () => {
       expect(result.extra?.apiBaseUrl).toBe("https://staging.ahmedsaleh.pro");
       process.env.EXPO_PUBLIC_API_BASE_URL = "http://10.0.2.2:18080";
       expect(() => config({ config: {} } as never)).toThrow();
+      for (const variant of [
+        "https://127.0.0.2",
+        "https://0.0.0.0",
+        "https://localhost.",
+        "https://api.localhost",
+        "https://[::]",
+        "https://[::ffff:127.0.0.1]",
+        "https://10.0.2.2",
+      ]) {
+        process.env.EXPO_PUBLIC_API_BASE_URL = variant;
+        expect(() => config({ config: {} } as never), variant).toThrow();
+      }
+      process.env.NODE_ENV = "development";
+      process.env.EXPO_PUBLIC_API_BASE_URL = "http://127.0.0.2:18090";
+      const devLoopback = config({ config: {} } as never) as { extra?: { apiBaseUrl?: string } };
+      expect(devLoopback.extra?.apiBaseUrl).toBe("http://127.0.0.2:18090");
+      process.env.EXPO_PUBLIC_API_BASE_URL = "http://0.0.0.0:18090";
+      expect(() => config({ config: {} } as never)).toThrow();
     } finally {
       if (previousNodeEnv === undefined)
         delete (process.env as Record<string, string | undefined>).NODE_ENV;
