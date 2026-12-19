@@ -378,7 +378,8 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB]+$"
           },
           "locale": {
             "type": "string",
@@ -671,7 +672,7 @@
             ],
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB]+$"
           },
           "locale": {
             "type": "string",

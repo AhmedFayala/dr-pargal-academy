@@ -21,10 +21,27 @@ export const DeviceInfoSchema = strictObject({
 
 export type DeviceInfo = z.infer<typeof DeviceInfoSchema>;
 
+/**
+ * Display-name rule (hardening L2): 1–80 characters after trim; no C0/C1
+ * controls or DEL and no bidi / zero-width / format characters (Cf set:
+ * soft hyphen, Arabic letter mark, Mongolian separator, ZWSP/ZWNJ/ZWJ,
+ * LRM/RLM, bidi embeddings/isolates, word joiner, BOM, interlinear markers).
+ * Applied to both registration and profile update.
+ */
+const DISPLAY_NAME_PATTERN =
+  /^[^\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]+$/;
+
+export const DisplayNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80)
+  .regex(DISPLAY_NAME_PATTERN);
+
 export const RegisterRequestSchema = strictObject({
   email: EmailSchema,
   password: PasswordSchema,
-  name: z.string().min(1).max(80).optional(),
+  name: DisplayNameSchema.optional(),
   locale: LocaleSchema,
   device: DeviceInfoSchema,
   consent: ConsentAcceptanceSchema,
@@ -146,14 +163,7 @@ export type MeResponse = z.infer<typeof MeResponseSchema>;
  * (`email`, `password`, `role`, …) at the boundary.
  */
 export const UpdateMeRequestSchema = strictObject({
-  name: z
-    .string()
-    .trim()
-    .min(1)
-    .max(80)
-    .regex(/^[^\u0000-\u001F\u007F]+$/)
-    .nullable()
-    .optional(),
+  name: DisplayNameSchema.nullable().optional(),
   locale: LocaleSchema.optional(),
 })
   .refine((value) => value.name !== undefined || value.locale !== undefined, {

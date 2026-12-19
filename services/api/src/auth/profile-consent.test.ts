@@ -225,6 +225,10 @@ describe.skipIf(!adminUrl)("student profile update and consent read-back", () =>
         { body: { name: "   " }, path: "name", code: "too_small" },
         { body: { name: "x".repeat(81) }, path: "name", code: "too_big" },
         { body: { name: "bad\u0007name" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\u0085name" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\u202Ename" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\u200Bname" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\uFEFFname" }, path: "name", code: "invalid_format" },
         { body: { locale: "fr" }, path: "locale", code: "invalid_value" },
       ];
       for (const item of cases) {
