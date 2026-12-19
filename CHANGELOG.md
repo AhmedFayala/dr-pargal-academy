@@ -4,6 +4,15 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — B1 app-config update gate runtime and contract reconciliation (2026-12-19)
+
+- `GET /v1/app/config` implemented (was contract-only, KI-11): the latest active `app_releases` row drives min/latest/essential/`apkUrl`/sha256/`releaseNotesUrl`; `updateRequired = current < min || (essential && current < latest)`, `updateAvailable = current < latest && !updateRequired`; draft/revoked rows ignored; `404 NOT_FOUND` when no active release exists.
+- Maintenance and message: `app_config` key `maintenance` = `{"enabled": boolean, "message": {ar, en} | null}` (absent = off; malformed = 500), message returned only while maintenance is on; release notes URL stored per release (migration `0012`, nullable `https://` ≤ 2048); contract reconciled to spec 0001 names (`apkUrl` replaces `downloadUrl`; `releaseNotesUrl`, `maintenance`, `message` added; `consent` nullable from the current terms policy; `features.minorsEnabled` false).
+- Unauthenticated and rate-limited: shared 400/s bucket plus `appConfigIp` per-IP GCRA (600/min, burst 300); `400`/`404`/`429`/`500` error paths; no student data.
+- Contract regenerated: OpenAPI `f754d240…`, client `81b54411…`; ADR-0029; spec 0001 rewritten to the published contract.
+- Tests: forced `pnpm check` 19/19 — **423 tests / 50 files** (+22 / +2; API 182/17, contracts 33/1, db 27/1 applies 13 migrations). TDD RED→GREEN recorded. S0 physical-device proof is **blocked** (no device attached): `docs/verification/STUDENT-APP-S0.md`.
+- Evidence: `docs/verification/INCREMENT-B1-APP-CONFIG.md`; migration `0012_app_release_notes.sql`; deploy tag and live probe recorded in the close-out.
+
 ### Fixed / Changed — dashboard correction round, 11 owner-assigned defects (2026-12-18, PR #69 + #70 + #71 + #72; deployed `staging-2026.12.18.4`)
 
 - **Behavior truth.** Global search: grouped live students/payments results over the existing `q` endpoints, loading and no-results states, Enter → `/students?q=` with the destination field populated and the list actually filtered, choosing a row opens its detail, one clear control named **Clear search** (native cancel removed). Course detail: localized **Duration** header (no `{minutes} minutes` placeholder), **Registered** vs **Last updated**. Overview: **Payments awaiting verification = `orders.status='pending'`**, computed by the endpoint and rendered with its definition (staging **2**, same as the Payments pending filter). Audit: migration **0011** adds `denied`; a step-up refusal before execution is **Denied**, a real export error is **Failure** (`details.reason=export_failed`), an export with confirmation is **Success**. Grant access / Record payment: primary disabled with a visible, referenced **Still needed …** line until every required choice exists.
