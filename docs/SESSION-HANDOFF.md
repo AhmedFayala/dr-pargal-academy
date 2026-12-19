@@ -5,7 +5,7 @@
 | Item | State |
 |---|---|
 | Assignment | Owner 2026-12-19 A1 close-out: shell only, one PR, staging untouched, synthetic only, direct APK, no backend change. |
-| Partner checkpoint | §1 of verification doc (`e52d0c9`): stack, single-sourced tokens, direction/numerals without drift, one-path scoop bar, refresh/device identity, scope gaps. |
+| Partner checkpoint | §1 of verification doc (`e52d0c9`): stack choice, single-sourced design tokens, RTL and numeral rules, scoop bar path, refresh/device identity, scope gaps. |
 | Branch | `feat/a1-app-shell` from `1dcdf35`: `e52d0c9` checkpoint/ADR-0035/spec-0014; app shell + receipts; docs close-out. |
 | `main` | PR #88 squash; verify/security/analyze/CodeQL green on the final head; owner assignment 2026-12-19; ruleset bypass recorded in PR #88. |
 | Tests / gates | Forced `TURBO_FORCE=true pnpm check` exit 0, 20/20 tasks — **638 tests / 80 files** (+125/+23 vs 513/57; mobile 125/23); contract unchanged (`e96bb757…`/`aa1cfcbd…`); typecheck/lint/boundaries/guards/docs-check/naming green; graphify 4,378 / 10,460 / 222. |
