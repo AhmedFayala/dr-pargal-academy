@@ -7,6 +7,7 @@ import {
 } from "@dr-pargal/contracts";
 import { nullLogger, type Logger } from "@dr-pargal/core";
 import { createAuthRoutes } from "./auth/routes.js";
+import { createAppConfigRoutes } from "./app-config/routes.js";
 import { createAdminRoutes } from "./admin/routes.js";
 import { createAdminSectionRoutes } from "./admin/sections/routes.js";
 import { createEntitlementRoutes } from "./entitlements/routes.js";
@@ -116,6 +117,8 @@ export function createApp(options: AppOptions = {}): Hono {
       app.use("/v1/admin/*", options.runtime.admin.gate);
     }
     app.route("/", createAuthRoutes(options.runtime, options.buckets));
+    // Unauthenticated version gate and runtime app configuration (spec 0001, ADR-0029).
+    app.route("/", createAppConfigRoutes(options.runtime, options.apiLimits));
     app.route(
       "/",
       createEntitlementRoutes(options.runtime, options.buckets, options.apiLimits),
