@@ -94,16 +94,36 @@ export function createSessionManager(deps: SessionDeps) {
     deps.onChange?.(snapshot);
   };
 
-  const persist = async (stored: StoredSession): Promise<void> => {
-    await deps.kv.set(SESSION_KEY, JSON.stringify(stored));
+  // Every session-store operation runs on one queue. A persist that was
+  // already in flight finishes before a later clear or newer sign-in write,
+  // so write completion order always matches transition order.
+  let storeTail: Promise<void> = Promise.resolve();
+  const enqueueStore = <T>(operation: () => Promise<T>): Promise<T> => {
+    const run = storeTail.then(operation);
+    storeTail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
   };
 
-  const clearStored = async (): Promise<void> => {
-    await deps.kv.remove(SESSION_KEY);
-  };
+  const persist = (stored: StoredSession, ticket: number): Promise<boolean> =>
+    enqueueStore(async () => {
+      if (ticket !== generation) return false;
+      await deps.kv.set(SESSION_KEY, JSON.stringify(stored));
+      return ticket === generation;
+    });
+
+  const clearStored = (): Promise<void> =>
+    enqueueStore(async () => {
+      await deps.kv.remove(SESSION_KEY);
+    });
+
+  const readStored = (): Promise<string | null> =>
+    enqueueStore(() => deps.kv.get(SESSION_KEY));
 
   const expire = async (): Promise<void> => {
-    bumpGeneration();
+    const ticket = bumpGeneration();
     inflight = null;
     inflightId = null;
     accessToken = null;
@@ -112,6 +132,7 @@ export function createSessionManager(deps: SessionDeps) {
     user = null;
     refreshBlocked = false;
     await clearStored();
+    if (ticket !== generation) return;
     snapshot = { status: "expired" };
     emit();
   };
@@ -126,10 +147,11 @@ export function createSessionManager(deps: SessionDeps) {
       user: session.user,
       deviceId: deps.deviceId,
     };
-    // Persist the new refresh token before exposing the session in memory, but
-    // never let a transition that happened while storage was writing resurrect
-    // an old identity.
-    await persist(stored);
+    // Persist the new refresh token before exposing the session in memory; the
+    // queue plus the generation check ensure a transition during the write can
+    // never leave the old identity behind in storage.
+    const persisted = await persist(stored, ticket);
+    if (!persisted) return false;
     if (ticket !== generation) return false;
     refreshToken = stored.refreshToken;
     user = stored.user;
@@ -269,10 +291,11 @@ export function createSessionManager(deps: SessionDeps) {
     },
 
     async restore(): Promise<"signed_in" | "signed_out" | "expired" | "reconnect"> {
-      bumpGeneration();
+      const ticket = bumpGeneration();
       inflight = null;
       inflightId = null;
-      const stored = parseStored(await deps.kv.get(SESSION_KEY));
+      const stored = parseStored(await readStored());
+      if (ticket !== generation) return "signed_out";
       if (stored === null) {
         snapshot = { status: "signed_out" };
         emit();
@@ -281,6 +304,7 @@ export function createSessionManager(deps: SessionDeps) {
       if (stored.deviceId !== deps.deviceId) {
         // The refresh token is bound to another device id; this device must sign in.
         await clearStored();
+        if (ticket !== generation) return "signed_out";
         snapshot = { status: "signed_out" };
         emit();
         return "signed_out";
@@ -299,12 +323,21 @@ export function createSessionManager(deps: SessionDeps) {
     },
 
     async signOut(): Promise<{ serverLogoutFailed: boolean }> {
-      // Invalidate every in-flight refresh before the server call can yield so a
-      // late response can neither adopt this session nor expire a newer one.
-      bumpGeneration();
+      // Invalidate every in-flight refresh/request before the server call can
+      // yield so a late response can neither adopt this session nor expire a
+      // newer one.
+      const ticket = bumpGeneration();
       inflight = null;
       inflightId = null;
       const token = refreshToken;
+      // Clear local memory and enqueue the store clear now: it runs after any
+      // write already in flight and before any newer sign-in write queued later.
+      accessToken = null;
+      accessExpiresAt = 0;
+      refreshToken = null;
+      user = null;
+      refreshBlocked = false;
+      await clearStored();
       let serverLogoutFailed = false;
       if (token !== null) {
         try {
@@ -313,21 +346,21 @@ export function createSessionManager(deps: SessionDeps) {
           serverLogoutFailed = true;
         }
       }
-      accessToken = null;
-      accessExpiresAt = 0;
-      refreshToken = null;
-      user = null;
-      refreshBlocked = false;
-      await clearStored();
+      if (ticket !== generation) return { serverLogoutFailed };
       snapshot = { status: "signed_out" };
       emit();
       return { serverLogoutFailed };
     },
 
     async updateStoredUser(next: UserProfile): Promise<void> {
-      if (refreshToken === null) return;
+      const token = refreshToken;
+      if (token === null) return;
       const ticket = generation;
-      await persist({ refreshToken, user: next, deviceId: deps.deviceId });
+      const persisted = await persist(
+        { refreshToken: token, user: next, deviceId: deps.deviceId },
+        ticket,
+      );
+      if (!persisted) return;
       if (ticket !== generation) return;
       user = next;
       if (snapshot.status === "signed_in") {

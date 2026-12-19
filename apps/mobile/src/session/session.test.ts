@@ -349,4 +349,85 @@ describe("session manager", () => {
     expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
     expect(JSON.parse(h.store.data.get(SESSION_KEY) ?? "{}").refreshToken).toBe("refresh-b");
   });
+
+  test("a sign-in persist in flight during sign-out cannot resurrect the stored session", async () => {
+    const base = memoryStore();
+    const gate = deferred<void>();
+    const writeStarted = deferred<void>();
+    let holdFirstSet = true;
+    const store: ReturnType<typeof memoryStore> = {
+      data: base.data,
+      get: base.get,
+      remove: base.remove,
+      async set(key, value) {
+        if (key === SESSION_KEY && holdFirstSet) {
+          holdFirstSet = false;
+          writeStarted.resolve(undefined);
+          await gate.promise;
+        }
+        await base.set(key, value);
+      },
+    };
+    const h = harness({ store });
+    const signInPromise = h.manager.signIn(user.email, "long-secure-pass-2026");
+    await writeStarted.promise;
+    const signOutPromise = h.manager.signOut();
+    await Promise.resolve();
+    gate.resolve(undefined);
+    await expect(signInPromise).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+    await signOutPromise;
+    expect(base.data.has(SESSION_KEY)).toBe(false);
+    const restored = harness({ store });
+    expect(await restored.manager.restore()).toBe("signed_out");
+  });
+
+  test("a persist from the previous account cannot overwrite a new account in the store", async () => {
+    const base = memoryStore();
+    const gate = deferred<void>();
+    const writeStarted = deferred<void>();
+    let holdAWrite = false;
+    const store: ReturnType<typeof memoryStore> = {
+      data: base.data,
+      get: base.get,
+      remove: base.remove,
+      async set(key, value) {
+        if (key === SESSION_KEY && holdAWrite && value.includes("\"refresh-a\"")) {
+          holdAWrite = false;
+          writeStarted.resolve(undefined);
+          await gate.promise;
+        }
+        await base.set(key, value);
+      },
+    };
+    let logins = 0;
+    const h = harness({
+      store,
+      login: async () => {
+        logins += 1;
+        return logins === 1
+          ? sessionWith("access-a", "refresh-a", user)
+          : sessionWith("access-b", "refresh-b", userB);
+      },
+    });
+    await h.manager.signIn(user.email, "long-secure-pass-2026");
+    holdAWrite = true;
+    const updatePromise = h.manager.updateStoredUser({ ...user, name: "Updated A" });
+    await writeStarted.promise;
+    const signInB = h.manager.signIn(userB.email, "long-secure-pass-2026");
+    await Promise.resolve();
+    gate.resolve(undefined);
+    await updatePromise;
+    await signInB;
+    expect(h.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
+    expect(JSON.parse(base.data.get(SESSION_KEY) ?? "{}")).toMatchObject({
+      refreshToken: "refresh-b",
+      user: { id: userB.id },
+    });
+    const restored = harness({
+      store,
+      refresh: async () => sessionWith("access-b2", "refresh-b2", userB),
+    });
+    expect(await restored.manager.restore()).toBe("signed_in");
+    expect(restored.snapshot()).toMatchObject({ status: "signed_in", user: { id: userB.id } });
+  });
 });
