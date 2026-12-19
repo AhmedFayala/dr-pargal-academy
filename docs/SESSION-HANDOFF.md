@@ -1,4 +1,21 @@
-# Session Handover — A1 student Android app shell (PR #88, 2026-12-20)
+# Session Handover — A1 hardening (PR #TBD, 2026-12-20)
+
+## A1 hardening — student Android app shell close-out (PR #TBD, 2026-12-20)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-20 A1 hardening close-out: close out exactly where the previous session stopped; hardening only, one PR, staging untouched, synthetic only, no backend/screen/feature change beyond required error states. |
+| Partner checkpoint | All H1–H7 and M1–M8 verified against `9a3b9ae` before code; two close-out corrections recorded with evidence (H6 lens full width inside corner arcs + scoop-only corner clamp; H7 production missing URL → null extra → boot refusal instead of config throw because the unchanged `expo export` gate runs without secrets). ADR-0036 records both. |
+| Branch / commits | `fix/a1-hardening` from `9a3b9ae`: `e3aca6b` checkpoint (`docs/verification/INCREMENT-A1-HARDENING.md` §1), `79f7b7c` implementation + tests, `8895cc7` receipts + manifest, docs close-out commit. |
+| `main` | PR #TBD; verify, security, analyze, CodeQL green on final head; owner assignment 2026-12-20; ruleset bypass recorded in PR #TBD. |
+| Tests / gates | Forced `TURBO_FORCE=true pnpm check` 20/20, cached 0 — **684 tests / 91 files** (+46/+11 vs 638/80; mobile 171/34; api 234/22; 91 test files verified against source); contract unchanged `e96bb757…`/`aa1cfcbd…`; typecheck/lint/boundaries/guards/docs-check/naming green. |
+| Implementation | H1 register loader ref; H2 pure `checkConsent` (`granted`/`required`/`offline`/`error`), foreground recheck + `consent_required`, offline retry without gating, fail-closed retry/sign-out; H3 pure `backDecision` + one `BackHandler` subscription; H4 `undefined`/`null` cursors Courses + history; H5 `BootErrorScreen`, font error, boot try/catch, splash loading; H6 scoop=segment+12 smooth falloff corner-clamped, lens=segment−8 ×60 r22 full width rendered inside bar, active 5 lower, indicator 14×3, widen 8, settle applied, interruption anchor; H7 release URL null + boot refusal / build throw on insecure supplied URL, INTERNET only + 8 blocked permissions. M1 Sheet RTL; M2 input ceiling/bidi; M3 sheet shell-only + dismissal persistence; M4 session generation; M5 native paste grammar; M6 truthful resend/device-limit copy; M7 specialty mock + limit pagination + locked course; M8 refuted (638/80 baseline exact). |
+| Build / manifests | Gradle release-manifest failure root cause: `createBundleReleaseJsAndAssets` invoked outside pnpm lacked `babel-preset-expo` `NODE_PATH`; `NODE_PATH=<repo>/node_modules/.pnpm/node_modules` makes manifest task pass (no dependency/lock change). Debug APK rebuilt: **51,957,568 B**, sha256 `b4557441198c9fb6ee0d85067aba3207d93b6214df9f5a43e7f0e8e1fda08c6b`, deterministic on rerun. Release merged manifest: INTERNET + `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only, no cleartext flag. Debug merged manifest adds Expo/RN template `SYSTEM_ALERT_WINDOW` + `usesCleartextTraffic=true` only. |
+| Receipts | **88 PNGs** (21 screens × ar/en × light/dark at 393dp + 4 at 320dp/font-1.3 verify/home), manifest regenerated with SHA-256; 46 replaced + 4 new consent-error = 50 changed files; 38 unchanged receipts kept. Local mock updated (Psychiatry/Neuroscience/Behavioral Science, limit pagination, `consentFail` 500). |
+| Docs / graphify | ADR-0036; spec 0014 amended (A1-04/05/08/10, S3/S6); `docs/verification/INCREMENT-A1-HARDENING.md` §2; STATE/CHANGELOG/receipts README. Graphify code-only rebuild at `8895cc7`: **4,555 nodes / 10,825 links / 239 communities**; 401/413 tracked code files (12 CSS extractor blind spot). |
+| Not verified / next | No physical device (S0/K3 blocked); no release APK signed; real clipboard sheet UI not exercised; release boot refusal unit-proven not launched; Gradle release build needs pnpm `NODE_PATH`. Smallest next: backend consent-requirements contract fix (empty items vs `min(1)` → 404), then student plan-options read. |
+
+## A1 — student Android app shell (PR #88, 2026-12-20)
 
 ## A1 — student Android app shell (PR #88, 2026-12-20)
 

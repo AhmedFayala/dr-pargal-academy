@@ -113,3 +113,152 @@ error/retry states required by the findings (no new feature, player, playback, p
 push, small-update mechanism, or backend change); staging untouched; synthetic data only; existing
 gates unchanged; no direct commits to `main`; receipts only for changed surfaces, unchanged receipt
 files left as-is.
+
+## 2. Close-out — verification, corrections and evidence (2026-12-20)
+
+### 2.1 Commits and scope
+
+| Item | Evidence |
+|---|---|
+| Branch | `fix/a1-hardening` from `9a3b9ae`; checkpoint `e3aca6b`; implementation + tests `79f7b7c` (50 files, +2218/−278); receipts `8895cc7` (52 files, +490/−426: 46 replaced PNGs, 4 new consent-error PNGs, manifest, README); docs close-out commit on this branch |
+| Scope fence | Hardening only: H1–H7 and M1–M8; no new feature, player, playback, payment, downloads, push, small-update mechanism or backend change; no contract, schema, migration or API change; staging untouched (zero staging requests; receipts driven by local mock only); synthetic data only; existing gates unchanged; no direct commits to `main` |
+| Screens added | Only `BootErrorScreen` (`kind="boot" | "consent"`), required by H2/H5; no other screen |
+| ADR | ADR-0036 (new) records the hardening decisions; ADR-0035 accepted and not rewritten; spec 0014 amended in place + `docs/adr/README.md` indexed |
+
+### 2.2 Finding-by-finding final report
+
+| # | Final state | Fix (source) | Regression evidence |
+|---|---|---|---|
+| H1 | **FIXED** | `RegisterScreen.tsx` keeps the latest loader in a ref, effect depends only on `[reloadToken]`; `App.tsx` passes a stable `loadConsentRequirements` `useCallback` keyed to `servicesRef` | `RegisterScreen.test.tsx` rerender with a fresh inline loader after typing keeps the form and typed value mounted, loader called once |
+| H2 | **FIXED** | `auth/consent-check.ts` pure `checkConsent` (`granted`/`required`/`offline`/`error`, session errors rethrown); `App.tsx` rechecks on every foreground resume, dispatches `consent_required` on authoritative mismatch, retries offline on a bounded foreground timer without gating, fails closed to `BootErrorScreen kind="consent"` with Retry + Sign out on non-offline failure; Retry re-runs the check, Sign out clears session | `consent-check.test.ts` outcome matrix; `navigation.test.ts` `consent_required` from shell/course detail; `App.test.tsx` consent endpoint 500 → consent error screen, shell (`My courses`) absent; `BootErrorScreen.test.tsx` retry/sign-out callbacks |
+| H3 | **FIXED** | `navigation.ts` `backDecision` covers every route; one `BackHandler` subscription in `App.tsx`; sheet closes first when visible; yes/no confirm sheets consume and dismiss; consent gate consumes back; course detail → Courses; non-home tabs → Home; device manage → `device_done` clearing scoped token; root surfaces return false (Android backgrounds) | `navigation.test.ts` exhaustive route table; App subscription exists (grep/lines) and uses `backDecision` |
+| H4 | **FIXED** | `CoursesScreen.tsx` and `SubscriptionScreen.tsx` use explicit `undefined` (unset) vs `null` (terminal) cursor; terminal page removes load-more; reload resets to unset; rows deduped by id | `CoursesScreen.test.tsx`, `SubscriptionScreen.test.tsx` two-page mocks: last page has no load-more and no duplicate row |
+| H5 | **FIXED** | `App.tsx` captures `fontError`, wraps boot sequence in try/catch, `mountedRef` for unmount, renders `BootErrorScreen kind="boot"` with Retry remount; `SplashGateScreen.tsx` ready-during-splash renders loading, never `null`; loading window is a real loading surface | `App.test.tsx` font error and runtime rejection → boot retry screen, Retry calls `createRuntime` again; `SplashGateScreen.test.tsx` ready decision renders loading; `BootErrorScreen.test.tsx` |
+| H6 | **FIXED** | `scoop-spec.ts`: `lensInset=8`, `lensHeight=60`, `lensRadius=22`, `scoopExtra=12`, `widening=8`; `scoop-path.ts`: scoop width segment+12 with smooth cubic falloff, corner clamp on scoop; lens width segment−8 with **no width cap**; `ScoopBar.tsx` renders the primary-soft rounded lens element inside the bar at `(height−60)/2 + activeOffset`, applies settle to lens and pocket, animates 5dp offset down to 0; `scoop-motion.ts` retargets from current frame anchor and clears old timer on interrupt | `scoop-path.test.ts` (23 tests across 3 files): scoop 101.5 at 393 / 84 at 320 inner, corner clamp 33.5/16; lens 81.5/64 at all destinations; cubic path; `scoop-motion.test.ts`: settle ≤2, widening +8 peak, interruption from current anchor; `ScoopBar.test.tsx`: lens element present, width/height/radius, settle applied, path mirrors RTL, bar hidden on hidden routes, height 72 |
+| H7 | **FIXED** | `api/base-url.ts`: `resolveBuildApiBaseUrl` production missing → `null` (never emulator), production http/loopback throws, dev allows https or loopback http; `runtime/native.ts` `runtimeApiBaseUrlFrom(extra,null)` throws outside dev; `app.config.ts` mirrors the gate and embeds null when production env missing; `app.json` declares INTERNET only and blocks 8 merged permissions (ACCESS_LOCAL_NETWORK, READ_EXTERNAL_STORAGE, SYSTEM_ALERT_WINDOW, USE_BIOMETRIC, USE_FINGERPRINT, VIBRATE, WRITE_EXTERNAL_STORAGE, BIND_GET_INSTALL_REFERRER_SERVICE) | `base-url.test.ts` release/dev matrix; `runtime/app-config.test.ts` production missing URL → extra null and `runtimeApiBaseUrlFrom(null,false)` throws, https ok, http loopback throws at config, app.json permission policy + blocked list; merged manifest proof §2.3 |
+| M1 | **FIXED** | `Sheet.tsx` modal surface applies `direction: ui.dir` | `Sheet.test.tsx` ar → `direction:rtl`, en → `ltr` |
+| M2 | **FIXED** | `TextField.tsx` TextInput `allowFontScaling`, `maxFontSizeMultiplier=1.3`; `ltr` prop sets `direction`, `writingDirection`, `textAlign:"left"`; email/password fields use `ltr` | `TextField.test.tsx` ceiling constant 1.3, ar email field LTR while label stays RTL, password LTR |
+| M3 | **FIXED** | `gate/app-gate.ts` `updateSheetVisible` only on `shell`/`course_detail`; `session/prefs.ts` `loadDismissedVersion`/`saveDismissedVersion` (`dpa.update.dismissed.v1`, digits-only safe int); `App.tsx` loads dismissal before boot, hides sheet when equal, persists on Later/close | `app-gate.test.ts` visibility matrix; `prefs.test.ts` round-trip/invalid; `App.tsx` behavior + update-sheet receipts show sheet over signed-in shell |
+| M4 | **FIXED** | `session/session.ts` monotonic `generation` bumped on identity transitions; `adopt` rejects stale before/after persist; `refreshNow` ignores stale success/fatal paths and only clears own inflight identity | `session.test.ts` 3 new tests: sign-out during refresh stays signed out, account switch keeps new account, stale fatal does not expire new session (RED observed before source fix) |
+| M5 | **FIXED** | `auth/otp.ts` `classifyOtpInput` + strict `parseOtpText` (6 digits / 3+3 group / Arabic-Indic normalisation); `OtpCode.tsx` native `onChangeText` routes multichar/grouped through same parse/apply path; manual single-character typing never auto-submits | `OtpCode.test.tsx` 12 tests: manual progressive typing no auto-submit; grouped paste auto-submits; Arabic-Indic grouped normalises; `call 123456` rejected, cells stay empty; partial fills no submit |
+| M6 | **FIXED** | `VerifyEmailScreen.tsx` resend failures mapped with `errorMessageKey`; `messages.ts` device-limit action relabelled "Sign in again for a new code" / Arabic; behaviour stays navigating to sign-in | `VerifyEmailScreen.test.tsx` network failure shows offline copy, not rate-limit; `i18n.test.ts` truthful copy both locales |
+| M7 | **FIXED** | `receipts/mock-api.mjs` synthetic Psychiatry/Neuroscience/Behavioral Science courses + lessons; `/v1/courses` honours `limit` clamp 1–100 and pages by cursor including the locked course; consent-failure control for consent-error receipts | `src/receipts/mock-api.test.ts` spawns mock: content specialty, no grammar, 3 courses incl. locked, paged traversal complete (`limit:100` returns 3) |
+| M8 | **REFUTED as source conflict** | Baseline forced run on `9a3b9ae` matched `638 tests / 80 files` and every per-package row in STATE exactly; no record defect at baseline. New absolute count published below | Baseline log `/root/.hermes/cache/scratch/a1-baseline-check.log`; final forced count §2.6 |
+
+#### Corrections to the checkpoint, stated plainly
+
+- **H6 corner clamp (checkpoint §1.3.3 said both scoop and lens clamp).** Geometry check while
+  validating receipts showed that the 60dp-high, 22dp-radius lens with 4dp side inset sits inside
+  the bar's 28dp corner arcs at full `segment − 8` width at edge destinations (at 393dp: 81.5dp
+  lens, left 4dp, top 11dp; bar corner curve is inside that envelope), whereas clamping the lens
+  to the straight-edge span shrank it to 33.5dp (16dp at 320dp) and made edge labels overflow the
+  lens. The owner's ruling says the lens is `segment − 8` wide rendered as designed and the corner
+  clamp protecting the corner radius stays; the clamp now stays on the scoop path (which cuts the
+  top edge and would otherwise cut the corner) and the lens keeps its full width inside the bar.
+  Tests and receipts were recaptured after this correction; `scoop-path.test.ts` asserts lens
+  81.5/64 at every destination and scoop clamp 33.5/16. Red flag for review: this differs from the
+  checkpoint text, and the owner explicitly asked to challenge corner geometry.
+- **H7 missing production URL (checkpoint §1.2/§1.4 said config throws).** The existing
+  `pnpm check` build gate runs `expo export` in production without secrets; throwing at config
+  evaluation for a missing URL broke that unchanged gate. The owner's wording allows "fail the
+  build or boot loudly": a missing production URL now embeds `null` in `extra.apiBaseUrl` (never
+  the emulator default) and `runtimeApiBaseUrlFrom` throws at boot before any API client exists;
+  an insecure or loopback URL **supplied** to production still throws at build. `base-url.test.ts`
+  and `app-config.test.ts` pin the matrix. Also `BIND_GET_INSTALL_REFERRER_SERVICE` was added to
+  the block list after release manifest inspection still showed it.
+- **Colour/cleartext evidence.** Release merged manifest has no `usesCleartextTraffic` attribute;
+  debug merged manifest sets it true (Expo/RN debug template) for the emulator harness only.
+
+### 2.3 Build, Gradle diagnosis, APK and merged manifests
+
+| Item | Evidence (OBSERVED 2026-12-20) |
+|---|---|
+| Gradle failure root cause | `:app:processReleaseMainManifest` depends on `:app:createBundleReleaseJsAndAssets`; Gradle's node invocation lacked pnpm's module path and failed `Cannot find module 'babel-preset-expo'`. The package is installed transitively at `node_modules/.pnpm/node_modules/babel-preset-expo`; pnpm scripts add that `NODE_PATH` automatically, bare Gradle does not. With `NODE_PATH=/root/workspace/Projects/dr-pargal-academy/node_modules/.pnpm/node_modules`, `./gradlew :app:processDebugMainManifest :app:processReleaseMainManifest --no-daemon` exits 0 (`BUILD SUCCESSFUL`). No package or lockfile change; debug assemble does not bundle JS and is unaffected. Future bare release builds need that env or an explicit devDependency decision. |
+| Debug APK | `./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon` exit 0; `app-debug.apk` **51,957,568 bytes**, SHA-256 `b4557441198c9fb6ee0d85067aba3207d93b6214df9f5a43e7f0e8e1fda08c6b` (rebuilt after final `expo prebuild`; identical bytes/hash on re-run, deterministic) |
+| Debug APK permissions (`aapt2 dump badging`) | `android.permission.INTERNET`, `pro.ahmedsaleh.drpargal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX self-defined, no OS capability), plus `android.permission.SYSTEM_ALERT_WINDOW` from the generated Expo/RN debug source manifest only |
+| Release merged manifest (`processReleaseMainManifest`) | `android.permission.INTERNET` + `pro.ahmedsaleh.drpargal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only; no `SYSTEM_ALERT_WINDOW`, no storage/biometric/vibrate/install-referrer; no `usesCleartextTraffic` |
+| Debug merged manifest (`processDebugMainManifest`) | same two plus the debug-template `SYSTEM_ALERT_WINDOW`; `usesCleartextTraffic="true"` only in debug; `enableOnBackInvokedCallback="false"` |
+| `app.json` policy | `android.permissions = ["android.permission.INTERNET"]`; `blockedPermissions` eight entries; test pins both. Debug template `SYSTEM_ALERT_WINDOW` is generated by Expo CNG debug manifest (not repository config); release shipping surface is clean. |
+| Release APK | **Not built or signed**; release signing remains the Phase-0 keystore gate from A1 verification §2.6. Boot refusal was proven by unit tests, not by launching a release APK (none exists). |
+
+### 2.4 Receipts
+
+- **88 PNGs**, 1080×2340, total 12,869,894 bytes; `manifest.json` regenerated from actual files
+  with bytes/SHA-256, 84 matrix (21 screens × ar/en × light/dark) + 4 narrow (verify/home at
+  320dp, font 1.3, ar/en light); coverage assertion passed (exactly one matrix file per
+  screen/locale/theme; no unclassified file).
+- **Changed surfaces recaptured (50 files):** 46 replaced — `signin`, `register`,
+  `forgot-request`, `forgot-token`, `device-limit`, `update-sheet`, `home`, `courses`,
+  `course-detail`, `subscription`, `account` (4 each) and the two narrow `home` shots — plus 4
+  new `consent-error` shots. **Unchanged receipts kept (38 files):** `loading`,
+  `essential-update`, `maintenance`, `welcome`, `register-closed`, `verify`, `consent-gate`,
+  `device-manage`, `session-expired` (4 each) and the two narrow `verify` shots.
+- **Driver:** updated local mock (`receipts/mock-api.mjs`) with Psychiatry/Neuroscience/Behavioral
+  Science content, limit-honouring pagination, and `consentFail` 500 control; `update-sheet`
+  receipts show the sheet over the signed-in shell after entry (not auth); `consent-error`
+  receipts show the truthful retry/sign-out screen after sign-in with `/v1/consent/requirements`
+  returning 500; `device-limit` receipt shows the corrected "Sign in again for a new code"
+  action; Arabic `signin` shows LTR-isolated email placeholder in an RTL layout; shell receipts
+  show the full-width lens and corner-clamped scoop in both themes/locales.
+- **Capture check:** emulator Android 14 API 34 `drpargal-api34`; debug APK above; Metro
+  `CI=1 EXPO_NO_METRO_WORKSPACE_ROOT=1 expo start --port 8123 --clear`; mock at
+  `10.0.2.2:18090`; navigation driven by `adb`/`uiautomator`; single-shot hardware text injection
+  into the OTP field auto-submitted through the strict grammar and reached the shell (observed
+  during recapture; harness submit then found the verify screen already left — evidence of M5's
+  native paste path on the emulator, not a failure). Review of key receipts confirmed lens is
+  wide behind label/indicator, scoop notch corner-clamped, update sheet RTL, consent-error copy
+  and actions, and all three courses including locked.
+
+### 2.5 Docs, ADR and graphify
+
+- **ADR:** `docs/adr/0036-a1-hardening.md` Accepted (owner assignment 2026-12-20), indexed in
+  `docs/adr/README.md`; ADR-0035 untouched. **Spec 0014** updated for A1-04/A1-05/A1-08/A1-10,
+  S3/S6 and status/decision record. This verification record §2; `STATE.md`,
+  `SESSION-HANDOFF.md`, `CHANGELOG.md`, `apps/mobile/receipts/README.md` updated.
+- **Graphify:** code-only rebuild after `8895cc7`: `graphify extract . --code-only` +
+  `cluster-only . --no-label` → **4,555 nodes / 10,825 links / 239 communities** at
+  `built_at_commit 8895cc74ffaf92d4e55bc7fc1936e6aa24a9b217`; 457 source paths in graph;
+  401/413 tracked `.ts/.tsx/.js/.mjs/.py/.sql/.sh/.kt/.java` files covered; the 12 missing are
+  CSS files the extractor does not model (unchanged blind spot); before copy
+  4,378 nodes / 10,460 links / 222 communities → delta +177/+365/+17. Pre-change queries from
+  checkpoint saved at `/root/.hermes/cache/scratch/dpa-a1-hardening/graph-queries.txt`; graph is
+  gitignored and not committed.
+
+### 2.6 Test count reconciliation and gates
+
+- **Final forced run:** `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check`
+  exit 0, **20/20 tasks, cached 0, 684 tests / 91 files**; log
+  `/root/.hermes/cache/scratch/dpa-a1-hardening/check-6.log` (final docs-inclusive run; check-5.log same counts); test file count verified against
+  source (`find … *.test.ts|*.test.tsx|*.test.mjs|*.test.js|*.spec.ts` = 91, mobile 34).
+  Per package: mobile **171/34**; api 234/22; email 34/4; core 32/5; contracts 47/1; db 43/3;
+  worker 24/6; contracts-gen 22/2; config 12/1; design-tokens 15/3; admin 29/6; i18n 14/1;
+  guards 7/3. Delta vs verified baseline `638/80`: **+46 tests / +11 files**; no filtered,
+  skipped or counted-externally tests.
+- Contract unchanged (no API/contract edits); typecheck, lint, naming, docs-check, staging and
+  backup guards, boundaries, build/export all green as part of the 20 tasks.
+- **PR / CI / merge:** PR [to be recorded after opening] on branch `fix/a1-hardening` to `main`;
+  `verify`, `security`, `analyze`, `CodeQL` required on the final head; owner assignment
+  2026-12-20 authorizes this close-out PR; ruleset bypass/merge record in the PR.
+
+### 2.7 What was verified and what was not
+
+| Verified | How |
+|---|---|
+| All H1–H7 and M1–M8 code fixes + regression tests; full forced check 20/20; 684/91 | local forced run + RED observations recorded in session logs |
+| Debug APK builds; deterministic bytes/SHA; merged debug and release permissions; release manifest no cleartext flag | Gradle tasks + `aapt2 dump badging` + merged manifest files |
+| 88 receipts rendered on emulator from debug APK + updated mock, all ar/en/light/dark, consent-error reachable via mock 500 | capture harness + manifest hashes + visual review |
+| Graphify rebuild and coverage | `graphify extract --code-only` + `cluster-only` + JSON analysis |
+| Staging untouched | no staging URL touched; local mock only; no deploy/API code change |
+
+| Not verified (stated plainly) | Why / next |
+|---|---|
+| Physical-device behaviour (touch, keyboard, RTL system rendering, performance, K3/S0) | No physical device attached; emulator only |
+| Real Android clipboard / password-manager sheet | Component tests stub clipboard; emulator single-shot injection exercises the same grammar path |
+| Release APK boot refusal on a real release binary | No release APK built/signed (release key gate); unit tests pin null extra → runtime throw and config build throw |
+| Gradle release build without `NODE_PATH` | Transitive `babel-preset-expo` resolution needs pnpm's path; recorded as a release-build prerequisite, no dependency added in this close-out |
+| Background/foreground consent recheck timer on a physical device over hours | Unit + App tests + mocked states; no long-running emulator soak |
+| 320dp/font-1.3 on every hardened screen | Representative `verify` + `home` narrow receipts kept/recaptured as in A1; full matrix at 393dp/font 1.0 |
+
+**Smallest next increment:** the backend consent-requirements contract fix (empty list vs
+`min(1)` → 404) so registration can open truthfully against staging, then the student
+plan-options read; S0 physical-device gate remains blocked until a low-end device is attached.
