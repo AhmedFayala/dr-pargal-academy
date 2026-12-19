@@ -34,6 +34,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0028 | Dashboard correction round: pending KPI, denied audit outcome, wide layout, date/numeral system | Accepted — owner assignment 2026-12-18 |
 | 0029 | App-config update gate runtime and contract reconciliation | Accepted — owner assignment 2026-12-19 |
 | 0030 | Student device registry, three-device cap, and the scoped device-management session | Accepted — owner assignment 2026-12-19 |
+| 0031 | Student profile update and consent read-back | Accepted — owner assignment 2026-12-19 (B2b) |
 
 Template:
 
