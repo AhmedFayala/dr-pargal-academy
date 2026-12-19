@@ -166,11 +166,72 @@ run and passed 7/7 alone and inside both forced full runs; no test or threshold 
   `graphify query "createSessionWithinDeviceLimit device_management scoped token" --budget 900`
   finds the new store/service/contract nodes. Graph is ignored by git.
 
-## 6. Staging deploy and live probe
+## 6. Staging deploy and live probe (OBSERVED, 2026-12-19)
 
-Recorded after merge in the docs close-out (`docs/STATE.md`, `docs/SESSION-HANDOFF.md`, this
-section), following the B1 precedent: annotated tag, pre-deploy backup, rollback, live probe on
-the loopback origin with synthetic data and the baseline restored exactly.
+**Merge.** PR #77 squash → `db767015f2196ad2dda5583c7194109ba7655bc5` (2026-12-19T14:33Z).
+Checks on head `ffbbf9b420594fc279dbb5f61125464ed38b81b7`: verify pass 1m12s, security pass 15s,
+analyze (actions) pass 40s, CodeQL pass 1m2s. Merged with ruleset bypass recorded in PR #77, under
+the owner's 2026-12-19 B2 assignment (protected paths carry ADR-0030 and the assignment).
+
+**Pre-deploy backup** `/root/.hermes/backups/drpargal-b2-deploy-20261219T143318Z/`:
+`dpa_stg-pre-0013.dump` sha256 `a3a39f5325adb3a93608b484aa73dc8709842eeab5149f3a7284d1aeffa8d08a`
+(159,090 B), `dpa_stg-post-0013-baseline.dump` sha256
+`82ebf86b843d13f5a55c1168f3f90e82f270f4c6e51b24e525cab476e25cba0b` (161,866 B, the post-deploy
+pre-probe baseline used for the probe restore), `drpargal-stg.yml.before`, `admin-before/`.
+Database preimage: 13 migrations, 27 tables, audit 102, users 15, auth_sessions 0,
+`device_notices` absent.
+
+**Deploy.** Annotated tag `staging-2026.12.19.2` → `db76701` (previous `staging-2026.12.19.1` →
+`b78ff86`); `deploy-staging.sh` exit 0; receipt
+`/srv/drpargal/staging/receipts/20261219T143427Z-staging-2026.12.19.2.json` (deployed_at
+`2026-12-19T14:34:27Z`, health live 200 / ready 200); images api `sha256:3dfb9983…`, worker
+`sha256:4bba550a…`, admin `sha256:17112727…`; static index `27cef8e8…`. Post-deploy: **14
+migrations** applied, 28 tables, `device_notices` present (RLS on, 1 own-row SELECT policy,
+`dpa_app` SELECT only), `auth_tokens_kind_ck` includes `device_management`, audit 102, users 15,
+auth_sessions 0, notices 0; units active+enabled; `verify-state: PASS`; edge staging 302 /
+dashboard 302, pargal 200; tunnel config sha256 `e5620f01…` unchanged; monitor 9 signals, 0 open.
+
+**Live probe** (`/root/.hermes/cache/scratch/dpa-b2/live-probe.mjs` → `live-probe.json`; loopback
+`127.0.0.1:18080`, synthetic identity `b2probe.<hex>@demo.invalid`, random password never printed;
+the worker container was **paused** for the probe window so the synthetic verification and
+device-management emails could not leave the host; the probe read the sealed outbox payloads with
+the staging KEK, never printed): **21 / 21 steps passed.**
+
+| Step | Observed |
+|---|---|
+| register → verify_email code → email/verify on D1 | 202 → 200 full session (device 1) |
+| login D2, D3 | 200, 200 (cap full) |
+| login D4 | **403 `DEVICE_LIMIT_REACHED`**, `messageKey` exact, no tokens in body |
+| device-management code from another device | 422 `INVALID_VERIFICATION_CODE` |
+| code from D4 | 200 `{accessToken, Bearer, 600 s, scope device_management}`, no refresh token; claims aud `dr-pargal-app`, ttl 600, sub matches the account |
+| code replay | 422 |
+| GET /v1/devices (scoped) | 200; 3 devices D1/D2/D3, maxDevices 3, notices [] |
+| scoped token on /v1/auth/me, /v1/entitlements, /v1/consent/accept | 401, 401, 401 |
+| GET /v1/devices without token | 401 |
+| DELETE /v1/devices/D1 (scoped) | 204; list → 2 (D2, D3); repeat → 404 `NOT_FOUND` |
+| fresh login D4 | 200 with refresh token; list → D2, D3, D4; /v1/auth/me 200 |
+| DB distinct active devices | 3 |
+| audit rows for the synthetic actor | register, email_verified, login×2, device_limit_refused (denied), device_management_started, device_revoked, login |
+
+**Baseline restored exactly.** After the probe, API and worker were stopped, the database was
+restored in place from the post-deploy pre-probe dump (`pg_restore --clean --if-exists
+--single-transaction`, exit 0, 0 warnings; procedure rehearsed on a scratch database first), and
+API and worker started. Post-restore counts equal the pre-probe baseline: users 15, auth_sessions
+0, auth_tokens 16, email_outbox 1, rate_limit_buckets 9, idempotency_records 0, consent_records
+0, device_notices 0, audit_log 102 (max id 102), migrations 14, tables 28; 0 synthetic users and
+0 synthetic outbox rows remain; health 200/200; containers healthy; worker unpaused; edge
+staging/dashboard 302, pargal 200; `verify-state: PASS`; monitor 9 signals, 0 open.
+
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.2 bash
+infra/scripts/deploy-staging.sh staging-2026.12.19.1` — code-only; the previous API ignores
+`device_notices` and the widened `auth_tokens_kind_ck`, but reverting to `.1` removes cap
+enforcement, so it is an emergency path only. Full rollback including the trim's session
+revocations restores `dpa_stg-pre-0013.dump`. Schema rollback: delete any `device_management`
+tokens, drop `device_notices`, restore the 0003 `auth_tokens_kind_ck`.
+
+**Graphify after merge.** Rebuilt code-only on `ea41f8d` (PR #77 code commit): 3,823 nodes /
+8,301 links / 214 communities / 350 source files (baseline `b78ff86`: 3,734 / 8,045 / 205 / 341);
+delta +89 / +256 / +9 / +9 sources explained in §5.2.
 
 ## 7. Not verified
 

@@ -4,6 +4,17 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — B2 device registry, three-device cap, scoped device-management session (2026-12-19)
+
+- Derived distinct-active-device model over `auth_sessions` (active = `revoked_at is null and expires_at > at`), cap **3** per account; atomic enforcement at login and email/verify in one `withSubject` transaction with a per-user `pg_advisory_xact_lock`, so concurrent fourth-device sign-ins cannot both take the last slot; re-login on an active device takes no slot.
+- Fourth-device refusal: `403 DEVICE_LIMIT_REACHED` (`error.DEVICE_LIMIT_REACHED` ar/en) only after the real password and eligibility checks; queues a 15-min, 5-attempt, single-use 6-digit code salted with `(user_id, device_id)` (sealed outbox, `device_management` email template); audit `auth.device_limit_refused` (`denied`).
+- `POST /v1/auth/device-management/verify` consumes the code atomically and returns a 10-min token `scope=device_management` with **no refresh token and no session row**; `readStudentClaims` refuses any `scope` claim on me/consent/entitlements; `GET /v1/devices` (devices, maxDevices, notices) and `DELETE /v1/devices/{deviceId}` accept a full student token or the scoped token only; revoke frees the slot and kills the device's refresh token; cross-user revoke answers the same 404.
+- Freeing rules: logout (same per-user lock) frees a slot only when it revokes the device's last active session; refresh rotation never extends the absolute 30-day expiry; a session is inactive exactly at `expires_at`.
+- Migration `0013_device_registry.sql` (14th): `device_notices` (RLS own-row SELECT, `dpa_app` SELECT only), `auth_tokens_kind_ck` + `device_management`, one-time trim of existing >3-device accounts to the 3 most recently active (recency desc, device_id asc) with one notice row and one `auth.devices_trimmed` audit row per account; 28 tables.
+- Contract: `DEVICE_LIMIT_REACHED`; `DeviceManagementSession`, `DeviceListResponse`, `DeviceSummary`, `DeviceNotice`, `DeviceParams`, `DeviceManagementVerifyRequest`; OpenAPI `f18c4462…` / client `21196f7f…`; ADR-0030; spec 0009; archify workflow diagram (4 gates pass); verification record.
+- Tests: forced `pnpm check` 19/19 — **453 tests / 52 files** (+30/+2; api 197/18, contracts 39/1, i18n 13/1, db 34/2); concurrent sign-in race, concurrent code redemption, expiry boundary, logout last-session, cross-user denial, trim rules and RLS.
+- Deploy: annotated tag `staging-2026.12.19.2` → `db76701`, receipt `20261219T143427Z`, pre-deploy dump `a3a39f53…`, 14 migrations; live probe **21/21** with synthetic data, worker paused, baseline restored exactly from the post-deploy dump (`82ebf86b…`); rollback to `.1` is code-only (emergency; removes cap enforcement), full rollback restores the pre-deploy dump.
+
 ### Added — B1 app-config update gate runtime and contract reconciliation (2026-12-19)
 
 - `GET /v1/app/config` implemented (was contract-only, KI-11): the latest active `app_releases` row drives min/latest/essential/`apkUrl`/sha256/`releaseNotesUrl`; `updateRequired = current < min || (essential && current < latest)`, `updateAvailable = current < latest && !updateRequired`; draft/revoked rows ignored; `404 NOT_FOUND` when no active release exists.

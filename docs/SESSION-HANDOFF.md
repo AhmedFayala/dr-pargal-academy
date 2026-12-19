@@ -1,4 +1,23 @@
-# Session Handover — Student app B1 live on staging-2026.12.19.1 (PR #75)
+# Session Handover — Student app B2 live on staging-2026.12.19.2 (PR #77)
+
+## 0.00000000000000 Student Android app programme — B2 live on `staging-2026.12.19.2` (2026-12-19, fourteenth session)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-19: B2 only — device registry, three-device cap, device list/revoke, limited management session for a fourth device. |
+| `main` | PR #77 squash `db767015f2196ad2dda5583c7194109ba7655bc5` (2026-12-19T14:33Z); verify/security/analyze/CodeQL green on head `ffbbf9b4`; protected paths under assignment + ADR-0030; ruleset bypass recorded in PR #77. |
+| Model | Derived distinct-active-device over `auth_sessions` (`device_id` with `revoked_at is null and expires_at > at`), cap 3, per account; no new registry table. Atomic cap in `createSessionWithinDeviceLimit` (per-user `pg_advisory_xact_lock`, distinct count, insert) at login and email/verify. |
+| Fourth device | 403 `DEVICE_LIMIT_REACHED` after password + eligibility; queues single-use 6-digit code (15 min, 5 attempts) salted with `(user_id, device_id)`; `POST /v1/auth/device-management/verify` → 10-min token `scope=device_management`, no refresh token, no session row; `readStudentClaims` rejects any `scope` claim on me/consent/entitlements; device endpoints accept full student or `device_management` only. |
+| Endpoints | `POST /v1/auth/device-management/verify`; `GET /v1/devices` (`devices`, `maxDevices`, `notices`); `DELETE /v1/devices/{deviceId}` (204 / 404). |
+| Migration | `0013_device_registry.sql` (14th): `device_notices` (RLS own-row SELECT, grant SELECT only), `auth_tokens_kind_ck` + `device_management`, one-time trim of >3-device accounts to the 3 most recently active with notice + `auth.devices_trimmed` audit rows. 28 tables. |
+| Contract | `DEVICE_LIMIT_REACHED`; `DeviceManagementSession`, `DeviceListResponse`, `DeviceSummary`, `DeviceNotice`, `DeviceParams`, `DeviceManagementVerifyRequest`; login/verify 403 documents; OpenAPI `f18c4462…` / client `21196f7f…`; `contracts:check` OK. i18n ar/en error + `device_management` email template. |
+| Tests | Forced `pnpm check` exit 0, 19/19 tasks, cached 0, **453 tests / 52 files** (+30/+2 vs B1: api 197/18, contracts 39/1, i18n 13/1, db 34/2, etc.); TDD RED→GREEN recorded; concurrent sign-in race (one 200/two 403, distinct 3), concurrent code redemption (one 200/one 422), expiry boundary, logout last-session, cross-user denial, trim recency/tie-break/RLS. |
+| Deploy / live | Annotated tag `staging-2026.12.19.2` → `db76701` (previous `.1` → `b78ff86`); receipt `20261219T143427Z-staging-2026.12.19.2.json`; pre-deploy dump `/root/.hermes/backups/drpargal-b2-deploy-20261219T143318Z/dpa_stg-pre-0013.dump` sha256 `a3a39f53…`; post-deploy baseline dump `82ebf86b…`; 14 migrations, 28 tables; health 200/200; units active; tunnel config sha unchanged; monitor 9 signals 0 open. **Live probe 21/21** (synthetic `b2probe.*@demo.invalid`, worker paused to prevent external send, sealed code read with KEK): register→verify D1, login D2/D3, D4 403, wrong-device 422, D4 200 scoped token 600 s no refresh, replay 422, list 3, 401 me/entitlements/consent, revoke D1 204 frees slot, fresh D4 200, DB distinct 3. **Baseline restored exactly** from the post-deploy dump (`pg_restore --clean --if-exists --single-transaction`, rehearsed on scratch): users 15, sessions 0, auth_tokens 16, outbox 1, buckets 9, audit 102 (max 102), notices 0, migrations 14, tables 28, 0 synthetic rows; health 200/200. |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.2 bash infra/scripts/deploy-staging.sh staging-2026.12.19.1` (code-only; drops cap enforcement — emergency only); full rollback restores `dpa_stg-pre-0013.dump`; schema rollback drops `device_notices` and restores the 0003 `auth_tokens_kind_ck`. |
+| Graphify | Pre-change inventory + queries captured (`/root/.hermes/cache/scratch/dpa-b2/graph-before/`); rebuild on `ea41f8d`: 3,823 nodes / 8,301 links / 214 communities / 350 source files (delta +89/+256/+9, explained in verification §5.2). |
+| Records | ADR-0030; spec 0009; `docs/architecture/diagrams/increment-b2-device-registry.html` (archify 4 gates pass, pinned `ea41f8d`); `docs/security/database-hardening.md` addendum; `docs/verification/INCREMENT-B2-DEVICE-REGISTRY.md`. |
+| Scope fence | B2 only; staging only; synthetic data only; no profile/consent/catalog/playback/push/account-deletion/app-UI; gates unchanged. |
+| Not verified / next | Android client absent; Cloudflare edge not probed with a service token (loopback origin probed); schema rollback not drilled; reinstall UUID = new device by design; access tokens outlive revocation ≤15 min (KI-56). S0 still blocked (no physical device). Smallest next: B3 as sequenced, or S0 once a device is attached. |
 
 ## 0.0000000000000 Student Android app programme — B1 live on `staging-2026.12.19.1` (2026-12-19, thirteenth session)
 
