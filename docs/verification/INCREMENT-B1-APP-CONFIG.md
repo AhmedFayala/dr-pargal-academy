@@ -167,17 +167,72 @@ degree 2. Output kept in `/root/.hermes/cache/scratch/dpa-b1/graph-before.txt`.
 The graph is not queried for SQL/config keys (AST-blind): route and key inventory came
 from `grep -rn` as the skill requires.
 
-## 5. Staging deploy and live probe
+## 5. Staging deploy and live probe (OBSERVED, 2026-12-19)
 
-_(recorded at close-out after the annotated tag deploy)_
+**Merge.** PR #75 squash → `b78ff864daa3b072498c436b4bcd884fc8a0bb85`
+(`2026-12-19T13:59:37Z`). Checks on head `b9f5064100e4aa6d7ec69aa273b7f432416aff26`:
+verify pass 1m30s, security pass 16s, analyze (actions) pass 43s, CodeQL pass 3s.
+Merged with ruleset bypass recorded, under the owner's 2026-12-19 assignment
+(protected paths carry ADR-0029 and the assignment).
+
+**Pre-deploy backup** `/root/.hermes/backups/drpargal-b1-deploy-20261219T135945Z/`:
+`dpa_stg-pre-0012.dump` sha256
+`9c4a62bc1c373cac15f45846ccc0b9a51367ecd4410fd354cc5848d4a99bf972` (158,795 B,
+374 TOC lines), `drpargal-stg.yml.before`, `admin-before/`. Database preimage:
+app_releases 0, app_config 1, consent_policies 0, audit 102, 12 migrations.
+
+**Deploy.** Annotated tag `staging-2026.12.19.1` → `b78ff86` (previous
+`staging-2026.12.18.4` → `9516a5f`); `deploy-staging.sh` exit 0; receipt
+`/srv/drpargal/staging/receipts/20261219T140055Z-staging-2026.12.19.1.json`
+(deployed_at `2026-12-19T14:00:55Z`, health live 200 / ready 200); images api
+`sha256:c2970056…`, worker `sha256:477c0c65…`, admin `sha256:9d0c3d81…`; static
+index `c7d3bca8…`. Post-deploy: **13 migrations** applied, column
+`release_notes_url text` and constraint `app_releases_notes_url_ck` present; units
+active+enabled; `verify-state: PASS`; edge staging 302 / dashboard 302 (Access),
+`pargal` 200 / `/admin` 404; tunnel config sha256 `e5620f01…` unchanged against the
+pre-deploy copy; monitor run 16:02:02 EET: 9 signals, 0 open.
+
+**Live probe by `versionCode`** (`/root/.hermes/cache/scratch/dpa-b1/live-probe.json`,
+loopback `127.0.0.1:18080`, synthetic active release row only, removed in `finally`):
+**14 / 14 cases passed.**
+
+| Case | HTTP | Observed |
+|---|---|---|
+| no active release | 404 | `NOT_FOUND` |
+| `versionCode=0` / `platform=ios` | 400 | `VALIDATION_ERROR` |
+| v2 (below min 3) | 200 | `updateRequired: true, updateAvailable: false` |
+| v3 / v4 (at min, below latest) | 200 | `false / true`, `essential: false`, `apkUrl`, `sha256`, `releaseNotesUrl` exact |
+| v5 / v6 (at / above latest) | 200 | `false / false` |
+| essential latest, v4 | 200 | `essential: true, updateRequired: true, updateAvailable: false` |
+| essential latest, v5 | 200 | `false / false`, `essential: true` |
+| draft v9 + revoked v8 present | 200 | latest stays 5 |
+| maintenance on | 200 | `maintenance: true`, `message: {ar, en}` |
+| maintenance off with stored message | 200 | `maintenance: false`, `message: null` |
+| malformed maintenance row | 500 | `INTERNAL_ERROR` |
+
+Cleanup restored the baseline exactly: app_releases 0, app_config 1,
+consent_policies 0, audit 102, `appconfig:ip` buckets 0 (the trailing
+cleanup-verification request created one bucket row which was deleted and
+re-counted 0); after cleanup the endpoint answers 404 `NOT_FOUND`.
+
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.1 bash
+infra/scripts/deploy-staging.sh staging-2026.12.18.4`; migration 0012 is additive
+so the previous API ignores the column; schema rollback drops
+`app_releases_notes_url_ck` then `release_notes_url` (or restores the dump above).
+
+**Graphify after merge.** Code-only rebuild on `b78ff86`: **3,734 nodes / 8,045
+links / 205 communities** (previous graph `25c41c9`: 3,664 / 7,905 / 206; delta
++70 / +140 / −1); new `app-config` symbols present. The old graph inventory was
+not copied before extraction, so a source-file inventory delta is not claimed.
 
 ## 6. Not verified
 
 - S0 — all five physical-device receipts (blocked; see `STUDENT-APP-S0.md`).
 - The Android client does not exist; no UI flow was exercised against the endpoint.
-- Staging live probe and CI security/analyze/CodeQL results are recorded at close-out.
 - The migration's schema rollback (drop constraint + column) was not drilled; the dump
   restore is the recorded rollback path for data.
+- `GET /v1/app/config` through the Cloudflare Access edge was not probed with a
+  service token; the probe ran on the loopback origin the tunnel targets.
 
 ## 7. Smallest next increment
 
