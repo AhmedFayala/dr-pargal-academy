@@ -123,3 +123,98 @@ unchanged; no direct commits to `main`. Receipts only if a surface visibly chang
 planned fixes changes rendered layout/copy; the OTP input is visually identical and has no receipt
 screen; the consent screens keep their existing visuals — confirm at close-out and recapture only
 if a receipt diff proves otherwise).
+
+## 2. Close-out — verification, corrections and evidence (2026-12-20)
+
+### 2.1 Commits and scope
+
+| Item | Evidence |
+|---|---|
+| Branch | `fix/a1-final-fixes` from `6b63519`; checkpoint `1cacbf6`; implementation commits `f3e04ce` (H1), `fe8c087` (H2/M1/M2), `23a22e3` (H3), `7b5b72a` (M4), `7d9feb6` (M3), `30705cf` (M5), `40d23cf` (M7), `6565ba5` (M6); docs close-out commit on this branch |
+| PR | PR #90 to `main`; `verify`, `security`, `analyze`, `CodeQL` required green on the final head; owner assignment 2026-12-20 authorizes this close-out; protected docs paths (`docs/adr/0037-a1-final-fix.md`, `docs/adr/README.md`, `docs/specs/0014-student-app-shell.md`, `docs/STATE.md`, `docs/SESSION-HANDOFF.md`) updated under that assignment |
+| Scope fence | Fix only for the three high and seven medium findings; no new screen, feature, player, playback, payment, downloads, push, small-update mechanism, backend, contract, schema, migration or release build; staging untouched; synthetic data only; existing gates unchanged; no direct commits to `main` |
+| Receipts | None recaptured: no rendered layout or copy changed (H1 native splash, H2/M1/M2 consent state/landing, H3/M4 session layer, M3 hidden input prop, M5 duplicate collapse, M6 test runner, M7 URL guard); 88 existing receipt files and `manifest.json` unchanged |
+
+### 2.2 Finding-by-finding final report
+
+| # | Final state | Fix (source) | Regression evidence (RED before → GREEN after) |
+|---|---|---|---|
+| H1 | **FIXED** | `App.tsx` effect hides the native splash when `fontsLoaded \|\| fontError !== null`; existing services/boot-failure hides kept | `App.test.tsx`: `expo-splash-screen` `hideAsync` is now a spy; font-error, boot-rejection and successful-boot tests assert it is called. RED: `a font load error … hides the native splash` failed (hideAsync never called, waited to timeout). GREEN: 10 App tests pass. |
+| H2 | **FIXED** | `navigation.ts` `consentResolvedEvent(route, outcome)` route-aware landing table; `App.tsx` clears `consentError` on every outcome including `SessionError`/`offline`, uses the table for granted/offline, keeps `required` routing, ignores `required` over blocking gates | `navigation.test.ts` table over all routes × granted/offline; `App.test.tsx` four tests: initial-error retry granted → Home; sign-in-error retry granted leaves sign-in → Home; retry `SessionError` clears overlay → `Session ended`; retry offline clears overlay → Home. RED: all four failed (`My courses` / `Session ended` absent; overlay or splash/signin remained). GREEN: pass. |
+| H3 | **FIXED** | `session.ts` single promise queue for all session-store `get`/`set`/`remove`; `persist(stored, ticket)` checks generation before and after write; `adopt`/`updateStoredUser` use it; `signOut` clears memory and queues clear before logout, emits only on current ticket; `expire` ticket-guarded; `restore` reads through the queue | `session.test.ts` deferred-store tests: (a) sign-in persist in flight during sign-out → store empty, fresh `restore()` `signed_out`; (b) previous-account persist in flight while B signs in → store/restore B. RED: (a) store key still present after clear; (b) stored `refresh-a` overwrote B. GREEN: all 16 session tests pass. |
+| M1 | **FIXED** | `App.tsx` `consentCheckSeqRef` + captured session user id; results (and session-error routing) apply only when sequence current and identity still matches signed-in user; sign-out/accept invalidate; expired state accepted for the check's own session error | `App.test.tsx` concurrency tests via foreground `AppState` changes: stale older check resolving `required` after newer grant cannot gate; check resolving after sign-out cannot gate. RED: `Updated terms` gate appeared in both. GREEN: shell/Welcome stay. |
+| M2 | **FIXED** | `App.tsx` offline branch clears `consentError`, lands via `consentResolvedEvent` (pre-entry → shell; gate/shell stay) and keeps bounded recheck timer | `App.test.tsx` initial error → retry offline clears overlay and shows Home; RED overlay remained. GREEN pass. |
+| M3 | **FIXED** | `OtpCode.tsx` removes native `maxLength={6}`; `classifyOtpInput`/`parseOtpText` bound manual input and parse grouped/Arabic pastes | `OtpCode.test.tsx` asserts hidden input `maxLength === -1`; RED observed `expected 6 to be -1`; GREEN 13 tests (grouped/Arabic/partial/manual all pass). |
+| M4 | **FIXED** | `session.ts` `request()` captures generation after `ensureAccess`; stale `401` throws `SESSION_EXPIRED` before refresh/retry; after refresh re-checks; retry `401` expires only on current ticket | `session.test.ts` request blocked as A, A signs out, B signs in, A's call rejects `UNAUTHORIZED`; RED resolved `access-b2` (retried as B); GREEN rejects `SESSION_EXPIRED`, `fn` called once, no refresh, B store intact. |
+| M5 | **FIXED** | `SubscriptionScreen.tsx` composite `historyItemKey` over the 11-field safe projection; dedupes on append and render; record wording corrected (contract has no id) | `SubscriptionScreen.test.tsx` repeated page item plus one new item; RED rendered 3 grants; GREEN renders 2 with load-more gone. |
+| M6 | **FIXED** | `services/worker/vitest.config.ts` includes only `src/**/*.test.ts`; guard test pins it; docs/record counts corrected | RED: bare worker run was 6 files / 24 tests versus `vitest run src` 3/12; guard test failed `ENOENT` before config. GREEN: worker bare run 4 files / 13 tests; full forced run 686/89; source `git ls-files` test files = 89. |
+| M7 | **FIXED** | `base-url.ts` `isLoopbackHost`/`isUnspecifiedHost` (localhost variants, 127/8, 0/8, ::, ::1, IPv4-mapped, emulator 10.0.2.2); mirrored in `app.config.ts`; release rejects both sets; dev http only loopback/emulator | `base-url.test.ts` and `app.config.test.ts` variant matrices; RED: `127.0.0.2` did not throw in release/config and dev http threw; GREEN: 8 base-url/app-config tests pass. |
+| M8 | **DEFERRED (recorded)** | Not changed: `anchorOf` omits `settleY` and there is no frame-time velocity model; recorded for glass-gate pass per assignment | No code change; recorded in checkpoint §1.2, ADR-0037 and this close-out. |
+
+#### Corrections to the record and checkpoint
+
+- **Test count source truth (M6).** PR #89's record claimed **684 tests / 91 files** with “91 test
+  files verified against source”. The 91 was a `find` that included three untracked compiled files
+  (`services/worker/dist/email-transport.test.js`, `outbox.test.js`, `runtime.test.js`); the worker
+  row 24/6 was 12/3 source tests plus 12/3 compiled copies. Source baseline is **672 tests / 88
+  files**; this increment adds 13 mobile tests (no new mobile file) and 1 worker guard test/file →
+  **686 tests / 89 files** (verified by `git ls-files`: 89 test files; per-package counts below).
+- **History dedupe wording (M5).** The A1 hardening record's H4 row said rows were “deduped by id”;
+  `EntitlementHistoryItem` has no `id` field (`packages/contracts/src/entitlements.ts:114-129`).
+  The implemented key is the full student-visible composite projection; the record is corrected
+  here and in ADR-0037.
+- **Checkpoint prediction check.** The checkpoint proposed 686/89 after the planned tests and
+  M8 deferral; the forced run confirms exactly 686 tests / 89 files.
+
+### 2.3 Test count reconciliation and gates
+
+- **Forced run (code head before docs close-out):**
+  `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check` exit 0,
+  **20/20 tasks, cached 0, 686 tests / 89 files**; log
+  `/root/.hermes/cache/scratch/dpa-a1-final/check-1.log`.
+- **Per package:** mobile **184/34**; api 234/22; db 43/3; email 34/4; core 32/5; contracts 47/1;
+  contracts-gen 22/2; worker **13/4**; config 12/1; design-tokens 15/3; admin 29/6; i18n 14/1;
+  guards 7/3. Sum = **686 tests / 89 files**. Source test files via `git ls-files` =
+  **89**; no filtered, skipped or counted-externally tests in the run (all `passed`).
+- Contract unchanged (no API/contract edits); typecheck, lint, naming, docs-check, staging and
+  backup/monitor guards, boundaries, build/export all green as part of the 20 tasks.
+- **Final docs-inclusive forced run** after the close-out commit: recorded in the PR and
+  `/root/.hermes/cache/scratch/dpa-a1-final/check-2.log` (same 686/89, 20/20, cached 0).
+
+### 2.4 Graphify and docs
+
+- **Graphify pre-change:** five queries saved at
+  `/root/.hermes/cache/scratch/dpa-a1-final/graph-queries.txt` (truncated BFS locate aid; direct
+  source reads supplied every line evidence).
+- **Graphify rebuild:** code-only `graphify extract . --code-only` + `graphify cluster-only .
+  --no-label` at `6565ba5` → **4,578 nodes / 10,881 links / 240 communities**; log
+  `/root/.hermes/cache/scratch/dpa-a1-final/graphify-extract.log`. **402/402** tracked code files
+  in modeled extensions appear in the graph; 12 tracked CSS files remain the extractor blind spot;
+  three no-symbol warnings named (`base-url.test.ts`, worker `vitest-config.test.ts`,
+  `vitest.config.ts` — file nodes present, no symbols). `graphify-out/` is gitignored.
+- **Docs:** ADR-0037 added and indexed in `docs/adr/README.md`; spec 0014 amended (status, A1-05,
+  A1-06, A1-10, S3, S4, acceptance 2); this verification record §2; `docs/STATE.md`,
+  `docs/SESSION-HANDOFF.md`, `CHANGELOG.md` updated.
+
+### 2.5 What was verified and what was not
+
+| Verified | How |
+|---|---|
+| All H1–H3, M1–M7 fixes with regression tests that failed before and pass after | focused RED runs recorded above; mobile 184/34, worker 13/4; forced `pnpm check` 20/20 cached 0, 686/89 |
+| Consent landing table covers every `NavRoute` × granted/offline; App overlay clears on granted/offline/session-error; stale sequence and post-sign-out results discarded | `navigation.test.ts`, `App.test.tsx` (10 tests) |
+| Session store ordering under deferred writes (sign-out and account switch); cross-account request retry rejected without refresh/retry | `session.test.ts` (16 tests) |
+| Native OTP input has no length cap; grouped/Arabic/partial/manual paths unchanged | `OtpCode.test.tsx` (13 tests) |
+| Subscription history duplicate across pages renders once; pagination terminal behavior unchanged | `SubscriptionScreen.test.tsx` (2 tests) |
+| Release/dev URL guard covers loopback/unspecified/mapped variants in runtime and Expo config | `base-url.test.ts` + app-config test (8 tests) |
+| Worker bare test run executes source only (4/13) and full workspace count reconciles to 89 source files | `pnpm --filter @dr-pargal/worker test`; `git ls-files`; forced run logs |
+| Staging untouched | `bash scripts/verify-state.sh` still reports tag `staging-2026.12.19.6` → `23a0d61`, health 200/200, `verify-state: PASS`; no staging request made |
+| Receipts unchanged | no rendered surface/layout/copy changed; no receipt file or manifest diff; no recapture needed |
+
+| Not verified (stated plainly) | Why / next |
+|---|---|
+| Physical-device font-error splash hide (native splash lifecycle on a real Android build) | No physical device attached; proven by an `AppRoot` effect + spy test that fails before the fix; emulator/device observation remains an external gate |
+| Real Android clipboard/autofill grouped paste with `maxLength` removed | Component test proves the prop is gone and grammar paths pass in jsdom; actual Android IME/paste behavior was not re-observed on an emulator or device in this increment |
+| Long-running foreground consent retry timer over hours on device | Unit/App tests with fake/explicit state only |
+| Release APK build/signing and release boot refusal on a release binary | No release APK built/signed; release key gate unchanged; unit tests pin the URL/config behavior |
+| Scoop interruption settle-offset/velocity continuity | Deferred to glass-gate pass (`M8`), recorded for that pass |
+

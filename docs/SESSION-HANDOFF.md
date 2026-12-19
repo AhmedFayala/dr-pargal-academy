@@ -1,4 +1,17 @@
-# Session Handover — A1 hardening (PR #89, 2026-12-20)
+# Session Handover — A1 final fix (PR #90, 2026-12-20)
+
+## A1 final fix — final review close-out (PR #90, 2026-12-20)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-20 final A1 fix increment for the three high and seven medium findings from the independent line-by-line review of PR #89; fix only, one PR, staging untouched, synthetic data only, existing gates unchanged, no direct commits to `main`, receipts only for visibly changed surfaces. |
+| Partner checkpoint | `docs/verification/INCREMENT-A1-FINAL-FIX.md` §1 (commit `1cacbf6`): H1–H3 and M1–M7 confirmed against `6b63519` with code evidence; M8 scoop interruption offset/velocity recorded for the glass-gate pass; M5 contract-has-no-id nuance and M6 source-truth correction stated before code. |
+| Branch / commits | `fix/a1-final-fixes` from `6b63519`: `1cacbf6` checkpoint, `f3e04ce` H1 splash, `fe8c087` H2/M1/M2 consent, `23a22e3` H3 store queue, `7b5b72a` M4 retry identity, `7d9feb6` M3 OTP cap, `30705cf` M5 history dedupe, `40d23cf` M7 loopback guard, `6565ba5` M6 worker runner; docs close-out commit. |
+| `main` | PR #90; verify, security, analyze, CodeQL required green on the final head; owner assignment 2026-12-20; staging untouched. |
+| Tests / gates | Forced `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check` exit 0, 20/20 tasks, cached 0 — **686 tests / 89 files** (mobile 184/34; worker 13/4; api 234/22; db 43/3; email 34/4; core 32/5; contracts 47/1; contracts-gen 22/2; config 12/1; design-tokens 15/3; admin 29/6; i18n 14/1; guards 7/3); source baseline corrected from PR #89's 684/91 to **672/88** (12 compiled worker tests / 3 dist files double-counted); contract unchanged `e96bb757…`/`aa1cfcbd…`; typecheck/lint/boundaries/guards/docs-check/naming green. |
+| Implementation | H1 splash hides when `fontsLoaded \|\| fontError !== null`; H2 `consentResolvedEvent` route-aware landing and overlay clearing on every outcome incl. offline/SessionError; M1 consent sequence + user-id guard; M2 offline retry clears overlay; H3 serialized session store queue with generation-checked persist/clear/read, signOut/expire ticket guards; M4 request retry identity guard (no refresh/retry/expire across accounts); M3 hidden OTP input `maxLength` removed; M5 Subscription history composite dedupe; M6 worker vitest config source-only + guard test; M7 loopback/unspecified predicate in `base-url.ts` + `app.config.ts`. M8 scoop interruption settle-offset/velocity deferred and recorded for glass-gate pass. |
+| Receipts / docs / graphify | No rendered surface changed: 88 receipts and manifest untouched (no recapture). ADR-0037 indexed; spec 0014 amended; `docs/verification/INCREMENT-A1-FINAL-FIX.md` §1–§2; STATE/CHANGELOG updated. Graphify code-only rebuild at `6565ba5`: **4,578 nodes / 10,881 links / 240 communities**; 402/402 modeled tracked code files (12 CSS blind spot); pre-change queries saved. |
+| Not verified / next | No physical device (S0/K3 blocked); physical font-error splash hide and real Android IME grouped paste not device-observed; long consent timer unit/App-tested only; no release APK built/signed; release boot refusal unit-proven. Next: backend consent-requirements contract fix so create-account opens truthfully, then student plan-options read; glass-gate pass carries scoop interruption settle-offset/velocity follow-up. |
 
 ## A1 hardening — student Android app shell close-out (PR #89, 2026-12-20)
 
