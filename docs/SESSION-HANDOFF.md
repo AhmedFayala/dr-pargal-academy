@@ -1,16 +1,21 @@
-# Session Handover — Student app B4 live on staging-2026.12.19.5 (PR #84)
+# Session Handover — B1–B4 hardening increment live on staging-2026.12.19.6 (PR #86)
 
-## Hardening increment — code complete on `fix/hardening-b1-b4`, deploy pending (2026-12-19)
+## Hardening increment — live on `staging-2026.12.19.6` (PR #86, 2026-12-19)
 
 | Item | State |
 |---|---|
 | Assignment | Owner 2026-12-19 hardening close-out: five medium findings from the B1–B4 line review + five cheap lows; one hardening PR, staging only, synthetic data only. |
 | Partner checkpoint | Findings 1–4 confirmed and fixed; finding 5 partially confirmed (root generator defect real, stated history symptom corrected) and fixed; L1/L2/L3/L5 done; L4 removed. Supporting `sid` correction in scope for finding 3. See `docs/verification/INCREMENT-B1-B4-HARDENING.md` §1. |
-| Branch | `fix/hardening-b1-b4` from `d782467`: `594496b` docs checkpoint, `f068900` nullable refs, `e9edfc6` consent locale + two-active test, `9035cb9` limiter, `5bc73ff` device session, `c77184b` slug bound, `d622c8d` consent SQL bound, `11f28b0` display names, `7233d4f` consent bucket, `b859735` dead admin login removal. |
+| Branch | `fix/hardening-b1-b4` from `d782467`: `594496b` docs checkpoint, `f068900` nullable refs, `e9edfc6` consent locale + two-active test, `9035cb9` limiter, `5bc73ff` device session, `c77184b` slug bound, `d622c8d` consent SQL bound, `11f28b0` display names, `7233d4f` consent bucket, `b859735` dead admin login removal, `262850a` docs. |
+| `main` | PR #86 squash `23a0d61fe62b2d756d2c8179efae4495028a2167` (2026-12-19T17:47Z); head `262850a`; verify, security, analyze (actions), CodeQL green; protected paths (`packages/db/src/schema.ts`, `packages/db/migrations/`, `docs/adr/`) under owner assignment + ADR-0034; admin merge comment recorded. |
 | Tests / gates | Forced `TURBO_FORCE=true pnpm check` exit 0, 19/19 tasks, cached 0, **513 tests / 57 files** (+15 / +1 vs 498 / 56; api 234/22, contracts 47/1, db 43/3, contracts-gen 22/2); contracts OpenAPI `e96bb757…` / client `aa1cfcbd…`; typecheck, lint, boundaries, guards green; graphify update 3,862 / 8,746 / 200 (307/307 code files). |
 | Migration | `0015_slug_length` (16th; 28 tables unchanged): `courses_slug_len_ck`, `plans_slug_len_ck` ≤160; rollback drops both constraints; additive for old code. |
 | Scope fence | Hardening only; no new endpoint/UI/dependency/feature; no other low findings. |
-| Deploy / live | **Pending** — hardening PR merge, annotated tag, pre-deploy dump, synthetic live probe, exact baseline restore recorded in the post-deploy close-out PR. |
+| Deploy / live | Annotated tag `staging-2026.12.19.6` → `23a0d61` (previous `.5` → `200327e`); receipt `20261219T174850Z-staging-2026.12.19.6.json`; pre-deploy dump `/root/.hermes/backups/drpargal-hardening-deploy-20261219T174733Z/dpa_stg-pre-0015.dump` sha256 `90bea585…`; post-deploy baseline `425d68a8…`; static index `01a63db3…`; 16 migrations, 28 tables, 2 checks; health 200/200; units active; tunnel sha unchanged. **Live probe 18/18** (synthetic `hprobe.*@demo.invalid`, worker paused): H1 ar tie + en fallback + requirements mirror; L5 max active release; L2 bad names 400 register/patch; H3 revoked token 401, active/scoped tokens work; H4 160-char cursor 220 + 161 rejected; H5 null read/history; L1 500 newest of 503; H2 admitted 308 then 1 admitted/24 denied with tat delta 0.1 = admitted×interval; L3 111×200/139×429; DB read-back `16|6|3|2`. First attempt stopped at H2 harness assertion (one legitimate recovery slot; product correct), baseline restored before rerun. **Baseline restored exactly** from post-deploy dump (rehearsed on dev scratch exit 0/0 warnings; staging restore exit 0/0 warnings; counts 16/28/15/3/9/5/4/21/102 max 102/0/16/1/7/0/0; synthetic 0; worker/API unpaused; edge 302/302/200; monitor 9 signals 0 open; `verify-state: PASS`). |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.6 bash infra/scripts/deploy-staging.sh staging-2026.12.19.5` — safe for normal traffic; old-code >160 slug insert hits 0015 check (500); full rollback restores `dpa_stg-pre-0015.dump` or drops `courses_slug_len_ck` / `plans_slug_len_ck`. |
+| Records | ADR-0034, spec 0013, `docs/verification/INCREMENT-B1-B4-HARDENING.md` §1–8; STATE/CHANGELOG in this docs close-out PR. |
+
+## Student Android app programme — B4 live on staging-2026.12.19.5 (PR #84)
 
 | Item | State |
 |---|---|

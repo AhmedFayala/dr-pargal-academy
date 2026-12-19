@@ -155,17 +155,73 @@
   307/307 tracked code files covered, 12 CSS files remain the extractor blind spot; graph
   ignored by git.
 
-## 6. Not verified
+## 6. Staging deploy and live probe (OBSERVED, 2026-12-19)
+
+**Deploy.** Annotated tag `staging-2026.12.19.6` → `23a0d61fe62b2d756d2c8179efae4495028a2167`
+(PR #86 squash; previous `staging-2026.12.19.5` → `200327e`); `deploy-staging.sh` exit 0;
+receipt `/srv/drpargal/staging/receipts/20261219T174850Z-staging-2026.12.19.6.json` (health live
+200 / ready 200); images api `sha256:7cb3cdee…`, worker `sha256:52737b0a…`, admin
+`sha256:a88ba3c5…`; static index `01a63db3…`. Pre-deploy backup
+`/root/.hermes/backups/drpargal-hardening-deploy-20261219T174733Z/`: dump
+`dpa_stg-pre-0015.dump` sha256 `90bea585…` (375 TOC entries, 29 table-data entries), config
+snapshot `drpargal-stg.yml.before`, `/srv/admin` copy `admin-before/`. Post-deploy: **16
+migrations, 28 tables**, both `*_slug_len_ck` constraints; counts equal the preimage (users 15 /
+courses 3 / lessons 9 (5 published) / plans 4 / events 21 / audit 102 max 102 / sessions 0 /
+tokens 16 / outbox 1 / buckets 7 / consent 0/0 / releases 0); health 200/200; units active;
+tunnel config sha unchanged `e5620f01…`; `verify-state: PASS`; edge staging 302 / dashboard 302 /
+pargal 200. Post-deploy baseline dump `dpa_stg-post-hardening-baseline.dump` sha256
+`425d68a8…`.
+
+**Live probe** (`/root/.hermes/cache/scratch/dpa-hardening/live-probe-hardening.mjs` →
+`live-probe-hardening.json`; worker **paused** so no synthetic email could leave the host;
+synthetic `hprobe.*@demo.invalid` user and `hprobe-*` fixtures): **18 / 18 steps passed**
+(suffix `d74c82`). A first probe attempt stopped at the H2 assertion after its synthetic writes
+because the harness expected all 25 post-429 calls to be denied; one legitimate 0.1 s GCRA
+recovery slot was admitted and the product behaved correctly (debt advanced exactly one
+interval). The baseline was restored from the post-deploy dump before the corrected assertion
+(`tat delta == admitted * interval`) and fresh rerun.
+
+| Steps | Observed |
+|---|---|
+| H1 + L5 app config | seed ar+en terms rows with equal version/effective time and older version; `GET /v1/app/config` returned ar hash `a…` version `2026-12-19-v2`, requirements first item identical, items `[v2, v1, 2026-12-18-v9]`; two active releases inserted 900001 then 900002 → latest 900002 name `9.0.2`, update available; en-only newer version → both app-config and requirements first returned `2026-12-20-v1` hash `d…` |
+| L2 display names | register with RLO name → 400 `VALIDATION_ERROR` `path:name` `invalid_format`, no user row; PATCH me with C1 NEL, RLO, ZWSP, BOM → all 400 `invalid_format`; Arabic name `طالب اختبار` PATCH 200 and GET me matches |
+| H3 device session | register/verify D1 200; logins D2/D3 200; active token lists 3 devices; D4 login 403 `DEVICE_LIMIT_REACHED`; sealed `device_management` code redeemed → scoped token 200 no refresh; DELETE D1 by D2 204; revoked D1 token GET list 401 `UNAUTHORIZED` and DELETE D2 401; active token sees exactly D2/D3; scoped token still lists 2 |
+| H4 slug bound | two 160-char published slugs inserted; `/v1/courses?limit=1` page 1 long A → `nextCursor` length 220 (≤256), page 2 long B 200; direct 161-char insert rejected with `courses_slug_len_ck` |
+| H5 nullable contract | no-access entitlement read 200 `{active:false, plan:null, daysRemaining:0}`; synthetic grant+revoke history revoke entry `planBefore:null`/`planAfter:null`, grant `planAfter.id` matches plan |
+| L1 consent read-back | 501 synthetic records (503 stored) → `GET /v1/consent/records` 200 with exactly 500 newest (`v501` first, `v2` last) |
+| H2 limiter debt | app-config flood admitted 308 then first 429 `RATE_LIMITED` with `Retry-After`; next batch 1 admitted / 24 denied, bucket `tat` delta `0.0999999` = admitted × 0.1 s (denied did not advance debt; old behavior would add 2.5 s) |
+| L3 consent bucket | 250 concurrent `GET /v1/consent/requirements` → 111 × 200, 139 × 429 `RATE_LIMITED` with `Retry-After: 1` |
+| DB read-back | probe state 16 migrations / 28 tables / users 16 / courses 6 / lessons 9 (5 published) / plans 5 / events 23 / audit max 110 / sessions 3 / tokens 18 / outbox 3 / buckets 21 / consent policies 507 / records 503 / releases 2; synthetic user 1 / courses 3 / plans 1 / events 2 |
+
+**Baseline restored exactly.** Rehearsed on the dev cluster scratch database
+`dpa_h_restore_rehearsal` (`pg_restore --clean --if-exists --single-transaction` exit 0, 0
+warnings; counts 16/28/15/3/9/5/4/21/102 max 102/0/16/1/7/0/0; database dropped). After the
+first probe attempt the staging baseline was restored from the same dump before the rerun
+(exit 0, 0 warnings). After the final probe: api and worker stopped, database restored in place
+from `dpa_stg-post-hardening-baseline.dump` (exit 0, 0 warnings), api and worker started
+unpaused. Post-restore: **16 migrations, 28 tables, 15 users, 3 courses, 9 lessons (5 published),
+4 plans, 21 events, audit 102 max 102, 0 sessions, 16 tokens, 1 outbox, 7 buckets, consent 0/0,
+releases 0, 2 slug checks**; synthetic users 0, synthetic courses 0, synthetic plans 0,
+synthetic events 0, audit rows >102: 0; worker/API running unpaused; loopback live/ready 200/200;
+edge staging 302 / dashboard 302 / pargal 200; tunnel sha unchanged `e5620f01…`; `verify-state:
+PASS`; monitor 9 signals, 0 open.
+
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.6 bash
+infra/scripts/deploy-staging.sh staging-2026.12.19.5` — code-only for normal traffic; migration
+`0015` is additive and old code reads existing short slugs normally, but an old-code insert of a
+>160-character slug now hits the new check (500). Full rollback restores
+`dpa_stg-pre-0015.dump` (data + schema) or drops `courses_slug_len_ck` and `plans_slug_len_ck`.
+
+## 7. Not verified
 
 - Android client absent; no app UI consumes these behaviors yet.
 - Cloudflare edge checked for redirect/landing only; live probe runs on the loopback origin
   the tunnel targets (same method as B1–B4).
-- Staging live probe and deploy receipt are recorded in the post-deploy close-out commit.
 - `openStudentSession` token-`sid` alignment only affects sessions created after deploy; existing
   access tokens with a non-row `sid` fail the new device-route session check and refresh as
   before (no baseline sessions on staging: 0 sessions at pre-deploy).
 
-## 7. Smallest next increment
+## 8. Smallest next increment
 
 The next owner-sequenced student-app increment, or S0 once a low-end physical Android device is
 attached.
