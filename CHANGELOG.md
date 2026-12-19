@@ -4,6 +4,16 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — B1–B4 hardening increment (2026-12-19)
+
+- Consent selection is deterministic across locales: `GET /v1/app/config` consent and `GET /v1/consent/requirements` prefer the canonical Arabic row (`locale='ar'`) with English fallback; requirements returns newest-effective versions first so app-config mirrors its first item.
+- GCRA limiter advances `tat` only for admitted requests (PostgreSQL 18 `RETURNING old.tat`): denied requests no longer compound debt, so a shared carrier-NAT address cannot be locked out beyond the limit/burst window; `penalise()` login lockout unchanged.
+- Device list/revoke require an active `auth_sessions` row for unscoped access tokens (revoked device tokens now 401); scoped `device_management` tokens remain accepted. Supporting correction: `openStudentSession` signs `sid` from the inserted session row id (was a random UUID).
+- Slug length is bounded end-to-end at 160 characters: `SlugSchema.max(160)`, migration `0015_slug_length` adds `courses_slug_len_ck` and `plans_slug_len_ck`; catalog cursor maximum is 220 chars within the existing 256 cap.
+- Contracts generator emits canonical non-null components and `anyOf:[$ref,{type:"null"}]` for all six nullable reference sites; regenerated OpenAPI `e96bb757…` / client `aa1cfcbd…`; JSON Schema nullability assertions added (pre-existing admin quote defect included).
+- Consent read-back is bounded in SQL (`limit 500`); consent routes run under the global auth bucket; display names reject C0/C1 controls plus bidi/zero-width/format characters on update and registration; dead legacy `AuthService.adminLogin` path and unused helpers removed (`csrfTokenFor` kept); two-active-releases ordering test added.
+- Tests: forced `TURBO_FORCE=true pnpm check` 19/19, cached 0 — **513 tests / 57 files** (+15 / +1 vs B4, 498 / 56); migration `0015` is the 16th migration (28 tables unchanged); ADR-0034, spec 0013, `docs/verification/INCREMENT-B1-B4-HARDENING.md`; graphify update 3862 nodes / 8746 links / 200 communities (307/307 tracked code files).
+
 ### Added — B4 student entitlement read enrichment, history, subscription quote (2026-12-19)
 
 - Enriched `GET /v1/entitlements` and `GET /v1/entitlements/{courseId}`: nested `plan {id, slug, name:{ar,en}, durationDays}` (duration from the ledger snapshot `plan_duration_days`; names from `plans` with catalog fallback), existing `grantedAt` as start, `expiresAt`, and server-computed `daysRemaining` (`ceil(ms/day)` from the database clock in the same transaction; null only for active lifetime; 0 when access is expired/revoked/absent). Expired grants keep plan/start/expiry with `active:false`; revoked/absent have null plan; disabled accounts and scoped/wrong-audience/missing tokens 401; authenticated API limits apply; list remains active-only. Admin `EntitlementSummary` unchanged (separate `StudentEntitlementSummary` schema).

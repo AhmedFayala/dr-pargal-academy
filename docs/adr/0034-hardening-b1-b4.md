@@ -57,14 +57,17 @@
    `scope` claim, the device list/revoke routes require an `auth_sessions` row matching
    `sid` + `sub` with `revoked_at is null and expires_at > serviceClock`, else 401
    `UNAUTHORIZED`. Scoped `device_management` tokens are exempt because their `sid` is an
-   `auth_tokens` id and they are issued only by the code-bound fourth-device flow.
+   `auth_tokens` id and they are issued only by the code-bound fourth-device flow. The
+   supporting correction: `openStudentSession` now signs `sid` from the inserted
+   `auth_sessions.id` (previously a random UUID that did not name the row), so session-bound
+   checks and idempotent reissue resolve the same identity.
 4. **Bound slug end-to-end at 160 characters.** `SlugSchema` gains `.max(160)`; migration
    `0015_slug_length` adds `CHECK (length(slug) <= 160)` on `courses` and `plans`; the
    catalog cursor maximum becomes 220 chars (decoded 165), inside the existing 256/240
    limits. A 160-char slug paginates; 161 is refused by contract and database.
-5. **Fix nullable references in the contracts generator.** Component schemas reachable from
-   `OPERATIONS` are collected post-order (children before parents) and pre-registered as
-   canonical non-null `{type: "schema"}` definitions; generated nullable-reference
+5. **Fix nullable references in the contracts generator.** Component schemas ever referenced
+   through `.nullable()` are collected and pre-registered as canonical non-null
+   `{type: "schema"}` definitions before routes; generated nullable-reference
    `allOf: [{$ref}, {type: [..., "null"]}]` nodes are normalized to
    `anyOf: [{$ref}, {type: "null"}]` (unexpected null `allOf` fails loudly). Regenerated
    artifacts; no API shape change beyond restoring the declared nullability.
@@ -74,8 +77,9 @@
      zero-width/format characters on both `UpdateMeRequest.name` (trim unchanged) and
      `RegisterRequest.name`.
    - `/v1/consent/*` runs under the same global auth token bucket as `/v1/auth/*`.
-   - Remove `AuthService.adminLogin` and its now-unused `issueSession`, `ADMIN_AUDIENCE`,
-     and `csrfSecret` getter; keep exported `csrfTokenFor` for `AdminService`.
+   - Remove `AuthService.adminLogin` and its now-unused helpers (`issueSession`,
+     `ADMIN_AUDIENCE`, `csrfSecret` getter, and the auth store's unused `createSession`); keep
+     exported `csrfTokenFor` for `AdminService`.
    - Add a two-active-releases ordering test for the app-config gate.
 
 ## Alternatives rejected
