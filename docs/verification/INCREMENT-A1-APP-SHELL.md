@@ -399,9 +399,9 @@ runtime permission request exists in A1 app code.
   docs-check, naming-guard green; contract unchanged (`e96bb757…` / `aa1cfcbd…`).
 - Staging untouched: no deploy, no request to the staging host; receipt states driven by the
   local mock; no synthetic accounts created.
-- CI and merge: PR #__PR__; verify, security, analyze, CodeQL green on the final head; squash
+- CI and merge: PR #88; verify, security, analyze, CodeQL green on the final head; squash
   merge under the owner's 2026-12-19 A1 assignment with the ruleset bypass recorded in PR
-  #__PR__.
+  #88.
 - Not verified without a physical device (unchanged from §1.8): glass performance gate (bar
   stays opaque), OEM `ANDROID_ID`/reinstall with the release key, real IME/clipboard sheet,
   TalkBack, real OEM font-scale/gesture insets, performance, OS install flow.
