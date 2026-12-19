@@ -35,6 +35,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0029 | App-config update gate runtime and contract reconciliation | Accepted — owner assignment 2026-12-19 |
 | 0030 | Student device registry, three-device cap, and the scoped device-management session | Accepted — owner assignment 2026-12-19 |
 | 0031 | Student profile update and consent read-back | Accepted — owner assignment 2026-12-19 (B2b) |
+| 0032 | Student catalog read API, bilingual course titles, and lesson publication metadata | Accepted — owner assignment 2026-12-19 (B3) |
 
 Template:
 
