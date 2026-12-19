@@ -11,7 +11,7 @@ All notable changes to this repository are recorded here. The format follows Kee
 - Unauthenticated and rate-limited: shared 400/s bucket plus `appConfigIp` per-IP GCRA (600/min, burst 300); `400`/`404`/`429`/`500` error paths; no student data.
 - Contract regenerated: OpenAPI `f754d240…`, client `81b54411…`; ADR-0029; spec 0001 rewritten to the published contract.
 - Tests: forced `pnpm check` 19/19 — **423 tests / 50 files** (+22 / +2; API 182/17, contracts 33/1, db 27/1 applies 13 migrations). TDD RED→GREEN recorded. S0 physical-device proof is **blocked** (no device attached): `docs/verification/STUDENT-APP-S0.md`.
-- Evidence: `docs/verification/INCREMENT-B1-APP-CONFIG.md`; migration `0012_app_release_notes.sql`; deploy tag and live probe recorded in the close-out.
+- Evidence: `docs/verification/INCREMENT-B1-APP-CONFIG.md`; migration `0012_app_release_notes.sql`; deploy tag `staging-2026.12.19.1` → `b78ff86`, receipt `20261219T140055Z`, pre-deploy dump `9c4a62bc…`, 13 migrations, monitor 9/9, live probe 14/14 with baseline restored; rollback to `.4` needs no dump restore; graphify 3,734 nodes / 8,045 links / 205 communities. S0 remains blocked on a low-end device.
 
 ### Fixed / Changed — dashboard correction round, 11 owner-assigned defects (2026-12-18, PR #69 + #70 + #71 + #72; deployed `staging-2026.12.18.4`)
 

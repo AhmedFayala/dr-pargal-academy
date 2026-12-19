@@ -1,4 +1,21 @@
-# Session Handover — Increment 6: correction round live on staging-2026.12.18.4 (PRs #69–#72)
+# Session Handover — Student app B1 live on staging-2026.12.19.1 (PR #75)
+
+## 0.0000000000000 Student Android app programme — B1 live on `staging-2026.12.19.1` (2026-12-19, thirteenth session)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-19: S0 then B1 only; no bundle mechanism, no admin UI, no other endpoint. |
+| S0 | **Blocked** — no physical device: `adb devices` empty, bridge 127.0.0.1:2222 refused, `lsusb` only QEMU tablet; POCO X3 GT mid-range and disconnected; nothing simulated. Needed: a low-end physical Android device attached and USB debugging authorised; `docs/verification/STUDENT-APP-S0.md`. |
+| `main` | PR #75 squash `b78ff864daa3b072498c436b4bcd884fc8a0bb85` (2026-12-19T13:59:37Z); verify/security/analyze/CodeQL green on head `b9f50641`; protected paths under assignment + ADR-0029; ruleset bypass recorded. |
+| Contract | `AppConfigResponse` reconciled: `essential`, `apkUrl` (was `downloadUrl`), nullable `releaseNotesUrl`, top-level `maintenance` + localized `message {ar,en}`, nullable `consent`; operation documents 404/429; OpenAPI `f754d240…`, client `81b54411…`; `contracts:check` OK. |
+| Migration / API | `0012_app_release_notes.sql` (`release_notes_url` + https/length check, nullable); `services/api/src/app-config/{gate,store,service,routes}.ts` mounted with the runtime; `appConfigIp` GCRA 600/min burst 300 + 400/s bucket; maintenance in `app_config` key `maintenance` (absent off, malformed 500); gate from the latest active release, `updateRequired = current < min || (essential && current < latest)`, draft/revoked ignored, 404 no active release; `features.minorsEnabled` false. |
+| Tests | Forced `pnpm check` exit 0, 19/19 tasks, cached 0, **423 tests / 50 files** (+22/+2; api 182/17, contracts 33/1, db 27/1 applies 13 migrations); TDD RED→GREEN (contracts 3 failed/30 passed → 33/33; app-config 18 failed/2 passed → 20/20; migration count 12→13). Known KI-25 timing instrument failed one earlier API run; alone 7/7 and forced 182/182; no test changed. |
+| Deploy / live | Annotated tag `staging-2026.12.19.1` → `b78ff86` (previous `.4` → `9516a5f`); receipt `/srv/drpargal/staging/receipts/20261219T140055Z-staging-2026.12.19.1.json`; health 200/200; static `c7d3bca8…`; pre-deploy dump `/root/.hermes/backups/drpargal-b1-deploy-20261219T135945Z/dpa_stg-pre-0012.dump` sha256 `9c4a62bc…` (158,795 B, 374 TOC); 13 migrations; column + constraint present; units active; monitor 9 signals 0 open; edge staging/dashboard 302, pargal 200, `/admin` 404; tunnel config sha unchanged. **Live probe 14/14 by versionCode** (404, 400×2, v2/v3/v4/v5/v6, essential v4/v5, draft/revoked, maintenance on/off, malformed 500; baseline restored 0/1/0/102/buckets 0). |
+| Rollback | `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.1 bash infra/scripts/deploy-staging.sh staging-2026.12.18.4`; migration 0012 additive → no dump restore; schema rollback drops `app_releases_notes_url_ck` + `release_notes_url` or restores the dump. |
+| Graphify | Pre-change query on the current graph (built `25c41c9`; HEAD diff doc-only): `AppConfigResponseSchema` degree 4, contract wiring only. Post-merge code-only rebuild on `b78ff86`: 3,734 nodes / 8,045 links / 205 communities (+70/+140/−1); old inventory not copied before extract, so source-file delta is not claimed. |
+| Records | ADR-0029; spec 0001 rewritten; `docs/verification/INCREMENT-B1-APP-CONFIG.md`; `STUDENT-APP-S0.md`; STATE/CHANGELOG in the docs close-out PR. |
+| Scope fence | S0 blocked report + B1 only; staging only; synthetic data only; no bundle mechanism, no admin UI, no other endpoint; gates unchanged. |
+| Not verified / next | S0 device receipts; endpoint through the Cloudflare Access edge (loopback probed); schema rollback not drilled; Android client absent. Smallest next: B2 device registry / 3-device cap, or S0 once a device is attached. |
 
 ## 0.000000000000 Correction round — 11 owner-assigned defects live on `staging-2026.12.18.4` (2026-12-18, twelfth session)
 
