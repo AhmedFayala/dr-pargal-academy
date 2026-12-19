@@ -184,10 +184,72 @@ unchanged. Guards (naming, docs, staging, backup, monitor), build 12/12, boundar
   and symbol-less test/data files; 12 tracked CSS files remain a stated `.css` blind spot. Graph
   is ignored by git.
 
-## 6. Staging deploy and live probe
+## 6. Staging deploy and live probe (OBSERVED, 2026-12-19)
 
-Recorded after deploy in the docs close-out PR (annotated tag, pre-deploy backup, receipt,
-synthetic live probe, exact baseline restore, rollback path).
+**Merge.** PR #84 squash → `200327efe599e96e96db21037bed6fac714d0669` (2026-12-19T16:38Z),
+head `28bd30a81692490b8ee4833b86900d8622063004`; verify (rerun after the known 5 s
+`boundaries.test.ts` cold-start timeout, no code change; pass 1m34s), security, analyze
+(actions), CodeQL green on that head; owner assignment 2026-12-19 (B4) + ADR-0033 cover the
+protected `docs/adr/` path; admin merge comment and ruleset bypass recorded in PR #84.
+
+**Backups** `/root/.hermes/backups/drpargal-b4-deploy-20261219T163958Z/`:
+- `dpa_stg-pre-b4.dump` sha256
+  `8a3d0cf97c13141b4d7b09371ab5547d0567d8e0d19aebc69a2ba9e6f61a1226` (163,678 B; preimage
+  15 migrations, 28 tables, 15 users, 3 courses, 9 lessons (5 published), 4 plans, 21 entitlement
+  events, audit 102 max 102, 0 sessions, 16 tokens, 1 outbox, 8 buckets, consent 0/0).
+- `dpa_stg-post-baseline.dump` sha256
+  `523f65dab21c454b73678fd77a10505ac357290bb5721d5ffce3bed9d29ba7f9` (163,678 B, the
+  post-deploy pre-probe baseline used for the probe restore).
+- `drpargal-stg.yml.before` (sha256 `e5620f01…`, equal to the live tunnel config after deploy),
+  `admin-before/`.
+
+**Deploy.** Annotated tag `staging-2026.12.19.5` → `200327e`; previous `staging-2026.12.19.4`
+→ `d8cae8d`; `deploy-staging.sh` exit 0; receipt
+`/srv/drpargal/staging/receipts/20261219T164115Z-staging-2026.12.19.5.json` (health live 200 /
+ready 200); images api `sha256:70792f20…`, worker `sha256:465b1066…`, admin
+`sha256:8b7f2f08…`; static index `c3dfb657…`. Post-deploy: **15 migrations, 28 tables**
+(unchanged; no migration in B4); counts equal the preimage; health 200/200; units active;
+tunnel config sha unchanged `e5620f01…`; `verify-state: PASS`.
+
+**Live probe** (`/root/.hermes/cache/scratch/dpa-b4/live-probe-b4.mjs` →
+`live-probe-b4.json`; worker **paused** for the window so no synthetic email could leave the
+host; synthetic `b4probe.*@demo.invalid` users and `b4probe-*` fixtures): **22 / 22 steps
+passed.** A first probe attempt failed in the harness before any assertion (SQL insert column
+count and literal `'null'` external refs); the baseline was restored from the post-deploy dump
+before the corrected probe ran and the final probe used fresh suffix `65dfec`.
+
+| Steps | Observed |
+|---|---|
+| fixtures + 2 synthetic students | 8 synthetic courses, 15 plans (including archived), 13 ledger events (grant/upgrade/renewal/revoke/refund/chargeback); register/verify both 202/200 |
+| enriched list | 200, exactly four active rows `b4probe-active`, `b4probe-expiring`, `b4probe-lifetime`, `b4probe-hist`; active plan `{id, slug, name{ar,en}, durationDays:30}`, exact `grantedAt`/`expiresAt`, `daysRemaining:20`; expiring `1`; lifetime `expiresAt:null`, `daysRemaining:null`, `plan.durationDays:null`; `nextCursor:null` |
+| single read truth | active same plan/start/expiry/days; expiring active/1; lifetime active/null/null/null; expired `active:false` with plan + start + past expiry and `daysRemaining:0`; revoked `active:false`, `plan:null`, `grantedAt:null`, `expiresAt:null`, `daysRemaining:0`; unknown 404; malformed uuid 400 |
+| stranger isolation | user2 read active `active:false`, `plan:null`, `daysRemaining:0`; list empty |
+| history (14 entries) | kinds include all 7; per course `hist: renewal,upgrade,grant`, `revoked: revoke,grant`, `refund: refund,grant`, `chargeback: chargeback,grant`, `expired: expired,grant`; upgrade plan before/after + `96,633/33,267/20`; renewal same plan `129,900/50`; expiry `occurredAt = expires_at`, planBefore expired plan, null amounts; exact 11-key projection; `B4PROBE-CANARY` absent; no reason/externalRef/actorId/idempotencyKey/seq keys or ids |
+| history pagination | `limit=3` → 5 disjoint pages, concatenation equals full order; bad cursor and `limit=101` → 400 |
+| quote worked example | 200 `upgrade`, plan before/after names, duration 120, remaining 20, full 129,900, deducted 33,267, due 96,633, `newExpiry` inside `[call-3s+120d, call+3s+120d]`, exact 11-key body |
+| renewal + clamp | same plan → 200 `renewal`, deducted 0, due/full 49,900, `newExpiry = expires_at + 30d` exact; cheap 60-day plan → deducted 33,267, full 1,000, due 0 |
+| rule refusals | lifetime → 409 `PLAN_CHANGE_NOT_ALLOWED`; equal-duration different plan → 409 |
+| no-oracle 404s | expired, revoked, stranger, foreign-course plan, archived plan, unknown plan, unknown course — all 404 `NOT_FOUND` |
+| validation | malformed course id, missing planId, malformed planId → 400 `VALIDATION_ERROR` |
+| scoped token | D2/D3 200, D4 403 `DEVICE_LIMIT_REACHED`, management code → `scope:"device_management"`; scoped token 401 on list, read, history, quote |
+| disabled account | user2 disabled → 401 on list, read, history, quote |
+| DB read-back | `15|8|15|13` (migrations, synthetic courses, synthetic plans, synthetic events); probe-state: 15 migrations, 28 tables, users 17, courses 11, lessons 9 (5 published), plans 19, events 34, audit 110 max 110, sessions 4, tokens 19, outbox 4, buckets 24, consent 0/0 |
+
+**Baseline restored exactly.** Rehearsed on the dev cluster scratch database
+`dpa_b4_restore_rehearsal` (`pg_restore --clean --if-exists --single-transaction` exit 0, 0
+warnings; counts 15/28/15/3/9/5/4/21/102 max 102/0/16/1/8/0/0; database dropped). On staging:
+api and worker stopped, the database restored in place from `dpa_stg-post-baseline.dump`
+(exit 0, 0 warnings), api and worker started unpaused. Post-restore:
+**15 migrations, 28 tables, 15 users, 3 courses, 9 lessons (5 published), 4 plans, 21 entitlement
+events, audit 102 max 102, 0 sessions, 16 tokens, 1 outbox, 8 buckets, consent 0/0; synthetic
+users 0, courses 0, plans 0, events 0, audit rows >102: 0**; worker/API running unpaused;
+loopback live/ready 200/200; edge staging 302 / dashboard 302 / pargal 200; tunnel sha unchanged
+`e5620f01…`; `verify-state: PASS`; monitor 9 signals 0 open.
+
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.5 bash
+infra/scripts/deploy-staging.sh staging-2026.12.19.4` — code-only: B4 adds no schema change,
+the previous API ignores the new fields and endpoints, so no dump restore is needed for a code
+rollback; the pre-deploy dump is the full data restore path.
 
 ## 7. Not verified
 
