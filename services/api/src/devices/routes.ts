@@ -18,6 +18,7 @@ export function createDeviceRoutes(rt: Runtime, limits: LimitPolicies = LIMITS):
   app.get("/v1/devices", async (c) => {
     const claims = rt.service.readDeviceManagementClaims(bearer(c));
     const ctx = context(c, rt.trustedProxyCidrs);
+    await rt.service.requireActiveDeviceSession(claims);
     await enforceApiLimits(rt, limits, claims.sub, ctx.ip);
     const body = await svc.list(claims.sub, rt.service.currentTime());
     return c.json(body as never, 200);
@@ -26,6 +27,7 @@ export function createDeviceRoutes(rt: Runtime, limits: LimitPolicies = LIMITS):
   app.delete("/v1/devices/:deviceId", async (c) => {
     const claims = rt.service.readDeviceManagementClaims(bearer(c));
     const ctx = context(c, rt.trustedProxyCidrs);
+    await rt.service.requireActiveDeviceSession(claims);
     await enforceApiLimits(rt, limits, claims.sub, ctx.ip);
     const parsed = DeviceParamsSchema.safeParse(c.req.param());
     if (!parsed.success) {

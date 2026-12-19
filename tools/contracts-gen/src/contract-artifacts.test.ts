@@ -359,6 +359,74 @@ describe("B4 student entitlement document", () => {
   });
 });
 
+describe("nullable references", () => {
+  type SchemaObject = Record<string, unknown>;
+  type NullableDoc = {
+    components: {
+      schemas: Record<string, SchemaObject>;
+    };
+  };
+
+  const NULL_REF = { type: "null" };
+
+  function property(doc: NullableDoc, schema: string, prop: string): SchemaObject {
+    const properties = doc.components.schemas[schema]?.properties as
+      | Record<string, SchemaObject>
+      | undefined;
+    expect(properties, `${schema}.properties`).toBeDefined();
+    return properties![prop]!;
+  }
+
+  function expectNullableRef(schema: SchemaObject, ref: string): void {
+    expect(schema).toEqual({
+      anyOf: [{ $ref: `#/components/schemas/${ref}` }, NULL_REF],
+    });
+  }
+
+  test("shared components stay non-nullable", () => {
+    const doc = loadDocument() as unknown as NullableDoc;
+    for (const name of ["StudentPlanRef", "AdminPlanRef", "LocalizedMessage"]) {
+      expect(doc.components.schemas[name]?.type, name).toBe("object");
+    }
+  });
+
+  test("every nullable reference is an anyOf null branch, never a broken allOf", () => {
+    const doc = loadDocument() as unknown as NullableDoc;
+    expectNullableRef(property(doc, "EntitlementReadResponse", "plan"), "StudentPlan");
+    expectNullableRef(property(doc, "EntitlementHistoryItem", "planBefore"), "StudentPlanRef");
+    expectNullableRef(property(doc, "EntitlementHistoryItem", "planAfter"), "StudentPlanRef");
+    expectNullableRef(property(doc, "StudentSubscriptionQuote", "planBefore"), "StudentPlanRef");
+    expectNullableRef(property(doc, "AdminSubscriptionQuote", "planBefore"), "AdminPlanRef");
+    expectNullableRef(property(doc, "AppConfigResponse", "message"), "LocalizedMessage");
+  });
+
+  test("non-null references stay plain refs to non-null components", () => {
+    const doc = loadDocument() as unknown as NullableDoc;
+    expect(property(doc, "StudentSubscriptionQuote", "planAfter")).toEqual({
+      $ref: "#/components/schemas/StudentPlanRef",
+    });
+    expect(property(doc, "AdminSubscriptionQuote", "planAfter")).toEqual({
+      $ref: "#/components/schemas/AdminPlanRef",
+    });
+    expect(property(doc, "StudentEntitlementSummary", "plan")).toEqual({
+      $ref: "#/components/schemas/StudentPlan",
+    });
+  });
+
+  test("the generated client models nullable references as null unions", () => {
+    const client = read(CLIENT_PATH);
+    expect(client).toContain(
+      'planBefore: components["schemas"]["StudentPlanRef"] | null;',
+    );
+    expect(client).toContain(
+      'planAfter: components["schemas"]["StudentPlanRef"] | null;',
+    );
+    expect(client).toContain(
+      'planAfter: components["schemas"]["AdminPlanRef"];',
+    );
+  });
+});
+
 describe("generated client", () => {
   test("contains the operation paths and no birth date field", () => {
     const client = read(CLIENT_PATH);

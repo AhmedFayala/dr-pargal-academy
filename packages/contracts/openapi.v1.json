@@ -63,6 +63,126 @@
       }
     },
     "schemas": {
+      "LocalizedMessage": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "ar",
+          "en"
+        ],
+        "additionalProperties": false
+      },
+      "StudentPlanRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "LocalizedText": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "ar",
+          "en"
+        ],
+        "additionalProperties": false
+      },
+      "StudentPlan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedText"
+          },
+          "durationDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 36500
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "durationDays"
+        ],
+        "additionalProperties": false
+      },
+      "AdminPlanRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "nameEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn"
+        ],
+        "additionalProperties": false
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -258,7 +378,8 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB]+$"
           },
           "locale": {
             "type": "string",
@@ -551,7 +672,7 @@
             ],
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+            "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB]+$"
           },
           "locale": {
             "type": "string",
@@ -782,7 +903,14 @@
             "type": "boolean"
           },
           "message": {
-            "$ref": "#/components/schemas/LocalizedMessage"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "features": {
             "type": "object",
@@ -884,29 +1012,6 @@
         ],
         "additionalProperties": false
       },
-      "LocalizedMessage": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "ar": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500
-          },
-          "en": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "ar",
-          "en"
-        ],
-        "additionalProperties": false
-      },
       "CatalogCourseListResponse": {
         "type": "object",
         "properties": {
@@ -941,6 +1046,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -966,26 +1072,6 @@
         ],
         "additionalProperties": false
       },
-      "LocalizedText": {
-        "type": "object",
-        "properties": {
-          "ar": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "en": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "ar",
-          "en"
-        ],
-        "additionalProperties": false
-      },
       "CatalogCourseDetail": {
         "type": "object",
         "properties": {
@@ -995,6 +1081,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -1104,6 +1191,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "plan": {
@@ -1135,37 +1223,6 @@
           "grantedAt",
           "expiresAt",
           "daysRemaining"
-        ],
-        "additionalProperties": false
-      },
-      "StudentPlan": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "slug": {
-            "type": "string",
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-          },
-          "name": {
-            "$ref": "#/components/schemas/LocalizedText"
-          },
-          "durationDays": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 1,
-            "maximum": 36500
-          }
-        },
-        "required": [
-          "id",
-          "slug",
-          "name",
-          "durationDays"
         ],
         "additionalProperties": false
       },
@@ -1210,13 +1267,28 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "planBefore": {
-            "$ref": "#/components/schemas/StudentPlanRef"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlanRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "planAfter": {
-            "$ref": "#/components/schemas/StudentPlanRef"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlanRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "durationDays": {
             "type": [
@@ -1284,31 +1356,6 @@
           "expired"
         ]
       },
-      "StudentPlanRef": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "slug": {
-            "type": "string",
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-          },
-          "name": {
-            "$ref": "#/components/schemas/LocalizedText"
-          }
-        },
-        "required": [
-          "id",
-          "slug",
-          "name"
-        ],
-        "additionalProperties": false
-      },
       "StudentSubscriptionQuote": {
         "type": "object",
         "properties": {
@@ -1327,7 +1374,14 @@
             "format": "uuid"
           },
           "planBefore": {
-            "$ref": "#/components/schemas/StudentPlanRef"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlanRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "planAfter": {
             "$ref": "#/components/schemas/StudentPlanRef"
@@ -1401,15 +1455,12 @@
             "type": "boolean"
           },
           "plan": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/StudentPlan"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": "null"
               }
             ]
           },
@@ -1926,6 +1977,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "amountPiastres": {
@@ -2096,6 +2148,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "grantedAt": {
@@ -2141,7 +2194,14 @@
             "format": "uuid"
           },
           "planBefore": {
-            "$ref": "#/components/schemas/AdminPlanRef"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminPlanRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "planAfter": {
             "$ref": "#/components/schemas/AdminPlanRef"
@@ -2187,34 +2247,6 @@
           "deductedPiastres",
           "amountDuePiastres",
           "newExpiry"
-        ],
-        "additionalProperties": false
-      },
-      "AdminPlanRef": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "nameAr": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
-          },
-          "nameEn": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
-          }
-        },
-        "required": [
-          "id",
-          "nameAr",
-          "nameEn"
         ],
         "additionalProperties": false
       },
@@ -2573,6 +2605,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -2626,6 +2659,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "lessonId": {
@@ -2681,6 +2715,7 @@
         "properties": {
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -2901,6 +2936,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "nameAr": {
@@ -2932,6 +2968,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "courseTitle": {
@@ -3011,6 +3048,7 @@
         "properties": {
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "nameAr": {
@@ -3052,6 +3090,7 @@
         "properties": {
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "nameAr": {

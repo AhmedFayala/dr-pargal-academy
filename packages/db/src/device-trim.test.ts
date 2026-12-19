@@ -182,11 +182,11 @@ describe.skipIf(!adminUrl)("migration 0013 device registry and trim", () => {
     return rows.map((row) => row.device_id);
   }
 
-  test("all fifteen migrations apply, including 0013's trim", async () => {
+  test("all sixteen migrations apply, including 0013's trim", async () => {
     const applied = await ownerDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(15);
+    expect(applied[0]?.count).toBe(16);
   });
 
   test("the trim keeps the three most recently active devices and revokes the rest", async () => {

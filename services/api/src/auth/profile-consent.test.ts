@@ -225,6 +225,10 @@ describe.skipIf(!adminUrl)("student profile update and consent read-back", () =>
         { body: { name: "   " }, path: "name", code: "too_small" },
         { body: { name: "x".repeat(81) }, path: "name", code: "too_big" },
         { body: { name: "bad\u0007name" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\u0085name" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\u202Ename" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\u200Bname" }, path: "name", code: "invalid_format" },
+        { body: { name: "bad\uFEFFname" }, path: "name", code: "invalid_format" },
         { body: { locale: "fr" }, path: "locale", code: "invalid_value" },
       ];
       for (const item of cases) {
@@ -403,6 +407,56 @@ describe.skipIf(!adminUrl)("student profile update and consent read-back", () =>
         tx<Array<{ user_id: string }>>`select user_id from consent_records`,
       );
       expect(seenByC).toEqual([]);
+    });
+
+    test("bounds the read at 500 rows in SQL and returns the newest 500", async () => {
+      const userId = await seedUser(`consent-bound-${uuid().slice(0, 8)}@example.com`);
+      await h.ownerSql`
+        insert into consent_policies (kind, version, locale, text_hash, effective_at)
+        select 'terms', '2026-01-01-v' || g, 'ar', repeat('a', 64),
+               timestamptz '2026-01-01T00:00:00Z'
+          from generate_series(1, 501) g
+      `;
+      await h.ownerSql`
+        insert into consent_records
+          (user_id, policy_id, policy_kind, policy_version, text_hash, accepted_at)
+        select ${userId}, p.id, 'terms', p.version, p.text_hash,
+               timestamptz '2026-01-01T00:00:00Z'
+                 + (substring(p.version from 'v([0-9]+)$')::int || ' minutes')::interval
+          from consent_policies p
+         where p.kind = 'terms' and p.version like '2026-01-01-v%'
+      `;
+      try {
+        const response = await getRecords(tokenFor(userId));
+        expect(response.status).toBe(200);
+        const body = (await response.json()) as ConsentRecordsBody;
+        expect(body.items).toHaveLength(500);
+        expect(body.items[0]!.textVersion).toBe("2026-01-01-v501");
+        expect(body.items[499]!.textVersion).toBe("2026-01-01-v2");
+        const stored = await h.ownerSql<{ n: number }[]>`
+          select count(*)::int as n from consent_records where user_id = ${userId}
+        `;
+        expect(stored[0]!.n).toBe(501);
+      } finally {
+        await h.ownerSql`delete from consent_records where user_id = ${userId}`;
+        await h.ownerSql`
+          delete from consent_policies
+           where kind = 'terms' and version like '2026-01-01-v%'
+        `;
+      }
+    });
+
+    test("consent routes consume the global auth bucket", async () => {
+      const limited = createApp({
+        runtime: h.runtime,
+        buckets: { auth: new TokenBucket(1, 0) },
+      });
+      const first = await limited.request("/v1/consent/requirements");
+      expect(first.status).toBe(200);
+      const second = await limited.request("/v1/consent/requirements");
+      expect(second.status).toBe(429);
+      expect(second.headers.get("retry-after")).toBe("1");
+      expect(((await second.json()) as ErrorBody).error).toBe("RATE_LIMITED");
     });
 
     test("rejects missing, scoped, wrong-audience tokens and disabled accounts", async () => {

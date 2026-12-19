@@ -947,6 +947,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        LocalizedMessage: {
+            ar: string;
+            en: string;
+        };
+        StudentPlanRef: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+        };
+        LocalizedText: {
+            ar: string;
+            en: string;
+        };
+        StudentPlan: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: components["schemas"]["LocalizedText"];
+            durationDays: number | null;
+        };
+        AdminPlanRef: {
+            /** Format: uuid */
+            id: string;
+            nameAr: string;
+            nameEn: string;
+        };
         HealthResponse: {
             /** @enum {string} */
             status: "ok";
@@ -1116,7 +1143,7 @@ export interface components {
             serverTime: string;
             versionGate: components["schemas"]["VersionGate"];
             maintenance: boolean;
-            message: components["schemas"]["LocalizedMessage"];
+            message: components["schemas"]["LocalizedMessage"] | null;
             features: {
                 minorsEnabled: boolean;
             };
@@ -1138,10 +1165,6 @@ export interface components {
             updateRequired: boolean;
             updateAvailable: boolean;
         };
-        LocalizedMessage: {
-            ar: string;
-            en: string;
-        } | null;
         CatalogCourseListResponse: {
             items: components["schemas"]["CatalogCourseSummary"][];
             nextCursor: string | null;
@@ -1154,10 +1177,6 @@ export interface components {
             hasAccess: boolean;
             /** Format: date-time */
             expiresAt: string | null;
-        };
-        LocalizedText: {
-            ar: string;
-            en: string;
         };
         CatalogCourseDetail: {
             /** Format: uuid */
@@ -1196,13 +1215,6 @@ export interface components {
             expiresAt: string | null;
             daysRemaining: number | null;
         };
-        StudentPlan: {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            name: components["schemas"]["LocalizedText"];
-            durationDays: number | null;
-        };
         EntitlementHistoryResponse: {
             items: components["schemas"]["EntitlementHistoryItem"][];
             nextCursor: string | null;
@@ -1214,8 +1226,8 @@ export interface components {
             /** Format: uuid */
             courseId: string;
             courseSlug: string;
-            planBefore: components["schemas"]["StudentPlanRef"];
-            planAfter: components["schemas"]["StudentPlanRef"];
+            planBefore: components["schemas"]["StudentPlanRef"] | null;
+            planAfter: components["schemas"]["StudentPlanRef"] | null;
             durationDays: number | null;
             amountPaidPiastres: number | null;
             deductedPiastres: number | null;
@@ -1225,19 +1237,13 @@ export interface components {
         };
         /** @enum {string} */
         EntitlementHistoryKind: "grant" | "upgrade" | "renewal" | "revoke" | "refund" | "chargeback" | "expired";
-        StudentPlanRef: {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            name: components["schemas"]["LocalizedText"];
-        } | null;
         StudentSubscriptionQuote: {
             action: components["schemas"]["StudentSubscriptionAction"];
             /** Format: uuid */
             planBeforeId: string | null;
             /** Format: uuid */
             planAfterId: string;
-            planBefore: components["schemas"]["StudentPlanRef"];
+            planBefore: components["schemas"]["StudentPlanRef"] | null;
             planAfter: components["schemas"]["StudentPlanRef"];
             durationDays: number | null;
             remainingDays: number;
@@ -1253,7 +1259,7 @@ export interface components {
             /** Format: uuid */
             courseId: string;
             active: boolean;
-            plan: components["schemas"]["StudentPlan"] & (Record<string, never> | null);
+            plan: components["schemas"]["StudentPlan"] | null;
             /** Format: date-time */
             grantedAt: string | null;
             /** Format: date-time */
@@ -1424,7 +1430,7 @@ export interface components {
             planBeforeId: string | null;
             /** Format: uuid */
             planAfterId: string;
-            planBefore: components["schemas"]["AdminPlanRef"];
+            planBefore: components["schemas"]["AdminPlanRef"] | null;
             planAfter: components["schemas"]["AdminPlanRef"];
             durationDays: number | null;
             remainingDays: number;
@@ -1433,12 +1439,6 @@ export interface components {
             /** Format: date-time */
             newExpiry: string | null;
         };
-        AdminPlanRef: {
-            /** Format: uuid */
-            id: string;
-            nameAr: string;
-            nameEn: string;
-        } | null;
         AdminEntitlementGrantResponse: {
             entitlementEvent: components["schemas"]["EntitlementEvent"];
             subscription: components["schemas"]["AdminSubscriptionRecord"];

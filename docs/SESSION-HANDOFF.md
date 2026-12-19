@@ -1,5 +1,17 @@
 # Session Handover — Student app B4 live on staging-2026.12.19.5 (PR #84)
 
+## Hardening increment — code complete on `fix/hardening-b1-b4`, deploy pending (2026-12-19)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-19 hardening close-out: five medium findings from the B1–B4 line review + five cheap lows; one hardening PR, staging only, synthetic data only. |
+| Partner checkpoint | Findings 1–4 confirmed and fixed; finding 5 partially confirmed (root generator defect real, stated history symptom corrected) and fixed; L1/L2/L3/L5 done; L4 removed. Supporting `sid` correction in scope for finding 3. See `docs/verification/INCREMENT-B1-B4-HARDENING.md` §1. |
+| Branch | `fix/hardening-b1-b4` from `d782467`: `594496b` docs checkpoint, `f068900` nullable refs, `e9edfc6` consent locale + two-active test, `9035cb9` limiter, `5bc73ff` device session, `c77184b` slug bound, `d622c8d` consent SQL bound, `11f28b0` display names, `7233d4f` consent bucket, `b859735` dead admin login removal. |
+| Tests / gates | Forced `TURBO_FORCE=true pnpm check` exit 0, 19/19 tasks, cached 0, **513 tests / 57 files** (+15 / +1 vs 498 / 56; api 234/22, contracts 47/1, db 43/3, contracts-gen 22/2); contracts OpenAPI `e96bb757…` / client `aa1cfcbd…`; typecheck, lint, boundaries, guards green; graphify update 3,862 / 8,746 / 200 (307/307 code files). |
+| Migration | `0015_slug_length` (16th; 28 tables unchanged): `courses_slug_len_ck`, `plans_slug_len_ck` ≤160; rollback drops both constraints; additive for old code. |
+| Scope fence | Hardening only; no new endpoint/UI/dependency/feature; no other low findings. |
+| Deploy / live | **Pending** — hardening PR merge, annotated tag, pre-deploy dump, synthetic live probe, exact baseline restore recorded in the post-deploy close-out PR. |
+
 | Item | State |
 |---|---|
 | Assignment | Owner 2026-12-19 (B4): entitlement read enrichment, safe entitlement history, student upgrade quote from the shared rule; no payment surface, no claim/pending state, no catalog or playback change, no app UI; staging only, synthetic data only. |

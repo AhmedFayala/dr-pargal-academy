@@ -415,14 +415,43 @@ export async function findSessionById(
   return row ? { ...row, user_status: "active" } : null;
 }
 
+/** True while the session row exists for the subject and is not revoked or expired. */
+export async function hasActiveSession(
+  sql: postgres.Sql,
+  userId: string,
+  sessionId: string,
+  at: Date,
+): Promise<boolean> {
+  const rows = await withSubject(sql, userId, (tx) => tx<Array<{ id: string }>>`
+    select id
+      from auth_sessions
+     where id = ${sessionId}
+       and user_id = ${userId}
+       and revoked_at is null
+       and expires_at > ${at}
+     limit 1
+  `);
+  return rows.length > 0;
+}
+
+/**
+ * Effective terms versions, newest first. Each version is deduped on its latest
+ * effective row with the Arabic row canonical (spec 0002: both locales share the
+ * version and effective date; Arabic-first), so the first item equals the
+ * app-config consent selection (`services/api/src/app-config/store.ts`).
+ */
 export async function listConsentPolicies(
   sql: postgres.Sql,
 ): Promise<Array<{ version: string; text_hash: string; effective_at: Date }>> {
   return sql`
-    select distinct on (version) version, text_hash, effective_at
-      from consent_policies
-     where kind = 'terms' and effective_at <= now()
-     order by version, effective_at desc
+    select version, text_hash, effective_at
+      from (
+        select distinct on (version) version, text_hash, effective_at
+          from consent_policies
+         where kind = 'terms' and effective_at <= now()
+         order by version asc, effective_at desc, (locale = 'ar') desc, locale asc
+      ) latest
+     order by effective_at desc, version desc
      limit 10
   `;
 }
@@ -453,6 +482,7 @@ export async function listConsentRecords(
         from consent_records
        where user_id = ${userId}
        order by accepted_at desc, policy_kind asc, id asc
+       limit 500
     `;
     return { active: true, rows };
   });
@@ -502,29 +532,6 @@ export async function createSessionWithinDeviceLimit(
     `;
     return { sessionId: rows[0]!.id };
   });
-}
-
-export async function createSession(
-  sql: postgres.Sql,
-  input: {
-    userId: string;
-    familyId: string;
-    deviceId: string;
-    platform: string;
-    refreshHash: string;
-    expiresAt: Date;
-    ip: string | null;
-    userAgent: string | null;
-  },
-): Promise<string> {
-  const rows = await withSubject(sql, input.userId, (tx) => tx<{ id: string }[]>`
-    insert into auth_sessions
-      (user_id, family_id, device_id, device_platform, refresh_hash, expires_at, ip, user_agent)
-    values (${input.userId}, ${input.familyId}, ${input.deviceId}, ${input.platform},
-            ${input.refreshHash}, ${input.expiresAt}, ${input.ip}, ${input.userAgent})
-    returning id
-  `);
-  return rows[0]!.id;
 }
 
 export async function rotateSession(

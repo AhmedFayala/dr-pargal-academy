@@ -163,6 +163,21 @@ describe.skipIf(!adminUrl)("GET /v1/app/config", () => {
     expect(body.versionGate.latestVersionName).toBe("1.2.0");
   });
 
+  test("two active releases order by version_code regardless of insertion order", async () => {
+    await publish({ versionCode: 8, versionName: "8.0.0", min: 4, essential: true, sha: HASH_B });
+    await publish({ versionCode: 5, versionName: "1.2.0", min: 3, essential: false, sha: HASH_A });
+    const body = (await (await get(4)).json()) as ConfigBody;
+    expect(body.versionGate).toMatchObject({
+      minVersionCode: 4,
+      latestVersionCode: 8,
+      latestVersionName: "8.0.0",
+      essential: true,
+      sha256: HASH_B,
+      updateRequired: true,
+      updateAvailable: false,
+    });
+  });
+
   test("a release without notes returns releaseNotesUrl null", async () => {
     await publish({ notesUrl: null });
     const body = (await (await get(4)).json()) as ConfigBody;
@@ -218,6 +233,55 @@ describe.skipIf(!adminUrl)("GET /v1/app/config", () => {
     `;
     const body = (await (await get(5)).json()) as ConfigBody;
     expect(body.consent).toEqual({ textVersion: "2026-12-01-v1", textSha256: HASH_A });
+  });
+
+  test("consent prefers ar deterministically across locales and mirrors requirements first item", async () => {
+    await publish();
+    const HASH_C = "c".repeat(64);
+    const HASH_D = "d".repeat(64);
+    await h.ownerSql`
+      insert into consent_policies (kind, version, locale, text_hash, effective_at)
+      values
+        ('terms', '2026-12-01-v1', 'ar', ${HASH_C}, now() - interval '2 days'),
+        ('terms', '2026-12-19-v1', 'en', ${HASH_D}, now() - interval '1 hour'),
+        ('terms', '2026-12-19-v1', 'ar', ${HASH_A}, now() - interval '1 hour')
+    `;
+    const body = (await (await get(5)).json()) as ConfigBody;
+    expect(body.consent).toEqual({ textVersion: "2026-12-19-v1", textSha256: HASH_A });
+
+    const requirements = await app.request("/v1/consent/requirements");
+    expect(requirements.status).toBe(200);
+    const requirementsBody = (await requirements.json()) as {
+      items: Array<{ type: string; textVersion: string; textSha256: string; effectiveAt: string }>;
+    };
+    expect(requirementsBody.items.map((item) => item.textVersion)).toEqual([
+      "2026-12-19-v1",
+      "2026-12-01-v1",
+    ]);
+    expect(requirementsBody.items[0]).toMatchObject({
+      type: "terms_privacy",
+      textVersion: "2026-12-19-v1",
+      textSha256: HASH_A,
+    });
+  });
+
+  test("consent falls back to en when no ar row exists for the current version", async () => {
+    await publish();
+    const HASH_C = "c".repeat(64);
+    await h.ownerSql`
+      insert into consent_policies (kind, version, locale, text_hash, effective_at)
+      values ('terms', '2026-12-20-v1', 'en', ${HASH_C}, now() - interval '1 hour')
+    `;
+    const body = (await (await get(5)).json()) as ConfigBody;
+    expect(body.consent).toEqual({ textVersion: "2026-12-20-v1", textSha256: HASH_C });
+    const requirements = await app.request("/v1/consent/requirements");
+    const requirementsBody = (await requirements.json()) as {
+      items: Array<{ textVersion: string; textSha256: string }>;
+    };
+    expect(requirementsBody.items[0]).toMatchObject({
+      textVersion: "2026-12-20-v1",
+      textSha256: HASH_C,
+    });
   });
 
   test("invalid queries are rejected with field issues", async () => {

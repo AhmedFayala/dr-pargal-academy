@@ -45,6 +45,7 @@ import {
   RegisterRequestSchema,
   RefreshRequestSchema,
   UserProfileSchema,
+  SlugSchema,
   VALIDATION_ISSUE_CODES,
   errorMessageKey,
   errorResponse,
@@ -81,6 +82,13 @@ describe("register contract", () => {
       expect(result.data.email).toBe("student@example.com");
       expect(result.data.device.locale).toBe("ar");
     }
+    for (const bad of ["bad\u0085name", "bad\u202Ename", "bad\u200Bname", "bad\uFEFFname"]) {
+      expect(
+        RegisterRequestSchema.safeParse({ ...VALID_REGISTER, name: bad }).success,
+        JSON.stringify(bad),
+      ).toBe(false);
+    }
+    expect(RegisterRequestSchema.safeParse({ ...VALID_REGISTER, name: "أحمد" }).success).toBe(true);
   });
 
   test("the generated client type is usable for the same payload", () => {
@@ -214,6 +222,18 @@ describe("student profile update contract", () => {
     expect(schema.safeParse({ name: "   " }).success).toBe(false);
     expect(schema.safeParse({ name: "x".repeat(81) }).success).toBe(false);
     expect(schema.safeParse({ name: "bad\u0007name" }).success).toBe(false);
+    for (const bad of [
+      "bad\u0085name", // C1 NEL
+      "bad\u202Ename", // RLO
+      "bad\u200Bname", // zero-width space
+      "bad\u200Dname", // zero-width joiner
+      "bad\uFEFFname", // BOM / ZWNBSP
+      "bad\u061Cname", // Arabic letter mark
+    ]) {
+      expect(schema.safeParse({ name: bad }).success, JSON.stringify(bad)).toBe(false);
+    }
+    expect(schema.safeParse({ name: "أحمد علي" }).success).toBe(true);
+    expect(schema.safeParse({ name: "Ahmed Ali" }).success).toBe(true);
     expect(schema.safeParse({ locale: "fr" }).success).toBe(false);
     expect(schema.safeParse({ name: "Ahmed", role: "admin" }).success).toBe(false);
 
@@ -1113,4 +1133,19 @@ describe("B4 student entitlement contracts", () => {
     expect(QUOTE.amountDuePiastres).toBe(96_633);
   });
 
+});
+
+describe("slug bound", () => {
+  test("a slug is capped at 160 characters", () => {
+    expect(SlugSchema.safeParse("a".repeat(160)).success).toBe(true);
+    const tooLong = SlugSchema.safeParse("a".repeat(161));
+    expect(tooLong.success).toBe(false);
+    if (!tooLong.success) {
+      expect(toLongIssue(tooLong.error)).toMatchObject({ path: "", code: "too_big" });
+    }
+  });
+
+  function toLongIssue(error: Parameters<typeof toValidationIssues>[0]) {
+    return toValidationIssues(error)[0]!;
+  }
 });

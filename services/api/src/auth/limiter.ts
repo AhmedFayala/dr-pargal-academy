@@ -38,27 +38,59 @@ export function createLimiter(sql: postgres.Sql): Limiter {
     const intervalSeconds = policy.windowSeconds / policy.limit;
     const toleranceSeconds = intervalSeconds * policy.burst;
 
-    const rows = await sql<Array<{ tat: Date; now: Date; strikes: number }>>`
+    // Standard GCRA: only an admitted request advances TAT. A denied request
+    // leaves the bucket untouched and reports the same retry horizon, so a
+    // flood on a shared NAT address cannot push the debt out without bound.
+    // PostgreSQL 18 RETURNING old.* exposes the pre-update TAT we decided on.
+    const rows = await sql<Array<{
+      allowed: boolean;
+      candidate_tat: Date;
+      now: Date;
+      strikes: number;
+    }>>`
       insert into rate_limit_buckets (scope, subject_hash, tat, strikes, updated_at)
       values (
         ${policy.scope},
         ${subjectHash},
-        clock_timestamp() + make_interval(secs => ${intervalSeconds}::double precision),
+        statement_timestamp() + make_interval(secs => ${intervalSeconds}::double precision),
         0,
-        clock_timestamp()
+        statement_timestamp()
       )
       on conflict (scope, subject_hash) do update
-        set tat = greatest(rate_limit_buckets.tat, clock_timestamp())
-                  + make_interval(secs => ${intervalSeconds}::double precision),
-            updated_at = clock_timestamp()
-      returning tat, clock_timestamp() as now, strikes
+        set tat = case
+            when greatest(rate_limit_buckets.tat, statement_timestamp())
+                 + make_interval(secs => ${intervalSeconds}::double precision)
+                 <= statement_timestamp() + make_interval(secs => ${toleranceSeconds}::double precision)
+            then greatest(rate_limit_buckets.tat, statement_timestamp())
+                 + make_interval(secs => ${intervalSeconds}::double precision)
+            else rate_limit_buckets.tat
+          end,
+          updated_at = case
+            when greatest(rate_limit_buckets.tat, statement_timestamp())
+                 + make_interval(secs => ${intervalSeconds}::double precision)
+                 <= statement_timestamp() + make_interval(secs => ${toleranceSeconds}::double precision)
+            then statement_timestamp()
+            else rate_limit_buckets.updated_at
+          end
+      returning
+        (
+          old.tat is null
+          or greatest(old.tat, statement_timestamp())
+             + make_interval(secs => ${intervalSeconds}::double precision)
+             <= statement_timestamp() + make_interval(secs => ${toleranceSeconds}::double precision)
+        ) as allowed,
+        greatest(old.tat, statement_timestamp())
+          + make_interval(secs => ${intervalSeconds}::double precision) as candidate_tat,
+        statement_timestamp() as now,
+        strikes
     `;
 
     const row = rows[0]!;
-    const lateBySeconds = (row.tat.getTime() - row.now.getTime()) / 1000 - toleranceSeconds;
-    if (lateBySeconds <= 0) {
+    if (row.allowed) {
       return { allowed: true, retryAfterSeconds: 0, strikes: row.strikes };
     }
+    const lateBySeconds =
+      (row.candidate_tat.getTime() - row.now.getTime()) / 1000 - toleranceSeconds;
     const retryAfterSeconds = Math.max(1, Math.ceil(lateBySeconds));
     return { allowed: false, retryAfterSeconds, strikes: row.strikes };
   }

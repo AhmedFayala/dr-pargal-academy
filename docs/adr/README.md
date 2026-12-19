@@ -37,6 +37,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0031 | Student profile update and consent read-back | Accepted — owner assignment 2026-12-19 (B2b) |
 | 0032 | Student catalog read API, bilingual course titles, and lesson publication metadata | Accepted — owner assignment 2026-12-19 (B3) |
 | 0033 | Student entitlement read enrichment, history, and subscription quote | Accepted — owner assignment 2026-12-19 (B4) |
+| 0034 | B1–B4 hardening increment: deterministic consent, bounded limiter debt, active device session, slug bound, nullable contract references | Accepted — owner assignment 2026-12-19 (hardening) |
 
 Template:
 

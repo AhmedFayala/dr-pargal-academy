@@ -41,8 +41,10 @@ export async function readMaintenanceValue(sql: postgres.Sql): Promise<unknown> 
 export type ConsentPolicyRow = { version: string; text_hash: string };
 
 /**
- * Current effective terms policy — the same table `GET /v1/consent/requirements`
- * serves. Returns null when no policy is published.
+ * Current effective terms policy — the same canonical selection as the first
+ * item of `GET /v1/consent/requirements`. Both locales share a version and
+ * effective time (spec 0002); the Arabic row is canonical (Arabic-first) and
+ * English is the deterministic fallback. Returns null when none is published.
  */
 export async function currentConsentPolicy(
   sql: postgres.Sql,
@@ -51,7 +53,7 @@ export async function currentConsentPolicy(
     select version, text_hash
       from consent_policies
      where kind = 'terms' and effective_at <= now()
-     order by effective_at desc, version desc
+     order by effective_at desc, version desc, (locale = 'ar') desc, locale asc
      limit 1
   `;
   return rows[0] ?? null;
