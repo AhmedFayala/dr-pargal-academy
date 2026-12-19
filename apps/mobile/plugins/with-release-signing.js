@@ -102,6 +102,20 @@ function applyToBuildGradle(source) {
   return next;
 }
 
+function applyGradleProperties(properties) {
+  const want = {
+    "android.enableBundleCompression": "true",
+    "android.enableShrinkResourcesInReleaseBuilds": "true",
+    "android.enableMinifyInReleaseBuilds": "true",
+  };
+  for (const [name, value] of Object.entries(want)) {
+    const existing = properties.find((item) => item.type === "property" && item.key === name);
+    if (existing) existing.value = value;
+    else properties.push({ type: "property", key: name, value });
+  }
+  return properties;
+}
+
 function withReleaseSigning(config) {
   config = withAppBuildGradle(config, (cfg) => {
     if (cfg.modResults.language !== "groovy") {
@@ -111,16 +125,7 @@ function withReleaseSigning(config) {
     return cfg;
   });
   config = withGradleProperties(config, (cfg) => {
-    const want = {
-      "android.enableBundleCompression": "true",
-      "android.enableShrinkResourcesInReleaseBuilds": "true",
-      "android.enableMinifyInReleaseBuilds": "true",
-    };
-    for (const [name, value] of Object.entries(want)) {
-      const existing = cfg.modResults.find((item) => item.type === "property" && item.name === name);
-      if (existing) existing.value = value;
-      else cfg.modResults.push({ type: "property", name, value });
-    }
+    cfg.modResults = applyGradleProperties(cfg.modResults);
     return cfg;
   });
   return config;
@@ -128,6 +133,7 @@ function withReleaseSigning(config) {
 
 module.exports = withReleaseSigning;
 module.exports.applyToBuildGradle = applyToBuildGradle;
+module.exports.applyGradleProperties = applyGradleProperties;
 module.exports.RELEASE_ENV = [
   "DPA_RELEASE_KEYSTORE_PATH",
   "DPA_RELEASE_KEYSTORE_PASSWORD",

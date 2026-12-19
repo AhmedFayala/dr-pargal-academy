@@ -9,6 +9,9 @@ const require = createRequire(import.meta.url);
 const pluginPath = join(ROOT, "apps/mobile/plugins/with-release-signing.js");
 const plugin = require(pluginPath) as {
   applyToBuildGradle: (source: string) => string;
+  applyGradleProperties: (
+    properties: Array<{ type: string; key?: string; value?: string }>,
+  ) => Array<{ type: string; key?: string; value?: string }>;
   RELEASE_ENV: string[];
 };
 
@@ -59,6 +62,19 @@ describe("release signing config (ADR-0038)", () => {
     expect(() => plugin.applyToBuildGradle("apply plugin: \"com.android.application\"\n")).toThrow(
       /release signing block not found/,
     );
+  });
+
+  test("size properties use the Expo gradle-properties key field", () => {
+    const input = [
+      { type: "property", key: "hermesEnabled", value: "true" },
+      { type: "property", key: "android.enableMinifyInReleaseBuilds", value: "false" },
+    ];
+    const out = plugin.applyGradleProperties(input);
+    expect(out).toContainEqual({ type: "property", key: "android.enableBundleCompression", value: "true" });
+    expect(out).toContainEqual({ type: "property", key: "android.enableShrinkResourcesInReleaseBuilds", value: "true" });
+    expect(out).toContainEqual({ type: "property", key: "android.enableMinifyInReleaseBuilds", value: "true" });
+    expect(out).toHaveLength(4);
+    expect(out.some((item) => item.type === "property" && (item as { name?: string }).name !== undefined)).toBe(false);
   });
 
   test("plugin is registered in app config and the build script refuses CI", () => {
