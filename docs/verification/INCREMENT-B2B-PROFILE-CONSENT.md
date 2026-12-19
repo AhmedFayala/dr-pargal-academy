@@ -79,28 +79,104 @@
 
 ## 2. Implementation
 
-_Pending._
+| Area | Change |
+|---|---|
+| Contract | `packages/contracts/src/auth.ts` (`UpdateMeRequestSchema`, `UpdateMeRequest`), `consent.ts` (`CONSENT_POLICY_KINDS`, `ConsentPolicyKindSchema`, `ConsentHistoryItemSchema`, `ConsentRecordsResponseSchema`), `operations.ts` (`updateMe`, `listConsentRecords`), `index.ts`; regenerated `openapi.v1.json` and `src/generated/openapi.ts` |
+| API — profile | `services/api/src/auth/store.ts` (`ProfileRow`, `toPublicUser`, `updateProfile` in one `withSubject` transaction with active-status guard and `auth.profile_updated` audit of field names only), `service.ts` (`updateMe`), `routes.ts` (`PATCH /v1/auth/me`, 4 KiB body limit, `readStudentClaims`, `enforceApiLimits`), `app.ts` (passes `apiLimits` into auth routes) |
+| API — consent | `auth/store.ts` (`ConsentRecordRow`, `listConsentRecords` — active-status check plus own-row query in one subject transaction), `service.ts` (`listConsentRecords`), `routes.ts` (`GET /v1/consent/records`, `readStudentClaims`, `enforceApiLimits`) |
+| Copy | `packages/i18n/src/messages.ts`: `profile.*` and `consent.*` ar/en entries (existing `error.*`/`validation.*` envelope unchanged; no new error code) |
+| Schema | No migration: the 14 migrations / 28 tables are unchanged; `users` UPDATE grant on `display_name`/`locale`/`updated_at` and own-row RLS already existed |
+| Tests | `services/api/src/auth/profile-consent.test.ts` (9 database HTTP tests), `packages/contracts/src/contract.test.ts` (+2), `packages/i18n/src/i18n.test.ts` (+1) |
+| Docs | ADR-0031, spec 0010, this record; ADR index row |
 
 ## 3. Contract changes and digests
 
-_Pending._
+- `PATCH /v1/auth/me` — `updateMe`; bearer; request `UpdateMeRequest` (`name` trimmed 1–80, no control characters, or
+  `null`; `locale` `ar|en`; at least one field; `additionalProperties: false`, so `email`/`password`/`role`
+  etc. are rejected); 200 `MeResponse`; 400 `VALIDATION_ERROR`, 401 `UNAUTHORIZED`, 429 `RATE_LIMITED`, 500
+  `INTERNAL_ERROR`; 4 KiB body limit; no `Idempotency-Key` (absolute values, replay is a no-op).
+- `GET /v1/consent/records` — `listConsentRecords`; bearer; 200 `ConsentRecordsResponse`
+  (`items: [{policyKind, textVersion, textSha256, acceptedAt}]`, max 500); 401, 429, 500.
+- Existing consent operations/schemas, `ConsentAcceptance`/`ConsentRecord` and registration are unchanged.
+- Regenerated with `pnpm contracts:generate`; `pnpm contracts:check` OK inside the forced check:
+  - `packages/contracts/openapi.v1.json` sha256
+    `06ada16af499a92bdc82b61cbc76ed9b6d165c3d6d330bf1320eeb54b3a335a4`
+  - `packages/contracts/src/generated/openapi.ts` sha256
+    `588d17c615abef420dd27ce66aaf2acc8ba4e310f476f2bfb0c4f84b8f4872c5`
 
 ## 4. TDD record (RED → GREEN)
 
-_Pending._
+| Step | RED observed | GREEN observed |
+|---|---|---|
+| Profile slice — contract + i18n | contracts 1 failed / 39 passed (`UpdateMeRequestSchema` undefined); i18n 1 failed / 13 passed (`profile.name.label` undefined) | — |
+| Profile slice — HTTP | API `profile-consent.test.ts` 5 failed / 5 (PATCH `/v1/auth/me` 404 on every case) | profile 5/5; contract 40/40; i18n 14/14 |
+| Profile slice — fixes during GREEN | audit `details` stored as a double-encoded JSON string with `JSON.stringify(...)::jsonb`; changed to `tx.json({fields})` | audit test passed; field values absent from row |
+| Consent slice — contract + i18n | contracts 1 failed / 40 passed (`ConsentRecordsResponseSchema` undefined); i18n 1 failed / 13 passed (`consent.title` undefined) | — |
+| Consent slice — HTTP | API `profile-consent.test.ts` 4 failed / 5 passed (consent read-back 404 / items undefined) | profile-consent 9/9; contracts 41/41; i18n 14/14 |
+| Build/lint fixes | `exactOptionalPropertyTypes` rejected `UpdateMeRequest` optionals at the service boundary (added explicit `undefined`); lint flagged one unused test variable | forced check green |
 
 ## 5. Verification — local gates and graphify
 
-_Pending._
+`TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check`
+→ **exit 0, 19/19 tasks, `Cached: 0 cached`**, **465 tests / 53 files**
+(`/root/.hermes/cache/scratch/dpa-b2b-b3/check-4.log`):
+
+| Package | Files / tests | Package | Files / tests |
+|---|---|---|---|
+| api | 19 / 206 | email | 4 / 34 |
+| contracts | 1 / 41 | core | 5 / 32 |
+| i18n | 1 / 14 | design-tokens | 3 / 15 |
+| config | 1 / 12 | db | 2 / 34 |
+| worker | 6 / 24 | admin | 6 / 29 |
+| guards | 3 / 7 | contracts-gen | 2 / 17 |
+
+Delta vs B2 (453 tests / 52 files): **+12 tests / +1 file** — api +9 (`profile-consent.test.ts`),
+contracts +2, i18n +1. Guards (naming, docs, staging, backup, monitor), build 12/12, boundaries,
+typecheck 20/20, lint exit 0 and contract check all passed inside the final forced run.
+
+An earlier forced run failed only the known load-sensitive KI-25 timing instrument
+(`attack.test.ts`: delta 0.1905 vs 0.15 bound) while every other test passed; the same test passed
+inside the B2 fixed run and inside the final forced run above; no test or threshold was changed.
+
+### 5.2 Graphify
+
+- **Pre-change (baseline `built_at_commit ea41f8d`, 3,823 nodes / 8,301 links / 214 communities,
+  350 source files):** inventory copied to `/root/.hermes/cache/scratch/dpa-b2b-b3/graph-before/`;
+  `git diff --name-only ea41f8d..HEAD` = 13 docs files only (source topology current);
+  `graphify query` for `MeResponseSchema`/consent/profile and `entitlement_access`/catalog plus
+  `explain AuthService` / `explain EntitlementService` captured before any edit (both queries
+  budget-truncated BFS showing 28 of 243 / 307 nodes — grade **shallow**).
+- **Post-change rebuild** on code commit `52268f5` (`graphify extract . --code-only --force
+  --allow-dedup-shrink` after parking the incremental cache, then `cluster-only . --no-label`):
+  **3,666 nodes / 8,391 links / 196 communities / 351 source files**; all 296 tracked code files
+  covered (296/296). New symbols present: `UpdateMeRequestSchema`, `ConsentRecordsResponseSchema`,
+  `updateMe`, `listConsentRecords`, and the new test file. The clean full rebuild removes 198
+  legacy incremental ids — barrel re-export alias duplicates from `packages/contracts/src/index.ts`
+  (e.g. `packages_contracts_src_index_*`), source-less `package.json`/`tsconfig` refs, and
+  file-attached `docref_*` ids replacing unattached ones — rather than any source removal (no
+  source file dropped; the only added source is `profile-consent.test.ts`). The earlier incremental
+  pass had pruned an external `node:crypto` pseudo-node; the clean rebuild restored it. The
+  pre-existing 2-file `tokens.css` skip (sensitive-name heuristic) and the 25 symbol-less code
+  files warning remain the same extractor coverage gaps as B2 (no CSS grammar). Graph is ignored
+  by git.
 
 ## 6. Staging deploy and live probe
 
 _Pending._
 
+
 ## 7. Not verified
 
-_Pending._
+- The Android client does not exist; no app UI consumes the profile or consent endpoints yet.
+- The live staging probe and baseline restore are recorded in the deploy close-out (this file is
+  updated after the deploy): see §6 once merged and deployed.
+- Cloudflare edge probe with a service token is not repeated here (loopback origin, same method
+  as B1/B2).
+- Consent acceptance still uses the combined `terms_privacy` unit; the per-policy read-back is
+  truthful but the acceptance contract re-cut remains a recorded limitation (ADR-0031).
 
 ## 8. Smallest next increment
 
-_Pending._
+**B3** as the owner sequences it next (student catalog read API with bilingual course titles,
+published lessons, and per-student access truth). B2b closes with its staging deploy, live probe,
+and restored baseline.
