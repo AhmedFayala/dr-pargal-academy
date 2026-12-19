@@ -126,28 +126,27 @@ active users), delete rows (loses audit).
 ## 5. Verification — local gates
 
 `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check`
-→ **exit 0, 19/19 tasks, `Cached: 0 cached`**, **452 tests / 52 files**:
+→ **exit 0, 19/19 tasks, `Cached: 0 cached`**, **453 tests / 52 files** (final head run,
+`/root/.hermes/cache/scratch/dpa-b2/check-final.log`):
 
 | Package | Files / tests | Package | Files / tests |
 |---|---|---|---|
-| api | 18 / 196 | email | 4 / 34 |
+| api | 18 / 197 | email | 4 / 34 |
 | contracts | 1 / 39 | core | 5 / 32 |
 | i18n | 1 / 13 | design-tokens | 3 / 15 |
 | config | 1 / 12 | db | 2 / 34 |
 | worker | 6 / 24 | admin | 6 / 29 |
 | guards | 3 / 7 | contracts-gen | 2 / 17 |
 
-Delta vs B1 (423 tests / 50 files): **+29 tests / +2 files** — contracts +6, i18n +2, db +7 (new
-`device-trim.test.ts`), api +14 (new `devices.test.ts` 14 + `unit.test.ts` 1 = 15; wait 196−182=14:
-13 device tests in the first full run +1 unit test; the 14th device test (concurrent redemption)
-landed after that run, see §5.1). Guards (naming, docs, staging, backup, monitor), build 12/12,
-boundaries, typecheck 20/20, lint exit 0 and contract check all passed inside the run.
+Delta vs B1 (423 tests / 50 files): **+30 tests / +2 files** — contracts +6, i18n +2, db +7 (new
+`device-trim.test.ts`, 27 → 34), api +15 (new `devices.test.ts` 14 + `auth/unit.test.ts` 1; 182 →
+197). Guards (naming, docs, staging, backup, monitor), build 12/12, boundaries, typecheck 20/20,
+lint exit 0 and contract check all passed inside the run.
 
-### 5.1 Post-run addition
-
-A 14th device test (two concurrent redemptions of one device-management code yield one token)
-was added after the 19/19 run; `devices.test.ts` re-ran 14/14. The final forced gate on the PR
-head is recorded in the PR body.
+An earlier forced run before the 14th device test landed read 452 tests / 52 files (api 196); the
+concurrent-redemption test was then added and the final forced run above is the reconciled
+count. The known load-sensitive KI-25 timing instrument failed once in a separate parallel API
+run and passed 7/7 alone and inside both forced full runs; no test or threshold was changed.
 
 ### 5.2 Graphify
 
