@@ -415,14 +415,24 @@ export async function findSessionById(
   return row ? { ...row, user_status: "active" } : null;
 }
 
+/**
+ * Effective terms versions, newest first. Each version is deduped on its latest
+ * effective row with the Arabic row canonical (spec 0002: both locales share the
+ * version and effective date; Arabic-first), so the first item equals the
+ * app-config consent selection (`services/api/src/app-config/store.ts`).
+ */
 export async function listConsentPolicies(
   sql: postgres.Sql,
 ): Promise<Array<{ version: string; text_hash: string; effective_at: Date }>> {
   return sql`
-    select distinct on (version) version, text_hash, effective_at
-      from consent_policies
-     where kind = 'terms' and effective_at <= now()
-     order by version, effective_at desc
+    select version, text_hash, effective_at
+      from (
+        select distinct on (version) version, text_hash, effective_at
+          from consent_policies
+         where kind = 'terms' and effective_at <= now()
+         order by version asc, effective_at desc, (locale = 'ar') desc, locale asc
+      ) latest
+     order by effective_at desc, version desc
      limit 10
   `;
 }
