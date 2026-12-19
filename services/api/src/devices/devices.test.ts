@@ -631,6 +631,32 @@ describe.skipIf(!adminUrl)("student device registry", () => {
     expect(winners).toHaveLength(1);
   });
 
+  test("two concurrent redemptions of one device-management code yield a single token", async () => {
+    const email = `mcrace-${uuid().slice(0, 8)}@example.com`;
+    const password = fixturePassword("device-mcrace-passphrase-13");
+    const d1 = device();
+    const { session } = await registerAndVerify(email, password, d1);
+    const userId = session.user.id;
+    const d2 = device();
+    const d3 = device();
+    const d4 = device();
+    await loginOk(email, password, d2);
+    await loginOk(email, password, d3);
+    expect((await login(email, password, d4)).status).toBe(403);
+    const code = (await latestDeviceCode(email))!;
+
+    const [first, second] = await Promise.all([
+      post("/v1/auth/device-management/verify", { email, code }, { "x-device-id": d4.deviceId }),
+      post("/v1/auth/device-management/verify", { email, code }, { "x-device-id": d4.deviceId }),
+    ]);
+    expect([first.status, second.status].sort((a, b) => a - b)).toEqual([200, 422]);
+    const audit = await h.ownerSql<{ n: number }[]>`
+      select count(*)::int as n from audit_log
+       where actor_id = ${userId} and action = 'auth.device_management_started'
+    `;
+    expect(audit[0]!.n).toBe(1);
+  });
+
   // ------------------------------------------------------------------ notice
 
   test("the device list surfaces a recorded trim notice to its owner only", async () => {
