@@ -177,9 +177,78 @@ forced run.
   heuristic and symbol-less data/helper files; no CSS grammar blind spot change. Graph is ignored
   by git.
 
-## 6. Staging deploy and live probe
+## 6. Staging deploy and live probe (OBSERVED, 2026-12-19)
 
-_Pending._
+**Merge.** PR #81 squash → `d8cae8d442cd184062ca29c60142d685c7363fb7` (2026-12-19T15:24:23Z),
+head `f0cdbaa339c97885d593e1d9b82ba23e0d845cad`; verify, security, analyze (actions), CodeQL green
+on that head (verify needed one rerun of the same job after the known 5 s
+`boundaries.test.ts` cold-start timeout; no code change; admin merge comment records the B3
+assignment and ADR-0032).
+
+**Backups** `/root/.hermes/backups/drpargal-b3-deploy-20261219T153035Z/`:
+- `dpa_stg-pre-0014.dump` sha256
+  `a410fddf51c47b5614490fbe69d55bf4a0cd8f12bfe04bc64f152a60af3b4531` (161,803 B;
+  preimage 14 migrations, 28 tables, 15 users, 3 courses, 9 lessons (5 published), 21 entitlement
+  events, audit 102 max 102, sessions 0, tokens 16, outbox 1, buckets 8, consent 0/0).
+- `dpa_stg-post-baseline.dump` sha256
+  `7ba120edfbbf0231bda8bc66e5fa749cac1e99143388847321eb5a14152f5bbb` (163,678 B, the
+  post-deploy pre-probe baseline used for the probe restore).
+- `drpargal-stg.yml.before` (sha256 `e5620f01…`, equal to the live tunnel config after the
+  deploy), `admin-before/`.
+
+**Deploy.** Annotated tag `staging-2026.12.19.4` → `d8cae8d`; previous `staging-2026.12.19.3`
+→ `0eb1bd6`; `deploy-staging.sh` exit 0; receipt
+`/srv/drpargal/staging/receipts/20261219T153145Z-staging-2026.12.19.4.json` (health live 200 /
+ready 200); images api `sha256:e071a37a…`, worker `sha256:be66c297…`, admin `sha256:de4fb6ba…`;
+static index `62ef6152…`. Post-deploy: **15 migrations, 28 tables**; counts equal the preimage;
+courses `title_en = title`, `title_ar` NULL (3 rows); lessons published 5/5 with `published_at`,
+draft 4/4 NULL; constraints `courses_title_ar_ck`, `courses_title_en_ck`,
+`lessons_published_at_ck` present; trigger `lessons_set_published_at` present; function
+`set_lesson_published_at` `prosecdef=false`, `proconfig={"search_path=pg_catalog, pg_temp"}`;
+`verify-state: PASS`; edge staging 302 / dashboard 302 / pargal 200; tunnel sha unchanged.
+
+**Live probe** (`/root/.hermes/cache/scratch/dpa-b2b-b3/live-probe-b3.mjs` →
+`live-probe-b3.json`; worker **paused** for the window so no synthetic email could leave the
+host; synthetic `b3probe.*@demo.invalid` users and `b3probe-*` courses/lessons/plans/ledger
+fixtures): **20 / 20 steps passed.**
+
+| Steps | Observed |
+|---|---|
+| fixtures + 2 synthetic students | 6 synthetic courses (active, expired, revoked, legacy-title, draft, archived), 3 lessons (2 published in active, 1 draft), 6 plans, 7 ledger events; register/verify user1 and user2 202/200 |
+| list user1 (`limit=100`) | 200, exactly `[b3probe-active, b3probe-owned-legacy, b3probe-expired, b3probe-revoked, test-seed-course-01]`; owned-first, unique cards, draft/archived absent, `nextCursor: null` |
+| access truth + titles | active `hasAccess:true` with exact future `expiresAt`; lifetime legacy `true`/null; expired `false`, revoked `false`, seed course `false`; titles: both/only-en/only-ar/legacy-only fallbacks exact; no extra fields |
+| stranger user2 | 200, all 5 published courses `hasAccess:false`, `expiresAt:null` (no grant leak) |
+| detail active user1 | 200, `hasAccess:true`, exact expiry; lessons `[pos 1 dur 0, pos 2 dur 600]` only (draft pos 3 omitted), both `state:"available"`, exact `publishedAt`, blank `title_ar` fell back to `title_en`; user2 detail all lessons `state:"locked"`, `hasAccess:false` |
+| expired/revoked/legacy detail | expired `false`, revoked `false`, legacy `true` with legacy title in both locales |
+| draft/archived/unknown | all `404 NOT_FOUND`, no lesson/title fields; `not-a-uuid` → `400 VALIDATION_ERROR` |
+| pagination | `limit=2` pages 3: disjoint concatenation equals the 5-slug order, no duplicates; `cursor=not-a-cursor` → 400, `limit=101` → 400 |
+| scoped token | D2/D3 login 200, D4 403 `DEVICE_LIMIT_REACHED`, code redeemed on D4 → `scope:"device_management"`; token 401 `UNAUTHORIZED` on both catalog routes |
+| disabled account | user2 disabled → 401 on list and detail |
+| DB read-back | `15|6|3|2` (migrations, synthetic courses, synthetic lessons, published lessons in active course); audit actions for the two synthetic users: register ×2, email_verified ×2, login ×2, device_limit_refused, device_management_started |
+
+Probe-state database before restore: migrations 15, tables 28, users 17, courses 9, lessons 12
+(published 7), entitlement_events 28, audit_log 110 (max 110), auth_sessions 4, auth_tokens 19,
+email_outbox 4, rate_limit_buckets 24, consent 0/0, synthetic users 2 / courses 6 / lessons 3.
+
+**Baseline restored exactly.** Rehearsed on the dev cluster scratch database
+`dpa_b3_restore_rehearsal` (`pg_restore --clean --if-exists --single-transaction` exit 0, 0
+warnings; 15 migrations, 28 tables, 15 users, 3 courses, 9 lessons (5 published with
+`published_at`), 21 events, 102 audit max 102, 16 tokens, outbox 1; `title_en` backfilled,
+`title_ar` NULL; database dropped). On staging: api and worker stopped, the database restored in
+place from `dpa_stg-post-baseline.dump` (`pg_restore --clean --if-exists --single-transaction`,
+exit 0, 0 warnings), api and worker started unpaused. Post-restore: **15 migrations, 28 tables,
+15 users, 3 courses, 9 lessons (5 published), 21 entitlement events, audit 102 max 102, 0
+sessions, 16 tokens, 1 outbox, 8 buckets, consent 0/0; synthetic users 0, courses 0, events 0,
+outbox 0, audit rows >102: 0**; worker `running`, paused `false`; loopback live/ready 200/200;
+edge 302/302/200; tunnel sha unchanged; `verify-state: PASS`. Monitor at close-out: 9 signals,
+**1 open — `disk`** (`used_percent 82.1`, `free_gib 21.5`, `consecutive_failures 10`, state since
+2026-12-19T15:22:02Z); host-capacity cleanup is tracked separately below.
+
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.4 bash
+infra/scripts/deploy-staging.sh staging-2026.12.19.3` — code-only: migration 0014 is additive,
+the previous API ignores the new columns and the trigger maintains `published_at` across its
+publish/unpublish writes, so no dump restore is needed for a code rollback; schema rollback drops
+trigger/function, check, columns; the pre-deploy dump is the full data restore path.
 
 ## 7. Not verified
 
@@ -189,6 +258,10 @@ _Pending._
 - No progress, playback, payment, or subject metadata exists in B3 (by scope and ADR-0032).
 - `courses.title` remains the admin API field; an admin localized-title edit surface is not part
   of B3.
+- Host disk capacity: the monitor `disk` signal was open at close-out (82.1 % used, 21.5 GiB
+  free at its last run, open since 15:22:02Z) from accumulated images/build cache; safe cleanup
+  (`docker builder prune -af`, `docker image prune -af`) and its measurement are recorded in the
+  close-out report, not in this increment record.
 
 ## 8. Smallest next increment
 
