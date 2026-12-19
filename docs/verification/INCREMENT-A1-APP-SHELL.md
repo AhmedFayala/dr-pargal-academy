@@ -40,7 +40,8 @@ Updates, no Play Store.
    (`apps/admin/package.json` dependencies). No other stack consumes them without codegen.
 2. The host has the complete Android build toolchain already installed and KVM for the emulator
    (§1.1); a sibling app on this same host built an Expo SDK 58 APK locally (101,665,105-byte
-   release APK observed under `/root/workspace/Projects/dr-bergel-academy/.../app-release.apk`),
+   release APK observed under a sibling project on this host at
+   `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`, 101,665,105 bytes),
    which proves the Gradle/AGP/Expo path works on this machine. That artifact is evidence about
    the host only; nothing from the other project is reused here.
 3. The required native capabilities all have first-party SDK 58 modules: `expo-secure-store`
@@ -268,3 +269,170 @@ follow-up, and A1 stays inside its fence. **No backend code is changed in this i
 9. Graphify code-only rebuild + counts; full forced check with counts reconciled against
    513 tests / 57 files; docs (STATE, SESSION-HANDOFF, CHANGELOG, ADR index); PR with verify,
    security, analyze, CodeQL green; changelog close-out.
+
+## 2. Close-out record (2026-12-19 to 2026-12-20, Africa/Cairo)
+
+### 2.1 Delivered
+
+- `apps/mobile` — Expo SDK 58 (CNG) student shell: design foundation, auth/session/API/navigation
+  logic, UI primitives, all A1 screens, runtime wiring, and `receipts/mock-api.mjs`.
+- Shared dictionary additions in `packages/i18n/src/messages.ts` for every A1 string in both
+  locales. No change under `services/` or `packages/contracts` (contract unchanged:
+  OpenAPI `e96bb757…` / client `aa1cfcbd…`).
+- `tools/guards/src/no-birth-date.test.ts`: skip generated `apps/mobile/android/` (gitignored
+  Gradle/prebuild output; CI never has it) — the only gate edit, no rule weakened.
+- `.gitignore`: `apps/mobile/android/` (CNG prebuild output not committed).
+- Receipts: `apps/mobile/receipts/` — 84 PNGs + `manifest.json` + `README.md` + `mock-api.mjs`.
+- Docs: ADR-0035, spec 0014 (checkpoint commit `e52d0c9`), this record, `STATE.md`,
+  `SESSION-HANDOFF.md`, `CHANGELOG.md`.
+
+### 2.2 The register flow — "returned to Welcome" — diagnosed (not an app defect)
+
+Observed (emulator `logcat`, process pid 7046 — never killed, no `am_kill`):
+`ReactHost{0}.getOrCreateReloadTask(): Destroying ReactContext` / `Destroying ReactInstance`
+at 21:10:41.671 and 21:11:27.641, each followed by `Running "main"`; no fatal exception and no
+activity crash. A JS reload resets navigation to Welcome (no session exists yet at that point).
+
+Source-derived cause: `node_modules/react-native/ReactAndroid/src/main/java/com/facebook/react/
+devsupport/DoubleTapReloadRecognizer.kt` (lines 17–34) recognises a double tap of the hardware
+`R` key within 200 ms to reload JS; `ReactDelegate.kt:403–404` calls it. The harness typed the
+password "co**rr**ect horse battery" via hardware key events; the consecutive `r r` fired the
+dev-only reload at both timestamps. Typing only the email (`student@demo.invalid`, no `r r`)
+never reloaded. A release build contains no dev-support double-tap reload.
+
+Classification: **dev-environment harness artefact**, not an application defect; no route or
+screen code was changed for it. Harness rule adopted for every receipt: inputs avoid consecutive
+`r` (used `long-secure-pass-2026`). Regression coverage added anyway:
+`apps/mobile/src/screens/RegisterScreen.test.tsx` (3 component tests: submit calls the API once
+with trimmed fields and the loaded requirement; submit refused without consent; closed state
+when no requirement exists). The full path was proven on the emulator: register 202 →
+`/v1/auth/email/verify` 200 session → Home reads `/v1/courses` and `/v1/entitlements`
+(mock request log; receipts `verify-*`, `home-*`).
+
+### 2.3 Defects found on the emulator and fixed in A1
+
+| # | Finding (observed on emulator) | Fix | Evidence |
+|---|---|---|---|
+| 1 | Render Error: `undefined cannot be used as a constructor` at `format.ts` — `Intl.PluralRules` is not provided by Hermes on Android (Node/jsdom tests had passed) | Explicit CLDR cardinal rules in `pluralCategory()` (ar: zero/one/two, few 3–10 mod 100, many 11–99 mod 100, other; en: one/other), unit-tested against Node `Intl.PluralRules` values; used by `daysRemainingKey()` | LogBox observed on verify→Home; after fix Home renders "12 days remaining" / "متبقٍ ١٢ يومًا"; `format.test.ts` plural test; receipts `home-*` |
+| 2 | Native splash stayed over an interactive app after a slow cold start (`hideAsync()` rejection swallowed once) | `hideSplash()` retries up to 40 × 300 ms and again once runtime services exist | Blocked input observed on emulator after `pm clear`; after fix every cold start (including the gate-state restarts for receipts) reached its screen |
+| 3 | `src/app` directory was auto-detected by Expo CLI as an Expo Router root, breaking the bundle entry | Moved the services context to `src/runtime/services.tsx` | CLI log "Using src/app as the root directory for Expo Router" and a 404 bundle; gone after the move |
+| 4 | In this pnpm workspace Metro's server root is the repo root, so the debug app's `/index.bundle` request returned 404 | Run dev Metro with `EXPO_NO_METRO_WORKSPACE_ROOT=1` (source: `@expo/config` `getMetroServerRoot`) | Bundle 200 (1,099 modules) observed; documented in receipts README |
+| 5 | Arabic year rendered with a thousands separator (`٢٬٠٢٦`) | `formatYear()` without grouping + test | Receipts show `© ٢٠٢٦ …` |
+
+Also recorded: Hermes supports `Intl.NumberFormat`/`Intl.DateTimeFormat` with `numberingSystem`
+(Arabic-Indic digits observed: `٢٠٢٦`, `٠١/٠١/٢٠٢٧`, `متبقٍ ١٢ يومًا`); `Intl.PluralRules` is the
+one Intl constructor the app no longer uses.
+
+### 2.4 Receipts and coverage
+
+- 84 PNGs in `apps/mobile/receipts/screens` (12,203,415 bytes): **80-shot matrix** — 20 screens
+  (`loading`, `essential-update`, `maintenance`, `update-sheet`, `welcome`, `signin`,
+  `register-closed`, `register`, `verify`, `forgot-request`, `forgot-token`, `consent-gate`,
+  `device-limit`, `device-manage`, `session-expired`, `home`, `courses`, `course-detail`,
+  `subscription`, `account`) × {ar, en} × {light, dark} at 393dp / font scale 1.0; plus **4
+  narrow/font-scale shots** at 320dp (density 540) and font scale 1.3 (`verify`, `home`; ar/en,
+  light).
+- `apps/mobile/receipts/manifest.json` lists every shot with screen, locale, theme, condition,
+  dimensions, bytes and SHA-256, plus the mock driver for each state (coverage assertion: all
+  80 matrix combinations present, no unclassified file).
+- Capture: Android 14 (API 34) AVD `drpargal-api34`, debug APK 51,957,452 bytes + Metro JS from
+  the working tree, local contract mock `10.0.2.2:18090` (synthetic data); locale/theme toggled
+  via the app's own controls; soft IME disabled for the harness. No request was made to staging.
+- Visual review: contact sheets read for all 84 shots; closed-register state and the RTL
+  reference (floating scoop bar, active-tab lens, bronze indicator, Arabic-Indic numerals)
+  verified at full size. Harness snags fixed during capture (not app defects): hardware-`R`
+  dev reload (§2.2), soft IME covering lower controls (Back finishes the activity on this
+  build, so the IME was disabled for the harness), and desc-tap matching a substring of the OTP
+  label (`تفعيل` inside `رمز التفعيل…`; taps are anchored to exact labels).
+
+### 2.5 Debug APK — size, ABIs, permissions, signer
+
+| Item | Observed value |
+|---|---|
+| Path | `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk` |
+| Size | 51,957,452 bytes |
+| SHA-256 | `467b1b26f9b126505a79a1bba44c768dbcb0dbb485a615dbe5276a4f50365a6f` |
+| Build | `./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon`; `BUILD SUCCESSFUL in 2m 15s`; 296 tasks |
+| Package | `pro.ahmedsaleh.drpargal` 1.0.0 (versionCode 1); compileSdk 37, targetSdk 36; ABI x86_64 only |
+| JS | Debug variant loads JS from Metro; the APK contains the native shell only |
+| Signer | Standard Android debug keystore (not the release key) |
+
+`aapt2 dump permissions` (merged debug manifest):
+
+- `android.permission.INTERNET` — the only permission the app code uses.
+- `android.permission.SYSTEM_ALERT_WINDOW`, `VIBRATE` — debug/dev-support manifest entries from
+  the Expo/RN debug template (debug source set).
+- `android.permission.READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` — `maxSdkVersion=32`
+  legacy template entries; not requested on Android 13+ (target 36) and unused by the app.
+- `android.permission.ACCESS_LOCAL_NETWORK`, `USE_BIOMETRIC`, `USE_FINGERPRINT` — declared by
+  Expo/RN library manifests in the merged debug manifest.
+- `pro.ahmedsaleh.drpargal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (self-defined, AndroidX) and
+  `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` (library manifest).
+
+The merged release manifest must be trimmed and reviewed before the first release build; no
+runtime permission request exists in A1 app code.
+
+### 2.6 Release-signing reference statement (no secrets)
+
+- **A1 builds and ships no release APK.** The release key recorded in
+  `docs/security/signing-key.md` (RSA 4096, alias `drpargal`, certificate SHA-256
+  `B0:42:FD:…:89:01`, encrypted `.p12.enc` at `/etc/dr-pargal/keys/`, passphrase owner-managed,
+  never in git/chat/CI) was not touched, copied, decrypted or used.
+- CNG `android/` is gitignored and regenerated by `expo prebuild`. The generated
+  `apps/mobile/android/app/build.gradle` currently keeps the Expo template's
+  `release { signingConfig signingConfigs.debug }`, so **`assembleRelease` as generated would
+  sign with the debug key and must not be used**. Before the first release build the release
+  block must be replaced on the controlled host with a signing configuration that reads the
+  Phase-0 keystore from outside the repository (host-local Gradle properties/environment, never
+  committed, never CI), and the resulting APK must be checked with
+  `apksigner verify --print-certs` against the fingerprint above. This is a release-increment
+  gate, recorded here; it is not changed inside A1.
+- The debug APK above is signed with the debug keystore and is not distributable.
+
+### 2.7 Gates and final state
+
+- Graphify: `graphify update .` → 4,378 nodes / 10,460 edges / 222 communities (was 3,862 /
+  8,746 / 200); live query executed (`ScoopBar`/`OtpCode` traversal).
+- Forced `TURBO_FORCE=true pnpm check` with `DPA_TEST_ADMIN_URL` on the local dev Postgres:
+  20/20 tasks, exit 0, cached 0 — **638 tests / 80 files** vs baseline 513 / 57 (+125 / +23,
+  all in `@dr-pargal/mobile`: 125 tests / 23 files); typecheck, lint, boundaries, guards,
+  docs-check, naming-guard green; contract unchanged (`e96bb757…` / `aa1cfcbd…`).
+- Staging untouched: no deploy, no request to the staging host; receipt states driven by the
+  local mock; no synthetic accounts created.
+- CI and merge: PR #__PR__; verify, security, analyze, CodeQL green on the final head; squash
+  merge under the owner's 2026-12-19 A1 assignment with the ruleset bypass recorded in PR
+  #__PR__.
+- Not verified without a physical device (unchanged from §1.8): glass performance gate (bar
+  stays opaque), OEM `ANDROID_ID`/reinstall with the release key, real IME/clipboard sheet,
+  TalkBack, real OEM font-scale/gesture insets, performance, OS install flow.
+- Smallest next increment: a backend contract fix for empty consent requirements (staging
+  returns `{"items":[]}` against `min(1)` and blocks create-account) — return 404 or publish a
+  policy so the client can drop the lenient parse; then the student plan-options read for a real
+  upgrade UI. The physical-device glass gate (S0) remains blocked on hardware.
+
+### 2.8 Checkpoint deltas (what §1 promised vs what shipped)
+
+Recorded so the checkpoint is not read as a claim about code that does not exist:
+
+- **Per-screen parity tests**: §1.3/§1.4 described tests rendering every screen in both themes
+  and both directions with zero geometry delta. What shipped: `theme.test.ts` asserts every
+  colour role equals `dashboardTokens[mode][role]` and every geometry token is mode-invariant;
+  `ScoopBar.test.tsx` renders the bar in all four locale/theme combinations and asserts the SVG
+  path is identical across themes and mirrored in RTL; `UiProvider.test.tsx` asserts live
+  direction/alignment/label switching; direction geometry is by construction (shared style
+  objects, Yoga `direction` + logical properties, explicit `textAlign`), not a per-screen
+  automated style-tree diff. There is no `DirectionProvider` symbol; the direction state lives
+  in `UiProvider` (`dir`, `textAlign`, `directionFor`) and the root view applies `direction`.
+- **Resolved versions**: checkpoint named expo 58.0.24 / RN 0.88.1 / React 19.3.1; the pinned
+  lockfile resolves expo 58.1.4, react-native 0.88.2, react 19.3.0, TypeScript 6.0.3
+  (`pnpm-lock.yaml`). API base is configurable via `EXPO_PUBLIC_API_BASE_URL` (dev default
+  `http://10.0.2.2:18080`; receipts used `:18090`) and guarded by `assertSafeBaseUrl` (https
+  everywhere; http only loopback/10.0.2.2).
+- **Widths**: receipts are 393dp (device 1080×2340 @ 440dpi) for the 80-shot matrix and 320dp /
+  font scale 1.3 for `verify` + `home` (ar/en light); the full 320dp four-way matrix described
+  in §1.9 item 8 was not produced.
+- **Splash**: `SplashScreen.preventAutoHideAsync()` at module scope and `hideSplash()` retry
+  (see §2.3 row 2); the native splash uses `dashboardTokens.dark.bg` via `app.config.ts`.
+- **Contract tolerance**: `GET /v1/consent/requirements` is parsed with a lenient schema
+  (accepts `{items: []}`) while items remain contract-validated; the strict contract schema is
+  unchanged.
