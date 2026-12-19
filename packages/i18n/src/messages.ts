@@ -27,6 +27,8 @@ const en = {
   "error.STEP_UP_REQUIRED": "Confirm this action on your phone to continue.",
   "error.PLAN_CHANGE_NOT_ALLOWED":
     "This plan change is not allowed while the current subscription is active.",
+  "error.DEVICE_LIMIT_REACHED":
+    "You already have 3 active devices on this account. We emailed you a code to manage your devices; enter it to remove a device, then sign in again.",
   "error.INTERNAL_ERROR": "Something went wrong. Please try again.",
   "validation.invalid_type": "Unexpected value type.",
   "validation.invalid_value": "Value not allowed.",
@@ -47,6 +49,9 @@ const en = {
   "email.reset.subject": "Reset your password — {app}",
   "email.reset.body":
     "Open the app and enter this reset token: {token}\n\nIt expires in {minutes} minutes. If you did not request a reset, ignore this message; your password stays unchanged.",
+  "email.device.subject": "Manage your devices — {app}",
+  "email.device.body":
+    "Your device-management code is {code}. It expires in {minutes} minutes.\n\nYou reached the limit of 3 active devices on your account. Enter this code in the app to review your devices and remove one, then sign in again. If you did not try to sign in, you can ignore this message; your devices are unchanged.",
 
   // ---------------------------------------------------------------- admin shell
   // Brand short form is the UI and logo form (owner ruling 10); `app.name` stays
@@ -471,6 +476,8 @@ const ar: Record<MessageKey, string> = {
   "error.STEP_UP_REQUIRED": "أكّد هذا الإجراء من هاتفك للمتابعة.",
   "error.PLAN_CHANGE_NOT_ALLOWED":
     "لا يمكن تغيير الخطة أثناء وجود اشتراك نشط بهذه الصورة.",
+  "error.DEVICE_LIMIT_REACHED":
+    "لديك بالفعل ٣ أجهزة نشطة على هذا الحساب. أرسلنا إلى بريدك رمزاً لإدارة أجهزتك؛ أدخله لإزالة أحد الأجهزة ثم سجّل الدخول مرة أخرى.",
   "error.INTERNAL_ERROR": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   "validation.invalid_type": "قيمة من نوع غير متوقع.",
   "validation.invalid_value": "قيمة غير مسموح بها.",
@@ -491,6 +498,9 @@ const ar: Record<MessageKey, string> = {
   "email.reset.subject": "إعادة تعيين كلمة المرور — {app}",
   "email.reset.body":
     "افتح التطبيق وأدخل رمز إعادة التعيين هذا: {token}\n\nتنتهي صلاحيته خلال {minutes} دقيقة. إذا لم تطلب إعادة التعيين، تجاهل هذه الرسالة وستبقى كلمة المرور كما هي.",
+  "email.device.subject": "إدارة أجهزتك — {app}",
+  "email.device.body":
+    "رمز إدارة الأجهزة الخاص بك هو {code}. تنتهي صلاحيته خلال {minutes} دقيقة.\n\nلقد بلغت الحد الأقصى وهو ٣ أجهزة نشطة على حسابك. أدخل هذا الرمز في التطبيق لمراجعة أجهزتك وإزالة أحدها ثم سجّل الدخول مرة أخرى. إذا لم تحاول تسجيل الدخول، يمكنك تجاهل هذه الرسالة؛ لن تتغير أجهزتك.",
 
   "brand.short": "د. برجل اكاديمي",
 

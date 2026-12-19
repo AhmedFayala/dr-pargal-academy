@@ -806,6 +806,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/device-management/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange the emailed device-management code for a short-lived, device-management-only access token. */
+        post: operations["verifyDeviceManagementCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated student's active devices (distinct device ids with an active session), the cap, and any recorded notice. Accepts a full student token or a device_management token. */
+        get: operations["listDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke every active session on one device of the authenticated student, freeing its slot. Accepts a full student token or a device_management token. */
+        delete: operations["revokeDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -820,7 +871,7 @@ export interface components {
         };
         ErrorResponse: {
             /** @enum {string} */
-            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "GATE_REQUIRED" | "INVALID_MFA_CODE" | "SESSION_EXPIRED" | "STEP_UP_REQUIRED" | "PLAN_CHANGE_NOT_ALLOWED" | "INTERNAL_ERROR";
+            error: "VALIDATION_ERROR" | "UNAUTHORIZED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "EMAIL_NOT_VERIFIED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_VERIFICATION_CODE" | "INVALID_RESET_TOKEN" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "PASSWORD_BREACHED" | "GATE_REQUIRED" | "INVALID_MFA_CODE" | "SESSION_EXPIRED" | "STEP_UP_REQUIRED" | "PLAN_CHANGE_NOT_ALLOWED" | "DEVICE_LIMIT_REACHED" | "INTERNAL_ERROR";
             messageKey: string;
             details?: components["schemas"]["ValidationIssue"][] | components["schemas"]["StepUpRequiredDetail"];
             requestId?: string;
@@ -1471,6 +1522,41 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        DeviceManagementSession: {
+            accessToken: string;
+            /** @enum {string} */
+            tokenType: "Bearer";
+            expiresIn: number;
+            /** @enum {string} */
+            scope: "device_management";
+        };
+        DeviceManagementVerifyRequest: {
+            /** Format: email */
+            email: string;
+            code: string;
+        };
+        DeviceListResponse: {
+            devices: components["schemas"]["DeviceSummary"][];
+            maxDevices: number;
+            notices: components["schemas"]["DeviceNotice"][];
+        };
+        DeviceSummary: {
+            /** Format: uuid */
+            deviceId: string;
+            /** @enum {string} */
+            platform: "android";
+            /** Format: date-time */
+            firstSeenAt: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+        };
+        DeviceNotice: {
+            /** @enum {string} */
+            kind: "devices_trimmed";
+            /** Format: date-time */
+            recordedAt: string;
+            removedCount: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1662,7 +1748,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Returned only after the password is verified; it never reveals account existence to a caller without the correct password. */
+            /** @description Returned only after the password is verified. EMAIL_NOT_VERIFIED means the address is unconfirmed; DEVICE_LIMIT_REACHED means the account already has the maximum active devices and an emailed device-management code was queued so the student can list and revoke devices. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1880,6 +1966,15 @@ export interface operations {
             };
             /** @description Request failed schema validation. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The account is already at the active-device cap; the email is verified and an emailed device-management code was queued instead of a session. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5046,6 +5141,178 @@ export interface operations {
             };
             /** @description The Access gate refused the request, the caller is not an active admin, or the X-CSRF-Token header is missing or invalid. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    verifyDeviceManagementCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceManagementVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Device-management token issued: app audience, scope device_management, ten minutes, no refresh token. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceManagementSession"];
+                };
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The device-management code is invalid, expired, exhausted, was issued for another device, or the account is not eligible. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active devices ordered by most recent activity, the account device cap, and recorded notices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceListResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; retry after the indicated delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    revokeDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Device revoked: every active session on it is revoked and the slot is freed immediately. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request failed schema validation. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Access token missing, invalid, or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No active device with this id belongs to the authenticated student. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -35,6 +35,12 @@ import {
   ConsentRequirementsResponseSchema,
 } from "./consent.js";
 import {
+  DeviceListResponseSchema,
+  DeviceManagementSessionResponseSchema,
+  DeviceManagementVerifyRequestSchema,
+  DeviceParamsSchema,
+} from "./devices.js";
+import {
   AdminEntitlementAppendRequestSchema,
   EntitlementEventSchema,
   EntitlementListQuerySchema,
@@ -98,6 +104,7 @@ export type OperationTag =
   | "consent"
   | "app"
   | "entitlements"
+  | "devices"
   | "admin";
 
 export type OperationSecurity = "none" | "bearer" | "admin";
@@ -268,9 +275,9 @@ export const OPERATIONS: OperationDefinition[] = [
       200: { description: "Authenticated session.", schema: AuthSessionResponseSchema },
       400: VALIDATION,
       401: error("INVALID_CREDENTIALS", "Email or password is incorrect."),
-      403: error(
-        "EMAIL_NOT_VERIFIED",
-        "Returned only after the password is verified; it never reveals account existence to a caller without the correct password.",
+      403: errors(
+        ["EMAIL_NOT_VERIFIED", "DEVICE_LIMIT_REACHED"],
+        "Returned only after the password is verified. EMAIL_NOT_VERIFIED means the address is unconfirmed; DEVICE_LIMIT_REACHED means the account already has the maximum active devices and an emailed device-management code was queued so the student can list and revoke devices.",
       ),
       409: IDEMPOTENCY,
       429: RATE_LIMITED,
@@ -338,6 +345,10 @@ export const OPERATIONS: OperationDefinition[] = [
     responses: {
       200: { description: "Email verified; session issued.", schema: AuthSessionResponseSchema },
       400: VALIDATION,
+      403: error(
+        "DEVICE_LIMIT_REACHED",
+        "The account is already at the active-device cap; the email is verified and an emailed device-management code was queued instead of a session.",
+      ),
       422: error(
         "INVALID_VERIFICATION_CODE",
         "The verification code is invalid, expired, or has exhausted its attempts.",
@@ -1340,6 +1351,79 @@ export const OPERATIONS: OperationDefinition[] = [
       400: VALIDATION,
       401: ADMIN_SESSION_UNAUTHORIZED,
       403: GATE_OR_FORBIDDEN,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
+  // ------------------------------------------------- student device registry (ADR-0030)
+
+  {
+    method: "post",
+    path: "/v1/auth/device-management/verify",
+    operationId: "verifyDeviceManagementCode",
+    summary:
+      "Exchange the emailed device-management code for a short-lived, device-management-only access token.",
+    tags: ["auth"],
+    security: "none",
+    request: { body: DeviceManagementVerifyRequestSchema },
+    maxBodyBytes: BODY_SMALL,
+    noIdempotencyKeyReason:
+      "The six-digit code is single-use and consumed atomically, and the response carries a short-lived scoped access token; storing a replay would put a credential at rest.",
+    responses: {
+      200: {
+        description:
+          "Device-management token issued: app audience, scope device_management, ten minutes, no refresh token.",
+        schema: DeviceManagementSessionResponseSchema,
+      },
+      400: VALIDATION,
+      422: error(
+        "INVALID_VERIFICATION_CODE",
+        "The device-management code is invalid, expired, exhausted, was issued for another device, or the account is not eligible.",
+      ),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/devices",
+    operationId: "listDevices",
+    summary:
+      "List the authenticated student's active devices (distinct device ids with an active session), the cap, and any recorded notice. Accepts a full student token or a device_management token.",
+    tags: ["devices"],
+    security: "bearer",
+    responses: {
+      200: {
+        description:
+          "Active devices ordered by most recent activity, the account device cap, and recorded notices.",
+        schema: DeviceListResponseSchema,
+      },
+      401: UNAUTHORIZED,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "delete",
+    path: "/v1/devices/{deviceId}",
+    operationId: "revokeDevice",
+    summary:
+      "Revoke every active session on one device of the authenticated student, freeing its slot. Accepts a full student token or a device_management token.",
+    tags: ["devices"],
+    security: "bearer",
+    request: { params: DeviceParamsSchema },
+    responses: {
+      204: {
+        description:
+          "Device revoked: every active session on it is revoked and the slot is freed immediately.",
+      },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      404: error(
+        "NOT_FOUND",
+        "No active device with this id belongs to the authenticated student.",
+      ),
       429: RATE_LIMITED,
       500: INTERNAL,
     },

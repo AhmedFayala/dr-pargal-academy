@@ -15,6 +15,10 @@ import {
   VersionGateSchema,
   CONTRACT_DOC_VERSION,
   CONTRACT_VERSION,
+  DeviceListResponseSchema,
+  DeviceManagementSessionResponseSchema,
+  DeviceManagementVerifyRequestSchema,
+  DeviceParamsSchema,
   EmailVerificationCodeSchema,
   EmailVerificationRequestSchema,
   EntitlementListQuerySchema,
@@ -490,6 +494,10 @@ describe("idempotency and bounds", () => {
     "adminEnrolmentComplete",
   ]);
 
+  // The device-management verify consumes a single-use emailed code and returns a
+  // short-lived scoped access token; storing a replay would put a credential at rest.
+  ONE_TIME_ADMIN_POSTS.add("verifyDeviceManagementCode");
+
   test("every business POST accepts an Idempotency-Key and documents IDEMPOTENCY_CONFLICT", () => {
     const posts = OPERATIONS.filter(
       (operation) =>
@@ -587,6 +595,108 @@ describe("idempotency and bounds", () => {
     expect(
       EntitlementListResponseSchema.safeParse({ items: [] }).success,
     ).toBe(false);
+  });
+});
+
+describe("device registry contract", () => {
+  test("DEVICE_LIMIT_REACHED is a contract error with a message key", () => {
+    expect(ERROR_CODES).toContain("DEVICE_LIMIT_REACHED");
+    const envelope = errorResponse("DEVICE_LIMIT_REACHED");
+    expect(envelope.messageKey).toBe("error.DEVICE_LIMIT_REACHED");
+    expect(ErrorResponseSchema.safeParse(envelope).success).toBe(true);
+  });
+
+  test("device-management verify takes an email and a six-digit code only", () => {
+    expect(
+      DeviceManagementVerifyRequestSchema.safeParse({
+        email: "student@example.com",
+        code: "123456",
+      }).success,
+    ).toBe(true);
+    expect(
+      DeviceManagementVerifyRequestSchema.safeParse({
+        email: "student@example.com",
+        code: "12345",
+      }).success,
+    ).toBe(false);
+    expect(
+      DeviceManagementVerifyRequestSchema.safeParse({
+        email: "student@example.com",
+        code: "123456",
+        deviceId: DEVICE.deviceId,
+      }).success,
+    ).toBe(false);
+  });
+
+  test("the device-management session carries a scoped token and no refresh token", () => {
+    const fixture = {
+      accessToken: "a".repeat(40),
+      tokenType: "Bearer",
+      expiresIn: 600,
+      scope: "device_management",
+    };
+    expect(DeviceManagementSessionResponseSchema.safeParse(fixture).success).toBe(true);
+    expect(
+      DeviceManagementSessionResponseSchema.safeParse({
+        ...fixture,
+        scope: "student",
+      }).success,
+    ).toBe(false);
+    expect(
+      DeviceManagementSessionResponseSchema.safeParse({
+        ...fixture,
+        refreshToken: "r".repeat(48),
+      }).success,
+    ).toBe(false);
+  });
+
+  test("the device list is bounded truth with a recorded notice", () => {
+    const fixture = {
+      devices: [
+        {
+          deviceId: DEVICE.deviceId,
+          platform: "android",
+          firstSeenAt: "2026-12-19T10:00:00Z",
+          lastSeenAt: "2026-12-19T12:00:00Z",
+        },
+      ],
+      maxDevices: 3,
+      notices: [
+        {
+          kind: "devices_trimmed",
+          recordedAt: "2026-12-19T09:00:00Z",
+          removedCount: 2,
+        },
+      ],
+    };
+    expect(DeviceListResponseSchema.safeParse(fixture).success).toBe(true);
+    expect(
+      DeviceListResponseSchema.safeParse({ ...fixture, devices: [{ ...fixture.devices[0], current: true }] })
+        .success,
+    ).toBe(false);
+  });
+
+  test("the device revoke path parameter is a UUID", () => {
+    expect(DeviceParamsSchema.safeParse({ deviceId: DEVICE.deviceId }).success).toBe(true);
+    expect(DeviceParamsSchema.safeParse({ deviceId: "not-a-uuid" }).success).toBe(false);
+  });
+
+  test("the three device operations are published with the right security", () => {
+    const byId = new Map(OPERATIONS.map((operation) => [operation.operationId, operation]));
+    expect(byId.get("listDevices")?.method).toBe("get");
+    expect(byId.get("listDevices")?.path).toBe("/v1/devices");
+    expect(byId.get("listDevices")?.security).toBe("bearer");
+    const revoke = byId.get("revokeDevice");
+    expect(revoke?.method).toBe("delete");
+    expect(revoke?.path).toBe("/v1/devices/{deviceId}");
+    expect(revoke?.responses[204]).toBeDefined();
+    expect(revoke?.responses[404]?.errorCode).toBe("NOT_FOUND");
+    const verify = byId.get("verifyDeviceManagementCode");
+    expect(verify?.method).toBe("post");
+    expect(verify?.path).toBe("/v1/auth/device-management/verify");
+    expect(verify?.security).toBe("none");
+    expect(verify?.responses[403]).toBeUndefined();
+    expect(String(verify?.noIdempotencyKeyReason ?? "").length).toBeGreaterThan(20);
   });
 });
 

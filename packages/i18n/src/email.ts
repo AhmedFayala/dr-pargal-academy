@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE, t, type Locale } from "./messages.js";
  * worker renders `DEFAULT_LOCALE` and the gap is recorded in the Increment 9 receipt.
  */
 
-export const EMAIL_TEMPLATES = ["verify_email", "password_reset"] as const;
+export const EMAIL_TEMPLATES = ["verify_email", "password_reset", "device_management"] as const;
 
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 
@@ -62,6 +62,14 @@ export function renderEmail(
     return {
       subject: t(locale, "email.reset.subject", { app }),
       text: t(locale, "email.reset.body", { token, minutes: minutes(params) }),
+    };
+  }
+
+  if (template === "device_management") {
+    const code = requiredString(params, "code");
+    return {
+      subject: t(locale, "email.device.subject", { app }),
+      text: t(locale, "email.device.body", { code, minutes: minutes(params) }),
     };
   }
 

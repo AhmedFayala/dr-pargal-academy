@@ -48,6 +48,21 @@ export {
 } from "./admin-auth.js";
 
 export {
+  DeviceListResponseSchema,
+  DeviceManagementSessionResponseSchema,
+  DeviceManagementVerifyRequestSchema,
+  DeviceNoticeSchema,
+  DeviceParamsSchema,
+  DeviceSummarySchema,
+  type DeviceListResponse,
+  type DeviceManagementSessionResponse,
+  type DeviceManagementVerifyRequest,
+  type DeviceNotice,
+  type DeviceParams,
+  type DeviceSummary,
+} from "./devices.js";
+
+export {
   AcceptedResponseSchema,
   AuthSessionResponseSchema,
   AuthTokensSchema,

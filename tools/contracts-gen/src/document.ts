@@ -29,6 +29,7 @@ const TAGS = [
   { name: "consent", description: "Consent text versions and acceptance records." },
   { name: "app", description: "Installed-build configuration and the version gate." },
   { name: "entitlements", description: "Derived course access reads." },
+  { name: "devices", description: "Student device registry: active devices, cap, notice, and revocation." },
   { name: "admin", description: "Admin authentication; session cookie plus CSRF." },
 ];
 
