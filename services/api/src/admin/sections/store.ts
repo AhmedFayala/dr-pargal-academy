@@ -485,8 +485,8 @@ export async function createCourse(
   input: { slug: string; title: string },
 ): Promise<string> {
   const rows = await tx<{ id: string }[]>`
-    insert into courses (slug, title, status)
-    values (${input.slug}, ${input.title}, 'draft')
+    insert into courses (slug, title, title_en, status)
+    values (${input.slug}, ${input.title}, ${input.title}, 'draft')
     returning id
   `;
   return rows[0]!.id;

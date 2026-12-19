@@ -8,6 +8,7 @@ import {
 import { nullLogger, type Logger } from "@dr-pargal/core";
 import { createAuthRoutes } from "./auth/routes.js";
 import { createAppConfigRoutes } from "./app-config/routes.js";
+import { createCatalogRoutes } from "./catalog/routes.js";
 import { createDeviceRoutes } from "./devices/routes.js";
 import { createAdminRoutes } from "./admin/routes.js";
 import { createAdminSectionRoutes } from "./admin/sections/routes.js";
@@ -124,6 +125,8 @@ export function createApp(options: AppOptions = {}): Hono {
       "/",
       createEntitlementRoutes(options.runtime, options.buckets, options.apiLimits),
     );
+    // Student catalog: published courses, published lessons, per-student access truth (B3).
+    app.route("/", createCatalogRoutes(options.runtime, options.apiLimits));
     // Student device registry: active devices, revocation, and the scoped
     // device-management token redeemed after a fourth-device refusal (ADR-0030).
     app.route("/", createDeviceRoutes(options.runtime, options.apiLimits));

@@ -36,6 +36,9 @@ export const courses = pgTable(
     id: uuid("id").primaryKey().default(sql`uuidv7()`),
     slug: text("slug").notNull(),
     title: text("title").notNull(),
+    /** Bilingual titles (ADR-0032); nullable so either language may be absent. */
+    titleAr: text("title_ar"),
+    titleEn: text("title_en"),
     status: text("status").notNull().default("draft"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
@@ -54,6 +57,14 @@ export const courses = pgTable(
     check(
       "courses_status_ck",
       sql`${t.status} in ('draft','published','archived')`,
+    ),
+    check(
+      "courses_title_ar_ck",
+      sql`${t.titleAr} is null or length(btrim(${t.titleAr})) between 1 and 200`,
+    ),
+    check(
+      "courses_title_en_ck",
+      sql`${t.titleEn} is null or length(btrim(${t.titleEn})) between 1 and 200`,
     ),
   ],
 );
@@ -859,6 +870,8 @@ export const lessons = pgTable(
     position: integer("position").notNull(),
     durationSeconds: integer("duration_seconds").notNull().default(0),
     status: text("status").notNull().default("draft"),
+    /** Latest transition to published, maintained by the 0014 trigger; NULL unless published. */
+    publishedAt: timestamp("published_at", { withTimezone: true, mode: "date" }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -874,6 +887,10 @@ export const lessons = pgTable(
     check("lessons_status_ck", sql`${t.status} in ('draft','published')`),
     check("lessons_title_ar_ck", sql`length(${t.titleAr}) between 1 and 200`),
     check("lessons_title_en_ck", sql`length(${t.titleEn}) between 1 and 200`),
+    check(
+      "lessons_published_at_ck",
+      sql`(${t.status} = 'published' and ${t.publishedAt} is not null) or (${t.status} <> 'published' and ${t.publishedAt} is null)`,
+    ),
   ],
 );
 

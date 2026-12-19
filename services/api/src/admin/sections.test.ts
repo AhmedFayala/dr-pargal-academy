@@ -832,6 +832,12 @@ describe.skipIf(!adminUrl)("admin dashboard sections", () => {
     expect(created.status).toBe(201);
     const course = (await created.json()) as { course: { id: string; status: string } };
     expect(course.course.status).toBe("draft");
+    const stored = await h.ownerSql<
+      Array<{ title: string; title_ar: string | null; title_en: string | null }>
+    >`
+      select title, title_ar, title_en from courses where id = ${course.course.id}
+    `;
+    expect(stored[0]).toEqual({ title: "New Course", title_ar: null, title_en: "New Course" });
 
     const published = await post(
       s,

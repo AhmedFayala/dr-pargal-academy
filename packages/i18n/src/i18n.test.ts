@@ -97,6 +97,17 @@ describe("i18n catalogs", () => {
     expect(mod!.messages.ar["consent.kind.terms"]).toBe("شروط الاستخدام");
     expect(mod!.messages.en["consent.kind.privacy"]).toBe("Privacy policy");
     expect(mod!.messages.ar["consent.kind.privacy"]).toBe("سياسة الخصوصية");
+
+    expect(mod!.messages.en["catalog.empty"]).toBe("No course is published yet.");
+    expect(mod!.messages.ar["catalog.empty"]).toBe("لا يوجد كورس منشور بعد.");
+    expect(mod!.messages.en["catalog.access.available"]).toBe("Available");
+    expect(mod!.messages.ar["catalog.access.available"]).toBe("متاح");
+    expect(mod!.messages.en["catalog.access.locked"]).toBe("Locked");
+    expect(mod!.messages.ar["catalog.access.locked"]).toBe("مغلق");
+    expect(mod!.messages.en["catalog.duration.unknown"]).toBe("Duration not published yet");
+    expect(mod!.messages.ar["catalog.duration.unknown"]).toBe("المدة غير متاحة بعد");
+    expect(mod!.messages.en["catalog.lessons.empty"]).toBe("No lecture is published yet.");
+    expect(mod!.messages.ar["catalog.lessons.empty"]).toBe("لا توجد محاضرات منشورة بعد.");
   });
 
   test("renders the device-management code template in both locales", async () => {

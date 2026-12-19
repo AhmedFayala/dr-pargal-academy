@@ -119,7 +119,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     }
   }, 60_000);
 
-  test("apply-from-zero creates every table, the view, and fourteen migrations", async () => {
+  test("apply-from-zero creates every table, the view, and fifteen migrations", async () => {
     const tables = await adminDb<{ count: number }[]>`
       select count(*)::int as count
       from pg_class c
@@ -140,7 +140,7 @@ describe.skipIf(!adminUrl)("Increment 3 database", () => {
     const applied = await adminDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(14);
+    expect(applied[0]?.count).toBe(15);
   });
 
   test("the ledger order is database-assigned and the derived view exposes it", async () => {

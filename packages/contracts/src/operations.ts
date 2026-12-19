@@ -17,6 +17,12 @@ import {
   AppConfigResponseSchema,
 } from "./app-config.js";
 import {
+  CatalogCourseDetailSchema,
+  CatalogCourseListResponseSchema,
+  CatalogCourseParamsSchema,
+  CatalogListQuerySchema,
+} from "./catalog.js";
+import {
   AcceptedResponseSchema,
   AuthSessionResponseSchema,
   EmailResendRequestSchema,
@@ -105,6 +111,7 @@ export type OperationTag =
   | "auth"
   | "consent"
   | "app"
+  | "catalog"
   | "entitlements"
   | "devices"
   | "admin";
@@ -515,6 +522,52 @@ export const OPERATIONS: OperationDefinition[] = [
       500: INTERNAL,
     },
   },
+  // --------------------------------------------------- student catalog (B3, ADR-0032)
+
+  {
+    method: "get",
+    path: "/v1/courses",
+    operationId: "listCourses",
+    summary:
+      "List published courses, owned first, one card per course with truthful access state; paginated.",
+    tags: ["catalog"],
+    security: "bearer",
+    request: { query: CatalogListQuerySchema },
+    responses: {
+      200: {
+        description:
+          "One bounded page of published courses ordered hasAccess DESC, slug ASC; draft and archived courses are absent; expiresAt is null unless active access has a finite end.",
+        schema: CatalogCourseListResponseSchema,
+      },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+  {
+    method: "get",
+    path: "/v1/courses/{id}",
+    operationId: "readCourse",
+    summary:
+      "Read one published course with its published lectures in position order, duration, publication time, and per-student access state.",
+    tags: ["catalog"],
+    security: "bearer",
+    request: { params: CatalogCourseParamsSchema },
+    responses: {
+      200: {
+        description:
+          "The published course and its published lessons (draft lessons omitted); unknown, draft, and archived ids answer the same 404. durationSeconds 0 means unknown.",
+        schema: CatalogCourseDetailSchema,
+      },
+      400: VALIDATION,
+      401: UNAUTHORIZED,
+      404: error("NOT_FOUND", "No published course with this id."),
+      429: RATE_LIMITED,
+      500: INTERNAL,
+    },
+  },
+
   {
     method: "get",
     path: "/v1/entitlements",
