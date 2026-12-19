@@ -3,6 +3,7 @@ import {
   applyNav,
   backDecision,
   barVisible,
+  consentResolvedEvent,
   initialNav,
   TABS,
   type NavRoute,
@@ -161,6 +162,47 @@ describe("navigation state", () => {
       expect(
         applyNav(state(route), { type: "consent_required", textVersion: "v3" }).route,
       ).toEqual({ name: "consent_gate", textVersion: "v3", next: "shell" });
+    }
+  });
+
+  test("a resolved consent outcome lands a signed-in student on a navigable route", () => {
+    const preEntry: NavRoute[] = [
+      { name: "splash" },
+      { name: "welcome" },
+      { name: "signin" },
+      { name: "register" },
+      { name: "verify", email: "a@b.c" },
+      { name: "forgot" },
+      { name: "device_limit", email: "a@b.c" },
+      { name: "device_manage", email: "a@b.c" },
+      { name: "device_list" },
+      { name: "session_expired" },
+      { name: "reconnect" },
+    ];
+    for (const route of preEntry) {
+      expect(consentResolvedEvent(route, "granted"), `${route.name} granted`).toEqual({
+        type: "signed_in",
+        consentRequired: false,
+      });
+      expect(consentResolvedEvent(route, "offline"), `${route.name} offline`).toEqual({
+        type: "signed_in",
+        consentRequired: false,
+      });
+    }
+
+    const gate: NavRoute = { name: "consent_gate", textVersion: "v1", next: "shell" };
+    expect(consentResolvedEvent(gate, "granted")).toEqual({ type: "consent_accepted" });
+    expect(consentResolvedEvent(gate, "offline")).toBeNull();
+
+    const stayRoutes: NavRoute[] = [
+      { name: "shell", tab: "home" },
+      { name: "course_detail", courseId: "c1", tab: "courses" },
+      { name: "maintenance" },
+      { name: "essential_update" },
+    ];
+    for (const route of stayRoutes) {
+      expect(consentResolvedEvent(route, "granted"), `${route.name} granted`).toBeNull();
+      expect(consentResolvedEvent(route, "offline"), `${route.name} offline`).toBeNull();
     }
   });
 });

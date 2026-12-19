@@ -37,6 +37,7 @@ import {
   applyNav,
   backDecision,
   barVisible,
+  consentResolvedEvent,
   initialNav,
   type NavEvent,
   type NavState,
@@ -167,6 +168,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const consentPendingRef = useRef(false);
   const consentRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const consentErrorRef = useRef(false);
+  const consentCheckSeqRef = useRef(0);
   const consentCheckRef = useRef<(rt: AppServices, mode: "initial" | "resume") => Promise<void>>(
     async () => undefined,
   );
@@ -246,24 +248,55 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     rt: AppServices,
     mode: "initial" | "resume",
   ): Promise<void> => {
+    const seq = (consentCheckSeqRef.current += 1);
+    const startState = rt.session.getState();
+    const startIdentity =
+      startState.status === "signed_in" || startState.status === "reconnect"
+        ? startState.user.id
+        : null;
+    const currentSignedIn = (): boolean => {
+      if (!mountedRef.current || seq !== consentCheckSeqRef.current) return false;
+      if (startIdentity === null) return false;
+      const current = rt.session.getState();
+      return current.status === "signed_in" && current.user.id === startIdentity;
+    };
+    const currentAfterSessionError = (): boolean => {
+      if (!mountedRef.current || seq !== consentCheckSeqRef.current) return false;
+      if (startIdentity === null) return false;
+      const current = rt.session.getState();
+      if (current.status === "signed_out") return false;
+      if (current.status === "signed_in" || current.status === "reconnect") {
+        return current.user.id === startIdentity;
+      }
+      // The expired state can be the effect of the session error being routed.
+      return true;
+    };
+
     let result: ConsentCheckResult;
     try {
       result = await checkConsent(rt.api, rt.session);
     } catch (error) {
       if (error instanceof SessionError) {
+        if (!currentAfterSessionError()) return;
         clearConsentRetry();
+        consentPendingRef.current = false;
+        setConsentError(false);
         dispatch({
           type: error.code === "SESSION_EXPIRED" ? "session_expired" : "reconnect",
         });
         return;
       }
+      if (!currentSignedIn()) return;
       result = { status: "error" };
     }
-    if (!mountedRef.current) return;
+    if (!currentSignedIn()) return;
+
+    const routeNow = navRef.current.route;
     if (result.status === "required") {
       clearConsentRetry();
       consentPendingRef.current = false;
       setConsentError(false);
+      if (routeNow.name === "maintenance" || routeNow.name === "essential_update") return;
       setPendingRequirement(result.requirement);
       pendingRequirementRef.current = result.requirement;
       if (mode === "initial") {
@@ -283,21 +316,18 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
       setConsentError(false);
       setPendingRequirement(null);
       pendingRequirementRef.current = null;
-      if (mode === "initial") {
-        dispatch({ type: "signed_in", consentRequired: false });
-      } else if (navRef.current.route.name === "consent_gate") {
-        dispatch({ type: "consent_accepted" });
-      }
+      const event = consentResolvedEvent(routeNow, "granted");
+      if (event !== null) dispatch(event);
       return;
     }
     if (result.status === "offline") {
-      // Unknown, not "required": keep the student in the shell offline and
-      // recheck on foreground resume and a bounded foreground retry. Never trap
-      // an offline student on a gate they cannot satisfy.
+      // Unknown, not "required": keep the student in the shell offline (or on
+      // the current valid route), clear any error overlay, and recheck on
+      // foreground resume and a bounded foreground retry.
       consentPendingRef.current = true;
-      if (mode === "initial") {
-        dispatch({ type: "signed_in", consentRequired: false });
-      }
+      setConsentError(false);
+      const event = consentResolvedEvent(routeNow, "offline");
+      if (event !== null) dispatch(event);
       if (consentRetryTimerRef.current === null) {
         consentRetryTimerRef.current = setTimeout(() => {
           consentRetryTimerRef.current = null;
@@ -373,8 +403,13 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   }, [clearConsentRetry]);
 
   useEffect(() => {
+    // Fonts settled — loaded or failed — so the native splash must never keep
+    // covering the boot screen (a font error still renders BootErrorScreen).
+    if (fontsLoaded || fontError !== null) hideSplash();
+  }, [fontsLoaded, fontError]);
+
+  useEffect(() => {
     if (!fontsLoaded) return;
-    hideSplash();
     let cancelled = false;
     void (async () => {
       try {
@@ -584,6 +619,9 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     await rt.session.request((token) =>
       rt.api.acceptConsent(token, { acceptances: [consentAcceptance(requirement)] }),
     );
+    // Invalidate any consent check that started before this acceptance so a
+    // stale result cannot re-gate the student after the server accepted.
+    consentCheckSeqRef.current += 1;
     clearConsentRetry();
     consentPendingRef.current = false;
     setConsentError(false);
@@ -657,6 +695,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const signOut = useCallback(async (): Promise<void> => {
     const rt = servicesRef.current;
     if (!rt) return;
+    consentCheckSeqRef.current += 1;
     const result = await rt.session.signOut();
     clearConsentRetry();
     consentPendingRef.current = false;

@@ -4,6 +4,20 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — A1 final fix increment (2026-12-20, PR #90)
+
+- **Boot splash on font error (H1):** the native splash now hides when fonts settle — loaded or failed — in one `AppRoot` effect, so `BootErrorScreen` is reachable on a real device; tests spy `hideAsync` and assert it on font error, boot rejection and successful boot.
+- **Consent landing and overlay (H2/M2):** pure `consentResolvedEvent` route table lands `granted`/`offline` from every pre-entry route into the shell, continues the consent gate only on a grant, and stays on shell/course/gate routes; every consent outcome (including offline and `SessionError`) clears the error overlay; `SessionError` routes to session-expired/reconnect behind a cleared overlay.
+- **Consent sequence/identity guard (M1):** each check takes a sequence and the starting user id; stale, cross-account or post-sign-out results cannot apply; sign-out and acceptance invalidate in-flight checks.
+- **Session store ordering (H3):** all session-store reads/writes run on one queue with generation checks before/after write; sign-out clearing memory and queueing its clear before server logout, ticket-guarded `expire`/`restore`/`updateStoredUser`; a late persist can no longer resurrect or overwrite the stored session after sign-out or account switch (deferred-store tests).
+- **Request retry identity (M4):** `session.request` captures the generation after `ensureAccess`; after an account switch or sign-out a `401` retry throws `SESSION_EXPIRED` without refreshing, retrying under the new account, or expiring the newer session.
+- **Native OTP paste (M3):** removed native `maxLength={6}` from the hidden input so grouped/Arabic grouped pastes reach the strict grammar intact; manual typing remains bounded in JS.
+- **Subscription history dedupe (M5):** repeated entries across pages dedupe by the full student-visible composite projection (contract exposes no id); record wording corrected from “by id”.
+- **Worker test count (M6):** `services/worker/vitest.config.ts` restricts tests to `src/**/*.test.ts`; guard test added. Corrected source baseline: **672 tests / 88 files** (PR #89's 684/91 counted 3 compiled `dist` worker test files / 12 tests twice).
+- **Loopback base-URL guard (M7):** `isLoopbackHost`/`isUnspecifiedHost` cover localhost variants, 127/8, 0/8, `::`, `::1`, IPv4-mapped loopback and 10.0.2.2 in runtime and Expo config; release rejects them.
+- **Scoop motion follow-up (M8):** interruption settle-offset and velocity continuity recorded for the glass-gate pass (not changed).
+- **Tests / gates / artifacts:** forced `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check` 20/20, cached 0 — **686 tests / 89 files** (mobile 184/34; worker 13/4; api 234/22; db 43/3; email 34/4; core 32/5; contracts 47/1; contracts-gen 22/2; config 12/1; design-tokens 15/3; admin 29/6; i18n 14/1; guards 7/3); contract unchanged; no rendered surface changed so no receipts recaptured (88 remain); graphify code-only rebuild 4,578 nodes / 10,881 links / 240 communities at `6565ba5` (402/402 modeled code files; CSS blind spot unchanged); ADR-0037, spec 0014 amended, `docs/verification/INCREMENT-A1-FINAL-FIX.md` §1–§2; staging untouched.
+
 ### Fixed — A1 hardening increment (2026-12-20, PR #89)
 
 - **Session generation (H1/M4):** monotonic generation ticket on `session.ts` identity transitions; stale in-flight refresh success/fatal cannot adopt, expire or emit against a newer session, and only clears own inflight; regression tests for sign-out during refresh, account switch, stale fatal.

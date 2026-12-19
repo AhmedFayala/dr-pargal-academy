@@ -64,6 +64,11 @@ describe("OtpCode paste-only auto-submit", () => {
     expect(input().value).toBe("123456");
   });
 
+  test("the hidden input does not cap text before the paste grammar can read it", () => {
+    render(<Harness onComplete={vi.fn(async () => "success" as OtpOutcome)} readClipboard={async () => ""} />);
+    expect(input().maxLength).toBe(-1);
+  });
+
   test("native paste of Arabic-Indic grouped digits normalises and auto-submits", async () => {
     const onComplete = vi.fn(async () => "success" as OtpOutcome);
     render(<Harness onComplete={onComplete} readClipboard={async () => ""} />);

@@ -121,6 +121,39 @@ export function barVisible(state: NavState, keyboardVisible: boolean): boolean {
   return state.route.name === "shell" && !keyboardVisible;
 }
 
+export type ConsentLandingOutcome = "granted" | "offline";
+
+/**
+ * Where a signed-in student lands after an authoritative consent outcome.
+ * A pre-entry route (boot splash, auth or device surface) enters the shell;
+ * an established consent gate continues only on a grant; shell, course detail
+ * and the blocking gate screens keep their route. `null` means no navigation.
+ */
+export function consentResolvedEvent(
+  route: NavRoute,
+  outcome: ConsentLandingOutcome,
+): NavEvent | null {
+  if (route.name === "consent_gate") {
+    return outcome === "granted" ? { type: "consent_accepted" } : null;
+  }
+  switch (route.name) {
+    case "splash":
+    case "welcome":
+    case "signin":
+    case "register":
+    case "verify":
+    case "forgot":
+    case "device_limit":
+    case "device_manage":
+    case "device_list":
+    case "session_expired":
+    case "reconnect":
+      return { type: "signed_in", consentRequired: false };
+    default:
+      return null;
+  }
+}
+
 export type BackDecision =
   | { handled: false }
   | { handled: true; event?: NavEvent };

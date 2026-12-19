@@ -40,6 +40,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0034 | B1–B4 hardening increment: deterministic consent, bounded limiter debt, active device session, slug bound, nullable contract references | Accepted — owner assignment 2026-12-19 (hardening) |
 | 0035 | Student Android app shell: Expo/React Native stack, single-sourced tokens, live direction switching, opaque-first scoop bar, derived device identity, app glass addendum | Accepted — owner assignment 2026-12-19 (A1) |
 | 0036 | A1 hardening: fail-closed consent and release base URL, hardware back map, session generation, adopted scoop geometry | Accepted — owner assignment 2026-12-20 (A1 hardening) |
+| 0037 | A1 final fix: boot splash on font error, consent landing/staleness, session store ordering, request retry identity, OTP cap, history dedupe, worker test runner, loopback guard | Accepted — owner assignment 2026-12-20 (A1 final fix, PR #90) |
 
 Template:
 
