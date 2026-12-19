@@ -92,6 +92,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "name": {
@@ -134,6 +135,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "name": {
@@ -1043,6 +1045,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -1077,6 +1080,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -1186,6 +1190,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "plan": {
@@ -1261,6 +1266,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "planBefore": {
@@ -1970,6 +1976,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "amountPiastres": {
@@ -2140,6 +2147,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "grantedAt": {
@@ -2596,6 +2604,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -2649,6 +2658,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "lessonId": {
@@ -2704,6 +2714,7 @@
         "properties": {
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "title": {
@@ -2924,6 +2935,7 @@
           },
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "nameAr": {
@@ -2955,6 +2967,7 @@
           },
           "courseSlug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "courseTitle": {
@@ -3034,6 +3047,7 @@
         "properties": {
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "nameAr": {
@@ -3075,6 +3089,7 @@
         "properties": {
           "slug": {
             "type": "string",
+            "maxLength": 160,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "nameAr": {

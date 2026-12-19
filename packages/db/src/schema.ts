@@ -54,6 +54,7 @@ export const courses = pgTable(
       "courses_slug_ck",
       sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`,
     ),
+    check("courses_slug_len_ck", sql`length(${t.slug}) <= 160`),
     check(
       "courses_status_ck",
       sql`${t.status} in ('draft','published','archived')`,
@@ -919,6 +920,7 @@ export const plans = pgTable(
     uniqueIndex("plans_slug_uq").on(t.slug),
     index("plans_course_idx").on(t.courseId),
     check("plans_slug_ck", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("plans_slug_len_ck", sql`length(${t.slug}) <= 160`),
     check("plans_price_ck", sql`${t.pricePiastres} >= 0`),
     check(
       "plans_duration_ck",

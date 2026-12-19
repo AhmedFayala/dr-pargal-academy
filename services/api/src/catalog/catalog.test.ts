@@ -530,3 +530,70 @@ describe.skipIf(!adminUrl)("student catalog read API", () => {
     }
   });
 });
+
+describe.skipIf(!adminUrl)("catalog slug boundary", () => {
+  let h: Harness;
+  let app: ReturnType<typeof createApp>;
+  let ipCounter = 0;
+
+  beforeAll(async () => {
+    h = await createHarness(adminUrl!);
+    app = createApp({ runtime: h.runtime, buckets: { auth: new TokenBucket(100_000, 100_000) } });
+  }, 120_000);
+
+  afterAll(async () => {
+    await h?.close();
+  });
+
+  function nextIp(): string {
+    ipCounter += 1;
+    return `10.8.${Math.floor(ipCounter / 200)}.${(ipCounter % 200) + 1}`;
+  }
+
+  test("a 160-character slug paginates across a page boundary", async () => {
+    const userId = (await h.ownerSql<{ id: string }[]>`
+      insert into users (email, password_hash, status, email_verified_at)
+      values (${`slug-${uuid().slice(0, 8)}@example.com`}, '!synthetic!', 'active', now())
+      returning id
+    `)[0]!.id;
+    const token = signAccessToken(
+      {
+        iss: h.authRuntime.issuer,
+        aud: "dr-pargal-app",
+        sub: userId,
+        sid: uuid(),
+        now: Math.floor(Date.now() / 1000),
+      },
+      h.authRuntime.signing,
+    );
+    const firstId = uuid();
+    const secondId = uuid();
+    const firstSlug = "0".repeat(160);
+    const secondSlug = "1".repeat(160);
+    await h.ownerSql`
+      insert into courses (id, slug, title, title_en, status)
+      values (${firstId}, ${firstSlug}, 'Long A', 'Long A', 'published'),
+             (${secondId}, ${secondSlug}, 'Long B', 'Long B', 'published')
+    `;
+    try {
+      const first = await app.request("/v1/courses?limit=1", {
+        headers: { authorization: `Bearer ${token}`, "cf-connecting-ip": nextIp() },
+      });
+      expect(first.status).toBe(200);
+      const firstBody = (await first.json()) as ListBody;
+      expect(firstBody.items[0]?.slug).toBe(firstSlug);
+      expect(firstBody.nextCursor).not.toBeNull();
+      expect(firstBody.nextCursor!.length).toBeLessThanOrEqual(256);
+
+      const second = await app.request(
+        `/v1/courses?limit=1&cursor=${encodeURIComponent(firstBody.nextCursor!)}`,
+        { headers: { authorization: `Bearer ${token}`, "cf-connecting-ip": nextIp() } },
+      );
+      expect(second.status).toBe(200);
+      const secondBody = (await second.json()) as ListBody;
+      expect(secondBody.items[0]?.slug).toBe(secondSlug);
+    } finally {
+      await h.ownerSql`delete from courses where id in (${firstId}, ${secondId})`;
+    }
+  });
+});

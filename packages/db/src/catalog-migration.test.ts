@@ -112,16 +112,16 @@ describe.skipIf(!adminUrl)("migration 0014 bilingual catalog metadata", () => {
     }
   }, 60_000);
 
-  test("migration 0014 applies as the fifteenth migration and re-runs as a no-op", async () => {
+  test("migration 0014 applies after the 0013 baseline and re-runs as a no-op", async () => {
     const applied = await ownerDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(applied[0]?.count).toBe(15);
+    expect(applied[0]?.count).toBe(16);
     await migrate(drizzle(migrator), { migrationsFolder });
     const again = await ownerDb<{ count: number }[]>`
       select count(*)::int as count from drizzle.__drizzle_migrations
     `;
-    expect(again[0]?.count).toBe(15);
+    expect(again[0]?.count).toBe(16);
   });
 
   test("existing course titles backfill only title_en = title and leave title_ar NULL", async () => {
@@ -252,5 +252,72 @@ describe.skipIf(!adminUrl)("migration 0014 bilingual catalog metadata", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.prosecdef).toBe(false);
     expect(rows[0]?.proconfig?.join(",")).toContain("search_path=pg_catalog, pg_temp");
+  });
+});
+
+describe.skipIf(!adminUrl)("migration 0015 slug length bound", () => {
+  let admin: postgres.Sql;
+  let migrator: postgres.Sql;
+  let ownerDb: postgres.Sql;
+  const dbName = `dpa_slug_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+
+  beforeAll(async () => {
+    admin = postgres(adminUrl!, { max: 1 });
+    await admin.unsafe(`create database "${dbName}"`);
+    const bootstrapConn = postgres(urlFor("dpa", dbName), { max: 1 });
+    const bootstrapSql = await readFile(bootstrapFile, "utf8");
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+      try {
+        await bootstrapConn.unsafe(bootstrapSql);
+        break;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        const transient = /concurrently updated|deadlock|duplicate key value/.test(message);
+        if (attempt === 6 || !transient) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+      }
+    }
+    await bootstrapConn.end({ timeout: 5 });
+    migrator = postgres(urlFor("dpa_migrator", dbName), { max: 1 });
+    await migrate(drizzle(migrator), { migrationsFolder });
+    ownerDb = postgres(urlFor("dpa_migrator", dbName), { max: 2 });
+  }, 60_000);
+
+  afterAll(async () => {
+    await ownerDb?.end({ timeout: 5 });
+    await migrator?.end({ timeout: 5 });
+    if (admin) {
+      await admin`
+        select pg_terminate_backend(pid)
+        from pg_stat_activity
+        where datname = ${dbName} and pid <> pg_backend_pid()
+      `;
+      await admin.unsafe(`drop database if exists "${dbName}"`);
+      await admin.end({ timeout: 5 });
+    }
+  }, 60_000);
+
+  test("courses and plans reject a 161-character slug", async () => {
+    const courseId = randomUUID();
+    await ownerDb`
+      insert into courses (id, slug, title, status)
+      values (${courseId}, ${"s".repeat(160)}, 'Boundary', 'published')
+    `;
+    await expect(
+      ownerDb`
+        insert into courses (slug, title, status)
+        values (${"t".repeat(161)}, 'Too long', 'published')
+      `,
+    ).rejects.toThrow(/courses_slug_len_ck/);
+    await ownerDb`
+      insert into plans (slug, name_ar, name_en, price_piastres, duration_days, course_id, status)
+      values (${"p".repeat(160)}, 'خطة', 'Plan', 0, 30, ${courseId}, 'active')
+    `;
+    await expect(
+      ownerDb`
+        insert into plans (slug, name_ar, name_en, price_piastres, duration_days, course_id, status)
+        values (${"q".repeat(161)}, 'خطة', 'Plan', 0, 30, ${courseId}, 'active')
+      `,
+    ).rejects.toThrow(/plans_slug_len_ck/);
   });
 });

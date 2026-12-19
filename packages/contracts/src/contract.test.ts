@@ -45,6 +45,7 @@ import {
   RegisterRequestSchema,
   RefreshRequestSchema,
   UserProfileSchema,
+  SlugSchema,
   VALIDATION_ISSUE_CODES,
   errorMessageKey,
   errorResponse,
@@ -1113,4 +1114,19 @@ describe("B4 student entitlement contracts", () => {
     expect(QUOTE.amountDuePiastres).toBe(96_633);
   });
 
+});
+
+describe("slug bound", () => {
+  test("a slug is capped at 160 characters", () => {
+    expect(SlugSchema.safeParse("a".repeat(160)).success).toBe(true);
+    const tooLong = SlugSchema.safeParse("a".repeat(161));
+    expect(tooLong.success).toBe(false);
+    if (!tooLong.success) {
+      expect(toLongIssue(tooLong.error)).toMatchObject({ path: "", code: "too_big" });
+    }
+  });
+
+  function toLongIssue(error: Parameters<typeof toValidationIssues>[0]) {
+    return toValidationIssues(error)[0]!;
+  }
 });
