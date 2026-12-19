@@ -534,29 +534,6 @@ export async function createSessionWithinDeviceLimit(
   });
 }
 
-export async function createSession(
-  sql: postgres.Sql,
-  input: {
-    userId: string;
-    familyId: string;
-    deviceId: string;
-    platform: string;
-    refreshHash: string;
-    expiresAt: Date;
-    ip: string | null;
-    userAgent: string | null;
-  },
-): Promise<string> {
-  const rows = await withSubject(sql, input.userId, (tx) => tx<{ id: string }[]>`
-    insert into auth_sessions
-      (user_id, family_id, device_id, device_platform, refresh_hash, expires_at, ip, user_agent)
-    values (${input.userId}, ${input.familyId}, ${input.deviceId}, ${input.platform},
-            ${input.refreshHash}, ${input.expiresAt}, ${input.ip}, ${input.userAgent})
-    returning id
-  `);
-  return rows[0]!.id;
-}
-
 export async function rotateSession(
   sql: postgres.Sql,
   input: {

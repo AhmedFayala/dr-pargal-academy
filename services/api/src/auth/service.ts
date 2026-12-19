@@ -25,7 +25,6 @@ import {
   signAccessToken,
   TokenError,
   verifyAccessToken,
-  verifyTotp,
   verificationCodeHash,
   type AccessTokenClaims,
   type Hasher,
@@ -103,7 +102,6 @@ export type SessionResult = {
 };
 
 const STUDENT_AUDIENCE = "dr-pargal-app";
-const ADMIN_AUDIENCE = "dr-pargal-admin";
 
 /** Derives the double-submit CSRF token from the session id and a server secret. */
 export function csrfTokenFor(secret: Buffer, sessionId: string): string {
@@ -187,59 +185,6 @@ export class AuthService {
   private kek(): Buffer {
     if (!this.rt.keyKek) throw new Error("DPA_KEY_KEK is not configured");
     return this.rt.keyKek;
-  }
-
-  private async issueSession(
-    user: { id: string; email: string; locale: string },
-    device: { deviceId: string; platform: string },
-    ctx: RequestContext,
-    audience: string,
-    ttlSeconds: number = REFRESH_TTL_SECONDS,
-  ): Promise<SessionResult & { sessionId: string }> {
-    const sessionId = randomUUID();
-    const refreshToken = randomToken(32);
-    const refreshHash = opaqueTokenHash(refreshToken);
-    const expiresAt = new Date(this.now() + ttlSeconds * 1000);
-
-    await store.createSession(this.rt.sql, {
-      userId: user.id,
-      familyId: sessionId,
-      deviceId: device.deviceId,
-      platform: device.platform,
-      refreshHash,
-      expiresAt,
-      ip: ctx.ip,
-      userAgent: ctx.userAgent,
-    });
-
-    const accessToken = signAccessToken(
-      {
-        iss: this.rt.issuer,
-        aud: audience,
-        sub: user.id,
-        sid: sessionId,
-        now: Math.floor(this.now() / 1000),
-      },
-      this.rt.signing,
-    );
-
-    return {
-      sessionId,
-      user: {
-        id: user.id,
-        email: user.email,
-        locale: user.locale,
-        emailVerified: true,
-        createdAt: new Date(this.now()).toISOString(),
-      },
-      tokens: {
-        accessToken,
-        refreshToken,
-        tokenType: "Bearer",
-        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
-        refreshExpiresIn: ttlSeconds,
-      },
-    };
   }
 
   // ------------------------------------------------------- student device cap
@@ -1085,72 +1030,6 @@ export class AuthService {
   }
 
   // -------------------------------------------------------------------- admin
-
-  async adminLogin(
-    input: {
-      email: string;
-      password: string;
-      totp: string;
-      device: { deviceId: string; platform: string };
-    },
-    ctx: RequestContext,
-  ): Promise<{ session: SessionResult; csrfToken: string }> {
-    const email = input.email.toLowerCase();
-    await this.enforce([
-      { policy: LIMITS.loginIp, value: ctx.ip ?? "unknown", reason: "rate_limited_ip" },
-      { policy: LIMITS.loginAccount, value: email, reason: "rate_limited_account" },
-    ]);
-
-    const user = await store.findUserByEmail(this.rt.sql, email);
-    if (!user || (user.role !== "admin" && user.role !== "support")) {
-      await this.rt.hasher.verifyDummy(input.password);
-      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
-    }
-
-    let passwordOk = false;
-    try {
-      passwordOk = await this.rt.hasher.verify(user.password_hash, input.password);
-    } catch {
-      passwordOk = false;
-    }
-    if (!passwordOk) {
-      await this.rt.limiter.penalise(LIMITS.loginAccount, this.subject(email));
-      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
-    }
-
-    // TOTP is mandatory for the admin surface; there is no password-only path.
-    if (!user.totp_secret || user.totp_enabled_at === null) {
-      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
-    }
-    if (!verifyTotp(user.totp_secret, input.totp, { now: this.now() })) {
-      await this.rt.limiter.penalise(LIMITS.loginAccount, this.subject(email));
-      this.reject(401, "INVALID_CREDENTIALS", "invalid_credentials");
-    }
-
-    await this.rt.limiter.reset(LIMITS.loginAccount, this.subject(email));
-    // The admin session is absolute 24 hours (ADR-0014 item 8), not the 30-day student window.
-    const session = await this.issueSession(user, input.device, ctx, ADMIN_AUDIENCE, 24 * 60 * 60);
-
-    await store.writeAudit(this.rt.sql, {
-      actorType: "admin",
-      actorId: user.id,
-      action: "admin.login",
-      targetType: "session",
-      targetId: session.sessionId,
-      requestId: ctx.requestId,
-      ip: ctx.ip,
-      userAgent: ctx.userAgent,
-    });
-
-    return {
-      session,
-      csrfToken: csrfTokenFor(this.csrfSecret, session.sessionId),
-    };
-  }
-
-  get csrfSecret(): Buffer {
-    return createHmac("sha256", "dpa-csrf").update(this.rt.signing.kid).digest();
-  }
 
   async adminLogout(claims: AccessTokenClaims): Promise<void> {
     await store.revokeSessionById(this.rt.sql, claims.sub, claims.sid);
