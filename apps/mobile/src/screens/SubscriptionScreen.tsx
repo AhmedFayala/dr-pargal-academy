@@ -22,6 +22,26 @@ type QuoteState =
   | { status: "ready"; quote: StudentSubscriptionQuote }
   | { status: "error" };
 
+/**
+ * The student history contract exposes no id field, so an item is keyed by its
+ * full safe projection. Two pages repeating the same entry collapse to one.
+ */
+function historyItemKey(item: EntitlementHistoryItem): string {
+  return JSON.stringify([
+    item.kind,
+    item.occurredAt,
+    item.courseId,
+    item.courseSlug,
+    item.planBefore?.id ?? null,
+    item.planAfter?.id ?? null,
+    item.durationDays,
+    item.amountPaidPiastres,
+    item.deductedPiastres,
+    item.remainingDays,
+    item.newExpiry,
+  ]);
+}
+
 export function SubscriptionScreen(): ReactNode {
   const ui = useUi();
   const services = useServices();
@@ -77,7 +97,17 @@ export function SubscriptionScreen(): ReactNode {
       const page = await services.session.request((token) =>
         services.api.listEntitlementHistory(token, { limit: 20, cursor }),
       );
-      setHistoryExtra((current) => [...current, ...page.items]);
+      setHistoryExtra((current) => {
+        const firstPage = state.status === "ready" ? state.data.history : [];
+        const seen = new Set([...firstPage, ...current].map(historyItemKey));
+        const fresh = page.items.filter((item) => {
+          const key = historyItemKey(item);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        return [...current, ...fresh];
+      });
       setHistoryCursor(page.nextCursor);
     } catch {
       // keep current list; the same button is the retry
@@ -102,6 +132,21 @@ export function SubscriptionScreen(): ReactNode {
     const match = courses.find((course) => course.id === courseId);
     return match ? pickLocalized(match.title, ui.locale) : fallback;
   };
+
+  const historyItems = (() => {
+    const seen = new Set<string>();
+    const combined: EntitlementHistoryItem[] = [];
+    for (const item of [
+      ...(state.status === "ready" ? state.data.history : []),
+      ...historyExtra,
+    ]) {
+      const key = historyItemKey(item);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(item);
+    }
+    return combined;
+  })();
 
   const renderHistoryItem = (item: EntitlementHistoryItem, courses: CatalogCourseSummary[], index: number): ReactNode => {
     const kindKey =
@@ -264,14 +309,14 @@ export function SubscriptionScreen(): ReactNode {
           </Card>
 
           <SectionHeader title={ui.t("subscription.history.title")} />
-          {[...state.data.history, ...historyExtra].length === 0 ? (
+          {historyItems.length === 0 ? (
             <Card>
               <AppText role="small" color="text-muted" align="center">
                 {ui.t("subscription.history.empty")}
               </AppText>
             </Card>
           ) : (
-            [...state.data.history, ...historyExtra].map((item, index) =>
+            historyItems.map((item, index) =>
               renderHistoryItem(item, state.data.courses, index),
             )
           )}

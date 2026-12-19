@@ -88,4 +88,20 @@ describe("subscription history pagination", () => {
     await waitFor(() => expect(screen.queryByText(t("en", "courses.loadMore"))).toBeNull());
     expect(screen.getAllByText(t("en", "subscription.history.kind.grant"))).toHaveLength(2);
   });
+
+  test("an item repeated across history pages renders once", async () => {
+    const first = historyItem("2026-12-19T10:00:00.000Z");
+    const second = historyItem("2026-11-19T10:00:00.000Z");
+    const history = vi.fn(async (query: { cursor?: string }) =>
+      query.cursor === "h1:2:1"
+        ? { items: [first, second], nextCursor: null }
+        : { items: [first], nextCursor: "h1:2:1" },
+    );
+    renderSubscription(history);
+    await waitFor(() => expect(screen.getByText(t("en", "courses.loadMore"))).toBeTruthy());
+    fireEvent.click(screen.getByText(t("en", "courses.loadMore")));
+    await waitFor(() => expect(history).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByText(t("en", "courses.loadMore"))).toBeNull());
+    expect(screen.getAllByText(t("en", "subscription.history.kind.grant"))).toHaveLength(2);
+  });
 });
