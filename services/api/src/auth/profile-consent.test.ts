@@ -446,6 +446,19 @@ describe.skipIf(!adminUrl)("student profile update and consent read-back", () =>
       }
     });
 
+    test("consent routes consume the global auth bucket", async () => {
+      const limited = createApp({
+        runtime: h.runtime,
+        buckets: { auth: new TokenBucket(1, 0) },
+      });
+      const first = await limited.request("/v1/consent/requirements");
+      expect(first.status).toBe(200);
+      const second = await limited.request("/v1/consent/requirements");
+      expect(second.status).toBe(429);
+      expect(second.headers.get("retry-after")).toBe("1");
+      expect(((await second.json()) as ErrorBody).error).toBe("RATE_LIMITED");
+    });
+
     test("rejects missing, scoped, wrong-audience tokens and disabled accounts", async () => {
       const activeId = await seedUser(`consent-auth-${uuid().slice(0, 8)}@example.com`);
       const missing = await getRecords();

@@ -135,13 +135,18 @@ export function createAuthRoutes(
   const authBucket = buckets.auth;
 
   /** Global admission cap before any handler work (ADR-0017 item 5). */
-  app.use("/v1/auth/*", async (c, next) => {
+  const admitAuthBucket = async (
+    c: Context,
+    next: () => Promise<void>,
+  ): Promise<Response | void> => {
     if (!authBucket.tryTake()) {
       c.header("Retry-After", "1");
       return c.json(errorResponse("RATE_LIMITED", { requestId: requestId(c) }), 429);
     }
     await next();
-  });
+  };
+  app.use("/v1/auth/*", admitAuthBucket);
+  app.use("/v1/consent/*", admitAuthBucket);
 
   /**
    * Idempotent execution (ADR-0013 item 8). A replay of a session-bearing
