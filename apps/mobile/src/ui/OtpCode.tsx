@@ -231,7 +231,6 @@ export function OtpCode({
           onChangeText={handleTyping}
           editable={!locked}
           keyboardType="number-pad"
-          maxLength={6}
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
           autoFocus
