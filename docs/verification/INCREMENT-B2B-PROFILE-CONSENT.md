@@ -160,20 +160,83 @@ inside the B2 fixed run and inside the final forced run above; no test or thresh
   files warning remain the same extractor coverage gaps as B2 (no CSS grammar). Graph is ignored
   by git.
 
-## 6. Staging deploy and live probe
+## 6. Staging deploy and live probe (OBSERVED, 2026-12-19)
 
-_Pending._
+**Merge.** PR #79 squash → `0eb1bd6072b5ccd3bbb0be3455490ad1c1b6c701` (2026-12-19T15:15:57Z). Checks
+on head `020bd738e355db1c514f768a9e6061b9fc1b690c`: verify pass 1m23s, security pass 15s,
+analyze (actions) pass 35s, CodeQL pass. Admin merge under the owner's 2026-12-19 B2b assignment,
+ruleset bypass recorded in PR #79; protected docs paths carry ADR-0031.
+
+**Pre-deploy backup** `/root/.hermes/backups/drpargal-b2b-deploy-20261219T151618Z/`:
+`dpa_stg-pre-b2b.dump` sha256
+`4dc29a14b1ede3e655b873b6326a87f8c5a46ca02406c09dab1e5f5b686f8eca` (161,803 B),
+`dpa_stg-post-baseline.dump` sha256
+`96352e2fdee32a497b37b27b5653317cd6bd439c27590b317e076ba844ed3d04` (161,803 B, the post-deploy
+pre-probe baseline used for the probe restore), `drpargal-stg.yml.before` (sha256 `e5620f01…`,
+identical to the live tunnel config after the deploy), `admin-before/`. Database preimage:
+14 migrations, 28 tables, users 15, consent_policies 0, consent_records 0, audit 102 (max 102),
+auth_sessions 0, auth_tokens 16, email_outbox 1 (sent), rate_limit_buckets 8,
+idempotency_records 0, device_notices 0.
+
+**Deploy.** Annotated tag `staging-2026.12.19.3` → `0eb1bd6` (previous `staging-2026.12.19.2` →
+`db76701`); `deploy-staging.sh` exit 0; receipt
+`/srv/drpargal/staging/receipts/20261219T151727Z-staging-2026.12.19.3.json` (deployed_at
+`2026-12-19T15:17:27Z`, health live 200 / ready 200); images api `sha256:55f1ed35…`, worker
+`sha256:ba5ac2b2…`, admin `sha256:97250acc…`; static index `654a6152…`. Post-deploy: **14
+migrations**, 28 tables, counts equal the preimage; units active+enabled; `verify-state: PASS`;
+edge staging 302 / dashboard 302, pargal 200; tunnel config sha256 `e5620f01…` unchanged; monitor
+9 signals, 0 open.
+
+**Live probe** (`/root/.hermes/cache/scratch/dpa-b2b-b3/live-probe.mjs` → `live-probe.json`;
+loopback `127.0.0.1:18080`; synthetic accounts `b2bprobe.*@demo.invalid`, random password never
+printed; the worker container was **paused** for the probe window so synthetic emails could not
+leave the host; sealed outbox payloads read with the staging KEK, never printed): **25 / 25 steps
+passed.**
+
+| Step | Observed |
+|---|---|
+| synthetic consent policies `2026-12-19-v1` seeded (terms hash `e…`, privacy hash `f…`) → register user1 202 → verify email 200 | session issued |
+| `GET /v1/consent/records` user1 | 200, exactly 2 items: terms + privacy, same version, exact hashes, valid `acceptedAt`, no `terms_privacy`; DB count 2 |
+| user2 registered with unseeded version `2099-01-01-v1` → verify 200 → `GET /v1/consent/records` | 200, `items: []`; user1 still 2 items (isolation) |
+| `PATCH /v1/auth/me` invalid cases: `{email}`, `{}`, `{locale:"fr"}`, name 81 chars | 400 `VALIDATION_ERROR`; email key flagged `unrecognized_keys` path `email` |
+| `PATCH /v1/auth/me` `{name:"  B2b Probe Student  ", locale:"en"}` | 200; name trimmed, locale `en`, email unchanged; `GET /me` and DB row agree; audit `auth.profile_updated` fields `["locale","name"]`, no name value |
+| `PATCH /v1/auth/me` `{name:null}` | 200; response and DB display_name cleared, locale stays `en` |
+| D2/D3 logins 200 → D4 login 403 `DEVICE_LIMIT_REACHED` → sealed code redeemed on D4 | 200 scoped `device_management` token |
+| scoped token on `PATCH /v1/auth/me` and `GET /v1/consent/records` | **401 `UNAUTHORIZED`** on both; row unchanged |
+| user2 disabled (`status='disabled'`) → `GET /v1/consent/records` and `PATCH /v1/auth/me` | **401 `UNAUTHORIZED`** on both |
+
+Probe-state database before restore: users 17, consent_policies 2, consent_records 2, audit_log
+112 (max id 112), auth_sessions 4, auth_tokens 19, email_outbox 4.
+
+**Baseline restored exactly.** The restore procedure was rehearsed on the dev cluster scratch
+database `dpa_b2b_restore_rehearsal` (`pg_restore --clean --if-exists --single-transaction` exit
+0, 0 warnings, 28 tables / 15 users / 102 audit / 16 tokens; dropped after). API and worker were
+stopped, the database was restored in place from `dpa_stg-post-baseline.dump` (`pg_restore
+--clean --if-exists --single-transaction`, exit 0, 0 warnings), and both containers started
+unpaused. Post-restore counts equal the pre-probe baseline: migrations 14, tables 28, users 15,
+consent_policies 0, consent_records 0, audit_log 102 (max id 102), auth_sessions 0, auth_tokens
+16, email_outbox 1, rate_limit_buckets 8, idempotency_records 0, device_notices 0, synthetic
+users 0, synthetic outbox 0, synthetic policies 0; health 200/200; edge staging 302 / dashboard
+302 / pargal 200; tunnel sha unchanged; `verify-state: PASS`. Monitor: 9 signals, 0 open; the
+disk signal carries one consecutive warning at 80.5 % used (23.9 GiB free), pre-existing host
+capacity state, no prune run (KI-33).
+
+**Rollback.** `DPA_DEPLOY_PREVIOUS=staging-2026.12.19.3 bash
+infra/scripts/deploy-staging.sh staging-2026.12.19.2` — code-only; B2b adds no migration and no
+schema or data mutation (the new endpoints simply disappear from the old API); pre-deploy dump
+`dpa_stg-pre-b2b.dump` is the data restore path if ever needed.
 
 
 ## 7. Not verified
 
 - The Android client does not exist; no app UI consumes the profile or consent endpoints yet.
-- The live staging probe and baseline restore are recorded in the deploy close-out (this file is
-  updated after the deploy): see §6 once merged and deployed.
-- Cloudflare edge probe with a service token is not repeated here (loopback origin, same method
-  as B1/B2).
+- The Cloudflare edge was probed only for its redirect/landing status (`302`/`302`/`200`); the
+  new endpoints were exercised on the loopback origin the tunnel targets (same method as B1/B2),
+  not with a service token through Access.
 - Consent acceptance still uses the combined `terms_privacy` unit; the per-policy read-back is
   truthful but the acceptance contract re-cut remains a recorded limitation (ADR-0031).
+- The disk monitor's one consecutive warning (80.5 % used, 23.9 GiB free) is pre-existing host
+  capacity state; nothing was pruned (KI-33).
 
 ## 8. Smallest next increment
 
