@@ -433,6 +433,15 @@ const en = {
   "consent.kind.refund": "Refund policy",
   "consent.acceptedAt": "Accepted",
 
+  "catalog.title": "Courses",
+  "catalog.empty": "No course is published yet.",
+  "catalog.owned": "Your course",
+  "catalog.access.available": "Available",
+  "catalog.access.locked": "Locked",
+  "catalog.lessons.empty": "No lecture is published yet.",
+  "catalog.duration.unknown": "Duration not published yet",
+  "catalog.newLecture": "New",
+
   "enrol.eyebrow": "Owner enrolment",
   "enrol.title": "Set your password and enrol your phone",
   "enrol.sub":
@@ -888,6 +897,15 @@ const ar: Record<MessageKey, string> = {
   "consent.kind.rights": "حقوق المحتوى",
   "consent.kind.refund": "سياسة الاسترداد",
   "consent.acceptedAt": "تاريخ الموافقة",
+
+  "catalog.title": "الكورسات",
+  "catalog.empty": "لا يوجد كورس منشور بعد.",
+  "catalog.owned": "كورسك",
+  "catalog.access.available": "متاح",
+  "catalog.access.locked": "مغلق",
+  "catalog.lessons.empty": "لا توجد محاضرات منشورة بعد.",
+  "catalog.duration.unknown": "المدة غير متاحة بعد",
+  "catalog.newLecture": "جديد",
 
   "enrol.eyebrow": "تسجيل المالك",
   "enrol.title": "عيّن كلمة المرور وفعّل هاتفك",

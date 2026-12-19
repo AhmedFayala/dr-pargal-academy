@@ -243,6 +243,105 @@ describe("consent read-back contract", () => {
   });
 });
 
+describe("student catalog contract", () => {
+  test("CatalogListQuery bounds, coercion, and default; summary items are strict", async () => {
+    const mod = (await import("./index.js")) as Record<string, unknown>;
+    const querySchema = mod["CatalogListQuerySchema"] as
+      | {
+          safeParse: (value: unknown) => {
+            success: boolean;
+            data?: { limit?: number };
+          };
+        }
+      | undefined;
+    const listSchema = mod["CatalogCourseListResponseSchema"] as
+      | { safeParse: (value: unknown) => { success: boolean } }
+      | undefined;
+    expect(querySchema).toBeDefined();
+    expect(listSchema).toBeDefined();
+    if (!querySchema || !listSchema) return;
+
+    const defaulted = querySchema.safeParse({});
+    expect(defaulted.success).toBe(true);
+    expect(defaulted.data?.limit).toBe(20);
+    const coerced = querySchema.safeParse({ limit: "50", cursor: "abc" });
+    expect(coerced.success).toBe(true);
+    expect(coerced.data?.limit).toBe(50);
+    expect(querySchema.safeParse({ limit: "0" }).success).toBe(false);
+    expect(querySchema.safeParse({ limit: "101" }).success).toBe(false);
+    expect(querySchema.safeParse({ limit: "1.5" }).success).toBe(false);
+    expect(querySchema.safeParse({ extra: "x" }).success).toBe(false);
+
+    const id = "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8d";
+    const item = {
+      id,
+      slug: "course-one",
+      title: { ar: "دورة", en: "Course" },
+      hasAccess: true,
+      expiresAt: null,
+    };
+    expect(listSchema.safeParse({ items: [item], nextCursor: null }).success).toBe(true);
+    expect(listSchema.safeParse({ items: [item], nextCursor: "v1-cursor" }).success).toBe(true);
+
+    // Both languages must be non-empty; no invented rating/count field can ride along.
+    expect(
+      listSchema.safeParse({ items: [{ ...item, title: { ar: "دورة" } }], nextCursor: null }).success,
+    ).toBe(false);
+    expect(
+      listSchema.safeParse({
+        items: [{ ...item, title: { ar: " ", en: "Course" } }],
+        nextCursor: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      listSchema.safeParse({ items: [{ ...item, rating: 5 }], nextCursor: null }).success,
+    ).toBe(false);
+    expect(
+      listSchema.safeParse({ items: [{ ...item, hasAccess: "yes" }], nextCursor: null }).success,
+    ).toBe(false);
+  });
+
+  test("CatalogCourseDetail requires ordered lesson shape with honest duration and access state", async () => {
+    const mod = (await import("./index.js")) as Record<string, unknown>;
+    const detailSchema = mod["CatalogCourseDetailSchema"] as
+      | { safeParse: (value: unknown) => { success: boolean } }
+      | undefined;
+    const paramsSchema = mod["CatalogCourseParamsSchema"] as
+      | { safeParse: (value: unknown) => { success: boolean } }
+      | undefined;
+    expect(detailSchema).toBeDefined();
+    expect(paramsSchema).toBeDefined();
+    if (!detailSchema || !paramsSchema) return;
+
+    const lesson = {
+      id: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8e",
+      position: 1,
+      title: { ar: "محاضرة", en: "Lecture" },
+      durationSeconds: 0,
+      publishedAt: "2026-12-19T12:00:00.000Z",
+      state: "available",
+    };
+    const detail = {
+      id: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8d",
+      slug: "course-one",
+      title: { ar: "دورة", en: "Course" },
+      hasAccess: false,
+      expiresAt: "2027-01-01T00:00:00.000Z",
+      lessons: [lesson, { ...lesson, id: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8f", position: 2, state: "locked" }],
+    };
+    expect(detailSchema.safeParse(detail).success).toBe(true);
+    expect(
+      detailSchema.safeParse({ ...detail, lessons: [{ ...lesson, state: "published" }] }).success,
+    ).toBe(false);
+    expect(detailSchema.safeParse({ ...detail, lessons: [{ ...lesson, durationSeconds: -1 }] }).success).toBe(false);
+    expect(detailSchema.safeParse({ ...detail, lessons: [{ ...lesson, publishedAt: null }] }).success).toBe(false);
+    expect(detailSchema.safeParse({ ...detail, lessons: [{ ...lesson, progress: 50 }] }).success).toBe(false);
+
+    expect(paramsSchema.safeParse({ id: "018f3a1c-6b2e-7c3a-9b1f-2e4d5a6b7c8d" }).success).toBe(true);
+    expect(paramsSchema.safeParse({ id: "not-a-uuid" }).success).toBe(false);
+  });
+});
+
 describe("app config and version gate", () => {
   test("query coerces versionCode and rejects bad values", () => {
     const ok = AppConfigQuerySchema.safeParse({

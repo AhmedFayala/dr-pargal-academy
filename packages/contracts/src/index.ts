@@ -98,6 +98,26 @@ export {
 } from "./auth.js";
 
 export {
+  CATALOG_LESSON_STATES,
+  CatalogCourseDetailSchema,
+  CatalogCourseListResponseSchema,
+  CatalogCourseParamsSchema,
+  CatalogCourseSummarySchema,
+  CatalogLessonSchema,
+  CatalogLessonStateSchema,
+  CatalogListQuerySchema,
+  LocalizedTextSchema,
+  type CatalogCourseDetail,
+  type CatalogCourseListResponse,
+  type CatalogCourseParams,
+  type CatalogCourseSummary,
+  type CatalogLesson,
+  type CatalogLessonState,
+  type CatalogListQuery,
+  type LocalizedText,
+} from "./catalog.js";
+
+export {
   CONSENT_POLICY_KINDS,
   CONSENT_TYPES,
   ConsentAcceptRequestSchema,

@@ -28,6 +28,7 @@ const TAGS = [
   { name: "auth", description: "Student identity, sessions, and registration consent." },
   { name: "consent", description: "Consent text versions and acceptance records." },
   { name: "app", description: "Installed-build configuration and the version gate." },
+  { name: "catalog", description: "Student catalog: published courses, lesson order, and access truth." },
   { name: "entitlements", description: "Derived course access reads." },
   { name: "devices", description: "Student device registry: active devices, cap, notice, and revocation." },
   { name: "admin", description: "Admin authentication; session cookie plus CSRF." },

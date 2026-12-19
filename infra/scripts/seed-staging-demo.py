@@ -130,17 +130,18 @@ def build_sql(now: datetime) -> str:
     for idx, slug, title, status in COURSES:
         created = iso(days_ago(220 - int(idx)))
         out.append(
-            "INSERT INTO public.courses (id, slug, title, status, created_at, updated_at) VALUES ("
-            f"{q(uid('course', idx))}, {q(slug)}, {q(title)}, {q(status)}, "
+            "INSERT INTO public.courses (id, slug, title, title_en, status, created_at, updated_at) VALUES ("
+            f"{q(uid('course', idx))}, {q(slug)}, {q(title)}, {q(title)}, {q(status)}, "
             f"{q(created)}::timestamptz, {q(created)}::timestamptz) ON CONFLICT DO NOTHING;"
         )
     for idx, course, position, title_ar, title_en, duration, status in LESSONS:
         created = iso(days_ago(200 - int(idx)))
+        published_sql = f"{q(created)}::timestamptz" if status == "published" else "NULL"
         out.append(
             "INSERT INTO public.lessons (id, course_id, title_ar, title_en, position, "
-            "duration_seconds, status, created_at, updated_at) VALUES ("
+            "duration_seconds, status, published_at, created_at, updated_at) VALUES ("
             f"{q(uid('lesson', idx))}, {q(uid('course', course))}, {q(title_ar)}, {q(title_en)}, "
-            f"{position}, {duration}, {q(status)}, {q(created)}::timestamptz, {q(created)}::timestamptz"
+            f"{position}, {duration}, {q(status)}, {published_sql}, {q(created)}::timestamptz, {q(created)}::timestamptz"
             ") ON CONFLICT DO NOTHING;"
         )
     for idx, slug, name_ar, name_en, price, duration, course, status in PLANS:
