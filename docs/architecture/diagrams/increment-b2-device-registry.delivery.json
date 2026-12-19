@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9ccc2fa8-81a1-4d60-a89c-f34340c25401",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/root/.hermes/cache/scratch/dpa-b2/archify/b2-workflow.candidate.json",
+  "output": "/root/workspace/Projects/dr-pargal-academy/docs/architecture/diagrams/increment-b2-device-registry.html",
+  "specification": {
+    "sha256": "a93330eb877282934d03697e46531b957b448bb84f007fdfd1ca9f6b16694fe5",
+    "bytes": 6398
+  },
+  "artifact": {
+    "sha256": "23be64475cc5fe88da076d344c09bd4b394d1f745b51298b625b5eaa85f360b4",
+    "bytes": 848393
+  }
+}
