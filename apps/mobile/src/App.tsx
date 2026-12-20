@@ -13,7 +13,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import * as SplashScreen from "expo-splash-screen";
 import * as Clipboard from "expo-clipboard";
 import { StatusBar } from "expo-status-bar";
-import { useFonts } from "expo-font";
+import { loadAsync as loadFontsAsync } from "expo-font";
 import {
   IBMPlexSansArabic_400Regular,
   IBMPlexSansArabic_500Medium,
@@ -102,23 +102,85 @@ function hideSplash(attempt = 0): void {
 const SITE_URL = "https://pargal.ahmedsaleh.pro";
 const CONSENT_RETRY_MS = 15_000;
 
+const APP_FONTS = {
+  IBMPlexSansArabic_400Regular,
+  IBMPlexSansArabic_500Medium,
+  IBMPlexSansArabic_600SemiBold,
+  IBMPlexSansArabic_700Bold,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+};
+
+function fontLoadError(error: unknown): Error {
+  return error instanceof Error ? error : new Error("font load failed");
+}
+
+/**
+ * Font-error surface shown at the app boundary. It resolves the stored
+ * preference for locale/theme and keeps the truthful Retry action; Retry is
+ * busy while the explicit font reload is in flight.
+ */
+function FontErrorSurface({
+  prefs,
+  deviceLocale,
+  busy,
+  onRetry,
+}: {
+  prefs: { locale: Locale | null; theme: ThemeChoice };
+  deviceLocale: Locale;
+  busy: boolean;
+  onRetry: () => void;
+}): ReactNode {
+  const insets = useSafeAreaInsets();
+  const scheme = useColorScheme();
+  const locale: Locale = prefs.locale ?? deviceLocale;
+  const mode = resolveThemeMode(prefs.theme, scheme);
+  return (
+    <UiProvider locale={locale} mode={mode}>
+      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      <InsetsProvider value={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}>
+        <BootErrorScreen kind="boot" onRetry={onRetry} busy={busy} />
+      </InsetsProvider>
+    </UiProvider>
+  );
+}
+
 export function App(): ReactNode {
   const [bootAttempt, setBootAttempt] = useState(0);
+  const [fontAttempt, setFontAttempt] = useState(0);
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+  const [fontError, setFontError] = useState<Error | null>(null);
+  const [fontRetrying, setFontRetrying] = useState(false);
   const [bootState, setBootState] = useState<{
     prefs: { locale: Locale | null; theme: ThemeChoice };
     deviceLocale: Locale;
   } | null>(null);
-  const [fontsLoaded, fontError] = useFonts({
-    IBMPlexSansArabic_400Regular,
-    IBMPlexSansArabic_500Medium,
-    IBMPlexSansArabic_600SemiBold,
-    IBMPlexSansArabic_700Bold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
   const pendingScheme = useColorScheme();
+
+  // Explicit font loader: a failed load can be retried by incrementing the
+  // attempt counter, which calls loadAsync again. `useFonts` only loads on
+  // mount, so remounting AppRoot could never recover a font error.
+  useEffect(() => {
+    let cancelled = false;
+    loadFontsAsync(APP_FONTS).then(
+      () => {
+        if (cancelled) return;
+        setFontError(null);
+        setFontsLoaded(true);
+        setFontRetrying(false);
+      },
+      (error: unknown) => {
+        if (cancelled) return;
+        setFontError(fontLoadError(error));
+        setFontRetrying(false);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [fontAttempt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,14 +196,47 @@ export function App(): ReactNode {
     };
   }, []);
 
-  const fontsSettled = fontsLoaded || fontError !== null;
-  // No branded React frame exists until stored preferences and fonts are
-  // settled: the native splash stays up and the first launch frame already has
-  // the stored locale/theme and bundled fonts (no theme/language flip, no early
-  // fallback-font measurement that clips the wordmark). The blank holding view
-  // uses the system splash background so an early-drawn root view can never
-  // expose a black window frame.
-  if (bootState === null || !fontsSettled) {
+  useEffect(() => {
+    if (fontError !== null) hideSplash();
+  }, [fontError]);
+
+  const retryFonts = useCallback((): void => {
+    setFontRetrying(true);
+    setFontAttempt((value) => value + 1);
+  }, []);
+
+  // No branded React frame exists until stored preferences are read and fonts
+  // have settled: the native splash stays up and the first launch frame
+  // already has the stored locale/theme and bundled fonts (no theme/language
+  // flip, no early fallback-font measurement that clips the wordmark). The
+  // blank holding view uses the system splash background so an early-drawn
+  // root view can never expose a black window frame.
+  if (bootState === null) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor:
+            pendingScheme === "dark" ? dashboardTokens.dark.bg : dashboardTokens.light.bg,
+        }}
+      />
+    );
+  }
+
+  if (fontError !== null) {
+    return (
+      <SafeAreaProvider>
+        <FontErrorSurface
+          prefs={bootState.prefs}
+          deviceLocale={bootState.deviceLocale}
+          busy={fontRetrying}
+          onRetry={retryFonts}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  if (!fontsLoaded) {
     return (
       <View
         style={{
@@ -159,7 +254,6 @@ export function App(): ReactNode {
         key={bootAttempt}
         initialPrefs={bootState.prefs}
         deviceLocale={bootState.deviceLocale}
-        fontError={fontError}
         onRetryBoot={() => {
           setBootAttempt((value) => value + 1);
         }}
@@ -179,12 +273,10 @@ function ReconnectScreen({ onRetry }: { onRetry: () => void }): ReactNode {
 function AppRoot({
   initialPrefs,
   deviceLocale,
-  fontError,
   onRetryBoot,
 }: {
   initialPrefs: { locale: Locale | null; theme: ThemeChoice };
   deviceLocale: Locale;
-  fontError: Error | null;
   onRetryBoot: () => void;
 }): ReactNode {
   const insets = useSafeAreaInsets();
@@ -889,8 +981,6 @@ function AppRoot({
       case "consent_gate":
         return (
           <ConsentGateScreen
-            textVersion={route.textVersion}
-            textSha256={pendingRequirement?.textSha256}
             onAccept={acceptConsent}
             onSignOut={() => {
               void signOut();
@@ -1010,7 +1100,7 @@ function AppRoot({
   const insetsValue = { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right };
   const statusBarStyle = mode === "dark" ? "light" : "dark";
 
-  if (fontError !== null || bootFailure) {
+  if (bootFailure) {
     return (
       <UiProvider locale={locale} mode={mode}>
         <StatusBar style={statusBarStyle} />

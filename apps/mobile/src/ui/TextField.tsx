@@ -58,6 +58,7 @@ export function TextField({
   const body = textStyle(ui.theme, ui.locale, "body");
   const borderColor = error ? colors.danger : focused ? colors.focus : colors["border-control"];
   const below = error ?? helper;
+  const showPlaceholder = placeholder !== undefined && placeholder.length > 0 && value.length === 0;
   return (
     <View style={{ gap: 6 }}>
       <AppText role="label" color="text-muted">
@@ -76,39 +77,62 @@ export function TextField({
           opacity: editable ? 1 : 0.45,
         }}
       >
-        <TextInput
-          testID={testID}
-          accessibilityLabel={accessibilityLabel ?? label}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={colors["text-muted"]}
-          secureTextEntry={secureTextEntry}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          autoComplete={autoComplete}
-          autoCorrect={false}
-          maxLength={maxLength}
-          editable={editable}
-          allowFontScaling
-          maxFontSizeMultiplier={TEXT_INPUT_MAX_FONT_SCALE}
-          onSubmitEditing={onSubmitEditing}
-          returnKeyType={returnKeyType}
-          selectionColor={colors.primary}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          style={{
-            flex: 1,
-            minHeight: 44,
-            color: colors.text,
-            fontFamily: body.fontFamily,
-            fontSize: body.fontSize,
-            lineHeight: body.lineHeight,
-            textAlign: ltr ? "left" : ui.textAlign,
-            ...(ltr ? { direction: "ltr" as const, writingDirection: "ltr" as const } : {}),
-            paddingVertical: 8,
-          }}
-        />
+        <View style={{ flex: 1, minHeight: 44, justifyContent: "center" }}>
+          {showPlaceholder ? (
+            <View
+              pointerEvents="none"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: 0,
+                justifyContent: "center",
+              }}
+            >
+              <AppText
+                role="body"
+                color="text-muted"
+                {...(testID ? { testID: `${testID}-placeholder` } : {})}
+              >
+                {placeholder ?? ""}
+              </AppText>
+            </View>
+          ) : null}
+          <TextInput
+            testID={testID}
+            accessibilityLabel={accessibilityLabel ?? label}
+            value={value}
+            onChangeText={onChangeText}
+            secureTextEntry={secureTextEntry}
+            keyboardType={keyboardType}
+            autoCapitalize={autoCapitalize}
+            autoComplete={autoComplete}
+            autoCorrect={false}
+            maxLength={maxLength}
+            editable={editable}
+            allowFontScaling
+            maxFontSizeMultiplier={TEXT_INPUT_MAX_FONT_SCALE}
+            onSubmitEditing={onSubmitEditing}
+            returnKeyType={returnKeyType}
+            selectionColor={colors.primary}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            style={{
+              width: "100%",
+              minHeight: 44,
+              color: colors.text,
+              fontFamily: body.fontFamily,
+              fontSize: body.fontSize,
+              lineHeight: body.lineHeight,
+              textAlign: ltr ? "left" : ui.textAlign,
+              ...(ltr ? { direction: "ltr" as const, writingDirection: "ltr" as const } : {}),
+              paddingVertical: 8,
+            }}
+          />
+        </View>
         {trailing}
       </View>
       {below ? (

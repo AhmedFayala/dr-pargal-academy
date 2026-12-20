@@ -44,6 +44,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0038 | First internal release: ungated staging API hostname, truthful consent-requirements contract, controlled-host release signing, three-way identical publication | Accepted — owner assignment 2026-12-20 (first internal release) |
 | 0039 | First-impression polish: icon contrast/safe zone, launch motion, system theme, phone language, welcome composition, two-line wordmark, trial seed, developer credit, release 2 | Accepted — owner assignment 2026-12-20 (first-impression polish) |
 | 0040 | Launch handoff and first-frame preferences: boot gate before the first React frame, safe v1→v2 migration, centred arch geometry, content-only fade, status bar/window background, und/empty language fallback, pixel-sampled asset tests | Accepted — owner assignment 2026-12-20 (Layer 1 launch and preferences) |
+| 0041 | Auth-family composition, logical-start text scope, and font retry: scoped locale fall-through, plugin execution test, explicit font retry, one auth shell with integrated back, centred 6/12/24 rhythm, keyboard lift, truthful disabled primaries, raw terms version removed from student faces | Accepted — owner assignment 2026-12-20 (Layer 2 auth composition) |
 
 Template:
 

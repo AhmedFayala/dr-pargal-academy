@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from "react";
 import type { ApiError } from "../api/client";
 import { errorMessageKey } from "../api/errors";
-import { AppText } from "../ui/AppText";
 import { Button } from "../ui/Button";
 import { PasswordField, TextField } from "../ui/TextField";
 import { Banner } from "../ui/Surfaces";
 import { useUi } from "../ui/UiProvider";
-import { AuthLayout } from "./AuthLayout";
+import { AuthLayout, AuthSwitch } from "./AuthLayout";
 import { isValidEmail } from "./SignInScreen";
 
 type Step = "request" | "token" | "done";
@@ -80,18 +79,32 @@ export function ForgotPasswordScreen({
     }
   };
 
+  const switchFooter = (
+    <AuthSwitch
+      prompt={ui.t("forgot.remembered")}
+      actionLabel={ui.t("forgot.signIn")}
+      onPress={onBack}
+      actionTestID="forgot-switch-signin"
+    />
+  );
+
   if (step === "done") {
     return (
-      <AuthLayout title={ui.t("forgot.title")} sub={ui.t("forgot.done")}>
+      <AuthLayout title={ui.t("forgot.title")} back={onBack}>
         <Banner kind="success" text={ui.t("forgot.done")} />
-        <Button label={ui.t("forgot.back")} onPress={onBack} />
+        <Button label={ui.t("forgot.back")} onPress={onBack} testID="forgot-back-signin" />
       </AuthLayout>
     );
   }
 
   if (step === "token") {
     return (
-      <AuthLayout title={ui.t("forgot.title")} sub={ui.t("forgot.token.sub")} back={onBack}>
+      <AuthLayout
+        title={ui.t("forgot.title")}
+        sub={ui.t("forgot.token.sub")}
+        back={onBack}
+        footer={switchFooter}
+      >
         {formError ? <Banner kind="danger" text={formError} /> : null}
         <Banner kind="info" text={ui.t("forgot.request.sent")} />
         <TextField
@@ -122,18 +135,21 @@ export function ForgotPasswordScreen({
           onPress={() => {
             void confirm();
           }}
+          disabled={token.trim().length === 0 || newPassword.length === 0}
           loading={busy}
           testID="forgot-submit"
         />
-        <AppText role="caption" color="text-muted" align="center">
-          {ui.t("forgot.error.token")}
-        </AppText>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title={ui.t("forgot.title")} sub={ui.t("forgot.request.sub")} back={onBack}>
+    <AuthLayout
+      title={ui.t("forgot.title")}
+      sub={ui.t("forgot.request.sub")}
+      back={onBack}
+      footer={switchFooter}
+    >
       {formError ? <Banner kind="danger" text={formError} /> : null}
       <TextField
         label={ui.t("auth.email.label")}
@@ -154,6 +170,7 @@ export function ForgotPasswordScreen({
         onPress={() => {
           void request();
         }}
+        disabled={email.trim().length === 0}
         loading={busy}
         testID="forgot-request-submit"
       />

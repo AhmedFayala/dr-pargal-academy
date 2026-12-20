@@ -9,7 +9,7 @@ import { PasswordField, TextField } from "../ui/TextField";
 import { Banner, Checkbox } from "../ui/Surfaces";
 import { ErrorState, LoadingState, OfflineState } from "../ui/States";
 import { useUi } from "../ui/UiProvider";
-import { AuthLayout } from "./AuthLayout";
+import { AuthLayout, AuthSwitch } from "./AuthLayout";
 import { isValidEmail } from "./SignInScreen";
 
 type LoadState =
@@ -76,6 +76,8 @@ export function RegisterScreen({
     };
   }, [reloadToken]);
 
+  const canSubmit = email.trim().length > 0 && password.length > 0 && accepted;
+
   const submit = async (): Promise<void> => {
     if (busy || load.status !== "ready") return;
     let invalid = false;
@@ -135,16 +137,25 @@ export function RegisterScreen({
     }
   };
 
+  const switchFooter = (
+    <AuthSwitch
+      prompt={ui.t("register.haveAccount")}
+      actionLabel={ui.t("register.signIn")}
+      onPress={onSignIn}
+      actionTestID="register-switch-signin"
+    />
+  );
+
   if (load.status === "loading") {
     return (
-      <AuthLayout title={ui.t("register.title")} sub={ui.t("register.sub")} back={onBack}>
+      <AuthLayout title={ui.t("register.title")} sub={ui.t("register.sub")} back={onBack} footer={switchFooter}>
         <LoadingState />
       </AuthLayout>
     );
   }
   if (load.status === "offline") {
     return (
-      <AuthLayout title={ui.t("register.title")} back={onBack}>
+      <AuthLayout title={ui.t("register.title")} back={onBack} footer={switchFooter}>
         <OfflineState
           onRetry={() => {
             setReloadToken((value) => value + 1);
@@ -156,7 +167,7 @@ export function RegisterScreen({
   }
   if (load.status === "error") {
     return (
-      <AuthLayout title={ui.t("register.title")} back={onBack}>
+      <AuthLayout title={ui.t("register.title")} back={onBack} footer={switchFooter}>
         <ErrorState
           onRetry={() => {
             setReloadToken((value) => value + 1);
@@ -168,18 +179,27 @@ export function RegisterScreen({
   }
   if (load.status === "closed") {
     return (
-      <AuthLayout title={ui.t("register.title")} sub={ui.t("register.sub")} back={onBack}>
+      <AuthLayout
+        title={ui.t("register.title")}
+        sub={ui.t("register.sub")}
+        back={onBack}
+        footer={switchFooter}
+      >
         <Banner kind="info" text={ui.t("register.closed.title")} />
         <AppText role="small" color="text-muted">
           {ui.t("register.closed.body")}
         </AppText>
-        <Button label={ui.t("register.signIn")} onPress={onSignIn} variant="secondary" />
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title={ui.t("register.title")} sub={ui.t("register.sub")} back={onBack}>
+    <AuthLayout
+      title={ui.t("register.title")}
+      sub={ui.t("register.sub")}
+      back={onBack}
+      footer={switchFooter}
+    >
       {formError ? <Banner kind="danger" text={formError} /> : null}
       <TextField
         label={ui.t("register.name.label")}
@@ -231,9 +251,6 @@ export function RegisterScreen({
           }}
           testID="register-consent"
         />
-        <AppText role="caption" color="text-muted">
-          {ui.t("register.consent.version", { version: load.requirement.textVersion })}
-        </AppText>
         {consentError ? (
           <AppText role="caption" color="danger" accessibilityRole="alert">
             {consentError}
@@ -245,17 +262,10 @@ export function RegisterScreen({
         onPress={() => {
           void submit();
         }}
+        disabled={!canSubmit}
         loading={busy}
         testID="register-submit"
       />
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, flexWrap: "wrap" }}>
-        <AppText role="small" color="text-muted">
-          {ui.t("register.haveAccount")}
-        </AppText>
-        <View>
-          <Button label={ui.t("register.signIn")} onPress={onSignIn} variant="ghost" />
-        </View>
-      </View>
     </AuthLayout>
   );
 }

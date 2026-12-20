@@ -136,7 +136,7 @@ export function Checkbox({
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked }}
-      style={{ minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12 }}
+      style={{ minHeight: 48, flexDirection: "row", alignItems: "flex-start", gap: 8 }}
     >
       <View
         style={{

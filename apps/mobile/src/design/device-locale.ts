@@ -34,14 +34,18 @@ export function resolveDeviceLocale(tag: string | null | undefined): Locale {
 
 /**
  * Resolves the device language from the primary platform tag and the Intl
- * fallback in order. Empty/und tags are skipped so a missing language falls
- * through instead of forcing Arabic from the first source.
+ * fallback in order. Only empty/whitespace and `und`/`und-*` tags are absent
+ * metadata and may fall through to the next source. A real unsupported
+ * language (for example French) keeps the Arabic-first default and never
+ * consults Intl, so an English Intl resolution cannot override it.
  */
 export function deviceLocaleFrom(
   platformTag: string | null | undefined,
   intlTag: string | null | undefined,
 ): Locale {
-  return localeFromTag(platformTag) ?? localeFromTag(intlTag) ?? "ar";
+  if (usableTag(platformTag) !== null) return localeFromTag(platformTag) ?? "ar";
+  if (usableTag(intlTag) !== null) return localeFromTag(intlTag) ?? "ar";
+  return "ar";
 }
 
 /**

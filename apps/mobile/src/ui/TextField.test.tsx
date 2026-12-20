@@ -36,6 +36,52 @@ describe("text input font-scale ceiling and bidi isolation", () => {
     expect(name.style.textAlign).toBe("right");
   });
 
+  test("an Arabic email placeholder aligns to the reading start while the typed value stays LTR", () => {
+    const arEmailPlaceholder = "بريدك الإلكتروني";
+    const arNamePlaceholder = "بماذا نناديك؟";
+    render(
+      <UiProvider locale="ar" mode="light">
+        <TextField
+          label="البريد الإلكتروني"
+          placeholder={arEmailPlaceholder}
+          value=""
+          onChangeText={() => undefined}
+          ltr
+          testID="email-ar"
+        />
+        <TextField
+          label="الاسم"
+          placeholder={arNamePlaceholder}
+          value=""
+          onChangeText={() => undefined}
+          testID="name-ar"
+        />
+      </UiProvider>,
+    );
+    const email = screen.getByTestId("email-ar");
+    expect(email.style.direction).toBe("ltr");
+    expect(email.style.textAlign).toBe("left");
+    expect(screen.getByTestId("email-ar-placeholder").style.textAlign).toBe("right");
+    expect(screen.getByTestId("name-ar-placeholder").style.textAlign).toBe("right");
+  });
+
+  test("English placeholders align to the reading start and disappear once a value exists", () => {
+    const enEmailPlaceholder = "Your email";
+    render(
+      <UiProvider locale="en" mode="light">
+        <TextField
+          label="Email"
+          placeholder={enEmailPlaceholder}
+          value=""
+          onChangeText={() => undefined}
+          ltr
+          testID="email-en"
+        />
+      </UiProvider>,
+    );
+    expect(screen.getByTestId("email-en-placeholder").style.textAlign).toBe("left");
+  });
+
   test("the password field is LTR and masked", () => {
     render(
       <UiProvider locale="ar" mode="dark">

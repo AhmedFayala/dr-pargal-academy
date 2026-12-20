@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { errorMessageKey } from "../api/errors";
-import { AppText } from "../ui/AppText";
 import { Button } from "../ui/Button";
 import { PasswordField, TextField } from "../ui/TextField";
 import { Banner } from "../ui/Surfaces";
 import { useUi } from "../ui/UiProvider";
-import { AuthLayout } from "./AuthLayout";
+import { AuthLayout, AuthSwitch } from "./AuthLayout";
 
 export type SignInOutcome = "ok" | "device_limit" | "not_verified";
 
@@ -34,6 +33,7 @@ export function SignInScreen({
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const canSubmit = email.trim().length > 0 && password.length > 0;
 
   const submit = async (): Promise<void> => {
     if (busy) return;
@@ -70,7 +70,20 @@ export function SignInScreen({
   };
 
   return (
-    <AuthLayout title={ui.t("signin.title")} sub={ui.t("signin.sub")} back={onBack}>
+    <AuthLayout
+      title={ui.t("signin.title")}
+      sub={ui.t("signin.sub")}
+      back={onBack}
+      footerTestID="signin-footer"
+      footer={
+        <AuthSwitch
+          prompt={ui.t("signin.noAccount")}
+          actionLabel={ui.t("signin.createAccount")}
+          onPress={onCreateAccount}
+          actionTestID="signin-create-account"
+        />
+      }
+    >
       {formError ? <Banner kind="danger" text={formError} /> : null}
       <TextField
         label={ui.t("auth.email.label")}
@@ -105,21 +118,12 @@ export function SignInScreen({
         onPress={() => {
           void submit();
         }}
+        disabled={!canSubmit}
         loading={busy}
         testID="signin-submit"
       />
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Button label={ui.t("signin.forgot")} onPress={onForgot} variant="ghost" />
-        </View>
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, flexWrap: "wrap" }}>
-        <AppText role="small" color="text-muted">
-          {ui.t("signin.noAccount")}
-        </AppText>
-        <View>
-          <Button label={ui.t("signin.createAccount")} onPress={onCreateAccount} variant="ghost" />
-        </View>
+      <View style={{ alignItems: "center" }}>
+        <Button label={ui.t("signin.forgot")} onPress={onForgot} variant="ghost" testID="signin-forgot" />
       </View>
     </AuthLayout>
   );

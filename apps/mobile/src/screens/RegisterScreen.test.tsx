@@ -83,21 +83,39 @@ describe("register screen component", () => {
     });
   });
 
-  test("refuses to submit without consent and stays on the form", async () => {
+  test("refuses to submit without consent and enables honestly once required inputs are complete", async () => {
     const onSubmit = vi.fn(async () => undefined);
     renderRegister(async () => [requirement], onSubmit);
     await waitFor(() => expect(screen.getByTestId("register-submit")).toBeTruthy());
+    const submit = screen.getByTestId("register-submit");
+    expect(submit.getAttribute("aria-disabled")).toBe("true");
     fireEvent.change(screen.getByTestId("register-email"), {
       target: { value: "student@demo.invalid" },
     });
     fireEvent.change(screen.getByTestId("register-password"), {
       target: { value: "long-secure-pass-2026" },
     });
-    fireEvent.click(screen.getByTestId("register-submit"));
-    await waitFor(() =>
-      expect(screen.getByText("Accept the terms to continue.")).toBeTruthy(),
-    );
+    expect(submit.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(submit);
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByText("Accept the terms to continue.")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("register-consent"));
+    expect(submit.getAttribute("aria-disabled")).not.toBe("true");
+    fireEvent.click(submit);
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  test("the raw terms version is removed from the student face and the agreement sits beside the checkbox", async () => {
+    const onSubmit = vi.fn(async () => undefined);
+    renderRegister(async () => [requirement], onSubmit);
+    await waitFor(() => expect(screen.getByTestId("register-consent")).toBeTruthy());
+    expect(screen.queryByText(/Terms version/i)).toBeNull();
+    expect(screen.queryByText("2026-12-19-v1")).toBeNull();
+    expect(screen.getByText("I agree to the Terms of Use and Privacy Policy.")).toBeTruthy();
+    const checkbox = screen.getByTestId("register-consent");
+    expect(checkbox.style.gap).toBe("8px");
+    expect(checkbox.style.alignItems).toBe("flex-start");
   });
 
   test("shows the closed state when no requirement is published", async () => {

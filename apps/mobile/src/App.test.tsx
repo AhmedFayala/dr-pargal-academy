@@ -9,7 +9,7 @@ import { SessionError, type SessionSnapshot } from "./session/session";
 
 const mocks = vi.hoisted(() => ({
 
-  useFonts: vi.fn(),
+  loadAsync: vi.fn(),
   createRuntime: vi.fn(),
   hideAsync: vi.fn(() => Promise.resolve(true)),
 }));
@@ -29,7 +29,7 @@ vi.mock("expo-status-bar", () => ({
   ),
 }));
 
-vi.mock("expo-font", () => ({ useFonts: mocks.useFonts }));
+vi.mock("expo-font", () => ({ loadAsync: mocks.loadAsync }));
 vi.mock("@expo-google-fonts/ibm-plex-sans-arabic", () => ({
   IBMPlexSansArabic_400Regular: "ar400",
   IBMPlexSansArabic_500Medium: "ar500",
@@ -69,7 +69,7 @@ import { App } from "./App";
 
 afterEach(() => {
   cleanup();
-  mocks.useFonts.mockReset();
+  mocks.loadAsync.mockReset();
   mocks.createRuntime.mockReset();
   mocks.hideAsync.mockClear();
   localeControl.value = "ar";
@@ -224,7 +224,7 @@ function setVisibility(value: "visible" | "hidden"): void {
 
 describe("boot failure surfaces", () => {
   test("a fresh install follows the English phone language", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     localeControl.value = "en";
     kvControl.prefs = null;
     installRuntime({ restored: "signed_out" });
@@ -233,16 +233,34 @@ describe("boot failure surfaces", () => {
     expect(screen.queryByText("مرحبًا بك")).toBeNull();
   });
 
-  test("a font load error lands on the truthful retry screen and hides the native splash", async () => {
-    mocks.useFonts.mockReturnValue([false, new Error("font load failed")]);
+  test("a font load error lands on the truthful retry screen, hides the splash and Retry reloads fonts", async () => {
+    mocks.loadAsync
+      .mockRejectedValueOnce(new Error("font load failed"))
+      .mockResolvedValueOnce(undefined);
+    installRuntime({ restored: "signed_out" });
     render(<App />);
     await waitFor(() => expect(screen.getByText("Couldn’t start the app")).toBeTruthy());
     expect(screen.getByTestId("boot-error-retry")).toBeTruthy();
     await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
+    expect(mocks.loadAsync).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId("boot-error-retry"));
+    await waitFor(() => expect(mocks.loadAsync).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByText("Welcome")).toBeTruthy());
+    expect(screen.queryByText("Couldn’t start the app")).toBeNull();
+  });
+
+  test("a repeatedly failing font load stays on the truthful error surface with Retry available", async () => {
+    mocks.loadAsync.mockRejectedValue(new Error("font load failed"));
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Couldn’t start the app")).toBeTruthy());
+    fireEvent.click(screen.getByTestId("boot-error-retry"));
+    await waitFor(() => expect(mocks.loadAsync).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByTestId("boot-error-retry")).toBeTruthy());
+    expect(screen.getByText("Couldn’t start the app")).toBeTruthy();
   });
 
   test("a boot sequence rejection lands on the retry screen, hides the splash and Retry restarts the boot", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     mocks.createRuntime.mockRejectedValue(new Error("runtime down"));
     render(<App />);
     await waitFor(() => expect(screen.getByText("Couldn’t start the app")).toBeTruthy());
@@ -253,7 +271,7 @@ describe("boot failure surfaces", () => {
   });
 
   test("a successful boot hides the native splash", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     installRuntime({ restored: "signed_out" });
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("launch-screen")).toBeTruthy());
@@ -263,7 +281,7 @@ describe("boot failure surfaces", () => {
   });
 
   test("a consent check failure fails closed to the retry screen, never the shell", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     installRuntime({
       restored: "signed_in",
       requirements: async () => {
@@ -279,7 +297,7 @@ describe("boot failure surfaces", () => {
 
 describe("consent outcome recovery", () => {
   test("a consent retry success after an initial check error lands in the shell", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     let attempts = 0;
     installRuntime({
       restored: "signed_in",
@@ -297,7 +315,7 @@ describe("consent outcome recovery", () => {
   });
 
   test("a consent retry success after a sign-in check error leaves the sign-in screen for the shell", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     let attempts = 0;
     installRuntime({
       restored: "signed_out",
@@ -321,7 +339,7 @@ describe("consent outcome recovery", () => {
   });
 
   test("a session error during consent retry clears the overlay and shows the session route", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     let requirementsAttempts = 0;
     let recordsAttempts = 0;
     installRuntime({
@@ -345,7 +363,7 @@ describe("consent outcome recovery", () => {
   });
 
   test("a consent error retried while offline clears the overlay and keeps the student in the shell", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     let attempts = 0;
     installRuntime({
       restored: "signed_in",
@@ -365,7 +383,7 @@ describe("consent outcome recovery", () => {
 
 describe("consent check sequence and identity guards", () => {
   test("a stale consent result from an older foreground check cannot gate the newer result", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     let requirementsCall = 0;
     const stale = deferred<{ items: ConsentRequirementItem[] }>();
     installRuntime({
@@ -400,7 +418,7 @@ describe("consent check sequence and identity guards", () => {
   });
 
   test("a consent result that resolves after sign-out cannot gate the signed-out app", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     let requirementsCall = 0;
     const stale = deferred<{ items: ConsentRequirementItem[] }>();
     installRuntime({
@@ -435,7 +453,7 @@ describe("consent check sequence and identity guards", () => {
 
 describe("launch and stored preference boot gate", () => {
   test("nothing renders and the native splash stays until stored prefs resolve, then the first frame uses them", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     localeControl.value = "ar";
     const pending = deferred<string | null>();
     const gate = deferred<typeof readyConfig>();
@@ -459,7 +477,7 @@ describe("launch and stored preference boot gate", () => {
   });
 
   test("a stored manual light choice and Arabic locale drive the first React frame", async () => {
-    mocks.useFonts.mockReturnValue([true, null]);
+    mocks.loadAsync.mockResolvedValue(undefined);
     localeControl.value = "en";
     const gate = deferred<typeof readyConfig>();
     kvControl.v2 = JSON.stringify({ locale: "ar", theme: "light" });
@@ -474,18 +492,23 @@ describe("launch and stored preference boot gate", () => {
   });
 
   test("font settlement also gates the first React frame without hiding the splash early", async () => {
-    mocks.useFonts.mockReturnValue([false, null]);
+    const fonts = deferred<void>();
+    mocks.loadAsync.mockReturnValue(fonts.promise);
     kvControl.v2 = JSON.stringify({ locale: "en", theme: "light" });
     installRuntime({ restored: "signed_out" });
-    const view = render(<App />);
+    render(<App />);
     await act(async () => {
       await Promise.resolve();
     });
     expect(screen.queryByTestId("launch-screen")).toBeNull();
     expect(mocks.hideAsync).not.toHaveBeenCalled();
+    expect(mocks.loadAsync).toHaveBeenCalledTimes(1);
 
-    mocks.useFonts.mockReturnValue([true, null]);
-    view.rerender(<App />);
-    await waitFor(() => expect(screen.getByTestId("launch-screen")).toBeTruthy());
+    await act(async () => {
+      fonts.resolve(undefined);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(screen.getByText("Welcome")).toBeTruthy());
+    await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
   });
 });

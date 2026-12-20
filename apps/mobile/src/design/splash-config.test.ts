@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { AndroidConfig } from "expo/config-plugins";
 import { dashboardTokens } from "@dr-pargal/design-tokens";
 import config from "../../app.config";
 import { LAUNCH_GEOMETRY } from "./launch-motion";
@@ -16,6 +18,46 @@ import {
 } from "../test/png";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const requirePlugin = createRequire(import.meta.url);
+
+type StyleItem = { $: { name: string }; _?: string };
+type StyleGroup = { $: { name: string; parent?: string }; item?: StyleItem[] };
+type StylesXml = { resources: { style?: StyleGroup[] } };
+
+type WindowBackgroundPlugin = (config: Record<string, unknown>) => {
+  mods: {
+    android: {
+      styles: (config: { modResults: StylesXml }) => Promise<{ modResults: StylesXml }>;
+    };
+  };
+};
+
+// The tracked Expo config plugin is CommonJS (loaded by `expo prebuild`).
+const withWindowBackground = requirePlugin(
+  "../../plugins/with-window-background.js",
+) as WindowBackgroundPlugin;
+
+const STYLES_FIXTURE = join(ROOT, "src/design/fixtures/styles.xml");
+
+async function readFixture(): Promise<StylesXml> {
+  return (await AndroidConfig.Styles.readStylesXMLAsync({
+    path: STYLES_FIXTURE,
+  })) as unknown as StylesXml;
+}
+
+async function executePlugin(xml: StylesXml): Promise<StylesXml> {
+  const pluginConfig = withWindowBackground({
+    name: "pro.ahmedsaleh.drpargal",
+    slug: "dr-pargal-academy",
+  });
+  const result = await pluginConfig.mods.android.styles({ modResults: xml });
+  return result.modResults;
+}
+
+function appThemeItems(xml: StylesXml): Record<string, string | undefined> {
+  const theme = (xml.resources.style ?? []).find((style) => style.$.name === "AppTheme");
+  return Object.fromEntries((theme?.item ?? []).map((item) => [item.$.name, item._]));
+}
 
 function hexRgb(hex: string): [number, number, number] {
   const value = hex.replace("#", "");
@@ -81,14 +123,37 @@ describe("native splash follows the same launch geometry in both themes", () => 
     expect(() => readFileSync(join(ROOT, "assets", "splash-icon.png"))).toThrow();
   });
 
-  test("window background is the day/night splash resource so no black window frame shows", () => {
+  test("window background plugin executes against a styles fixture and writes the AppTheme item", async () => {
     const plugins = expo.plugins ?? [];
     expect(
       plugins.some((plugin) => typeof plugin === "string" && plugin.includes("with-window-background")),
     ).toBe(true);
-    const plugin = readFileSync(join(ROOT, "plugins/with-window-background.js"), "utf8");
-    expect(plugin).toContain("android:windowBackground");
-    expect(plugin).toContain("@color/splashscreen_background");
+
+    const result = await executePlugin(await readFixture());
+    const items = appThemeItems(result);
+    // The fixture's existing AppTheme item survives; the plugin adds the day/night resource.
+    expect(items["android:windowIsTranslucent"]).toBe("false");
+    expect(items["android:windowBackground"]).toBe("@color/splashscreen_background");
+    // The item lands under AppTheme only, never in another style.
+    const carriers = (result.resources.style ?? []).filter((style) =>
+      (style.item ?? []).some((item) => item.$.name === "android:windowBackground"),
+    );
+    expect(carriers.map((style) => style.$.name)).toEqual(["AppTheme"]);
+  });
+
+  test("window background plugin replaces a stale value under AppTheme instead of duplicating it", async () => {
+    const xml = await readFixture();
+    const theme = (xml.resources.style ?? []).find((style) => style.$.name === "AppTheme");
+    theme?.item?.push({ $: { name: "android:windowBackground" }, _: "@color/stale_background" });
+
+    const result = await executePlugin(xml);
+    const items = appThemeItems(result);
+    expect(items["android:windowBackground"]).toBe("@color/splashscreen_background");
+    const theme2 = (result.resources.style ?? []).find((style) => style.$.name === "AppTheme");
+    expect(
+      (theme2?.item ?? []).filter((item) => item.$.name === "android:windowBackground"),
+    ).toHaveLength(1);
+    expect(Object.values(items)).not.toContain("@color/stale_background");
   });
 
   test("splash pixels are actual theme-accent strokes on transparency, never cream-on-cream", () => {

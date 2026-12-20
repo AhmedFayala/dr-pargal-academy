@@ -15,10 +15,12 @@ export function BootErrorScreen({
   kind,
   onRetry,
   onSignOut,
+  busy = false,
 }: {
   kind: "boot" | "consent";
   onRetry: () => void;
   onSignOut?: (() => void) | undefined;
+  busy?: boolean | undefined;
 }): ReactNode {
   const ui = useUi();
   const titleKey = kind === "boot" ? "boot.error.title" : "consent.error.title";
@@ -38,6 +40,7 @@ export function BootErrorScreen({
         <Button
           label={ui.t("common.retry")}
           onPress={onRetry}
+          loading={busy}
           testID="boot-error-retry"
         />
         {onSignOut ? (
