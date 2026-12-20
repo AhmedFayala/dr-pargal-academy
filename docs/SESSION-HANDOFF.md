@@ -1,4 +1,19 @@
-# Session Handover — A1 final fix (PR #90, 2026-12-20)
+# Session Handover — first-impression polish + internal release 2 (2026-12-20)
+
+## First-impression polish + internal release 2 close-out (2026-12-20)
+
+| Item | State |
+|---|---|
+| Assignment | Owner 2026-12-20 first-impression polish increment, tasks 1–9, ending with internal release 2 on the phone; synthetic only; no direct commits to `main`; four checks green. |
+| Partner checkpoint | `docs/verification/INCREMENT-FIRST-IMPRESSION-POLISH.md` §1; one objection recorded and applied: Arabic letter-spacing rejected (breaks cursive joins; foundation typography pins Arabic tracking 0), Latin second-line tracking 0.08em. |
+| `main` | `10d0a22` → **`fe6ebc4`**: #93 `45911f3`, #94 `5860157`, #95 `927a047`, #96 `72bdeb5`, #97 `ba00413`, #98 `0b75346`, #99 `90b7a22`, #100 `fb1aaa0`, #101 `fe6ebc4`; site #37 `00c5ba6`. |
+| Tests / gates | Forced `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check` exit 0, 20/20, cached 0 — **725 tests / 99 files** (+32/+8 vs 693/91; mobile 216/42); guards/contracts/build/boundaries/docs-check/naming green; PR checks green (105 rerun once for KI-25 timing). |
+| Staging | `staging-2026.12.20.2` → `fe6ebc4`; health 200/200; `verify-state: PASS`; receipt `/srv/drpargal/staging/receipts/20261220T012318Z-staging-2026.12.20.2.json`; dashboard/staging 302 unauthenticated. |
+| Release 2 | `1.0.1` / versionCode 2, arm64-v8a, Phase-0 cert `b042…`, 25,925,432 B, SHA-256 `0647cc16813dff1004e141d27ab2e9d3fe3c5c29895d750325fcc675328a90a3`; identical on `/srv/drpargal/releases/`, GitHub prerelease `v1.0.1-internal.2`, site `downloads/` (site DB row + staging `app_releases` row id `01a29111-d794-75f3-bf4e-ae106bf13d91`, min 1, essential false); live gate v1 updateAvailable true/updateRequired false, v2 false; emulator x86_64 proof install-over from 1.0.0 same cert. |
+| Trial | Staging `trial.student@demo.invalid` seeded with `[SYNTHETIC TRIAL]`, 2 courses, 5 lessons, 2 plans, 2 entitlements; login 200, 3 courses, 3 available lessons, 2 entitlements; remove/seed verified; password only in chat report, not in repo. |
+| Receipts | `apps/mobile/receipts/screens` 94 shots (84 matrix + 4 account-credit + 4 narrow welcome/signin + 2 home narrow), manifest updated; `launch-motion/` 4 frames; `icon-proof/` launcher drawer light/dark + wallpaper sheets; `apps/admin/receipts/credit/` 4 dashboard shots + JSON; site `receipts/credit/` 4 live footer shots + JSON. |
+| Docs / graphify | ADR-0039; `docs/verification/INCREMENT-FIRST-IMPRESSION-POLISH.md`; STATE, receipts README, CHANGELOG; graphify refreshed at final commit. |
+| Not verified / next | Physical POCO install/icon/launch/theme/language/trial is owner action (reverse bridge down); site receipt files uncommitted in site repo; Strix unavailable (KI-01); Semgrep pre-existing GCM tag-length findings in unchanged files remain. |
 
 ## A1 final fix — final review close-out (PR #90, 2026-12-20)
 

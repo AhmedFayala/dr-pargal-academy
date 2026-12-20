@@ -1,0 +1,102 @@
+{
+  "source": "apps/admin/dist + tools/receipts/server.mjs (synthetic)",
+  "cells": [
+    {
+      "theme": "light",
+      "locale": "ar",
+      "expectedCredit": "تصميم وهندسة: أحمد",
+      "text": "تصميم وهندسة: أحمد",
+      "creditBox": {
+        "x": 1185,
+        "y": 857.828125,
+        "width": 239,
+        "height": 22.171875,
+        "bottom": 880
+      },
+      "sidebarBox": {
+        "x": 1168,
+        "y": 0,
+        "width": 272,
+        "height": 900,
+        "bottom": 900
+      },
+      "distanceFromSidebarBottom": 20,
+      "screenshot": "dashboard-light-ar.png",
+      "bytes": 191064,
+      "matched": true
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "expectedCredit": "Designed & engineered by Ahmed",
+      "text": "Designed & engineered by Ahmed",
+      "creditBox": {
+        "x": 16,
+        "y": 860.203125,
+        "width": 239,
+        "height": 19.796875,
+        "bottom": 880
+      },
+      "sidebarBox": {
+        "x": 0,
+        "y": 0,
+        "width": 272,
+        "height": 900,
+        "bottom": 900
+      },
+      "distanceFromSidebarBottom": 20,
+      "screenshot": "dashboard-light-en.png",
+      "bytes": 200604,
+      "matched": true
+    },
+    {
+      "theme": "dark",
+      "locale": "ar",
+      "expectedCredit": "تصميم وهندسة: أحمد",
+      "text": "تصميم وهندسة: أحمد",
+      "creditBox": {
+        "x": 1185,
+        "y": 857.828125,
+        "width": 239,
+        "height": 22.171875,
+        "bottom": 880
+      },
+      "sidebarBox": {
+        "x": 1168,
+        "y": 0,
+        "width": 272,
+        "height": 900,
+        "bottom": 900
+      },
+      "distanceFromSidebarBottom": 20,
+      "screenshot": "dashboard-dark-ar.png",
+      "bytes": 172809,
+      "matched": true
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "expectedCredit": "Designed & engineered by Ahmed",
+      "text": "Designed & engineered by Ahmed",
+      "creditBox": {
+        "x": 16,
+        "y": 860.203125,
+        "width": 239,
+        "height": 19.796875,
+        "bottom": 880
+      },
+      "sidebarBox": {
+        "x": 0,
+        "y": 0,
+        "width": 272,
+        "height": 900,
+        "bottom": 900
+      },
+      "distanceFromSidebarBottom": 20,
+      "screenshot": "dashboard-dark-en.png",
+      "bytes": 182154,
+      "matched": true
+    }
+  ],
+  "ok": true
+}

@@ -1,29 +1,26 @@
-# A1 rendered receipts
+# Rendered receipts
 
-Rendered receipts for increment A1 (student Android app shell) and its hardening increment,
-captured on the real debug APK against the local contract mock. No request was sent to staging
-and no backend was changed.
+Rendered receipts for the student Android app shell (A1), its hardening and final-fix increments,
+and the 2026-12-20 first-impression polish increment. Captured on the debug APK against the local
+contract mock. No request was sent to staging and no backend was changed.
 
-## What is here
+## First-impression polish (2026-12-20, app 1.0.1)
 
-- `screens/` — 88 PNGs (native 1080×2340):
-  - 84-shot matrix: 21 screens × Arabic/English × light/dark at 393dp (density 440) and
-    font scale 1.0 — `loading`, `essential-update`, `maintenance`, `update-sheet`, `welcome`,
-    `signin`, `register-closed`, `register`, `verify`, `forgot-request`, `forgot-token`,
-    `consent-gate`, `consent-error`, `device-limit`, `device-manage`, `session-expired`,
-    `home`, `courses`, `course-detail`, `subscription`, `account`.
-  - 4 narrow/font-scale receipts at 320dp (density 540) and font scale 1.3: `verify` and `home`
-    in Arabic and English (light).
-  - The A1 hardening increment recaptured every changed surface (signin, register, forgot
-    request/token, device-limit, update-sheet, consent-error, home/courses/course-detail/
-    subscription/account, and the narrow home shots); unchanged receipts were kept.
-- `manifest.json` — every shot with screen, locale, theme, condition, dimensions, bytes and
-  SHA-256; the mock driver for each state; totals (coverage assertion: all 84 matrix
-  combinations present, no unclassified file).
-- `mock-api.mjs` — deterministic local contract mock (synthetic data only) used as the driver
-  for the gate, consent, consent-error, device-limit and session-expired states. Course content
-  is synthetic Psychiatry, Neuroscience and Behavioral Science material; pagination honours
-  `limit` and includes the locked course.
+- `screens/` — 94 PNGs (native 1080×2340): 84-shot matrix (21 screens × ar/en × light/dark at
+  393dp) plus 10 extra shots. Changed/new matrix screens recaptured: `launch` (new boot surface,
+  replacing `loading`), `welcome`, `signin`, `register-closed`, `register`, `verify`,
+  `forgot-request`, `forgot-token`, `consent-gate`, `device-limit`, `device-manage`,
+  `session-expired`, `account`. Extras: `account-credit-*` (bottom of Account, version 1.0.1 and
+  developer credit), `welcome-*-320dp-fs13`, `signin-*-320dp-fs13` (narrowest width, longest top
+  row), `home-*-320dp-fs13` (unchanged). Unchanged screens kept: `essential-update`,
+  `maintenance`, `update-sheet`, `consent-error`, `home`, `courses`, `course-detail`,
+  `subscription`.
+- `launch-motion/` — four frames from an emulator screenrecord: arch drawing, arch complete,
+  name settled, cross-fade to welcome.
+- `icon-proof/` — light/dark wallpaper proof sheets at 192/96/48px with circle/squircle adaptive
+  masks and emulator launcher drawer screenshots (light/dark).
+- `manifest.json` — updated build (debug APK 1.0.1/2, 52,051,456 B), 94 shots, totals, SHA-256.
+
 
 ## Capture environment
 
