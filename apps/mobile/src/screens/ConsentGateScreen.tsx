@@ -7,13 +7,9 @@ import { useUi } from "../ui/UiProvider";
 import { AuthLayout } from "./AuthLayout";
 
 export function ConsentGateScreen({
-  textVersion,
-  textSha256,
   onAccept,
   onSignOut,
 }: {
-  textVersion: string;
-  textSha256?: string | undefined;
   onAccept: () => Promise<void>;
   onSignOut: () => void;
 }): ReactNode {
@@ -52,14 +48,6 @@ export function ConsentGateScreen({
         }}
       >
         <AppText role="h4">{ui.t("consentGate.policy")}</AppText>
-        <AppText role="small" color="text-muted">
-          {ui.t("consentGate.version", { version: textVersion })}
-        </AppText>
-        {textSha256 ? (
-          <AppText role="caption" color="text-muted">
-            {textSha256}
-          </AppText>
-        ) : null}
       </View>
       {error ? <Banner kind="danger" text={error} /> : null}
       <Checkbox

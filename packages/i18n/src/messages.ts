@@ -563,6 +563,8 @@ const en = {
   "forgot.submit": "Reset password",
   "forgot.done": "Your password was changed. Sign in with the new password.",
   "forgot.error.token": "Enter the reset token from the email.",
+  "forgot.remembered": "Remembered your password?",
+  "forgot.signIn": "Sign in",
   "forgot.back": "Back to sign in",
 
   "consentGate.title": "Updated terms",
@@ -1242,6 +1244,8 @@ const ar: Record<MessageKey, string> = {
   "forgot.submit": "إعادة تعيين كلمة المرور",
   "forgot.done": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
   "forgot.error.token": "أدخل رمز إعادة التعيين من البريد الإلكتروني.",
+  "forgot.remembered": "تذكرت كلمة المرور؟",
+  "forgot.signIn": "تسجيل الدخول",
   "forgot.back": "العودة إلى تسجيل الدخول",
 
   "consentGate.title": "شروط محدثة",

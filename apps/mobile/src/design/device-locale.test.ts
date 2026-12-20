@@ -37,6 +37,18 @@ describe("device language detection", () => {
     expect(deviceLocaleFrom("und", null)).toBe("ar");
   });
 
+  test("an unsupported real platform language keeps the Arabic-first default and never consults Intl", () => {
+    expect(deviceLocaleFrom("fr-FR", "en-US")).toBe("ar");
+    expect(deviceLocaleFrom("fr", "en")).toBe("ar");
+    expect(deviceLocaleFrom("de-DE", "en_US")).toBe("ar");
+    expect(deviceLocaleFrom("tr-TR", "en-US")).toBe("ar");
+  });
+
+  test("an unsupported Intl language also keeps the Arabic-first default", () => {
+    expect(deviceLocaleFrom("und", "fr-FR")).toBe("ar");
+    expect(deviceLocaleFrom("", "de-DE")).toBe("ar");
+  });
+
   test("a supported primary tag wins and unsupported pair keeps the Arabic-first default", () => {
     expect(deviceLocaleFrom("en-GB", "ar-EG")).toBe("en");
     expect(deviceLocaleFrom("ar-SA", "en-US")).toBe("ar");

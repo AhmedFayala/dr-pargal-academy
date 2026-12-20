@@ -1,9 +1,33 @@
 # Rendered receipts
 
 Rendered receipts for the student Android app shell (A1), its hardening and final-fix increments,
-the 2026-12-20 first-impression polish increment, and the 2026-12-20 Layer 1 launch/preferences
-fix. Captured on the debug APK against the local contract mock. No request was sent to staging and
-no backend was changed.
+the 2026-12-20 first-impression polish increment, the 2026-12-20 Layer 1 launch/preferences fix,
+and the 2026-12-20 Layer 2 auth-screen composition. Captured on the debug APK against the local
+contract mock. No request was sent to staging and no backend was changed.
+
+## Layer 2 — auth-screen composition (2026-12-20, app 1.0.1 debug)
+
+- `screens/` — **98 shots** (84 matrix + 14 extras). The ten affected matrix surfaces were
+  recaptured in ar/en × light/dark at 393dp (40 files overwritten): `welcome`, `signin`,
+  `register`, `register-closed`, `forgot-request`, `forgot-token`, `consent-gate`,
+  `device-limit`, `device-manage`, `session-expired`. The nine AuthLayout surfaces share the one
+  family shell (integrated back in the top row, centred h2 block, pinned switch footer); Welcome
+  shares the same top row. `register` no longer shows the raw terms version; `consent-gate`
+  removed the raw version and hash from the student face.
+- Extras — `welcome-{ar,en}-320dp-fs13.png` and `signin-{ar,en}-320dp-fs13.png` recaptured;
+  `register-{ar,en}-320dp-fs13.png` and `forgot-request-{ar,en}-320dp-fs13.png` added. At 320dp
+  the top row uses the compact icon-only language control; sign-in and reset-password fit without
+  a scrollbar, create-account scrolls cleanly to its primary above the pinned footer.
+  `home-{ar,en}-320dp-fs13.png` and the remaining unchanged matrix screens are kept.
+- `auth-proof/` — `signin-ar-keyboard-open.png` (393dp Arabic sign-in with the IME open: form
+  fully above the keyboard, footer hidden, primary not covered); `register-ar-320dp-fs13-bottom.png`
+  (scrolled create-account at 320dp/font 1.3: content clips behind the opaque header, primary
+  visible above the footer); `geometry.json` (uiautomator bounds for welcome/signin/register/
+  forgot-request in all four cells: block centres 1170px at 393dp and zero light/dark bound
+  differences for every measured element).
+- `manifest.json` — updated debug build (1.0.1/2, **162,942,636 B**, sha256 `e381cc38…`), 98
+  shot hashes/bytes, totals 84 matrix + 14 extra, `authProof` entries, plus the retained
+  `launchMotion` and `launchHandoff` sets.
 
 ## Layer 1 — launch and preferences (2026-12-20, app 1.0.1 debug)
 
@@ -20,41 +44,36 @@ no backend was changed.
   `04-launch-fading` (content fading over opaque launch background), `05-welcome-no-overlap`
   (Welcome only, no launch mark). Frame analysis found blank-background frames between the faded
   launch content and Welcome, with no frame containing both.
-- `manifest.json` — updated debug build (1.0.1/2, 162,942,640 B, sha256 `9f4e395d…`), 94 shot
-  hashes/bytes, plus `launchMotion` and `launchHandoff` entries.
 
 ## First-impression polish (2026-12-20, app 1.0.1)
 
-- `screens/` — 94 PNGs (native 1080×2340): 84-shot matrix (21 screens × ar/en × light/dark at
-  393dp) plus 10 extra shots. Changed/new matrix screens recaptured: `launch` (new boot surface,
-  replacing `loading`), `welcome`, `signin`, `register-closed`, `register`, `verify`,
-  `forgot-request`, `forgot-token`, `consent-gate`, `device-limit`, `device-manage`,
+- `screens/` — 84-shot matrix (21 screens × ar/en × light/dark at 393dp) plus extras; changed/new
+  matrix screens recaptured: `launch`, `welcome`, `signin`, `register-closed`, `register`,
+  `verify`, `forgot-request`, `forgot-token`, `consent-gate`, `device-limit`, `device-manage`,
   `session-expired`, `account`. Extras: `account-credit-*` (bottom of Account, version 1.0.1 and
-  developer credit), `welcome-*-320dp-fs13`, `signin-*-320dp-fs13` (narrowest width, longest top
-  row), `home-*-320dp-fs13` (unchanged). Unchanged screens kept: `essential-update`,
-  `maintenance`, `update-sheet`, `consent-error`, `home`, `courses`, `course-detail`,
-  `subscription`.
-- `launch-motion/` — four frames from an emulator screenrecord: arch drawing, arch complete,
-  name settled, cross-fade to welcome. (Superseded by the Layer 1 five-frame set above.)
+  developer credit), `welcome-*-320dp-fs13`, `signin-*-320dp-fs13`, `home-*-320dp-fs13`.
+- `launch-motion/` — four frames from an emulator screenrecord (superseded by the Layer 1
+  five-frame set above).
 - `icon-proof/` — light/dark wallpaper proof sheets at 192/96/48px with circle/squircle adaptive
   masks and emulator launcher drawer screenshots (light/dark).
-- `manifest.json` — updated build (debug APK 1.0.1/2, 52,051,456 B), 94 shots, totals, SHA-256.
-
 
 ## Capture environment
 
 | Item | Value |
 |---|---|
 | Device | Android 14 (API 34) x86_64 AVD `drpargal-api34`, 1080×2340 @ 440dpi |
-| App | debug APK (`pro.ahmedsaleh.drpargal` 1.0.1/2, 162,942,640 B, sha256 `9f4e395d…` after the Layer 1 prebuild; JS served by Metro from the working tree) |
+| App | debug APK (`pro.ahmedsaleh.drpargal` 1.0.1/2, **162,942,636 B**, sha256 `e381cc38…` after the Layer 2 prebuild; JS served by Metro from the working tree) |
 | API | local mock at `http://10.0.2.2:18090` (`mock-api.mjs`); Expo env `EXPO_PUBLIC_API_BASE_URL` |
 | Navigation | driven via `adb` + `uiautomator` dumps; locale and theme toggled through the app's own controls (TopControls / Account preferences) |
-| Input | soft IME disabled for the harness; text injected with hardware key events; inputs avoid `rr` (RN dev double-tap-R reload). Native single-shot code entry now auto-submits through the strict grammar |
+| Input | soft IME hidden for the matrix/320 captures; text injected with hardware key events; inputs avoid `rr` (RN dev double-tap-R reload). Native single-shot code entry auto-submits through the strict grammar when delivered as one change batch; otherwise Verify is tapped |
 | Metro | `CI=1 EXPO_NO_METRO_WORKSPACE_ROOT=1 expo start --port 8123 --clear` (monorepo server root; debug app bundle path `/index.bundle`) |
 
 ## Honest limits
 
-- The APK is a **debug** build; no release APK was built or signed in Layer 1 (release 3 belongs to Layer 3). Debug cold start fetches the JS bundle from Metro and shows a pre-JS black window interval before the React launch; release embeds the bundle and was not verified on device in this layer.
+- The APK is a **debug** build; no release APK was built or signed in Layer 2 (release 3 belongs
+  to Layer 3). Debug cold start fetches the JS bundle from Metro and shows a pre-JS black window
+  interval before the React launch; release embeds the bundle and was not verified on device in
+  this layer.
 - Gate states, consent gate, consent-error, device limit/management and session-expired are
   produced by the local contract mock because staging has no active app release row, no published
   consent requirements (staging returns `items: []`), and no synthetic accounts are created. They
@@ -68,5 +87,7 @@ no backend was changed.
 - Clipboard paste auto-submit is proven by component tests with a stubbed clipboard; the Android
   clipboard sheet itself is not exercised in these receipts. Native single-shot paste/autofill
   entry is exercised by hardware text injection through the same grammar test path.
-- 320dp/font-scale-1.3 receipts cover `verify` and `home` (Arabic/English, light) as the
-  representative overflow checks; the full four-way matrix is at 393dp / font scale 1.0.
+- 320dp/font-scale-1.3 receipts cover `welcome`, `signin`, `register`, `forgot-request`
+  (Arabic/English, light) plus the unchanged `home` pair; the full four-way matrix is at 393dp /
+  font scale 1.0. The keyboard-open proof was captured at 393dp Arabic light; the 320dp scrolled
+  proof is the Arabic register screen.
