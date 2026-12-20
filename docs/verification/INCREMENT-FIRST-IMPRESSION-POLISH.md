@@ -93,7 +93,7 @@ boundaries, typecheck, lint green.
   and squircle adaptive masks) and emulator launcher drawer light/dark screenshots.
 - `apps/admin/receipts/credit/` — dashboard ar/en × light/dark screenshots + JSON (credit text
   exact, 20px above sidebar bottom).
-- `dr-bergel-academy/receipts/credit/` — live site download page footer ar/en × light/dark
+- `receipts/credit/` in the brand-site repository — live site download page footer ar/en × light/dark
   screenshots + JSON.
 - Emulator checks: welcome block bounds [44,356][1036,1984] centre 1170 = screen centre; heading
   982–1121 above midline, buttons 1293–1590 below; top row single line; 320dp/font-1.3 top row
