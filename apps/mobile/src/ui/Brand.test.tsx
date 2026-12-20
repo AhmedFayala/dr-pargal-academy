@@ -60,4 +60,15 @@ describe("two-line brand wordmark", () => {
       expect(markup).toContain('data-testid="brand-top-row"');
     }
   });
+
+  test("the brand column shrink chain constrains the wordmark instead of overflowing the row", () => {
+    const markup = render(<BrandTopRow back={() => undefined} compact={false} />, "en");
+    // Row: wrapper flex:1 min-width:0; lockup flex-shrink:1 min-width:0;
+    // wordmark column flex-shrink:1 min-width:0; each line max-width:100% with one line.
+    expect(markup).toContain("flex:1");
+    expect(markup).toContain("min-width:0px");
+    expect(markup.match(/flex-shrink:1/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(markup).toContain("max-width:100%");
+    expect(markup).toContain("flex-shrink:0");
+  });
 });

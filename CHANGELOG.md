@@ -4,6 +4,17 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed / Changed — Layer 3 review repair, atomic trial seed, and release 3 preparation (2026-12-20)
+
+- **Auth frame and centring:** `AuthLayout` renders from a pure `authFrame` with a measured top row (48dp fallback), `paddingTop = max(topReserve, footerArea)` and `paddingBottom = max(0, topReserve − footerArea)` so the block centre is the screen centre for every settled footer height (clamp shift removed); the keyboard-open frame drops the phantom bottom reserve (`paddingBottom = 0`), keeping a fitting form centred and non-scrollable.
+- **Direction guard:** the auth shell root forces `direction: ui.dir`; AuthLayout and App tests assert `direction:rtl` / `direction:ltr` per locale alongside the logical-start resolver.
+- **Keyboard behaviour:** the measured IME lift is animated over 180 ms with `Animated.timing` (LayoutAnimation refuted on Fabric Android), adds the Android system-bar inset the RN keyboard event subtracts (`authKeyboardLift`), and reveals the focused input via `scrollResponderScrollNativeHandleToKeyboard` + `TextInput.State.currentlyFocusedInput` on keyboard show and on focus while open; `adjustResize` was proved ineffective on this edge-to-edge build.
+- **Top-row shrink chain and layout proof:** `BrandLockup`/`BrandWordmark` constrain (`minWidth:0`, `flexShrink:1`, `maxWidth:100%`); 320/359/360/393dp font-1.3 geometry for ar+en is committed under `receipts/top-row/`.
+- **Font-retry busy state:** `retryFonts` is single-flight via a ref, `Button` exposes `aria-busy={loading}`, and a deferred reload test asserts busy/disabled state and no second reload.
+- **Trial seed:** `infra/scripts/seed-staging-trial.py seed|remove` now run as one transaction each with a `[SYNTHETIC TRIAL]` marker guard, marker-aware `ON CONFLICT … DO UPDATE … WHERE`, grants/revocations inside the transaction and pre-COMMIT assertions; proven on staging (negative guard exit 1 no writes; seed ×2 counts 2/5/2/2/2, ledger events 27→27; live login 200, 3 courses, 2 entitlements; probe sessions 0/0).
+- **Record correction:** Layer 2's premature merge/green claims and the HANDOFF keyboard-checkpoint retrofit are corrected in `docs/verification/INCREMENT-AUTH-COMPOSITION.md` §3 and the HANDOFF row.
+- **Receipts / tests / version:** 98 shots kept, 56 recaptured (44 matrix + 12 extras), proofs `auth-proof/` 5, `top-row/` 5, `keyboard-lift/` 4; manifest/README reconciled; mobile 257 tests / 45 files; forced `pnpm check` 20/20 cached 0 — **766 tests / 102 files** (+8/+0 vs 758/102); debug APK 162,942,636 B sha256 `f3d880f9…`; `apps/mobile/app.json` advanced to **1.0.2 / versionCode 3**; ADR-0042. Release 3 build/publication and merge identity are recorded in the posts-merge docs close-out.
+
 ### Fixed — Layer 2 auth-screen composition (2026-12-20, PR #104)
 
 - **Layer 1 medium 1 — unsupported platform language:** only empty/whitespace and `und*` tags fall through to Intl; a present real platform language maps directly (`ar*`→ar, `en*`→en, any other→ar) without consulting Intl, and the same rule applies to the Intl fallback after an absent tag.

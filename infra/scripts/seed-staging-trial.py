@@ -8,6 +8,12 @@ fresh strong password. Every row carries the `[SYNTHETIC TRIAL]` marker and
 `demo.invalid` email domain. Credentials are printed to stdout for the owner's
 report only; they are never written to a tracked file.
 
+Both `seed` and `remove` run as ONE database transaction: every upsert is
+marker-aware (a conflicting row without the synthetic marker aborts without
+writing), grants/revocations and post-state assertions run inside the same
+transaction, and a failed assertion rolls the whole operation back. Only the
+read-only summary print happens after COMMIT.
+
 `remove` disables the account, revokes its active entitlements through the
 append-only ledger and archives the synthetic courses/plans. The ledger and
 audit rows are retained by design (append-only trigger); nothing is hard-deleted.
@@ -21,20 +27,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import secrets
 import string
 import subprocess
 import sys
 from pathlib import Path
 
-CONTAINER = "drpargal-stg-postgres-1"
-DATABASE = "dpa_stg"
-ROLE = "dpa_migrator"
+CONTAINER = os.environ.get("DPA_STAGING_POSTGRES_CONTAINER", "drpargal-stg-postgres-1")
+DATABASE = os.environ.get("DPA_STAGING_DATABASE", "dpa_stg")
+ROLE = os.environ.get("DPA_STAGING_DB_ROLE", "dpa_migrator")
 TRIAL_EMAIL = "trial.student@demo.invalid"
 TRIAL_NAME = "[SYNTHETIC TRIAL] Owner Preview Student"
+REMOVED_NAME = "[SYNTHETIC TRIAL — REMOVED] Owner Preview Student"
 CONSENT_VERSION = "2026-12-20-v1"
 PASSWORD_ALPHABET = string.ascii_letters + string.digits
 PASSWORD_LENGTH = 20
+MARKER = "[SYNTHETIC TRIAL]"
 
 COURSES = [
     {
@@ -68,10 +77,15 @@ COURSES = [
     },
 ]
 TRIAL_SLUGS = [course["slug"] for course in COURSES]
+PLAN_SLUGS = [course["plan_slug"] for course in COURSES]
 
 
 def q(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
+
+
+def ql(values: list[str]) -> str:
+    return ", ".join(q(value) for value in values)
 
 
 def psql(sql: str) -> str:
@@ -99,7 +113,7 @@ def psql(sql: str) -> str:
         check=False,
     )
     if completed.returncode != 0:
-        raise SystemExit(completed.stderr.decode("utf-8", "replace").strip()[:800])
+        raise SystemExit(completed.stderr.decode("utf-8", "replace").strip()[:1200])
     return completed.stdout.decode("utf-8", "replace").strip()
 
 
@@ -127,31 +141,44 @@ def argon2id_hash(password: str) -> str:
     return completed.stdout.decode("utf-8")
 
 
-def current_access(user_id: str, course_id: str) -> tuple[bool, str | None, int, int | None]:
-    rows = psql(
-        "SELECT e.has_access, e.plan_id, p.duration_days, "
-        "COALESCE((SELECT count(*) FROM entitlement_events ev WHERE ev.user_id = u.id "
-        "AND ev.course_id = c.id AND ev.event_type = 'grant'), 0) "
-        f"FROM users u JOIN courses c ON c.id = {q(course_id)} "
-        "LEFT JOIN entitlement_access e ON e.user_id = u.id AND e.course_id = c.id "
-        "LEFT JOIN plans p ON p.id = e.plan_id "
-        f"WHERE u.id = {q(user_id)};"
-    )
-    if not rows:
-        return (False, None, 0, None)
-    parts = rows.split("|")
-    granted = parts[0].lower() in ("t", "true")
-    plan_id = parts[1] or None
-    duration = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else None
-    grant_count = int(parts[3]) if len(parts) > 3 and parts[3].isdigit() else 0
-    return (granted, plan_id, grant_count, duration)
+def marker_guard_sql() -> str:
+    """Abort the transaction if any conflicting row is not synthetic."""
+    return f"""
+DO $guard$
+DECLARE bad text;
+BEGIN
+  SELECT 'course ' || slug INTO bad FROM courses
+   WHERE slug IN ({ql(TRIAL_SLUGS)})
+     AND coalesce(title_en, '') NOT LIKE {q(MARKER + "%")}
+   LIMIT 1;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION 'refusing to modify non-synthetic %', bad; END IF;
+  SELECT 'plan ' || slug INTO bad FROM plans
+   WHERE slug IN ({ql(PLAN_SLUGS)})
+     AND coalesce(name_en, '') NOT LIKE {q(MARKER + "%")}
+   LIMIT 1;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION 'refusing to modify non-synthetic %', bad; END IF;
+  SELECT 'lesson ' || l.position || ' in ' || c.slug INTO bad
+    FROM lessons l JOIN courses c ON c.id = l.course_id
+   WHERE c.slug IN ({ql(TRIAL_SLUGS)})
+     AND l.position <= 3
+     AND coalesce(l.title_en, '') NOT LIKE {q(MARKER + "%")}
+   LIMIT 1;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION 'refusing to modify non-synthetic %', bad; END IF;
+  SELECT 'user ' || email INTO bad FROM users
+   WHERE email = {q(TRIAL_EMAIL)}
+     AND coalesce(display_name, '') NOT LIKE {q(MARKER + "%")}
+   LIMIT 1;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION 'refusing to modify non-synthetic %', bad; END IF;
+END
+$guard$;
+"""
 
 
 def seed() -> None:
     password = generate_password()
     password_hash = argon2id_hash(password)
 
-    statements = ["BEGIN;"]
+    statements = ["BEGIN;", marker_guard_sql()]
     for course in COURSES:
         statements.append(
             "INSERT INTO courses (slug, title, title_ar, title_en, status) VALUES "
@@ -159,7 +186,7 @@ def seed() -> None:
             f"{q(course['title_en'])}, 'published') "
             "ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, "
             "title_ar = EXCLUDED.title_ar, title_en = EXCLUDED.title_en, "
-            "status = 'published', updated_at = now();"
+            f"status = 'published', updated_at = now() WHERE courses.title_en LIKE {q(MARKER + '%')};"
         )
         statements.append(
             f"INSERT INTO plans (slug, name_ar, name_en, price_piastres, duration_days, "
@@ -170,7 +197,7 @@ def seed() -> None:
             "ON CONFLICT (slug) DO UPDATE SET name_ar = EXCLUDED.name_ar, "
             "name_en = EXCLUDED.name_en, price_piastres = EXCLUDED.price_piastres, "
             "duration_days = EXCLUDED.duration_days, course_id = EXCLUDED.course_id, "
-            "status = 'active', updated_at = now();"
+            f"status = 'active', updated_at = now() WHERE plans.name_en LIKE {q(MARKER + '%')};"
         )
         for position, (title_ar, title_en, duration) in enumerate(course["lessons"], start=1):
             statements.append(
@@ -179,114 +206,134 @@ def seed() -> None:
                 f"{position}, {duration}, 'published' FROM courses WHERE slug = {q(course['slug'])} "
                 "ON CONFLICT (course_id, position) DO UPDATE SET title_ar = EXCLUDED.title_ar, "
                 "title_en = EXCLUDED.title_en, duration_seconds = EXCLUDED.duration_seconds, "
-                "status = 'published', updated_at = now();"
+                f"status = 'published', updated_at = now() WHERE lessons.title_en LIKE {q(MARKER + '%')};"
             )
     statements.append(
         "INSERT INTO users (email, password_hash, status, email_verified_at, display_name, locale, role) "
         f"VALUES ({q(TRIAL_EMAIL)}, {q(password_hash)}, 'active', now(), {q(TRIAL_NAME)}, 'ar', 'student') "
         "ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, "
         "status = 'active', email_verified_at = now(), display_name = EXCLUDED.display_name, "
-        "locale = 'ar', role = 'student', updated_at = now();"
+        "locale = 'ar', role = 'student', updated_at = now() "
+        f"WHERE users.display_name LIKE {q(MARKER + '%')};"
     )
     statements.append(
         "INSERT INTO consent_records (user_id, policy_id, policy_kind, policy_version, text_hash, "
         "accepted_at, user_agent) SELECT u.id, p.id, p.kind, p.version, p.text_hash, now(), "
-        "'synthetic-trial-seed' FROM users u JOIN consent_policies p ON p.kind IN ('terms','privacy') "
+        f"'synthetic-trial-seed' FROM users u JOIN consent_policies p ON p.kind IN ('terms','privacy') "
         f"AND p.version = {q(CONSENT_VERSION)} AND p.locale = 'ar' WHERE u.email = {q(TRIAL_EMAIL)} "
         "ON CONFLICT (user_id, policy_id) DO NOTHING;"
     )
     statements.append(
-        "DELETE FROM auth_sessions WHERE user_id = (SELECT id FROM users WHERE email = "
-        f"{q(TRIAL_EMAIL)});"
+        f"DELETE FROM auth_sessions WHERE user_id = (SELECT id FROM users WHERE email = {q(TRIAL_EMAIL)});"
     )
     statements.append(
-        "DELETE FROM auth_tokens WHERE user_id = (SELECT id FROM users WHERE email = "
-        f"{q(TRIAL_EMAIL)});"
+        f"DELETE FROM auth_tokens WHERE user_id = (SELECT id FROM users WHERE email = {q(TRIAL_EMAIL)});"
     )
     statements.append(
         "INSERT INTO audit_log (actor_type, action, target_type, target_id, user_agent, details) "
         "SELECT 'system', 'synthetic.trial.seed', 'user', u.id::text, 'synthetic-trial-seed', "
         f"jsonb_build_object('synthetic', true, 'email', {q(TRIAL_EMAIL)}, 'courses', "
-        f"jsonb_build_array({', '.join(q(slug) for slug in TRIAL_SLUGS)})) "
+        f"jsonb_build_array({ql(TRIAL_SLUGS)})) "
         f"FROM users u WHERE u.email = {q(TRIAL_EMAIL)};"
     )
-    statements.append("COMMIT;")
+    values_rows = ", ".join(
+        f"({q(course['slug'])}, {q(course['plan_slug'])}, "
+        f"{'NULL' if course['duration_days'] is None else course['duration_days']})"
+        for course in COURSES
+    )
+    statements.append(
+        f"""
+DO $seed$
+DECLARE
+  v_admin uuid;
+  v_user uuid;
+  v_course uuid;
+  v_plan uuid;
+  v_granted boolean;
+  v_count int;
+  rec record;
+BEGIN
+  SELECT id INTO v_user FROM users WHERE email = {q(TRIAL_EMAIL)};
+  IF v_user IS NULL THEN RAISE EXCEPTION 'seed assertion failed: trial user missing'; END IF;
+  SELECT id INTO v_admin FROM users WHERE role = 'admin' AND status = 'active' ORDER BY created_at LIMIT 1;
+  IF v_admin IS NULL THEN RAISE EXCEPTION 'no active admin exists to act as the ledger grant actor'; END IF;
+  FOR rec IN SELECT * FROM (VALUES {values_rows}) AS t(course_slug, plan_slug, duration_days) LOOP
+    SELECT id INTO v_course FROM courses WHERE slug = rec.course_slug;
+    SELECT id INTO v_plan FROM plans WHERE slug = rec.plan_slug;
+    IF v_course IS NULL OR v_plan IS NULL THEN
+      RAISE EXCEPTION 'seed assertion failed: course or plan missing for %', rec.course_slug;
+    END IF;
+    SELECT EXISTS(
+      SELECT 1 FROM entitlement_access e
+       WHERE e.user_id = v_user AND e.course_id = v_course AND e.has_access
+    ) INTO v_granted;
+    IF NOT v_granted THEN
+      SELECT count(*) INTO v_count FROM entitlement_events ev
+       WHERE ev.user_id = v_user AND ev.course_id = v_course AND ev.event_type = 'grant';
+      PERFORM app.append_entitlement(
+        v_admin, v_user, v_course, 'grant',
+        'Synthetic staging trial account (removable before launch)', 'manual', 'synthetic-trial',
+        'synthetic-trial-grant-' || rec.course_slug || '-' || (v_count + 1),
+        'synthetic-trial-seed', NULL::inet, 'synthetic-trial-seed', v_plan,
+        rec.duration_days, 0::bigint, 0::bigint, COALESCE(rec.duration_days, 0), NULL,
+        CASE WHEN rec.duration_days IS NULL THEN NULL ELSE now() + make_interval(days => rec.duration_days) END
+      );
+    END IF;
+  END LOOP;
+
+  SELECT count(*) INTO v_count FROM courses
+   WHERE slug IN ({ql(TRIAL_SLUGS)}) AND status = 'published'
+     AND title_en LIKE {q(MARKER + "%")};
+  IF v_count <> 2 THEN RAISE EXCEPTION 'seed assertion failed: synthetic courses = %', v_count; END IF;
+  SELECT count(*) INTO v_count FROM lessons l JOIN courses c ON c.id = l.course_id
+   WHERE c.slug IN ({ql(TRIAL_SLUGS)}) AND l.status = 'published'
+     AND l.title_en LIKE {q(MARKER + "%")};
+  IF v_count <> 5 THEN RAISE EXCEPTION 'seed assertion failed: synthetic lessons = %', v_count; END IF;
+  SELECT count(*) INTO v_count FROM plans
+   WHERE slug IN ({ql(PLAN_SLUGS)}) AND status = 'active'
+     AND name_en LIKE {q(MARKER + "%")};
+  IF v_count <> 2 THEN RAISE EXCEPTION 'seed assertion failed: synthetic plans = %', v_count; END IF;
+  SELECT count(*) INTO v_count FROM users
+   WHERE email = {q(TRIAL_EMAIL)} AND status = 'active' AND email_verified_at IS NOT NULL
+     AND display_name LIKE {q(MARKER + "%")};
+  IF v_count <> 1 THEN RAISE EXCEPTION 'seed assertion failed: active verified trial user = %', v_count; END IF;
+  SELECT count(*) INTO v_count FROM consent_records cr JOIN consent_policies p ON p.id = cr.policy_id
+   WHERE cr.user_id = v_user AND p.version = {q(CONSENT_VERSION)} AND cr.user_agent = 'synthetic-trial-seed';
+  IF v_count <> 2 THEN RAISE EXCEPTION 'seed assertion failed: trial consent records = %', v_count; END IF;
+  SELECT count(*) INTO v_count FROM entitlement_access e JOIN courses c ON c.id = e.course_id
+   WHERE e.user_id = v_user AND e.has_access AND c.slug IN ({ql(TRIAL_SLUGS)});
+  IF v_count <> 2 THEN RAISE EXCEPTION 'seed assertion failed: active trial entitlements = %', v_count; END IF;
+END
+$seed$;
+COMMIT;"""
+    )
     psql("\n".join(statements))
 
-    user_id = psql(f"SELECT id FROM users WHERE email = {q(TRIAL_EMAIL)};")
-    admin_id = psql(
-        "SELECT id FROM users WHERE role = 'admin' AND status = 'active' ORDER BY created_at LIMIT 1;"
+    summary = json.loads(
+        psql(
+            "SELECT json_build_object("
+            "'userId', u.id, "
+            "'counts', json_build_object("
+            "'courses', (SELECT count(*) FROM courses WHERE slug IN (" + ql(TRIAL_SLUGS) + ")), "
+            "'lessons', (SELECT count(*) FROM lessons l JOIN courses c ON c.id = l.course_id WHERE c.slug IN (" + ql(TRIAL_SLUGS) + ")), "
+            "'plans', (SELECT count(*) FROM plans WHERE slug IN (" + ql(PLAN_SLUGS) + ")), "
+            "'activeTrialEntitlements', (SELECT count(*) FROM entitlement_access e JOIN courses c ON c.id = e.course_id WHERE e.user_id = u.id AND e.has_access AND c.slug IN (" + ql(TRIAL_SLUGS) + ")), "
+            "'consentRecords', (SELECT count(*) FROM consent_records WHERE user_id = u.id)"
+            ")) FROM users u WHERE u.email = " + q(TRIAL_EMAIL) + ";"
+        )
     )
-    if not admin_id:
-        raise SystemExit("no active admin exists to act as the ledger grant actor")
-
-    grants = []
-    for course in COURSES:
-        course_id = psql(f"SELECT id FROM courses WHERE slug = {q(course['slug'])};")
-        plan_id = psql(f"SELECT id FROM plans WHERE slug = {q(course['plan_slug'])};")
-        granted, _plan, grant_count, duration = current_access(user_id, course_id)
-        if granted:
-            grants.append({"course": course["slug"], "granted": True, "reused": True})
-            continue
-        attempts = grant_count + 1
-        idem = f"synthetic-trial-grant-{course['slug']}-{attempts}"
-        expires = (
-            "NULL"
-            if course["duration_days"] is None
-            else f"now() + interval '{course['duration_days']} days'"
-        )
-        sql = (
-            "SELECT inserted, id FROM app.append_entitlement("
-            f"{q(admin_id)}, {q(user_id)}, {q(course_id)}, 'grant', "
-            "'Synthetic staging trial account (removable before launch)', 'manual', "
-            f"'synthetic-trial', {q(idem)}, 'synthetic-trial-seed', NULL::inet, "
-            f"'synthetic-trial-seed', {q(plan_id)}, "
-            f"{'NULL' if course['duration_days'] is None else course['duration_days']}, "
-            f"0, 0, {0 if course['duration_days'] is None else course['duration_days']}, NULL, "
-            f"{expires});"
-        )
-        row = psql(sql)
-        grants.append(
-            {
-                "course": course["slug"],
-                "granted": True,
-                "reused": False,
-                "idempotencyKey": idem,
-                "result": row,
-                "plan": course["plan_slug"],
-                "durationDays": course["duration_days"],
-            }
-        )
-
-    summary = psql(
-        "SELECT (SELECT count(*) FROM courses WHERE slug IN (" + ", ".join(q(s) for s in TRIAL_SLUGS) + ")) || '|' || "
-        "(SELECT count(*) FROM lessons l JOIN courses c ON c.id = l.course_id WHERE c.slug IN ("
-        + ", ".join(q(s) for s in TRIAL_SLUGS)
-        + ")) || '|' || (SELECT count(*) FROM plans p WHERE p.slug IN ('synthetic-trial-plan-a-90d','synthetic-trial-plan-b-lifetime')) || '|' || "
-        "(SELECT count(*) FROM entitlement_access e JOIN courses c ON c.id = e.course_id "
-        "WHERE e.user_id = " + q(user_id) + " AND e.has_access AND c.slug IN ("
-        + ", ".join(q(s) for s in TRIAL_SLUGS)
-        + ")) || '|' || (SELECT count(*) FROM consent_records WHERE user_id = " + q(user_id) + ");"
-    )
-    counts = summary.split("|")
     print(
         json.dumps(
             {
                 "action": "seed",
-                "syntheticMarker": "[SYNTHETIC TRIAL]",
+                "syntheticMarker": MARKER,
                 "email": TRIAL_EMAIL,
                 "password": password,
                 "displayName": TRIAL_NAME,
-                "userId": user_id,
+                "userId": summary["userId"],
                 "loginPath": "https://staging-api.ahmedsaleh.pro/v1/auth/login",
-                "counts": {
-                    "courses": int(counts[0]),
-                    "lessons": int(counts[1]),
-                    "plans": int(counts[2]),
-                    "activeTrialEntitlements": int(counts[3]),
-                    "consentRecords": int(counts[4]),
-                },
-                "grants": grants,
+                "counts": summary["counts"],
+                "transaction": "single transaction: marker-guarded upserts, grants and assertions committed together",
                 "removal": "python3 infra/scripts/seed-staging-trial.py remove",
             },
             ensure_ascii=False,
@@ -295,68 +342,90 @@ def seed() -> None:
 
 
 def remove() -> None:
-    user_id = psql(f"SELECT id FROM users WHERE email = {q(TRIAL_EMAIL)};")
-    admin_id = psql(
-        "SELECT id FROM users WHERE role = 'admin' AND status = 'active' ORDER BY created_at LIMIT 1;"
+    exists = psql(
+        f"SELECT count(*) FROM users WHERE email = {q(TRIAL_EMAIL)} AND status = 'active' "
+        f"AND display_name LIKE {q(MARKER + '%')};"
     )
-    if not user_id:
-        print(json.dumps({"action": "remove", "removed": False, "reason": "trial user absent"}))
+    if exists.strip() == "0":
+        print(json.dumps({"action": "remove", "removed": False, "reason": "trial user absent or already removed"}))
         return
 
-    revoked = []
-    for course in COURSES:
-        course_id = psql(f"SELECT id FROM courses WHERE slug = {q(course['slug'])};")
-        granted, _plan_id, _count, _duration = current_access(user_id, course_id)
-        if not granted:
-            continue
-        if not admin_id:
-            raise SystemExit("no active admin exists to act as the ledger revoke actor")
-        idem = f"synthetic-trial-revoke-{course['slug']}-{secrets.token_hex(4)}"
-        psql(
-            "SELECT inserted FROM app.append_entitlement("
-            f"{q(admin_id)}, {q(user_id)}, {q(course_id)}, 'revoke', "
-            "'Synthetic staging trial account removed before launch', 'manual', "
-            f"'synthetic-trial', {q(idem)}, 'synthetic-trial-remove', NULL::inet, "
-            "'synthetic-trial-remove', NULL, NULL, 0, 0, 0, NULL, NULL);"
-        )
-        revoked.append(course["slug"])
+    values_rows = ", ".join(f"({q(course['slug'])})" for course in COURSES)
+    sql = f"""
+BEGIN;
+{marker_guard_sql()}
+DO $remove$
+DECLARE
+  v_admin uuid;
+  v_user uuid;
+  v_course uuid;
+  v_count int;
+  v_revoked text[] := ARRAY[]::text[];
+  rec record;
+BEGIN
+  SELECT id INTO v_user FROM users WHERE email = {q(TRIAL_EMAIL)};
+  IF v_user IS NULL THEN RAISE EXCEPTION 'remove assertion failed: trial user missing'; END IF;
+  SELECT id INTO v_admin FROM users WHERE role = 'admin' AND status = 'active' ORDER BY created_at LIMIT 1;
+  FOR rec IN SELECT * FROM (VALUES {values_rows}) AS t(course_slug) LOOP
+    SELECT id INTO v_course FROM courses WHERE slug = rec.course_slug;
+    IF v_course IS NULL THEN CONTINUE; END IF;
+    IF EXISTS(SELECT 1 FROM entitlement_access e WHERE e.user_id = v_user AND e.course_id = v_course AND e.has_access) THEN
+      IF v_admin IS NULL THEN RAISE EXCEPTION 'no active admin exists to act as the ledger revoke actor'; END IF;
+      PERFORM app.append_entitlement(
+        v_admin, v_user, v_course, 'revoke',
+        'Synthetic staging trial account removed before launch', 'manual', 'synthetic-trial',
+        'synthetic-trial-revoke-' || rec.course_slug || '-' || substr(md5(random()::text), 1, 8),
+        'synthetic-trial-remove', NULL::inet, 'synthetic-trial-remove', NULL, NULL,
+        0::bigint, 0::bigint, 0, NULL, NULL
+      );
+      v_revoked := array_append(v_revoked, rec.course_slug);
+    END IF;
+  END LOOP;
 
-    psql(
-        "BEGIN;\n"
-        "UPDATE users SET status = 'disabled', password_hash = '!synthetic-trial-removed', "
-        f"display_name = '[SYNTHETIC TRIAL — REMOVED] Owner Preview Student', updated_at = now() "
-        f"WHERE id = {q(user_id)};\n"
-        f"DELETE FROM auth_sessions WHERE user_id = {q(user_id)};\n"
-        f"DELETE FROM auth_tokens WHERE user_id = {q(user_id)};\n"
-        "UPDATE courses SET status = 'archived', updated_at = now() WHERE slug IN ("
-        + ", ".join(q(s) for s in TRIAL_SLUGS)
-        + ");\n"
-        "UPDATE plans SET status = 'archived', updated_at = now() WHERE slug IN "
-        "('synthetic-trial-plan-a-90d','synthetic-trial-plan-b-lifetime');\n"
-        "INSERT INTO audit_log (actor_type, action, target_type, target_id, user_agent, details) "
-        f"SELECT 'system', 'synthetic.trial.remove', 'user', u.id::text, 'synthetic-trial-remove', "
-        f"jsonb_build_object('synthetic', true, 'email', {q(TRIAL_EMAIL)}, 'revoked', "
-        + q(json.dumps(revoked))
-        + ") FROM users u WHERE u.id = " + q(user_id) + ";\n"
-        "COMMIT;"
+  UPDATE users SET status = 'disabled', password_hash = '!synthetic-trial-removed',
+    display_name = {q(REMOVED_NAME)}, updated_at = now()
+   WHERE id = v_user AND display_name LIKE {q(MARKER + "%")};
+  DELETE FROM auth_sessions WHERE user_id = v_user;
+  DELETE FROM auth_tokens WHERE user_id = v_user;
+  UPDATE courses SET status = 'archived', updated_at = now()
+   WHERE slug IN ({ql(TRIAL_SLUGS)}) AND title_en LIKE {q(MARKER + "%")};
+  UPDATE plans SET status = 'archived', updated_at = now()
+   WHERE slug IN ({ql(PLAN_SLUGS)}) AND name_en LIKE {q(MARKER + "%")};
+  INSERT INTO audit_log (actor_type, action, target_type, target_id, user_agent, details)
+  VALUES ('system', 'synthetic.trial.remove', 'user', v_user::text, 'synthetic-trial-remove',
+          jsonb_build_object('synthetic', true, 'email', {q(TRIAL_EMAIL)}, 'revoked', to_jsonb(v_revoked)));
+
+  SELECT count(*) INTO v_count FROM users WHERE id = v_user AND status = 'disabled';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'remove assertion failed: user not disabled'; END IF;
+  SELECT count(*) INTO v_count FROM entitlement_access e JOIN courses c ON c.id = e.course_id
+   WHERE e.user_id = v_user AND e.has_access AND c.slug IN ({ql(TRIAL_SLUGS)});
+  IF v_count <> 0 THEN RAISE EXCEPTION 'remove assertion failed: active trial entitlements = %', v_count; END IF;
+  SELECT count(*) INTO v_count FROM auth_sessions WHERE user_id = v_user;
+  IF v_count <> 0 THEN RAISE EXCEPTION 'remove assertion failed: trial sessions = %', v_count; END IF;
+END
+$remove$;
+COMMIT;
+"""
+    psql(sql)
+    state = json.loads(
+        psql(
+            "SELECT json_build_object('status', status, "
+            "'activeTrialEntitlements', (SELECT count(*) FROM entitlement_access e JOIN courses c ON c.id = e.course_id "
+            "WHERE e.user_id = u.id AND e.has_access AND c.slug IN (" + ql(TRIAL_SLUGS) + ")), "
+            "'authSessions', (SELECT count(*) FROM auth_sessions WHERE user_id = u.id)) "
+            f"FROM users u WHERE u.email = {q(TRIAL_EMAIL)};"
+        )
     )
-    state = psql(
-        "SELECT status, (SELECT count(*) FROM entitlement_access e JOIN courses c ON c.id = e.course_id "
-        f"WHERE e.user_id = {q(user_id)} AND e.has_access AND c.slug IN ("
-        + ", ".join(q(s) for s in TRIAL_SLUGS)
-        + ")), (SELECT count(*) FROM auth_sessions WHERE user_id = " + q(user_id) + ") FROM users WHERE id = " + q(user_id) + ";"
-    )
-    status, active, sessions = state.split("|")
     print(
         json.dumps(
             {
                 "action": "remove",
                 "removed": True,
                 "email": TRIAL_EMAIL,
-                "status": status,
-                "activeTrialEntitlements": int(active),
-                "authSessions": int(sessions),
-                "revokedNow": revoked,
+                "status": state["status"],
+                "activeTrialEntitlements": state["activeTrialEntitlements"],
+                "authSessions": state["authSessions"],
+                "transaction": "single transaction: revocations, disable/archive and assertions committed together",
                 "note": "Account disabled, entitlements revoked via ledger, trial courses/plans archived; append-only ledger and audit rows are retained by design.",
             },
             ensure_ascii=False,

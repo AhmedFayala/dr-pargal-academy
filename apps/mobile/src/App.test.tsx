@@ -249,6 +249,40 @@ describe("boot failure surfaces", () => {
     expect(screen.queryByText("Couldn’t start the app")).toBeNull();
   });
 
+  test("a font reload in flight makes Retry busy and single-flight", async () => {
+    mocks.loadAsync
+      .mockRejectedValueOnce(new Error("font load failed"))
+      .mockReturnValueOnce(new Promise<void>(() => undefined));
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Couldn’t start the app")).toBeTruthy());
+    expect(mocks.loadAsync).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId("boot-error-retry"));
+    await waitFor(() => expect(mocks.loadAsync).toHaveBeenCalledTimes(2));
+    const busy = screen.getByTestId("boot-error-retry");
+    expect(busy.getAttribute("aria-busy")).toBe("true");
+    expect(busy.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(busy);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(mocks.loadAsync).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Couldn’t start the app")).toBeTruthy();
+  });
+
+  test("the root view forces layout direction from the active locale", async () => {
+    mocks.loadAsync.mockResolvedValue(undefined);
+    kvControl.prefs = JSON.stringify({ locale: "ar", mode: "light" });
+    installRuntime({ restored: "signed_out" });
+    const ar = render(<App />);
+    await waitFor(() => expect(screen.getByText("مرحبًا بك")).toBeTruthy());
+    expect(ar.container.innerHTML).toMatch(/direction:\s*rtl/i);
+    cleanup();
+
+    kvControl.prefs = JSON.stringify({ locale: "en", mode: "light" });
+    installRuntime({ restored: "signed_out" });
+    const en = render(<App />);
+    await waitFor(() => expect(screen.getByText("Welcome")).toBeTruthy());
+    expect(en.container.innerHTML).toMatch(/direction:\s*ltr/i);
+  });
+
   test("a repeatedly failing font load stays on the truthful error surface with Retry available", async () => {
     mocks.loadAsync.mockRejectedValue(new Error("font load failed"));
     render(<App />);

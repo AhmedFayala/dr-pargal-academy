@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, test } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { RevealFocusedFieldContext } from "./keyboard-focus";
 import { UiProvider } from "./UiProvider";
 import { PasswordField, TEXT_INPUT_MAX_FONT_SCALE, TextField } from "./TextField";
 
@@ -97,5 +98,18 @@ describe("text input font-scale ceiling and bidi isolation", () => {
     expect(password.style.direction).toBe("ltr");
     expect(password.style.textAlign).toBe("left");
     expect(password.type).toBe("password");
+  });
+
+  test("focusing a field asks the auth shell to reveal it above the IME", () => {
+    let calls = 0;
+    render(
+      <UiProvider locale="en" mode="light">
+        <RevealFocusedFieldContext.Provider value={() => { calls += 1; }}>
+          <TextField label="Email" value="" onChangeText={() => undefined} testID="reveal-input" />
+        </RevealFocusedFieldContext.Provider>
+      </UiProvider>,
+    );
+    fireEvent.focus(screen.getByTestId("reveal-input"));
+    expect(calls).toBe(1);
   });
 });

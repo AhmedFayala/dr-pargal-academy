@@ -7,6 +7,7 @@ import {
 import { textStyle } from "../design/typography";
 import { AppText } from "./AppText";
 import { IconButton } from "./Button";
+import { useRevealFocusedField } from "./keyboard-focus";
 import { useUi } from "./UiProvider";
 
 /** Inputs share AppText's 1.3 font-scale ceiling. */
@@ -53,6 +54,7 @@ export function TextField({
   ltr?: boolean | undefined;
 }): ReactNode {
   const ui = useUi();
+  const revealFocusedField = useRevealFocusedField();
   const [focused, setFocused] = useState(false);
   const colors = ui.theme.colors;
   const body = textStyle(ui.theme, ui.locale, "body");
@@ -118,7 +120,10 @@ export function TextField({
             onSubmitEditing={onSubmitEditing}
             returnKeyType={returnKeyType}
             selectionColor={colors.primary}
-            onFocus={() => setFocused(true)}
+            onFocus={() => {
+              setFocused(true);
+              revealFocusedField?.();
+            }}
             onBlur={() => setFocused(false)}
             style={{
               width: "100%",

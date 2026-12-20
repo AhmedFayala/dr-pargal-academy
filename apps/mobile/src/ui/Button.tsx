@@ -46,6 +46,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: blocked, busy: loading }}
+      aria-busy={loading}
       style={({ pressed }) => ({
         minHeight: 48,
         borderRadius: ui.theme.radius["radius-lg"],

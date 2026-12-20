@@ -65,19 +65,21 @@ export function BrandWordmark({
         flexDirection: "column",
         alignItems: align === "center" ? "center" : "flex-start",
         gap: 0,
+        flexShrink: 1,
+        minWidth: 0,
       }}
     >
       <Text
         allowFontScaling={false}
         numberOfLines={1}
-        style={{ ...first, textAlign: align === "center" ? "center" : ui.textAlign }}
+        style={{ ...first, textAlign: align === "center" ? "center" : ui.textAlign, maxWidth: "100%" }}
       >
         {ui.t("brand.line1")}
       </Text>
       <Text
         allowFontScaling={false}
         numberOfLines={1}
-        style={{ ...second, textAlign: align === "center" ? "center" : ui.textAlign }}
+        style={{ ...second, textAlign: align === "center" ? "center" : ui.textAlign, maxWidth: "100%" }}
       >
         {ui.t("brand.line2")}
       </Text>
@@ -119,7 +121,13 @@ export function BrandLockup({
   }
   return (
     <View
-      style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        flexShrink: 1,
+        minWidth: 0,
+      }}
     >
       <BrandMark size={size === "sm" ? 22 : 28} />
       <BrandWordmark />

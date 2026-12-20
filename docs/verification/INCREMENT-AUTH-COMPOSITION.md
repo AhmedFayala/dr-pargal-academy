@@ -260,3 +260,28 @@ bash scripts/verify-state.sh
 - **Done (Layer 2):** Layer 1 medium findings 1–3 fixed with regression tests; auth family shell complete (integrated back in top row, compact top row, centred h2 block with 6/12/24 rhythm, pinned quiet switch footer, keyboard lift + hidden footer under IME, no-scrollbar-when-fitting predicate, truthful disabled primaries, checkbox beside agreement, raw terms version/hash removed from Register and ConsentGate, logical-start Arabic text scope, consistent placeholders); consent-gate/device-limit/device-manage/session-expired/register-closed inherit composition and recaptured; receipts 98 shots + auth-proof; ADR-0041; mobile 249/45; full forced check 20/20 cached 0 = 758/102; debug APK 162,942,636 B sha256 `e381cc38…`; PR #104 merged.
 - **Next — Layer 3 (fresh session from merged Layer 2 state):** trial-seed assertions, top-row brand column shrink chain + manifest/receipts README/STATE reconciliation, and publish internal release 3 (release build, size, Phase-0 signing, identical SHA-256 server/repo prerelease/download site, version advance, truthful gate, install-over instructions; trial account active/verified).
 - **Bindings for Layer 3:** ADR-0039 (tokens/Arabic tracking 0/brand vector), ADR-0040 (launch/prefs geometry and boot gate), ADR-0041 (auth family shell, logical-start scope, font retry); scope fence excludes player/playback/payment/downloads/push/small-update; synthetic only; no direct `main`; PR per layer; checks green; receipts committed; stop at clean checkpoint before 400K context. Baseline on `main` after PR #104: **758 tests / 102 files**, mobile 249/45; staging `staging-2026.12.20.2` → `fe6ebc4`; no release 3 yet.
+
+## 3. Record correction (Layer 3, 2026-12-20)
+
+Two Layer 2 statements were corrected after the independent line-by-line review; the review is the
+evidence, and nothing above was rewritten.
+
+1. **Premature merge and green claims (finding 7).** The docs close-out commit `784356d` is dated
+   2026-12-20T05:07:36Z and states "PR #104 merged" and "admin merge … after
+   verify/security/analyze/CodeQL green on the final head". On that head the checks started
+   05:07:49–05:08:04Z, completed 05:08:17–05:10:05Z, and the merge commit `65ed02d` is timestamped
+   05:10:28Z; the PR was also merged before the independent review was received (assignment
+   05:29:42Z). The required checks did pass on the merged head, but the document asserted them
+   before they were observed. From Layer 3 onward these docs state only observed facts, and merge
+   identity/check times are recorded in a docs close-out PR after the merge.
+2. **HANDOFF checkpoint retrofit (finding 8).** §1.4 item 9 of this record, committed in the
+   partner checkpoint `1cc1862`, proposed relying on `windowSoftInputMode="adjustResize"` and the
+   resizing ScrollView viewport with no `KeyboardAvoidingView` padding; it did not mention an IME
+   height lift. The implementation (`c389141`) switched to a `keyboardDidShow` height lift, and
+   the Layer 2 HANDOFF row said the checkpoint proposed "IME height lift, not KeyboardAvoidingView
+   padding" — the implementation written back into the checkpoint. The deviation was necessary:
+   Layer 3 verified on the emulator that with the lift disabled the IME covers the form and the
+   window does not resize on this edge-to-edge build (`INCREMENT-RELEASE-3.md` §1.3, §2.1), so the
+   checkpoint's `adjustResize` premise was wrong. Layer 3 then animated the lift, added the
+   Android system-bar inset, removed the phantom keyboard reserve, and added scroll-to-focus
+   (`INCREMENT-RELEASE-3.md` §2.1; ADR-0042).
