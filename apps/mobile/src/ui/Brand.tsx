@@ -114,7 +114,6 @@ export function BrandLockup({
   variant?: "full" | "mark";
   size?: "sm" | "md";
 }): ReactNode {
-  const ui = useUi();
   if (variant === "mark") {
     return <BrandMark size={size === "sm" ? 22 : 28} />;
   }
