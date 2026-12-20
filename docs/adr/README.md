@@ -43,6 +43,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0037 | A1 final fix: boot splash on font error, consent landing/staleness, session store ordering, request retry identity, OTP cap, history dedupe, worker test runner, loopback guard | Accepted — owner assignment 2026-12-20 (A1 final fix, PR #90) |
 | 0038 | First internal release: ungated staging API hostname, truthful consent-requirements contract, controlled-host release signing, three-way identical publication | Accepted — owner assignment 2026-12-20 (first internal release) |
 | 0039 | First-impression polish: icon contrast/safe zone, launch motion, system theme, phone language, welcome composition, two-line wordmark, trial seed, developer credit, release 2 | Accepted — owner assignment 2026-12-20 (first-impression polish) |
+| 0040 | Launch handoff and first-frame preferences: boot gate before the first React frame, safe v1→v2 migration, centred arch geometry, content-only fade, status bar/window background, und/empty language fallback, pixel-sampled asset tests | Accepted — owner assignment 2026-12-20 (Layer 1 launch and preferences) |
 
 Template:
 

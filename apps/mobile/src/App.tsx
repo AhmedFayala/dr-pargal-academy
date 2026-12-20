@@ -12,6 +12,7 @@ import {
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 import * as Clipboard from "expo-clipboard";
+import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import {
   IBMPlexSansArabic_400Regular,
@@ -26,6 +27,7 @@ import {
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
 import type { DeviceListResponse } from "@dr-pargal/contracts";
+import { dashboardTokens } from "@dr-pargal/design-tokens";
 import type { Locale, MessageKey } from "@dr-pargal/i18n";
 import { ApiError } from "./api/client";
 import { consentAcceptance, type ConsentRequirementItem } from "./auth/consent";
@@ -102,10 +104,62 @@ const CONSENT_RETRY_MS = 15_000;
 
 export function App(): ReactNode {
   const [bootAttempt, setBootAttempt] = useState(0);
+  const [bootState, setBootState] = useState<{
+    prefs: { locale: Locale | null; theme: ThemeChoice };
+    deviceLocale: Locale;
+  } | null>(null);
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexSansArabic_400Regular,
+    IBMPlexSansArabic_500Medium,
+    IBMPlexSansArabic_600SemiBold,
+    IBMPlexSansArabic_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  const pendingScheme = useColorScheme();
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadPrefs(kv)
+      .then((prefs) => {
+        if (!cancelled) setBootState({ prefs, deviceLocale: deviceLocaleFromSystem() });
+      })
+      .catch(() => {
+        if (!cancelled) setBootState({ prefs: DEFAULT_PREFS, deviceLocale: deviceLocaleFromSystem() });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const fontsSettled = fontsLoaded || fontError !== null;
+  // No branded React frame exists until stored preferences and fonts are
+  // settled: the native splash stays up and the first launch frame already has
+  // the stored locale/theme and bundled fonts (no theme/language flip, no early
+  // fallback-font measurement that clips the wordmark). The blank holding view
+  // uses the system splash background so an early-drawn root view can never
+  // expose a black window frame.
+  if (bootState === null || !fontsSettled) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor:
+            pendingScheme === "dark" ? dashboardTokens.dark.bg : dashboardTokens.light.bg,
+        }}
+      />
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <AppRoot
         key={bootAttempt}
+        initialPrefs={bootState.prefs}
+        deviceLocale={bootState.deviceLocale}
+        fontError={fontError}
         onRetryBoot={() => {
           setBootAttempt((value) => value + 1);
         }}
@@ -122,25 +176,24 @@ function ReconnectScreen({ onRetry }: { onRetry: () => void }): ReactNode {
   );
 }
 
-function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
+function AppRoot({
+  initialPrefs,
+  deviceLocale,
+  fontError,
+  onRetryBoot,
+}: {
+  initialPrefs: { locale: Locale | null; theme: ThemeChoice };
+  deviceLocale: Locale;
+  fontError: Error | null;
+  onRetryBoot: () => void;
+}): ReactNode {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [fontsLoaded, fontError] = useFonts({
-    IBMPlexSansArabic_400Regular,
-    IBMPlexSansArabic_500Medium,
-    IBMPlexSansArabic_600SemiBold,
-    IBMPlexSansArabic_700Bold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
 
-  const [deviceLocale] = useState<Locale>(() => deviceLocaleFromSystem());
-  const [localePref, setLocalePref] = useState<Locale | null>(null);
+  const [localePref, setLocalePref] = useState<Locale | null>(initialPrefs.locale);
   const locale: Locale = localePref ?? deviceLocale;
   const systemScheme = useColorScheme();
-  const [themeChoice, setThemeChoiceState] = useState<ThemeChoice>("system");
+  const [themeChoice, setThemeChoiceState] = useState<ThemeChoice>(initialPrefs.theme);
   const mode = resolveThemeMode(themeChoice, systemScheme);
   const [services, setServices] = useState<AppServices | null>(null);
   const [nav, setNav] = useState<NavState>(initialNav);
@@ -162,12 +215,13 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const [bootFailure, setBootFailure] = useState(false);
   const [consentError, setConsentError] = useState(false);
   const [launchVisible, setLaunchVisible] = useState(true);
+  const [launchStarted, setLaunchStarted] = useState(false);
   const [bootReady, setBootReady] = useState(false);
   const hideLaunch = useCallback((): void => setLaunchVisible(false), []);
 
-  const localeRef = useRef<Locale>("ar");
-  const localePrefRef = useRef<Locale | null>(null);
-  const themeChoiceRef = useRef<ThemeChoice>("system");
+  const localeRef = useRef<Locale>(locale);
+  const localePrefRef = useRef<Locale | null>(initialPrefs.locale);
+  const themeChoiceRef = useRef<ThemeChoice>(initialPrefs.theme);
   const servicesRef = useRef<AppServices | null>(null);
   const navRef = useRef<NavState>(initialNav);
   const dmRef = useRef<DeviceManagement | null>(null);
@@ -416,23 +470,43 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   }, [clearConsentRetry]);
 
   useEffect(() => {
-    // Fonts settled — loaded or failed — so the native splash must never keep
-    // covering the boot screen (a font error still renders BootErrorScreen).
-    if (fontsLoaded || fontError !== null) hideSplash();
-  }, [fontsLoaded, fontError]);
+    // AppRoot only mounts after stored prefs and fonts are settled and the
+    // launch screen has rendered. Wait two frames so the first React frame is
+    // on screen before the native splash leaves, then hand off with no gap.
+    let cancelled = false;
+    let cancelSecond: (() => void) | null = null;
+    const nextFrame = (callback: () => void): (() => void) => {
+      if (typeof requestAnimationFrame === "function") {
+        const id = requestAnimationFrame(callback);
+        return () => {
+          cancelAnimationFrame(id);
+        };
+      }
+      const id = setTimeout(callback, 16);
+      return () => {
+        clearTimeout(id);
+      };
+    };
+    const cancelFirst = nextFrame(() => {
+      if (cancelled) return;
+      cancelSecond = nextFrame(() => {
+        if (!cancelled) {
+          hideSplash();
+          setLaunchStarted(true);
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelFirst();
+      cancelSecond?.();
+    };
+  }, []);
 
   useEffect(() => {
-    if (!fontsLoaded) return;
     let cancelled = false;
     void (async () => {
       try {
-        const prefs = await loadPrefs(kv).catch(() => DEFAULT_PREFS);
-        if (cancelled) return;
-        localePrefRef.current = prefs.locale;
-        localeRef.current = prefs.locale ?? deviceLocale;
-        themeChoiceRef.current = prefs.theme;
-        setLocalePref(prefs.locale);
-        setThemeChoiceState(prefs.theme);
         const storedDismissed = await loadDismissedVersion(kv).catch(() => null);
         if (cancelled) return;
         if (storedDismissed !== null) {
@@ -477,11 +551,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     return () => {
       cancelled = true;
     };
-  }, [fontsLoaded, dispatch, refreshGate, resolveSession]);
-
-  useEffect(() => {
-    if (services !== null) hideSplash();
-  }, [services]);
+  }, [dispatch, refreshGate, resolveSession]);
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardVisible(true));
@@ -938,10 +1008,12 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   };
 
   const insetsValue = { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right };
+  const statusBarStyle = mode === "dark" ? "light" : "dark";
 
   if (fontError !== null || bootFailure) {
     return (
       <UiProvider locale={locale} mode={mode}>
+        <StatusBar style={statusBarStyle} />
         <InsetsProvider value={insetsValue}>
           <BootErrorScreen kind="boot" onRetry={onRetryBoot} />
         </InsetsProvider>
@@ -952,6 +1024,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   if (consentError) {
     return (
       <UiProvider locale={locale} mode={mode}>
+        <StatusBar style={statusBarStyle} />
         <InsetsProvider value={insetsValue}>
           <BootErrorScreen
             kind="consent"
@@ -992,6 +1065,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
               direction: ui.dir,
             }}
           >
+            <StatusBar style={statusBarStyle} />
             {renderRoute()}
             {showBar ? (
               <ScoopBar
@@ -1044,7 +1118,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
             ) : null}
             {launchVisible ? (
               <LaunchScreen
-                active={fontsLoaded}
+                active={launchStarted}
                 ready={bootReady}
                 reducedMotion={reducedMotion}
                 onHidden={hideLaunch}

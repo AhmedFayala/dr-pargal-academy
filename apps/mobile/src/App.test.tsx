@@ -17,9 +17,16 @@ const mocks = vi.hoisted(() => ({
 const localeControl = vi.hoisted(() => ({ value: "ar" as "ar" | "en" }));
 const kvControl = vi.hoisted(() => ({
   prefs: JSON.stringify({ locale: "en", mode: "light" }) as string | null,
+  v2: null as string | null,
+  pendingV2: null as Promise<string | null> | null,
 }));
 vi.mock("./design/device-locale", () => ({
   deviceLocaleFromSystem: () => localeControl.value,
+}));
+vi.mock("expo-status-bar", () => ({
+  StatusBar: ({ style }: { style?: string }) => (
+    <div data-testid="status-bar" data-style={style ?? ""} />
+  ),
 }));
 
 vi.mock("expo-font", () => ({ useFonts: mocks.useFonts }));
@@ -47,7 +54,12 @@ vi.mock("react-native-safe-area-context", () => ({
 vi.mock("./runtime/native", () => ({
   createRuntime: mocks.createRuntime,
   kv: {
-    get: async (key: string) => (key === "dpa.prefs.v1" ? kvControl.prefs : null),
+    get: async (key: string) => {
+      if (key === "dpa.prefs.v2") {
+        return kvControl.pendingV2 !== null ? kvControl.pendingV2 : kvControl.v2;
+      }
+      return key === "dpa.prefs.v1" ? kvControl.prefs : null;
+    },
     set: async () => undefined,
     remove: async () => undefined,
   },
@@ -62,6 +74,8 @@ afterEach(() => {
   mocks.hideAsync.mockClear();
   localeControl.value = "ar";
   kvControl.prefs = JSON.stringify({ locale: "en", mode: "light" });
+  kvControl.v2 = null;
+  kvControl.pendingV2 = null;
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
 });
 
@@ -116,6 +130,7 @@ type RuntimeOptions = {
   requirements?: () => Promise<{ items: ConsentRequirementItem[] }>;
   listConsentRecords?: () => Promise<{ items: ConsentHistoryItem[] }>;
   storedPrefs?: string | null;
+  getAppConfig?: () => Promise<typeof readyConfig>;
 };
 
 function installRuntime(options: RuntimeOptions = {}) {
@@ -135,7 +150,7 @@ function installRuntime(options: RuntimeOptions = {}) {
     remove: async () => undefined,
   };
   const api = {
-    getAppConfig: async () => readyConfig,
+    getAppConfig: options.getAppConfig ?? (async () => readyConfig),
     getConsentRequirements: options.requirements ?? (async () => ({ items: [] })),
     listConsentRecords: options.listConsentRecords ?? (async () => ({ items: [] })),
     listCourses: async () => ({ items: [], nextCursor: null }),
@@ -221,7 +236,7 @@ describe("boot failure surfaces", () => {
   test("a font load error lands on the truthful retry screen and hides the native splash", async () => {
     mocks.useFonts.mockReturnValue([false, new Error("font load failed")]);
     render(<App />);
-    expect(screen.getByText("تعذّر تشغيل التطبيق")).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Couldn’t start the app")).toBeTruthy());
     expect(screen.getByTestId("boot-error-retry")).toBeTruthy();
     await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
   });
@@ -415,5 +430,62 @@ describe("consent check sequence and identity guards", () => {
     });
     expect(screen.queryByText("Updated terms")).toBeNull();
     expect(screen.getByText("Welcome")).toBeTruthy();
+  });
+});
+
+describe("launch and stored preference boot gate", () => {
+  test("nothing renders and the native splash stays until stored prefs resolve, then the first frame uses them", async () => {
+    mocks.useFonts.mockReturnValue([true, null]);
+    localeControl.value = "ar";
+    const pending = deferred<string | null>();
+    const gate = deferred<typeof readyConfig>();
+    kvControl.pendingV2 = pending.promise;
+    installRuntime({ restored: "signed_out", getAppConfig: () => gate.promise });
+    render(<App />);
+    expect(screen.queryByTestId("launch-screen")).toBeNull();
+    expect(mocks.hideAsync).not.toHaveBeenCalled();
+
+    await act(async () => {
+      pending.resolve(JSON.stringify({ locale: "en", theme: "dark" }));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(screen.getByTestId("launch-screen")).toBeTruthy());
+    expect(screen.getByText("Dr. Pargal")).toBeTruthy();
+    expect(screen.getByText("Academy")).toBeTruthy();
+    expect(screen.queryByText("د. برجل")).toBeNull();
+    expect(screen.getByTestId("status-bar").getAttribute("data-style")).toBe("light");
+    await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
+    gate.resolve(readyConfig);
+  });
+
+  test("a stored manual light choice and Arabic locale drive the first React frame", async () => {
+    mocks.useFonts.mockReturnValue([true, null]);
+    localeControl.value = "en";
+    const gate = deferred<typeof readyConfig>();
+    kvControl.v2 = JSON.stringify({ locale: "ar", theme: "light" });
+    installRuntime({ restored: "signed_out", getAppConfig: () => gate.promise });
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("launch-screen")).toBeTruthy());
+    expect(screen.getByText("د. برجل")).toBeTruthy();
+    expect(screen.getByText("اكاديمي")).toBeTruthy();
+    expect(screen.queryByText("Dr. Pargal")).toBeNull();
+    expect(screen.getByTestId("status-bar").getAttribute("data-style")).toBe("dark");
+    gate.resolve(readyConfig);
+  });
+
+  test("font settlement also gates the first React frame without hiding the splash early", async () => {
+    mocks.useFonts.mockReturnValue([false, null]);
+    kvControl.v2 = JSON.stringify({ locale: "en", theme: "light" });
+    installRuntime({ restored: "signed_out" });
+    const view = render(<App />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId("launch-screen")).toBeNull();
+    expect(mocks.hideAsync).not.toHaveBeenCalled();
+
+    mocks.useFonts.mockReturnValue([true, null]);
+    view.rerender(<App />);
+    await waitFor(() => expect(screen.getByTestId("launch-screen")).toBeTruthy());
   });
 });

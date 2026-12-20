@@ -4,8 +4,6 @@ import { Path, Svg } from "react-native-svg";
 import { BrandWordmark } from "../ui/Brand";
 import { useUi } from "../ui/UiProvider";
 import {
-  ARCH_INNER_LENGTH,
-  ARCH_OUTER_LENGTH,
   LAUNCH_GEOMETRY,
   LAUNCH_SETTLED_AT,
   LAUNCH_TIMING,
@@ -14,11 +12,13 @@ import {
 } from "../design/launch-motion";
 
 /**
- * Branded first launch: the arch draws itself, the brand name rises and fades
- * in, then the overlay cross-fades to the ready screen. Geometry is identical in
- * light and dark; only token colours change. It never holds readiness: a ready
- * boot completes the current frame and fades out immediately, and a slow boot
- * settles into a calm static mark with no spinner or loop.
+ * Branded first launch. The native splash shows the completed arch at the
+ * window centre, and this surface starts from that exact frame (same size,
+ * same centre); only the wordmark rises and fades in. When the app is ready the
+ * content fades out over the opaque launch background and the overlay unmounts
+ * before Welcome appears, so no launch mark ever overlaps Welcome. Geometry is
+ * identical in light and dark; only token colours change. Readiness is never
+ * delayed: a slow boot holds the settled full brand name with no spinner.
  */
 export function LaunchScreen({
   active,
@@ -33,9 +33,9 @@ export function LaunchScreen({
 }): ReactNode {
   const ui = useUi();
   const [elapsed, setElapsed] = useState(0);
-  const opacity = useRef(new Animated.Value(1)).current;
-  const opacityRef = useRef(opacity);
-  opacityRef.current = opacity;
+  const contentOpacity = useRef(new Animated.Value(1)).current;
+  const opacityRef = useRef(contentOpacity);
+  opacityRef.current = contentOpacity;
   const hiddenRef = useRef(false);
 
   useEffect(() => {
@@ -85,9 +85,11 @@ export function LaunchScreen({
     };
   }, []);
 
-  const frame = ready || reducedMotion || !active ? completeLaunchFrame() : launchFrameAt(elapsed, false);
-  const outerOffset = ARCH_OUTER_LENGTH * (1 - frame.outer);
-  const innerOffset = ARCH_INNER_LENGTH * (1 - frame.inner);
+  const frame = ready || reducedMotion
+    ? completeLaunchFrame()
+    : active
+      ? launchFrameAt(elapsed, false)
+      : launchFrameAt(0, false);
 
   return (
     <Animated.View
@@ -103,45 +105,68 @@ export function LaunchScreen({
         left: 0,
         zIndex: 20,
         backgroundColor: ui.theme.colors.bg,
-        alignItems: "center",
-        justifyContent: "center",
-        opacity,
       }}
     >
-      <View style={{ alignItems: "center", gap: LAUNCH_GEOMETRY.nameGap }}>
-        <Svg
-          width={LAUNCH_GEOMETRY.archSize}
-          height={LAUNCH_GEOMETRY.archSize}
-          viewBox="0 0 32 32"
-          fill="none"
-        >
-          <Path
-            d="M6 27V14a10 10 0 0 1 20 0v13"
-            stroke={ui.theme.colors.accent}
-            strokeWidth={2.4}
-            strokeLinecap="round"
-            strokeDasharray={`${ARCH_OUTER_LENGTH} ${ARCH_OUTER_LENGTH}`}
-            strokeDashoffset={outerOffset}
-          />
-          <Path
-            d="M12 27v-9a4 4 0 0 1 8 0v9"
-            stroke={ui.theme.colors.accent}
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            opacity={0.55}
-            strokeDasharray={`${ARCH_INNER_LENGTH} ${ARCH_INNER_LENGTH}`}
-            strokeDashoffset={innerOffset}
-          />
-        </Svg>
+      <Animated.View style={{ flex: 1, opacity: contentOpacity }}>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <View
+            style={{
+              width: LAUNCH_GEOMETRY.archSize,
+              height: LAUNCH_GEOMETRY.archSize,
+              transform: [{ translateY: LAUNCH_GEOMETRY.archVisualOffset }],
+            }}
+          >
+            <Svg
+              width={LAUNCH_GEOMETRY.archSize}
+              height={LAUNCH_GEOMETRY.archSize}
+              viewBox="0 0 32 32"
+              fill="none"
+            >
+              <Path
+                d="M6 27V14a10 10 0 0 1 20 0v13"
+                stroke={ui.theme.colors.accent}
+                strokeWidth={2.4}
+                strokeLinecap="round"
+              />
+              <Path
+                d="M12 27v-9a4 4 0 0 1 8 0v9"
+                stroke={ui.theme.colors.accent}
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                opacity={0.55}
+              />
+            </Svg>
+          </View>
+        </View>
         <View
           style={{
-            opacity: frame.nameOpacity,
-            transform: [{ translateY: frame.nameOffset }],
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: "50%",
+            alignItems: "center",
+            transform: [
+              {
+                translateY:
+                  LAUNCH_GEOMETRY.archSize / 2 +
+                  LAUNCH_GEOMETRY.archVisualOffset +
+                  LAUNCH_GEOMETRY.nameGap,
+              },
+            ],
           }}
         >
-          <BrandWordmark align="center" />
+          <View
+            style={{
+              width: "100%",
+              alignItems: "center",
+              opacity: frame.nameOpacity,
+              transform: [{ translateY: frame.nameOffset }],
+            }}
+          >
+            <BrandWordmark align="center" />
+          </View>
         </View>
-      </View>
+      </Animated.View>
     </Animated.View>
   );
 }

@@ -132,6 +132,7 @@ export default function config({ config }: ConfigContext): ExpoConfig {
           },
         },
       ],
+      "./plugins/with-window-background",
       "expo-secure-store",
     ],
     extra: {

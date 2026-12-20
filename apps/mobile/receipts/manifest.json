@@ -1,6 +1,6 @@
 {
  "increment": "first-impression-polish + internal-release-2",
- "generatedAt": "2026-12-20T01:58:00Z",
+ "generatedAt": "2026-12-20T03:32:11Z",
  "app": {
   "name": "Dr. Pargal Academy (student app)",
   "packageId": "pro.ahmedsaleh.drpargal",
@@ -10,8 +10,8 @@
  "build": {
   "kind": "debug APK (JS served by Metro from the working tree)",
   "apk": "apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk",
-  "apkBytes": 52051456,
-  "apkSha256": "86497482d699e154c77112d5a8af0eadc5b9a0ba73b671a213a15470bb4816af"
+  "apkBytes": 162942640,
+  "apkSha256": "9f4e395d560b96500f30be4af3bd2e1e19c60b2606424040b3512d0c427f342e"
  },
  "device": {
   "avd": "drpargal-api34",
@@ -20,16 +20,16 @@
   "fontScale": "1.0 (1.3 for the 320dp-font13 shots)",
   "ime": "soft IME disabled for the harness; hardware key injection"
  },
- "driver": "apps/mobile/receipts/mock-api.mjs — deterministic local contract mock with synthetic data (never staging); launch-motion frames captured from an emulator screenrecord; icon proof captured from the launcher drawer and generated assets",
+ "driver": "apps/mobile/receipts/mock-api.mjs \u2014 deterministic local contract mock with synthetic data (never staging); launch-motion frames captured from an emulator screenrecord; icon proof captured from the launcher drawer and generated assets",
  "stagingTouched": false,
  "screens": {
   "essential-update": {
-   "title": "Config gate — essential update block",
+   "title": "Config gate \u2014 essential update block",
    "description": "Mock versionGate minVersionCode=2, essential=true; no navigation bar.",
    "count": 4
   },
   "maintenance": {
-   "title": "Config gate — maintenance block",
+   "title": "Config gate \u2014 maintenance block",
    "description": "Mock maintenance=true with localized server message; retry button.",
    "count": 4
   },
@@ -49,27 +49,27 @@
    "count": 4
   },
   "register-closed": {
-   "title": "Create account — registration closed",
+   "title": "Create account \u2014 registration closed",
    "description": "Mock /v1/consent/requirements returns items:[] (staging contract drift); honest closed state.",
    "count": 4
   },
   "register": {
-   "title": "Create account — form",
+   "title": "Create account \u2014 form",
    "description": "Mock publishes a terms_privacy requirement; version shown from the contract.",
    "count": 4
   },
   "verify": {
-   "title": "Verify email — six cells + paste pill",
+   "title": "Verify email \u2014 six cells + paste pill",
    "description": "OTP cells, paste pill, resend and change-email controls; no auto-submit except paste.",
    "count": 6
   },
   "forgot-request": {
-   "title": "Forgot password — request token",
+   "title": "Forgot password \u2014 request token",
    "description": "Email request; non-enumerating confirmation.",
    "count": 4
   },
   "forgot-token": {
-   "title": "Forgot password — token entry",
+   "title": "Forgot password \u2014 token entry",
    "description": "Token + new password; confirmation path.",
    "count": 4
   },
@@ -79,7 +79,7 @@
    "count": 4
   },
   "consent-error": {
-   "title": "Consent check error — truthful retry",
+   "title": "Consent check error \u2014 truthful retry",
    "description": "Mock consent reads return 500 (non-offline failure); the shell fails closed to its retry/sign-out screen.",
    "count": 4
   },
@@ -133,7 +133,7 @@
   "shots": 94,
   "matrixShots": 84,
   "extraShots": 10,
-  "bytes": 13836421
+  "bytes": 13850656
  },
  "shots": [
   {
@@ -527,8 +527,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "launch-ar-light.png",
-   "bytes": 34338,
-   "sha256": "225a227910db16a25c08c903d9efd289c5b53c3ae3ab5f1c83aeebb576765164",
+   "bytes": 39146,
+   "sha256": "f373cc4a25ff11ed3651482639c5a4bae363064a75fc9c618ff4365187877552",
    "width": 1080,
    "height": 2340
   },
@@ -539,8 +539,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "launch-ar-dark.png",
-   "bytes": 37325,
-   "sha256": "3b7cd5365e6ee2aad5427a68753c17d5e1fae07b3aac0c725db066cbbbdcbe5c",
+   "bytes": 38418,
+   "sha256": "6aa7bf95904038d77e9d4c34f96066e7ebcd5ddd012c0d17f0035a147a41030b",
    "width": 1080,
    "height": 2340
   },
@@ -551,8 +551,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "launch-en-light.png",
-   "bytes": 36558,
-   "sha256": "fa5f7e434141ada2a063cdc4376aadc594b92e970a0b9e6b6a20a7b87ddcb96c",
+   "bytes": 41078,
+   "sha256": "428906210529b1ab913dac438de761f5c0757e19c4e60c99910524ba2dccf918",
    "width": 1080,
    "height": 2340
   },
@@ -563,8 +563,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "launch-en-dark.png",
-   "bytes": 37327,
-   "sha256": "6a97d498310c1be0ae8e4fc60e9dfa74039dbd0cfdafe238945bd5d8e5fc21b6",
+   "bytes": 41141,
+   "sha256": "b7912252836ac2549cd2b7d11d1c95f9ff66e0d1f004823693e7900e305868ba",
    "width": 1080,
    "height": 2340
   },
@@ -1149,7 +1149,7 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-ar-light.png",
    "bytes": 231520,
    "sha256": "c232fbc642d973e5b8bb9277c184a650dcb58a5cc323dc35b087e2dcaa007ce9",
@@ -1161,7 +1161,7 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "dark",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-ar-dark.png",
    "bytes": 227366,
    "sha256": "624c69b796dda12fd3dfde166e9580c56c2957b977bbcee067dad34f80f452e3",
@@ -1173,7 +1173,7 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-en-light.png",
    "bytes": 252640,
    "sha256": "1ef6b7402496613021598ea73af799c2a626ea16335974da15ea5dc1d2ef9c82",
@@ -1185,7 +1185,7 @@
    "variant": "extra",
    "locale": "en",
    "theme": "dark",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-en-dark.png",
    "bytes": 251521,
    "sha256": "008e1c0ef2cbc38b5e3a59f3a0dbbb15c35686c1219261f790d792ab89d1b57d",
@@ -1197,7 +1197,7 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "welcome-ar-320dp-fs13.png",
    "bytes": 153269,
    "sha256": "df2751d04528454999ae31ac3e84c90cc0a35239cc05b7f0e73a633029416dba",
@@ -1209,7 +1209,7 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "welcome-en-320dp-fs13.png",
    "bytes": 169983,
    "sha256": "e52a96f3889dd8f8df7c6c4daa654c1a50b7de6026c0678e2163a15c12f8f002",
@@ -1221,7 +1221,7 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "signin-ar-320dp-fs13.png",
    "bytes": 161308,
    "sha256": "85717c9aa481bd2cbbf7e858f14c7f55ed755b457b0f18556ce9d938bcee930b",
@@ -1233,7 +1233,7 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "signin-en-320dp-fs13.png",
    "bytes": 151473,
    "sha256": "73fe7ee28c33f74a562864b0d1a90b10634896c072cbcc9096cf25a1bf6e3d91",
@@ -1261,6 +1261,73 @@
    "file": "home-en-320dp-fs13.png",
    "bytes": 209972,
    "sha256": "f3c386bc0af111b083c35e12f2d177702e98df6488c9f673e439ca6a5b25614a",
+   "width": 1080,
+   "height": 2340
+  }
+ ],
+ "launchMotion": [
+  {
+   "file": "launch-motion/01-arch-handoff.png",
+   "bytes": 40228,
+   "sha256": "d314ce3d83efcc40a300a6a4a82bcb7c3b50b91c89a6f58aa214365e68cfcfab",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-motion/02-wordmark-reveal.png",
+   "bytes": 55058,
+   "sha256": "cbcbf79a38db2a10f6cc3a30b60d46748117ca0f773287921990019c83f1440c",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-motion/03-name-settled.png",
+   "bytes": 54855,
+   "sha256": "e00b0888584f81ca146eaa37b09b3926f913be7b13989b4dc6232c6f63331a17",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-motion/04-launch-fading.png",
+   "bytes": 37906,
+   "sha256": "0bacf6002b335cc057142687508a73e56a6402f36b21990cb5fae08e8f20423b",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-motion/05-welcome-no-overlap.png",
+   "bytes": 184100,
+   "sha256": "2a8fd47e441b5b9974241fde94e680d4d2e759a36910a0fc65bb8996c18331f6",
+   "width": 1080,
+   "height": 2340
+  }
+ ],
+ "launchHandoff": [
+  {
+   "file": "launch-handoff/launch-dark.png",
+   "bytes": 41141,
+   "sha256": "b7912252836ac2549cd2b7d11d1c95f9ff66e0d1f004823693e7900e305868ba",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-handoff/launch-light.png",
+   "bytes": 41078,
+   "sha256": "428906210529b1ab913dac438de761f5c0757e19c4e60c99910524ba2dccf918",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-handoff/native-splash-dark.png",
+   "bytes": 40467,
+   "sha256": "281486e7c90d18513f5ee86babe68aea1c48dc2596bbb51e5688ece803a031c1",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "launch-handoff/native-splash-light.png",
+   "bytes": 42919,
+   "sha256": "a8b5555383dd36b153edfaa1c9bc0052ab4f4f1bf11c18039cac30b652e17cc4",
    "width": 1080,
    "height": 2340
   }

@@ -1,0 +1,299 @@
+{
+  "device": "drpargal-api34 1080x2340 @ 440dpi (393dp)",
+  "note": "Direct emulator captures after the Layer 1 fix; launch screens held with the local contract mock config delay; no staging request.",
+  "handoff": [
+    {
+      "file": "launch-handoff/native-splash-light.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        247,
+        244,
+        237
+      ],
+      "arch_bbox": [
+        431,
+        1048,
+        646,
+        1290
+      ],
+      "arch_centre": [
+        538.5,
+        1169.0
+      ],
+      "wordmark_bbox": null,
+      "status_icon_mean_rgb": [
+        116.4,
+        115.2,
+        111.7
+      ]
+    },
+    {
+      "file": "launch-handoff/launch-light.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        247,
+        244,
+        237
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        647,
+        1292
+      ],
+      "arch_centre": [
+        539.5,
+        1170.0
+      ],
+      "wordmark_bbox": [
+        440,
+        1396,
+        641,
+        1476
+      ],
+      "status_icon_mean_rgb": [
+        116.6,
+        115.3,
+        111.9
+      ]
+    },
+    {
+      "file": "launch-handoff/native-splash-dark.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        12,
+        18,
+        17
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        646,
+        1290
+      ],
+      "arch_centre": [
+        539.0,
+        1169.0
+      ],
+      "wordmark_bbox": null,
+      "status_icon_mean_rgb": [
+        222.8,
+        223.6,
+        223.4
+      ]
+    },
+    {
+      "file": "launch-handoff/launch-dark.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        12,
+        18,
+        17
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        647,
+        1292
+      ],
+      "arch_centre": [
+        539.5,
+        1170.0
+      ],
+      "wordmark_bbox": [
+        440,
+        1396,
+        641,
+        1476
+      ],
+      "status_icon_mean_rgb": [
+        222.3,
+        223.1,
+        222.9
+      ]
+    }
+  ],
+  "launch": [
+    {
+      "file": "screens/launch-ar-light.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        247,
+        244,
+        237
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        647,
+        1292
+      ],
+      "arch_centre": [
+        539.5,
+        1170.0
+      ],
+      "wordmark_bbox": [
+        471,
+        1392,
+        609,
+        1480
+      ],
+      "status_icon_mean_rgb": [
+        117.4,
+        116.1,
+        112.6
+      ]
+    },
+    {
+      "file": "screens/launch-ar-dark.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        12,
+        18,
+        17
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        647,
+        1292
+      ],
+      "arch_centre": [
+        539.5,
+        1170.0
+      ],
+      "wordmark_bbox": [
+        471,
+        1392,
+        609,
+        1480
+      ],
+      "status_icon_mean_rgb": [
+        222.3,
+        223.1,
+        222.9
+      ]
+    },
+    {
+      "file": "screens/launch-en-light.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        247,
+        244,
+        237
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        647,
+        1292
+      ],
+      "arch_centre": [
+        539.5,
+        1170.0
+      ],
+      "wordmark_bbox": [
+        440,
+        1396,
+        641,
+        1476
+      ],
+      "status_icon_mean_rgb": [
+        116.6,
+        115.3,
+        111.9
+      ]
+    },
+    {
+      "file": "screens/launch-en-dark.png",
+      "size": [
+        1080,
+        2340
+      ],
+      "background": [
+        12,
+        18,
+        17
+      ],
+      "arch_bbox": [
+        432,
+        1048,
+        647,
+        1292
+      ],
+      "arch_centre": [
+        539.5,
+        1170.0
+      ],
+      "wordmark_bbox": [
+        440,
+        1396,
+        641,
+        1476
+      ],
+      "status_icon_mean_rgb": [
+        222.3,
+        223.1,
+        222.9
+      ]
+    }
+  ],
+  "motion": {
+    "01-arch-handoff.png": {
+      "sha256": "d314ce3d83efcc40a300a6a4a82bcb7c3b50b91c89a6f58aa214365e68cfcfab",
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    "02-wordmark-reveal.png": {
+      "sha256": "cbcbf79a38db2a10f6cc3a30b60d46748117ca0f773287921990019c83f1440c",
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    "03-name-settled.png": {
+      "sha256": "e00b0888584f81ca146eaa37b09b3926f913be7b13989b4dc6232c6f63331a17",
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    "04-launch-fading.png": {
+      "sha256": "0bacf6002b335cc057142687508a73e56a6402f36b21990cb5fae08e8f20423b",
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    "05-welcome-no-overlap.png": {
+      "sha256": "2a8fd47e441b5b9974241fde94e680d4d2e759a36910a0fc65bb8996c18331f6",
+      "size": [
+        1080,
+        2340
+      ]
+    }
+  }
+}
