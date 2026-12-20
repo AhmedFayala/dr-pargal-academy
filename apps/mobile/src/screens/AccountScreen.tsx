@@ -284,6 +284,9 @@ export function AccountScreen({
         <AppText role="small" color="text-muted">
           {ui.t("app.version", { version: appVersion })}
         </AppText>
+        <AppText role="caption" color="text-muted" testID="account-developer-credit">
+          {ui.t("credit.developer")}
+        </AppText>
       </Card>
 
       <Button

@@ -89,8 +89,12 @@ export function WelcomeScreen({
           right: 16,
           bottom: insets.bottom + 12,
           alignItems: "center",
+          gap: 2,
         }}
       >
+        <AppText role="caption" color="text-muted" align="center" testID="developer-credit">
+          {ui.t("credit.developer")}
+        </AppText>
         <LegalFooter />
       </View>
     </View>

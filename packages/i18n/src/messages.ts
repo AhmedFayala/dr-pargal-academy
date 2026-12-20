@@ -59,6 +59,7 @@ const en = {
   "brand.short": "Dr. Pargal Academy",
   "brand.line1": "Dr. Pargal",
   "brand.line2": "Academy",
+  "credit.developer": "Designed & engineered by Ahmed",
 
   "nav.overview": "Overview",
   "nav.students": "Students",
@@ -742,6 +743,7 @@ const ar: Record<MessageKey, string> = {
   "brand.short": "د. برجل اكاديمي",
   "brand.line1": "د. برجل",
   "brand.line2": "اكاديمي",
+  "credit.developer": "تصميم وهندسة: أحمد",
 
   "nav.overview": "نظرة عامة",
   "nav.students": "الطلاب",
