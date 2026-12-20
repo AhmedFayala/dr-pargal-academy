@@ -218,7 +218,8 @@ timing decides and the fallback is an `Animated.Value` lift, not a silent claim.
 **Partner checkpoint outcome:** agreed with the substance of all eight findings; dropped the
 ~24dp runtime jump with evidence (transient and settled frames both centre the block at 1170 px);
 confirmed the test/layout/formula gaps; refuted the checkpoint's `adjustResize` premise on the
-emulator (the checkpoint itself was honest; the Layer 2 HANDOFF retrofit is corrected in §2.6);
+emulator (the checkpoint itself was honest; the Layer 2 HANDOFF retrofit is corrected in §2.1
+and `INCREMENT-AUTH-COMPOSITION.md` §3);
 measured 360dp/font-1.3 to fit both locales, so the fix is the missing shrink chain plus proof.
 ADR-0042 records the decisions and rejected alternatives.
 
@@ -279,27 +280,64 @@ bash scripts/docs-check.sh && bash scripts/naming-guard.sh && bash scripts/verif
 - Staging: trial account active and verified (login 200, 3 courses, 2 entitlements); no staging
   deploy; only the synthetic release row is added in release 3 publication.
 
-### 2.4 Release 3 (pending merge and publication)
+### 2.4 Release 3 (observed, 2026-12-20)
 
-Version `1.0.2` / versionCode 3 is committed in `apps/mobile/app.json`. The release build, Phase-0
-signature verification, three identical copies, site/staging release rows, gate proof v1/v2/v3 and
-x86_64 install-over proof run after this PR merges; their observed identities and the merge/check
-timeline are recorded in the docs close-out PR (not claimed here).
+- **Merge of the code PR:** PR #105 (`feat/layer3-release-3` → `main`) head
+  `955b4941200d1e26863714f42c14905e740254dd`; required checks green on that exact head — security
+  07:11:09–07:11:27Z, CodeQL 07:11:39–07:11:41Z, analyze (actions) 07:11:10–07:11:47Z, verify
+  07:11:11–07:13:20Z; admin merge under the Layer 3 assignment with the ruleset bypass recorded
+  (`issuecomment-7882439777`); merge commit **`3401a0de3226034b3679b58399e24a2ce45d1009`**,
+  merged 2026-12-20T07:13:32Z. All identities in this section were observed after this merge;
+  nothing in the PR head claimed them beforehand.
+- **Artifact:** built once on `myai` from `3401a0d` through the controlled-host wrapper
+  (ephemeral Phase-0 keystore removed in `finally`): arm64-v8a, `pro.ahmedsaleh.drpargal`
+  **1.0.2 / versionCode 3**, **25,932,592 bytes**, SHA-256
+  **`d592c262805b3627d89935fd2fecce7426cfc67ab8831a48da7e2d322aabfdbe`**.
+  `apksigner verify --print-certs`: v2 true, signer certificate SHA-256
+  `b042fdddd202e71fbb8dda96add3f995b60684cf20f9b14fcf6ba1bbafdb8901` = Phase-0. `aapt2 dump
+  badging`: versionCode 3 / versionName 1.0.2, native-code arm64-v8a, permissions INTERNET +
+  `pro.ahmedsaleh.drpargal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only; embedded
+  `assets/app.config` carries `https://staging-api.ahmedsaleh.pro`.
+- **Three identical copies:** `/srv/drpargal/releases/dr-pargal-academy-1.0.2.apk`, the GitHub
+  prerelease `v1.0.2-internal.3` asset (target `3401a0d`), and
+  `https://pargal.ahmedsaleh.pro/downloads/dr-pargal-academy-1.0.2.apk` — server file, downloaded
+  asset and HTTP GET all hash to `d592c262…` and are 25,932,592 bytes.
+- **Site and staging rows:** site `app.app_releases` row inserted (package `pro.ahmedsaleh.drpargal`,
+  version 3, 1.0.2, sha/cert matching, min 1, active); site
+  `/v1/releases?packageId=pro.ahmedsaleh.drpargal` returns v3 first with matching sha/size/cert.
+  Staging `app_releases` row id **`01a29252-6f7c-76ee-9ac2-8d20fd6ef2f8`** (v3, min 1, essential
+  false, notes URL `v1.0.2-internal.3`).
+- **Gate truth (live):** v1 → latest 3 / 1.0.2, `updateAvailable:true`, `updateRequired:false`,
+  exact `apkUrl`/`sha256`/notes; v2 → same, `updateAvailable:true`; v3 → `updateAvailable:false`,
+  `updateRequired:false`; `minVersionCode:1`, `essential:false` in all three.
+- **Install-over proof (emulator, release-signed x86_64 proof built from `3401a0d`):** installed
+  the Phase-0 release 1.0.1 x86_64 build (versionCode 2), then `adb install -r` of the 1.0.2
+  x86_64 proof → `Success`, versionCode 3 / versionName 1.0.2; the pulled installed APK cert is
+  `b042…89:01`. The release build embeds the JS bundle: cold start without Metro reached Welcome
+  in 5.9 s.
+- **Install-over instructions (owner phone):** open
+  `https://pargal.ahmedsaleh.pro/downloads/dr-pargal-academy-1.0.2.apk` in the phone browser and
+  download; if Android asks, allow `Install unknown apps` for that browser (Settings → Apps →
+  Special app access), then tap Install; the same Phase-0 key updates the installed app in place
+  and keeps its data/session; opening the app now reads versionCode 3 from the live gate.
+- **Trial account:** active and verified on release day — login 200, 3 courses (2 synthetic trial),
+  2 entitlements, consent records 2; probe sessions/tokens cleaned to 0/0; password only in chat.
 
-### 2.5 Not verified
+### 2.5 Written state for the next step (large in-app update flow)
 
-- Physical POCO phone verification remains owner action (reverse bridge down); emulator API 34 only.
+Next layer: the **large in-app update flow** — the in-app update sheet (Update/Later semantics,
+release notes link, essential-update must-update gate, download/install handoff or store handoff)
+and its verification against the live release 3 row (`app_releases` versionCode 3, min 1,
+essential false) and future version rows. Start from `main` at the docs close-out merge, read
+`docs/STATE.md`, this record §2, ADR-0029/0038/0042 and the release-3 row; scope fence still
+excludes player/playback/payment/push/small-update mechanisms unless the owner opens them.
+
+### 2.6 Not verified
+
+- Physical POCO phone verification remains owner action (reverse bridge down): real install-over,
+  OEM installer flow, real device launch/keyboard feel on the phone.
+- Emulator API 34 only; other densities/devices unverified.
 - Android JS keyboard events are DidShow/DidHide only; the lift starts after the IME animation
-  completes and then animates 180ms. A truly parallel lift needs a native insets module (out of
-  scope). Release-signed x86_64 boot/cold-start on the emulator is verified in release 3.
-- Intermediate top-row widths between the measured 320/359/360/393 cells are not individually
-  captured; other densities/devices unverified.
+  completes and then animates 180 ms (parallel native lift needs a native insets module, out of
+  scope); intermediate top-row widths between 320/359/360/393dp not individually captured.
 - Graphify not rebuilt in this layer; dual language/platform matrices remain emulator-only.
-
-### 2.6 Written state for the next step (large in-app update flow)
-
-After this PR merges and release 3 is published and recorded in the docs close-out PR: the next
-layer is the **large in-app update flow** (the in-app update sheet, update/later semantics,
-essential update gate, download/install handoff or store handoff, and its verification), starting
-from the merged `main` SHA and the release 3 row in `app_releases`; scope fence still excludes
-player/playback/payment/push/small-update mechanisms unless the owner opens them.
