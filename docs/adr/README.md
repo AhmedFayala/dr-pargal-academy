@@ -42,6 +42,7 @@ One decision per file. Status is `Accepted`, `Superseded`, or `Rejected`. An acc
 | 0036 | A1 hardening: fail-closed consent and release base URL, hardware back map, session generation, adopted scoop geometry | Accepted — owner assignment 2026-12-20 (A1 hardening) |
 | 0037 | A1 final fix: boot splash on font error, consent landing/staleness, session store ordering, request retry identity, OTP cap, history dedupe, worker test runner, loopback guard | Accepted — owner assignment 2026-12-20 (A1 final fix, PR #90) |
 | 0038 | First internal release: ungated staging API hostname, truthful consent-requirements contract, controlled-host release signing, three-way identical publication | Accepted — owner assignment 2026-12-20 (first internal release) |
+| 0039 | First-impression polish: icon contrast/safe zone, launch motion, system theme, phone language, welcome composition, two-line wordmark, trial seed, developer credit, release 2 | Accepted — owner assignment 2026-12-20 (first-impression polish) |
 
 Template:
 
