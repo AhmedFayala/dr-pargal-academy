@@ -57,6 +57,8 @@ const en = {
   // Brand short form is the UI and logo form (owner ruling 10); `app.name` stays
   // the legal form and is what the sign-in legal footer prints.
   "brand.short": "Dr. Pargal Academy",
+  "brand.line1": "Dr. Pargal",
+  "brand.line2": "Academy",
 
   "nav.overview": "Overview",
   "nav.students": "Students",
@@ -738,6 +740,8 @@ const ar: Record<MessageKey, string> = {
     "رمز إدارة الأجهزة الخاص بك هو {code}. تنتهي صلاحيته خلال {minutes} دقيقة.\n\nلقد بلغت الحد الأقصى وهو ٣ أجهزة نشطة على حسابك. أدخل هذا الرمز في التطبيق لمراجعة أجهزتك وإزالة أحدها ثم سجّل الدخول مرة أخرى. إذا لم تحاول تسجيل الدخول، يمكنك تجاهل هذه الرسالة؛ لن تتغير أجهزتك.",
 
   "brand.short": "د. برجل اكاديمي",
+  "brand.line1": "د. برجل",
+  "brand.line2": "اكاديمي",
 
   "nav.overview": "نظرة عامة",
   "nav.students": "الطلاب",

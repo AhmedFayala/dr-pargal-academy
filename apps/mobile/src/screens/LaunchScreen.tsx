@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
-import { AppText } from "../ui/AppText";
+import { BrandWordmark } from "../ui/Brand";
 import { useUi } from "../ui/UiProvider";
 import {
   ARCH_INNER_LENGTH,
@@ -133,17 +133,14 @@ export function LaunchScreen({
             strokeDashoffset={innerOffset}
           />
         </Svg>
-        <AppText
-          role="h3"
-          align="center"
-          accessibilityRole="header"
+        <View
           style={{
             opacity: frame.nameOpacity,
             transform: [{ translateY: frame.nameOffset }],
           }}
         >
-          {ui.t("brand.short")}
-        </AppText>
+          <BrandWordmark align="center" />
+        </View>
       </View>
     </Animated.View>
   );

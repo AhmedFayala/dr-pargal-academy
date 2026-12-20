@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { AppText } from "../ui/AppText";
-import { BrandLockup } from "../ui/Brand";
 import { IconButton } from "../ui/Button";
 import { Screen } from "../ui/Screen";
-import { TopControls } from "../ui/TopControls";
+import { BrandTopRow } from "../ui/TopControls";
 import { useUi } from "../ui/UiProvider";
 
 import { formatYear } from "../ui/format";
@@ -25,20 +24,7 @@ export function AuthLayout({
   const ui = useUi();
   return (
     <Screen scroll>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-          flexWrap: "wrap",
-        }}
-      >
-        <BrandLockup size="sm" />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <TopControls />
-        </View>
-      </View>
+      <BrandTopRow />
       {back ? (
         <View style={{ flexDirection: "row", justifyContent: "flex-start" }}>
           <View style={{ transform: [{ scaleX: ui.dir === "rtl" ? -1 : 1 }] }}>
