@@ -38,6 +38,19 @@ describe("welcome composition", () => {
     expect(legal).toContain("All rights reserved");
   });
 
+  test("the developer credit sits in the footer above the rights line in both locales", () => {
+    for (const [locale, credit] of [
+      ["en", "Designed &amp; engineered by Ahmed"],
+      ["ar", "تصميم وهندسة: أحمد"],
+    ] as const) {
+      const markup = render(locale);
+      const creditIndex = markup.indexOf(credit);
+      const rightsIndex = markup.indexOf(locale === "en" ? "All rights reserved" : "جميع الحقوق محفوظة");
+      expect(creditIndex).toBeGreaterThan(-1);
+      expect(rightsIndex).toBeGreaterThan(creditIndex);
+    }
+  });
+
   test("the centred block uses equal vertical padding so its centre is the screen centre", () => {
     const markup = render();
     // top inset 24 + gap 16 + row 48 + 16 = 104px on both sides.

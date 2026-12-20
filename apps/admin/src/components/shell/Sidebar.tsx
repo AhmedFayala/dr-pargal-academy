@@ -40,6 +40,7 @@ export function Sidebar({
           ))}
         </ul>
       </nav>
+      <p className="sidebar__credit">{t("credit.developer")}</p>
     </div>
   );
 }
