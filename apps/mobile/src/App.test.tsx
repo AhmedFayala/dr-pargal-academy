@@ -8,9 +8,18 @@ import type { ConsentRequirementItem } from "./auth/consent";
 import { SessionError, type SessionSnapshot } from "./session/session";
 
 const mocks = vi.hoisted(() => ({
+
   useFonts: vi.fn(),
   createRuntime: vi.fn(),
   hideAsync: vi.fn(() => Promise.resolve(true)),
+}));
+
+const localeControl = vi.hoisted(() => ({ value: "ar" as "ar" | "en" }));
+const kvControl = vi.hoisted(() => ({
+  prefs: JSON.stringify({ locale: "en", mode: "light" }) as string | null,
+}));
+vi.mock("./design/device-locale", () => ({
+  deviceLocaleFromSystem: () => localeControl.value,
 }));
 
 vi.mock("expo-font", () => ({ useFonts: mocks.useFonts }));
@@ -38,8 +47,7 @@ vi.mock("react-native-safe-area-context", () => ({
 vi.mock("./runtime/native", () => ({
   createRuntime: mocks.createRuntime,
   kv: {
-    get: async (key: string) =>
-      key === "dpa.prefs.v1" ? JSON.stringify({ locale: "en", mode: "light" }) : null,
+    get: async (key: string) => (key === "dpa.prefs.v1" ? kvControl.prefs : null),
     set: async () => undefined,
     remove: async () => undefined,
   },
@@ -52,6 +60,8 @@ afterEach(() => {
   mocks.useFonts.mockReset();
   mocks.createRuntime.mockReset();
   mocks.hideAsync.mockClear();
+  localeControl.value = "ar";
+  kvControl.prefs = JSON.stringify({ locale: "en", mode: "light" });
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
 });
 
@@ -105,6 +115,7 @@ type RuntimeOptions = {
   restored?: "signed_in" | "signed_out" | "expired" | "reconnect";
   requirements?: () => Promise<{ items: ConsentRequirementItem[] }>;
   listConsentRecords?: () => Promise<{ items: ConsentHistoryItem[] }>;
+  storedPrefs?: string | null;
 };
 
 function installRuntime(options: RuntimeOptions = {}) {
@@ -115,7 +126,11 @@ function installRuntime(options: RuntimeOptions = {}) {
   };
   const kv = {
     get: async (key: string) =>
-      key === "dpa.prefs.v1" ? JSON.stringify({ locale: "en", mode: "light" }) : null,
+      key === "dpa.prefs.v1"
+        ? (options.storedPrefs === undefined
+            ? JSON.stringify({ locale: "en", mode: "light" })
+            : options.storedPrefs)
+        : null,
     set: async () => undefined,
     remove: async () => undefined,
   };
@@ -193,6 +208,16 @@ function setVisibility(value: "visible" | "hidden"): void {
 }
 
 describe("boot failure surfaces", () => {
+  test("a fresh install follows the English phone language", async () => {
+    mocks.useFonts.mockReturnValue([true, null]);
+    localeControl.value = "en";
+    kvControl.prefs = null;
+    installRuntime({ restored: "signed_out" });
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Welcome")).toBeTruthy());
+    expect(screen.queryByText("مرحبًا بك")).toBeNull();
+  });
+
   test("a font load error lands on the truthful retry screen and hides the native splash", async () => {
     mocks.useFonts.mockReturnValue([false, new Error("font load failed")]);
     render(<App />);

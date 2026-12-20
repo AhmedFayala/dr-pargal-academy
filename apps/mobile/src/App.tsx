@@ -53,6 +53,7 @@ import {
   writeCachedConfig,
 } from "./session/prefs";
 import { resolveThemeMode, type ThemeChoice } from "./design/theme-choice";
+import { deviceLocaleFromSystem } from "./design/device-locale";
 import { SessionError, type SessionSnapshot } from "./session/session";
 import { InsetsProvider } from "./ui/insets";
 import { UiProvider, createUiValue } from "./ui/UiProvider";
@@ -135,7 +136,9 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     Inter_700Bold,
   });
 
-  const [locale, setLocale] = useState<Locale>("ar");
+  const [deviceLocale] = useState<Locale>(() => deviceLocaleFromSystem());
+  const [localePref, setLocalePref] = useState<Locale | null>(null);
+  const locale: Locale = localePref ?? deviceLocale;
   const systemScheme = useColorScheme();
   const [themeChoice, setThemeChoiceState] = useState<ThemeChoice>("system");
   const mode = resolveThemeMode(themeChoice, systemScheme);
@@ -163,6 +166,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const hideLaunch = useCallback((): void => setLaunchVisible(false), []);
 
   const localeRef = useRef<Locale>("ar");
+  const localePrefRef = useRef<Locale | null>(null);
   const themeChoiceRef = useRef<ThemeChoice>("system");
   const servicesRef = useRef<AppServices | null>(null);
   const navRef = useRef<NavState>(initialNav);
@@ -182,6 +186,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   );
 
   localeRef.current = locale;
+  localePrefRef.current = localePref;
   themeChoiceRef.current = themeChoice;
   servicesRef.current = services;
   navRef.current = nav;
@@ -423,9 +428,10 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
       try {
         const prefs = await loadPrefs(kv).catch(() => DEFAULT_PREFS);
         if (cancelled) return;
-        localeRef.current = prefs.locale;
+        localePrefRef.current = prefs.locale;
+        localeRef.current = prefs.locale ?? deviceLocale;
         themeChoiceRef.current = prefs.theme;
-        setLocale(prefs.locale);
+        setLocalePref(prefs.locale);
         setThemeChoiceState(prefs.theme);
         const storedDismissed = await loadDismissedVersion(kv).catch(() => null);
         if (cancelled) return;
@@ -679,7 +685,8 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
 
   const changeLocale = useCallback(async (next: Locale): Promise<void> => {
     localeRef.current = next;
-    setLocale(next);
+    localePrefRef.current = next;
+    setLocalePref(next);
     const rt = servicesRef.current;
     if (!rt) return;
     await savePrefs(rt.kv, { locale: next, theme: themeChoiceRef.current }).catch(() => undefined);
@@ -699,7 +706,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     themeChoiceRef.current = next;
     setThemeChoiceState(next);
     const rt = servicesRef.current;
-    if (rt) void savePrefs(rt.kv, { locale: localeRef.current, theme: next }).catch(() => undefined);
+    if (rt) void savePrefs(rt.kv, { locale: localePrefRef.current, theme: next }).catch(() => undefined);
   }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
