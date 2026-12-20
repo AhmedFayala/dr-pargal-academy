@@ -45,8 +45,22 @@ export async function loadPrefs(kv: KeyValueStore): Promise<Prefs> {
   const legacy = await kv.get(LEGACY_PREFS_KEY);
   if (legacy === null) return DEFAULT_PREFS;
   const migrated = parsePrefs(legacy);
-  await kv.set(PREFS_KEY, JSON.stringify(migrated));
-  await kv.remove(LEGACY_PREFS_KEY);
+  // A failed write must never hide or destroy the legacy choice: return the
+  // parsed legacy value and remove v1 only after v2 has been stored.
+  let stored = false;
+  try {
+    await kv.set(PREFS_KEY, JSON.stringify(migrated));
+    stored = true;
+  } catch {
+    stored = false;
+  }
+  if (stored) {
+    try {
+      await kv.remove(LEGACY_PREFS_KEY);
+    } catch {
+      // v2 is authoritative now; leaving v1 is harmless and preserves evidence.
+    }
+  }
   return migrated;
 }
 

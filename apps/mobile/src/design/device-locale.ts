@@ -2,13 +2,27 @@ import { I18nManager } from "react-native";
 import type { Locale } from "@dr-pargal/i18n";
 
 /**
+ * Keeps only tags that carry a real language. Empty/whitespace and `und`
+ * (undetermined) tags are absent metadata, not a language.
+ */
+function usableTag(tag: string | null | undefined): string | null {
+  if (typeof tag !== "string") return null;
+  const trimmed = tag.trim();
+  if (trimmed.length === 0) return null;
+  const base = trimmed.toLowerCase().replace(/_/g, "-").split("-")[0];
+  if (base === "und") return null;
+  return trimmed;
+}
+
+/**
  * Maps a device locale tag (en_US, ar-EG, en, …) to a supported app locale.
  * Only Arabic and English are supported; null means the caller falls back to
- * the Arabic-first product default.
+ * the next source or the Arabic-first product default.
  */
 export function localeFromTag(tag: string | null | undefined): Locale | null {
-  if (!tag) return null;
-  const base = tag.trim().toLowerCase().replace(/_/g, "-").split("-")[0];
+  const usable = usableTag(tag);
+  if (usable === null) return null;
+  const base = usable.toLowerCase().replace(/_/g, "-").split("-")[0];
   if (base === "ar") return "ar";
   if (base === "en") return "en";
   return null;
@@ -19,9 +33,21 @@ export function resolveDeviceLocale(tag: string | null | undefined): Locale {
 }
 
 /**
+ * Resolves the device language from the primary platform tag and the Intl
+ * fallback in order. Empty/und tags are skipped so a missing language falls
+ * through instead of forcing Arabic from the first source.
+ */
+export function deviceLocaleFrom(
+  platformTag: string | null | undefined,
+  intlTag: string | null | undefined,
+): Locale {
+  return localeFromTag(platformTag) ?? localeFromTag(intlTag) ?? "ar";
+}
+
+/**
  * Reads the phone's current language. React Native exposes the Android
  * configuration locale through I18nManager.getConstants().localeIdentifier;
- * Intl is the fallback when the constant is absent (tests/web).
+ * Intl is the fallback when the constant is absent, empty, or undetermined.
  */
 export function deviceLocaleFromSystem(): Locale {
   let tag: string | null = null;
@@ -34,12 +60,11 @@ export function deviceLocaleFromSystem(): Locale {
   } catch {
     tag = null;
   }
-  if (tag === null) {
-    try {
-      tag = Intl.DateTimeFormat().resolvedOptions().locale;
-    } catch {
-      tag = null;
-    }
+  let intlTag: string | null = null;
+  try {
+    intlTag = Intl.DateTimeFormat().resolvedOptions().locale;
+  } catch {
+    intlTag = null;
   }
-  return resolveDeviceLocale(tag);
+  return deviceLocaleFrom(tag, intlTag);
 }

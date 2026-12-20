@@ -61,6 +61,43 @@ describe("theme preference migration and persistence", () => {
     await savePrefs(kv, { locale: null, theme: "system" });
     expect(await loadPrefs(kv)).toEqual({ locale: null, theme: "system" });
   });
+
+  test("a failed v2 migration write keeps the legacy choice authoritative and leaves v1 intact", async () => {
+    const data = new Map<string, string>();
+    data.set(LEGACY_PREFS_KEY, JSON.stringify({ locale: "en", mode: "dark" }));
+    let writes = 0;
+    const kv: KeyValueStore = {
+      get: async (key) => data.get(key) ?? null,
+      set: async () => {
+        writes += 1;
+        throw new Error("secure store write failed");
+      },
+      remove: async (key) => {
+        data.delete(key);
+      },
+    };
+    expect(await loadPrefs(kv)).toEqual({ locale: "en", theme: "dark" });
+    expect(writes).toBe(1);
+    expect(data.has(PREFS_KEY)).toBe(false);
+    expect(data.has(LEGACY_PREFS_KEY)).toBe(true);
+  });
+
+  test("a failed legacy removal after a successful v2 write keeps the migrated choice", async () => {
+    const data = new Map<string, string>();
+    data.set(LEGACY_PREFS_KEY, JSON.stringify({ locale: "ar", mode: "light" }));
+    const kv: KeyValueStore = {
+      get: async (key) => data.get(key) ?? null,
+      set: async (key, value) => {
+        data.set(key, value);
+      },
+      remove: async () => {
+        throw new Error("secure store delete failed");
+      },
+    };
+    expect(await loadPrefs(kv)).toEqual({ locale: "ar", theme: "light" });
+    expect(JSON.parse(data.get(PREFS_KEY) ?? "null")).toEqual({ locale: "ar", theme: "light" });
+    expect(data.has(LEGACY_PREFS_KEY)).toBe(true);
+  });
 });
 
 describe("update sheet dismissal persistence", () => {

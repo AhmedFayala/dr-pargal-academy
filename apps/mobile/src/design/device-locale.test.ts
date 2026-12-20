@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { localeFromTag, resolveDeviceLocale } from "./device-locale";
+import { deviceLocaleFrom, localeFromTag, resolveDeviceLocale } from "./device-locale";
 
 describe("device language detection", () => {
   test("Arabic phone tags open Arabic", () => {
@@ -19,9 +19,27 @@ describe("device language detection", () => {
   test("unsupported or missing tags fall back to the Arabic-first default", () => {
     expect(localeFromTag("fr_FR")).toBeNull();
     expect(localeFromTag("")).toBeNull();
+    expect(localeFromTag("und")).toBeNull();
+    expect(localeFromTag("und-EG")).toBeNull();
     expect(localeFromTag(null)).toBeNull();
     expect(localeFromTag(undefined)).toBeNull();
     expect(resolveDeviceLocale("de-DE")).toBe("ar");
     expect(resolveDeviceLocale(null)).toBe("ar");
+  });
+
+  test("empty or und primary tags fall through to the Intl source instead of forcing Arabic", () => {
+    expect(deviceLocaleFrom("und", "en-US")).toBe("en");
+    expect(deviceLocaleFrom("und-EG", "en_US")).toBe("en");
+    expect(deviceLocaleFrom("", "en-US")).toBe("en");
+    expect(deviceLocaleFrom("   ", "en-GB")).toBe("en");
+    expect(deviceLocaleFrom(undefined, "en-US")).toBe("en");
+    expect(deviceLocaleFrom("und", "ar-EG")).toBe("ar");
+    expect(deviceLocaleFrom("und", null)).toBe("ar");
+  });
+
+  test("a supported primary tag wins and unsupported pair keeps the Arabic-first default", () => {
+    expect(deviceLocaleFrom("en-GB", "ar-EG")).toBe("en");
+    expect(deviceLocaleFrom("ar-SA", "en-US")).toBe("ar");
+    expect(deviceLocaleFrom("fr-FR", "de-DE")).toBe("ar");
   });
 });

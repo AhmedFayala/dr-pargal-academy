@@ -1,45 +1,36 @@
 import { describe, expect, test } from "vitest";
 import {
-  ARCH_INNER_LENGTH,
-  ARCH_OUTER_LENGTH,
   LAUNCH_GEOMETRY,
   LAUNCH_SETTLED_AT,
   LAUNCH_TIMING,
+  completeLaunchFrame,
   launchFrameAt,
 } from "./launch-motion";
 
 describe("launch motion timeline", () => {
-  test("starts empty, draws the arch, then reveals the name", () => {
+  test("starts at the native-splash arch and reveals only the wordmark", () => {
     const start = launchFrameAt(0);
-    expect(start.outer).toBe(0);
-    expect(start.inner).toBe(0);
     expect(start.nameOpacity).toBe(0);
     expect(start.nameOffset).toBe(LAUNCH_GEOMETRY.nameOffset);
     expect(start.settled).toBe(false);
 
-    const drawing = launchFrameAt(200);
-    expect(drawing.outer).toBeGreaterThan(0);
-    expect(drawing.outer).toBeLessThan(1);
-    expect(drawing.nameOpacity).toBe(0);
-
-    const naming = launchFrameAt(380);
-    expect(naming.outer).toBe(1);
-    expect(naming.inner).toBeGreaterThan(0);
+    const naming = launchFrameAt(LAUNCH_TIMING.nameDelay + LAUNCH_TIMING.name / 2);
     expect(naming.nameOpacity).toBeGreaterThan(0);
+    expect(naming.nameOpacity).toBeLessThan(1);
+    expect(naming.nameOffset).toBeLessThan(LAUNCH_GEOMETRY.nameOffset);
     expect(naming.settled).toBe(false);
   });
 
-  test("settles within half a second and holds statically", () => {
+  test("settles within half a second and holds the full brand name statically", () => {
     expect(LAUNCH_SETTLED_AT).toBeLessThanOrEqual(500);
     const settled = launchFrameAt(LAUNCH_SETTLED_AT);
-    expect(settled).toEqual({ outer: 1, inner: 1, nameOpacity: 1, nameOffset: 0, settled: true });
+    expect(settled).toEqual({ nameOpacity: 1, nameOffset: 0, settled: true });
+    expect(completeLaunchFrame()).toEqual(settled);
     expect(launchFrameAt(100_000)).toEqual(settled);
   });
 
   test("reduced motion renders the complete static frame immediately", () => {
     expect(launchFrameAt(0, true)).toEqual({
-      outer: 1,
-      inner: 1,
       nameOpacity: 1,
       nameOffset: 0,
       settled: true,
@@ -50,10 +41,6 @@ describe("launch motion timeline", () => {
     expect(LAUNCH_TIMING.fade).toBeLessThanOrEqual(200);
     expect(LAUNCH_TIMING.reducedFade).toBeLessThanOrEqual(120);
     expect(LAUNCH_GEOMETRY.archSize).toBe(112);
-  });
-
-  test("path lengths match the 32-unit BrandMark geometry", () => {
-    expect(ARCH_OUTER_LENGTH).toBeCloseTo(57.4159, 3);
-    expect(ARCH_INNER_LENGTH).toBeCloseTo(30.5664, 3);
+    expect(LAUNCH_GEOMETRY.archVisualOffset).toBeCloseTo(1.75, 5);
   });
 });
