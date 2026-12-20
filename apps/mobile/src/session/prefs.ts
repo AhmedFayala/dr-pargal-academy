@@ -4,20 +4,21 @@ import { AppConfigResponseSchema, type AppConfigResponse } from "@dr-pargal/cont
 import type { KeyValueStore } from "../runtime/services";
 import { isThemeChoice, type ThemeChoice } from "../design/theme-choice";
 
-export type Prefs = { locale: Locale; theme: ThemeChoice };
+export type Prefs = { locale: Locale | null; theme: ThemeChoice };
 
 export const PREFS_KEY = "dpa.prefs.v2";
 export const LEGACY_PREFS_KEY = "dpa.prefs.v1";
 export const APP_CONFIG_CACHE_KEY = "dpa.appconfig.v1";
 export const UPDATE_DISMISSED_KEY = "dpa.update.dismissed.v1";
-export const DEFAULT_PREFS: Prefs = { locale: "ar", theme: "system" };
+/** null locale = follow the phone language until the student chooses one. */
+export const DEFAULT_PREFS: Prefs = { locale: null, theme: "system" };
 
 /**
- * Parses both the v2 preference shape and the release-1 v1 shape
- * `{locale, mode}`. A stored v1 mode was an explicit light/dark control (the
- * v1 default was light, but the key only carried a value written by the app),
- * so it is preserved as a manual choice rather than silently overwritten by
- * the new system default. A missing preference defaults to system.
+ * Parses both the v2 preference shape `{locale, theme}` and the release-1 v1
+ * shape `{locale, mode}`. A stored v1 mode was an explicit light/dark control,
+ * and a stored v1 locale was a manual or persisted choice, so both are
+ * preserved rather than silently overwritten by the new system/device defaults.
+ * A missing preference defaults to phone language + system appearance.
  */
 export function parsePrefs(raw: string | null): Prefs {
   if (!raw) return DEFAULT_PREFS;
@@ -25,15 +26,14 @@ export function parsePrefs(raw: string | null): Prefs {
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return DEFAULT_PREFS;
     const record = parsed as Record<string, unknown>;
-    const locale: Locale = record.locale === "en" ? "en" : "ar";
-    const theme: ThemeChoice = isThemeChoice(record.theme)
-      ? record.theme
-      : record.mode === "dark"
-        ? "dark"
-        : record.mode === "light"
-          ? "light"
-          : "system";
-    return { locale, theme };
+    const knownLocale = (value: unknown): Locale | null =>
+      value === "en" ? "en" : value === "ar" ? "ar" : null;
+    if (isThemeChoice(record.theme)) {
+      return { locale: knownLocale(record.locale), theme: record.theme };
+    }
+    const theme: ThemeChoice =
+      record.mode === "dark" ? "dark" : record.mode === "light" ? "light" : "system";
+    return { locale: knownLocale(record.locale), theme };
   } catch {
     return DEFAULT_PREFS;
   }
