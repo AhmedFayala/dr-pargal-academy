@@ -33,6 +33,8 @@ type PathProps = {
   strokeWidth?: number;
   strokeLinecap?: "round" | "butt" | "square";
   strokeLinejoin?: "round" | "miter" | "bevel";
+  strokeDasharray?: string | number[];
+  strokeDashoffset?: number;
   opacity?: number;
 };
 
@@ -45,6 +47,10 @@ export function Path(props: PathProps): ReactNode {
       strokeWidth={props.strokeWidth}
       strokeLinecap={props.strokeLinecap}
       strokeLinejoin={props.strokeLinejoin}
+      strokeDasharray={
+        Array.isArray(props.strokeDasharray) ? props.strokeDasharray.join(" ") : props.strokeDasharray
+      }
+      strokeDashoffset={props.strokeDashoffset}
       opacity={props.opacity}
     />
   );

@@ -62,6 +62,7 @@ import { OfflineState } from "./ui/States";
 import { Screen } from "./ui/Screen";
 import type { OtpOutcome } from "./ui/OtpCode";
 import { SplashGateScreen } from "./screens/SplashGateScreen";
+import { LaunchScreen } from "./screens/LaunchScreen";
 import { BootErrorScreen } from "./screens/BootErrorScreen";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { SignInScreen, type SignInOutcome } from "./screens/SignInScreen";
@@ -153,6 +154,9 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [bootFailure, setBootFailure] = useState(false);
   const [consentError, setConsentError] = useState(false);
+  const [launchVisible, setLaunchVisible] = useState(true);
+  const [bootReady, setBootReady] = useState(false);
+  const hideLaunch = useCallback((): void => setLaunchVisible(false), []);
 
   const localeRef = useRef<Locale>("ar");
   const modeRef = useRef<ThemeMode>("light");
@@ -446,11 +450,13 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
         if (gate.screen === "maintenance" || gate.screen === "essential_update") {
           dispatch({ type: "gate_blocked", screen: gate.screen });
           bootedRef.current = true;
+          setBootReady(true);
           return;
         }
         await resolveSession(servicesValue);
         if (cancelled) return;
         bootedRef.current = true;
+        setBootReady(true);
       } catch {
         if (!cancelled) {
           hideSplash();
@@ -726,18 +732,11 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   };
 
   const renderRoute = (): ReactNode => {
-    if (decision === null) {
-      return (
-        <SplashGateScreen
-          decision={null}
-          loading
-          onRetry={() => undefined}
-          onUpdate={() => undefined}
-        />
-      );
-    }
+    if (services === null) return null;
     switch (route.name) {
       case "splash":
+        // The launch overlay owns the first surface until boot is ready.
+        return null;
       case "maintenance":
       case "essential_update":
         return (
@@ -939,21 +938,6 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     );
   }
 
-  if (!fontsLoaded || services === null) {
-    return (
-      <UiProvider locale={locale} mode={mode}>
-        <InsetsProvider value={insetsValue}>
-          <SplashGateScreen
-            decision={decision}
-            loading
-            onRetry={() => undefined}
-            onUpdate={() => undefined}
-          />
-        </InsetsProvider>
-      </UiProvider>
-    );
-  }
-
   if (consentError) {
     return (
       <UiProvider locale={locale} mode={mode}>
@@ -1045,6 +1029,14 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
                   testID="update-later"
                 />
               </Sheet>
+            ) : null}
+            {launchVisible ? (
+              <LaunchScreen
+                active={fontsLoaded}
+                ready={bootReady}
+                reducedMotion={reducedMotion}
+                onHidden={hideLaunch}
+              />
             ) : null}
           </View>
         </ServicesProvider>

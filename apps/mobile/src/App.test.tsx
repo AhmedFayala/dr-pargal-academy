@@ -216,7 +216,9 @@ describe("boot failure surfaces", () => {
     mocks.useFonts.mockReturnValue([true, null]);
     installRuntime({ restored: "signed_out" });
     render(<App />);
+    await waitFor(() => expect(screen.getByTestId("launch-screen")).toBeTruthy());
     await waitFor(() => expect(screen.getByText("Welcome")).toBeTruthy());
+    await waitFor(() => expect(screen.queryByTestId("launch-screen")).toBeNull());
     await waitFor(() => expect(mocks.hideAsync).toHaveBeenCalled());
   });
 

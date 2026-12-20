@@ -123,9 +123,13 @@ export default function config({ config }: ConfigContext): ExpoConfig {
       [
         "expo-splash-screen",
         {
-          backgroundColor: dashboardTokens.dark.bg,
-          image: "./assets/splash-icon.png",
-          imageWidth: 120,
+          backgroundColor: dashboardTokens.light.bg,
+          image: "./assets/splash-icon-light.png",
+          imageWidth: 140,
+          dark: {
+            backgroundColor: dashboardTokens.dark.bg,
+            image: "./assets/splash-icon-dark.png",
+          },
         },
       ],
       "expo-secure-store",
