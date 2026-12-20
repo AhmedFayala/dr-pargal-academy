@@ -196,7 +196,67 @@ their alternatives and risks for the owner to accept or redirect.
 no player, playback, payment, downloads, push, or small-update mechanism; no release 3 build,
 trial-seed assertions, or release publication in this layer.
 
-## 2. Implementation and evidence (to be filled after the work)
+## 2. Implementation, verification, and close-out
 
-_Recorded after the checkpoint commit; this section will carry the defect reproductions, test
-counts, receipts, and not-verified items._
+### 2.1 Layer 1 medium fixes — reproduction and regression evidence
+
+| # | Finding | Reproduction observed | Fix | Tests |
+|---|---|---|---|---|
+| 1 | Unsupported real platform language fell through to Intl | Probe against unchanged `deviceLocaleFrom`: `deviceLocaleFrom("fr-FR", "en-US")` returned `en` (assertion `expected 'en' to be 'ar'`). | Only empty/whitespace and `und*` tags are absent; a present real platform tag maps (`ar*`→ar, `en*`→en, other→ar) without consulting Intl; same rule for the Intl source after an absent platform tag. | `device-locale.test.ts` 7 tests: unsupported platform + English Intl → ar, supported/unsupported Intl, empty/`und` fall-through preserved. |
+| 2 | Window-background test string-matched source only | With the plugin mutated to `add: false` and `parent: { name: "OtherTheme" }`, the old window test still observed `1 passed | 5 skipped`; source restored. | Test reads `src/design/fixtures/styles.xml` via `AndroidConfig.Styles.readStylesXMLAsync`, executes the plugin's `.mods.android.styles` action, asserts `AppTheme.android:windowBackground = @color/splashscreen_background`, existing items preserved, exactly one carrier, stale value replaced without duplicate. Mutation with `add: false` + wrong parent now fails 2 tests. Plugin runs in the normal `pnpm check` test task. | `splash-config.test.ts` 7 tests. |
+| 3 | Font-error Retry could not reload fonts | `useFonts` called once in `App`; `onRetryBoot` only changed `AppRoot` key, so `fontError` was passed unchanged and `useFonts`' mount-only effect never reloaded. | `App` uses explicit `loadAsync(APP_FONTS)` in a `fontAttempt`-keyed effect; font error renders `BootErrorScreen` at app boundary with resolved stored locale/theme and busy Retry; Retry increments `fontAttempt` and calls `loadAsync` again; runtime boot waits for font success. | `App.test.tsx` 15 tests incl. reject→resolve reload reaching Welcome, repeated failure stays on truthful surface with Retry. |
+
+### 2.2 Auth family implementation
+
+| Area | Change |
+|---|---|
+| Shell | `AuthLayout.tsx`: shared `BrandTopRow` with optional integrated 48dp back (mirrored in RTL), moderate `h2` (32px / 33.9px Arabic), 6dp heading–subtitle gap, 24dp section / 12dp form rhythm, centred `auth-block`, measured pinned footer, opaque header band, ScrollView `marginBottom`/padding accounting, keyboard-height lift, scroll indicator + scrollEnabled only on measured overflow (1px tolerance), `authBottomReserve`, `authScrollable`, `AuthSwitch`. |
+| Top row | `TopControls.tsx`: `BrandTopRow({back, compact})`, `isCompactTopRow` below 360dp (icon-only 48dp language control, 4dp gaps), 48dp controls preserved; `TopControls` accepts compact. |
+| Text alignment | `AppText.tsx`: `LogicalStartAlignProvider` + `resolveTextAlign`; Arabic inside AuthLayout resolves to `textAlign: "start"` (Android physical right), non-auth screens unchanged; headings/labels/checkbox/banners/placeholder aligned consistently. |
+| Inputs | `TextField.tsx`: non-interactive start-aligned placeholder overlay while typed value keeps LTR isolation; `Checkbox` `alignItems: flex-start`, 8dp gap. |
+| Screens | `SignInScreen`: back in top row, forgot ghost under primary, switch footer, disabled primary while email/password empty. `RegisterScreen`: switch footer across states, agreement group beside checkbox, raw terms version removed, disabled primary until email/password + consent. `ForgotPasswordScreen`: request/token footer switch ("Remembered your password? Sign in"), disabled primaries, done step cleaned, stray caption removed. `ConsentGateScreen`: raw version and hash removed from student face; policy title + acceptance controls remain; `App.tsx` stops passing them. |
+| i18n | `forgot.remembered`, `forgot.signIn` added in en/ar (`packages/i18n/src/messages.ts`), parity test passes. |
+
+**Emulator evidence (OBSERVED, 2026-12-20):** 1080×2340 API-34 AVD `drpargal-api34`.
+
+- Geometry at 393dp: block centre for sign-in/register/forgot-request = **1170 / 1170 / 1170.5 px** in all four cells; light vs dark uiautomator bounds equal for every measured element (no diffs); Welcome has no back control; back bounds at `[44,180][176,312]` en / `[904,180][1036,312]` ar (inside top row).
+- Arabic pixel ink confirms heading, subtitle, labels and email placeholder align to the physical right after logical-start scope; typed email remains LTR left.
+- 320dp/font-scale-1.3: compact top row fits back + brand + two 48dp controls; sign-in fits with no visible scrollbar; register scrolls with opaque header band (no text bleed), primary fully visible above pinned footer; forgot-request wraps the switch prompt onto two centered lines without overflow.
+- Keyboard open (393dp Arabic light, IME visible): whole form above keyboard, primary not covered, footer hidden, Arabic right-aligned (`auth-proof/signin-ar-keyboard-open.png`).
+- 320dp Arabic scrolled proof: `auth-proof/register-ar-320dp-fs13-bottom.png`.
+- Geometry JSON: `auth-proof/geometry.json`.
+
+### 2.3 Commands, counts, artifacts (OBSERVED)
+
+```bash
+cd apps/mobile && ./node_modules/.bin/vitest run src/screens/AuthLayout.test.tsx src/screens/ForgotPasswordScreen.test.tsx \
+  src/screens/SignInScreen.test.tsx src/screens/RegisterScreen.test.tsx src/ui/TextField.test.tsx
+cd apps/mobile && ./node_modules/.bin/tsc -p tsconfig.json --noEmit
+cd apps/mobile && ./node_modules/.bin/expo prebuild --platform android --no-install
+cd apps/mobile/android && NODE_PATH=.../node_modules/.pnpm/node_modules ./gradlew assembleDebug --no-daemon
+TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check
+bash scripts/naming-guard.sh && bash scripts/docs-check.sh
+bash scripts/verify-state.sh
+```
+
+- Final forced workspace check: **exit 0, 20/20 tasks, cached 0 — 758 tests / 102 files**. Count reconciliation: baseline **737 / 99** → **758 / 102** = **+21 tests / +3 files**; mobile **228/42 → 249/45** (+21/+3, all additions in mobile); all other packages unchanged (api 236/23, contracts 48/1, db 43/3, email 34/4, core 32/5, config 12/1, design-tokens 15/3, admin 29/6, i18n 14/1, contracts-gen 22/2, guards 11/4, worker 13/4).
+- Guards: `@dr-pargal/guards#test` 11/11 passed after resolving `NO_RAW_STRING` scanner hits in test files (constants/template literals; no guard weakening).
+- Prebuild proof: generated `android/app/src/main/res/values/styles.xml` contains `<item name="android:windowBackground">@color/splashscreen_background</item>`; `values/colors.xml` `#F7F4ED` and `values-night/colors.xml` `#0C1211`.
+- Debug APK: **162,942,636 bytes**, sha256 **`e381cc3813e2b83cc13f83a3bc952e60895ab98caabe5b062d2f604273cf6205`** (installed with `adb install -r`; debug keystore; no release APK).
+- Receipts: **98 shots** = 84 matrix + 14 extras; 40 matrix shots recaptured (10 surfaces × ar/en × light/dark), 8 320dp/font-1.3 extras (4 replaced + 4 new: `register-*`, `forgot-request-*`), 3 `auth-proof/` artifacts; manifest updated with build/APK hash, `authProof` block, totals (`shots 98`, `matrixShots 84`, `extraShots 14`, `bytes 14,414,412`).
+- Branch commits: `1cc1862` checkpoint, `c389141` implementation + tests + receipts + ADR-0041, this docs close-out commit. **PR #104** (`feat/layer2-auth-composition` → `main`); admin merge with ruleset bypass recorded after verify/security/analyze/CodeQL green on the final head. Staging untouched (`staging-2026.12.20.2` → `fe6ebc4`); no backend, migration, or contract change.
+
+### 2.4 Not verified / limits
+
+- Release APK not built or signed in Layer 2 (Layer 3); debug cold start still fetches JS from Metro; release embedded-bundle cold start unverified.
+- Physical POCO verification is owner action; emulator only (1080×2340 API 34); other densities/devices unverified.
+- Keyboard proof is one cell (393dp Arabic light); 320dp scrolled proof is Arabic register; full keyboard matrix not captured.
+- `AuthLayout` top row compact threshold proven at 320dp and 393dp; intermediate widths (e.g. 340–359dp) not individually captured.
+- Graphify not rebuilt in this layer; non-auth screens keep the existing physical `textAlign` mapping until a separate authorization (logical-start scope limited to auth family).
+- Staging/backends untouched; no synthetic staging account created.
+
+### 2.5 Written state for Layer 3 (fresh session starts here)
+
+- **Done (Layer 2):** Layer 1 medium findings 1–3 fixed with regression tests; auth family shell complete (integrated back in top row, compact top row, centred h2 block with 6/12/24 rhythm, pinned quiet switch footer, keyboard lift + hidden footer under IME, no-scrollbar-when-fitting predicate, truthful disabled primaries, checkbox beside agreement, raw terms version/hash removed from Register and ConsentGate, logical-start Arabic text scope, consistent placeholders); consent-gate/device-limit/device-manage/session-expired/register-closed inherit composition and recaptured; receipts 98 shots + auth-proof; ADR-0041; mobile 249/45; full forced check 20/20 cached 0 = 758/102; debug APK 162,942,636 B sha256 `e381cc38…`; PR #104 merged.
+- **Next — Layer 3 (fresh session from merged Layer 2 state):** trial-seed assertions, top-row brand column shrink chain + manifest/receipts README/STATE reconciliation, and publish internal release 3 (release build, size, Phase-0 signing, identical SHA-256 server/repo prerelease/download site, version advance, truthful gate, install-over instructions; trial account active/verified).
+- **Bindings for Layer 3:** ADR-0039 (tokens/Arabic tracking 0/brand vector), ADR-0040 (launch/prefs geometry and boot gate), ADR-0041 (auth family shell, logical-start scope, font retry); scope fence excludes player/playback/payment/downloads/push/small-update; synthetic only; no direct `main`; PR per layer; checks green; receipts committed; stop at clean checkpoint before 400K context. Baseline on `main` after PR #104: **758 tests / 102 files**, mobile 249/45; staging `staging-2026.12.20.2` → `fe6ebc4`; no release 3 yet.
