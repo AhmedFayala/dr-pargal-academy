@@ -6,6 +6,7 @@ import {
   Keyboard,
   Linking,
   View,
+  useColorScheme,
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,7 +27,6 @@ import {
 } from "@expo-google-fonts/inter";
 import type { DeviceListResponse } from "@dr-pargal/contracts";
 import type { Locale, MessageKey } from "@dr-pargal/i18n";
-import type { ThemeMode } from "@dr-pargal/design-tokens";
 import { ApiError } from "./api/client";
 import { consentAcceptance, type ConsentRequirementItem } from "./auth/consent";
 import { checkConsent, type ConsentCheckResult } from "./auth/consent-check";
@@ -44,6 +44,7 @@ import {
 } from "./navigation/navigation";
 import { createRuntime, kv } from "./runtime/native";
 import {
+  DEFAULT_PREFS,
   loadDismissedVersion,
   loadPrefs,
   readCachedConfig,
@@ -51,6 +52,7 @@ import {
   savePrefs,
   writeCachedConfig,
 } from "./session/prefs";
+import { resolveThemeMode, type ThemeChoice } from "./design/theme-choice";
 import { SessionError, type SessionSnapshot } from "./session/session";
 import { InsetsProvider } from "./ui/insets";
 import { UiProvider, createUiValue } from "./ui/UiProvider";
@@ -134,7 +136,9 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   });
 
   const [locale, setLocale] = useState<Locale>("ar");
-  const [mode, setMode] = useState<ThemeMode>("light");
+  const systemScheme = useColorScheme();
+  const [themeChoice, setThemeChoiceState] = useState<ThemeChoice>("system");
+  const mode = resolveThemeMode(themeChoice, systemScheme);
   const [services, setServices] = useState<AppServices | null>(null);
   const [nav, setNav] = useState<NavState>(initialNav);
   const [decision, setDecision] = useState<GateDecision | null>(null);
@@ -159,7 +163,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   const hideLaunch = useCallback((): void => setLaunchVisible(false), []);
 
   const localeRef = useRef<Locale>("ar");
-  const modeRef = useRef<ThemeMode>("light");
+  const themeChoiceRef = useRef<ThemeChoice>("system");
   const servicesRef = useRef<AppServices | null>(null);
   const navRef = useRef<NavState>(initialNav);
   const dmRef = useRef<DeviceManagement | null>(null);
@@ -178,7 +182,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
   );
 
   localeRef.current = locale;
-  modeRef.current = mode;
+  themeChoiceRef.current = themeChoice;
   servicesRef.current = services;
   navRef.current = nav;
   pendingRequirementRef.current = pendingRequirement;
@@ -417,12 +421,12 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     let cancelled = false;
     void (async () => {
       try {
-        const prefs = await loadPrefs(kv).catch(() => ({ locale: "ar" as const, mode: "light" as const }));
+        const prefs = await loadPrefs(kv).catch(() => DEFAULT_PREFS);
         if (cancelled) return;
         localeRef.current = prefs.locale;
-        modeRef.current = prefs.mode;
+        themeChoiceRef.current = prefs.theme;
         setLocale(prefs.locale);
-        setMode(prefs.mode);
+        setThemeChoiceState(prefs.theme);
         const storedDismissed = await loadDismissedVersion(kv).catch(() => null);
         if (cancelled) return;
         if (storedDismissed !== null) {
@@ -678,7 +682,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     setLocale(next);
     const rt = servicesRef.current;
     if (!rt) return;
-    await savePrefs(rt.kv, { locale: next, mode: modeRef.current }).catch(() => undefined);
+    await savePrefs(rt.kv, { locale: next, theme: themeChoiceRef.current }).catch(() => undefined);
     if (rt.session.getState().status === "signed_in") {
       try {
         const updated = await rt.session.request((token) =>
@@ -691,11 +695,11 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     }
   }, []);
 
-  const changeMode = useCallback((next: ThemeMode): void => {
-    modeRef.current = next;
-    setMode(next);
+  const changeThemeChoice = useCallback((next: ThemeChoice): void => {
+    themeChoiceRef.current = next;
+    setThemeChoiceState(next);
     const rt = servicesRef.current;
-    if (rt) void savePrefs(rt.kv, { locale: localeRef.current, mode: next }).catch(() => undefined);
+    if (rt) void savePrefs(rt.kv, { locale: localeRef.current, theme: next }).catch(() => undefined);
   }, []);
 
   const signOut = useCallback(async (): Promise<void> => {
@@ -714,7 +718,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     dispatch({ type: "signed_out" });
   }, [clearConsentRetry, dispatch]);
 
-  const ui = createUiValue(locale, mode);
+  const ui = createUiValue(locale, mode, themeChoice);
   const route = nav.route;
   const sheetVisible =
     updateSheetVisible(decision, route.name) &&
@@ -911,7 +915,7 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
                 appVersion={services?.appVersion ?? "1.0.0"}
                 onSignOut={signOut}
                 onChangeLocale={changeLocale}
-                onChangeTheme={changeMode}
+                onChangeTheme={changeThemeChoice}
                 onOpenSite={() => {
                   void Linking.openURL(SITE_URL);
                 }}
@@ -964,10 +968,11 @@ function AppRoot({ onRetryBoot }: { onRetryBoot: () => void }): ReactNode {
     <UiProvider
       locale={locale}
       mode={mode}
+      themeChoice={themeChoice}
       onLocaleChange={(next) => {
         void changeLocale(next);
       }}
-      onModeChange={changeMode}
+      onThemeChoiceChange={changeThemeChoice}
     >
       <InsetsProvider
         value={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import type { Locale } from "@dr-pargal/i18n";
-import type { ThemeMode } from "@dr-pargal/design-tokens";
+import type { ThemeChoice } from "../design/theme-choice";
 import type { UserProfile } from "@dr-pargal/contracts";
 import { useServices } from "../runtime/services";
 import { errorMessageKey } from "../api/errors";
@@ -26,7 +26,7 @@ export function AccountScreen({
   appVersion: string;
   onSignOut: () => Promise<void>;
   onChangeLocale: (locale: Locale) => Promise<void>;
-  onChangeTheme: (mode: ThemeMode) => void;
+  onChangeTheme: (mode: ThemeChoice) => void;
   onOpenSite: () => void;
 }): ReactNode {
   const ui = useUi();
@@ -174,21 +174,22 @@ export function AccountScreen({
         <AppText role="label" color="text-muted">
           {ui.t("account.theme")}
         </AppText>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={ui.t("account.theme.light")}
-              onPress={() => onChangeTheme("light")}
-              variant={ui.mode === "light" ? "primary" : "secondary"}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button
-              label={ui.t("account.theme.dark")}
-              onPress={() => onChangeTheme("dark")}
-              variant={ui.mode === "dark" ? "primary" : "secondary"}
-            />
-          </View>
+        <View style={{ flexDirection: "column", gap: 8 }}>
+          <Button
+            label={ui.t("account.theme.system")}
+            onPress={() => onChangeTheme("system")}
+            variant={ui.themeChoice === "system" ? "primary" : "secondary"}
+          />
+          <Button
+            label={ui.t("account.theme.light")}
+            onPress={() => onChangeTheme("light")}
+            variant={ui.themeChoice === "light" ? "primary" : "secondary"}
+          />
+          <Button
+            label={ui.t("account.theme.dark")}
+            onPress={() => onChangeTheme("dark")}
+            variant={ui.themeChoice === "dark" ? "primary" : "secondary"}
+          />
         </View>
         <AppText role="small" color="text-muted">
           {`${ui.t("account.preferences.speed")}: ${ui.t("account.preferences.speed.unavailable")}`}

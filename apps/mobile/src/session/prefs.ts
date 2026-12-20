@@ -2,14 +2,23 @@ import type { Locale } from "@dr-pargal/i18n";
 import type { ThemeMode } from "@dr-pargal/design-tokens";
 import { AppConfigResponseSchema, type AppConfigResponse } from "@dr-pargal/contracts";
 import type { KeyValueStore } from "../runtime/services";
+import { isThemeChoice, type ThemeChoice } from "../design/theme-choice";
 
-export type Prefs = { locale: Locale; mode: ThemeMode };
+export type Prefs = { locale: Locale; theme: ThemeChoice };
 
-export const PREFS_KEY = "dpa.prefs.v1";
+export const PREFS_KEY = "dpa.prefs.v2";
+export const LEGACY_PREFS_KEY = "dpa.prefs.v1";
 export const APP_CONFIG_CACHE_KEY = "dpa.appconfig.v1";
 export const UPDATE_DISMISSED_KEY = "dpa.update.dismissed.v1";
-export const DEFAULT_PREFS: Prefs = { locale: "ar", mode: "light" };
+export const DEFAULT_PREFS: Prefs = { locale: "ar", theme: "system" };
 
+/**
+ * Parses both the v2 preference shape and the release-1 v1 shape
+ * `{locale, mode}`. A stored v1 mode was an explicit light/dark control (the
+ * v1 default was light, but the key only carried a value written by the app),
+ * so it is preserved as a manual choice rather than silently overwritten by
+ * the new system default. A missing preference defaults to system.
+ */
 export function parsePrefs(raw: string | null): Prefs {
   if (!raw) return DEFAULT_PREFS;
   try {
@@ -17,15 +26,28 @@ export function parsePrefs(raw: string | null): Prefs {
     if (typeof parsed !== "object" || parsed === null) return DEFAULT_PREFS;
     const record = parsed as Record<string, unknown>;
     const locale: Locale = record.locale === "en" ? "en" : "ar";
-    const mode: ThemeMode = record.mode === "dark" ? "dark" : "light";
-    return { locale, mode };
+    const theme: ThemeChoice = isThemeChoice(record.theme)
+      ? record.theme
+      : record.mode === "dark"
+        ? "dark"
+        : record.mode === "light"
+          ? "light"
+          : "system";
+    return { locale, theme };
   } catch {
     return DEFAULT_PREFS;
   }
 }
 
 export async function loadPrefs(kv: KeyValueStore): Promise<Prefs> {
-  return parsePrefs(await kv.get(PREFS_KEY));
+  const current = await kv.get(PREFS_KEY);
+  if (current !== null) return parsePrefs(current);
+  const legacy = await kv.get(LEGACY_PREFS_KEY);
+  if (legacy === null) return DEFAULT_PREFS;
+  const migrated = parsePrefs(legacy);
+  await kv.set(PREFS_KEY, JSON.stringify(migrated));
+  await kv.remove(LEGACY_PREFS_KEY);
+  return migrated;
 }
 
 export async function savePrefs(kv: KeyValueStore, prefs: Prefs): Promise<void> {
@@ -66,3 +88,6 @@ export async function saveDismissedVersion(
 ): Promise<void> {
   await kv.set(UPDATE_DISMISSED_KEY, String(versionCode));
 }
+
+/** Re-export for callers that only need the resolved mode type. */
+export type { ThemeMode };
