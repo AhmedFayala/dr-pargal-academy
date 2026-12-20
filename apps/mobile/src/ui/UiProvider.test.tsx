@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { UiProvider, useUi } from "./UiProvider";
 import { TopControls } from "./TopControls";
 import { AppText } from "./AppText";
+import type { ThemeChoice } from "../design/theme-choice";
 
 afterEach(() => cleanup());
 
@@ -22,9 +23,16 @@ function Probe() {
 
 function Switcher() {
   const [locale, setLocale] = useState<"ar" | "en">("ar");
-  const [mode, setMode] = useState<"light" | "dark">("light");
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("system");
+  const mode = themeChoice === "dark" ? "dark" : "light";
   return (
-    <UiProvider locale={locale} mode={mode} onLocaleChange={setLocale} onModeChange={setMode}>
+    <UiProvider
+      locale={locale}
+      mode={mode}
+      themeChoice={themeChoice}
+      onLocaleChange={setLocale}
+      onThemeChoiceChange={setThemeChoice}
+    >
       <Probe />
     </UiProvider>
   );
@@ -44,10 +52,10 @@ describe("direction and theme switch live without reload", () => {
 
   test("theme toggle changes mode and colours but not the geometry tokens", () => {
     render(<Switcher />);
-    const before = screen.getByLabelText("تبديل المظهر");
+    const before = screen.getByLabelText("تبديل المظهر — حسب النظام");
     fireEvent.click(before);
     expect(screen.getByTestId("mode").textContent).toBe("dark");
-    expect(screen.getByLabelText("تبديل المظهر")).toBeTruthy();
+    expect(screen.getByLabelText("تبديل المظهر — داكن")).toBeTruthy();
     // direction unchanged by theme
     expect(screen.getByTestId("dir").textContent).toBe("rtl");
   });

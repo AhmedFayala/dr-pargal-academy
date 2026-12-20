@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable } from "react-native";
+import { manualToggleChoice } from "../design/theme-choice";
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";
 import { useUi } from "./UiProvider";
@@ -15,7 +16,13 @@ export function TopControls(): ReactNode {
   const languageShort = ui.t(
     ui.locale === "ar" ? "shell.language.english" : "shell.language.arabic",
   );
-  const themeLabel = ui.t("app.theme.toggle");
+  const themeChoiceKey =
+    ui.themeChoice === "system"
+      ? "app.theme.system"
+      : ui.themeChoice === "light"
+        ? "app.theme.light"
+        : "app.theme.dark";
+  const themeLabel = `${ui.t("app.theme.toggle")} — ${ui.t(themeChoiceKey)}`;
   return (
     <>
       <Pressable
@@ -42,7 +49,7 @@ export function TopControls(): ReactNode {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={themeLabel}
-        onPress={() => ui.setMode?.(ui.mode === "light" ? "dark" : "light")}
+        onPress={() => ui.setThemeChoice?.(manualToggleChoice(ui.mode))}
         style={({ pressed }) => ({
           minWidth: 48,
           minHeight: 48,

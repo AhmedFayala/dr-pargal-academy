@@ -1,9 +1,15 @@
 import { describe, expect, test } from "vitest";
 import {
+  DEFAULT_PREFS,
+  LEGACY_PREFS_KEY,
+  PREFS_KEY,
   UPDATE_DISMISSED_KEY,
   loadDismissedVersion,
+  loadPrefs,
   parseDismissedVersion,
+  parsePrefs,
   saveDismissedVersion,
+  savePrefs,
 } from "./prefs";
 import type { KeyValueStore } from "../runtime/services";
 
@@ -20,6 +26,35 @@ function memoryKv(): KeyValueStore & { data: Map<string, string> } {
     },
   };
 }
+
+describe("theme preference migration and persistence", () => {
+  test("a fresh install defaults to system appearance", () => {
+    expect(DEFAULT_PREFS.theme).toBe("system");
+    expect(parsePrefs(null)).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs("not json")).toEqual(DEFAULT_PREFS);
+  });
+
+  test("v1 light and dark choices survive the v2 migration as manual choices", async () => {
+    const kv = memoryKv();
+    kv.data.set(LEGACY_PREFS_KEY, JSON.stringify({ locale: "en", mode: "dark" }));
+    const loaded = await loadPrefs(kv);
+    expect(loaded).toEqual({ locale: "en", theme: "dark" });
+    expect(JSON.parse(kv.data.get(PREFS_KEY) ?? "null")).toEqual(loaded);
+    expect(kv.data.has(LEGACY_PREFS_KEY)).toBe(false);
+
+    const lightKv = memoryKv();
+    lightKv.data.set(LEGACY_PREFS_KEY, JSON.stringify({ locale: "ar", mode: "light" }));
+    expect(await loadPrefs(lightKv)).toEqual({ locale: "ar", theme: "light" });
+  });
+
+  test("manual system/light/dark choices round-trip through v2", async () => {
+    const kv = memoryKv();
+    for (const theme of ["system", "light", "dark"] as const) {
+      await savePrefs(kv, { locale: "ar", theme });
+      expect(await loadPrefs(kv)).toEqual({ locale: "ar", theme });
+    }
+  });
+});
 
 describe("update sheet dismissal persistence", () => {
   test("only a positive integer version code is a valid dismissal", () => {
