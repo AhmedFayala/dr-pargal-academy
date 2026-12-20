@@ -148,6 +148,121 @@ plan and evidence belong to the Layer 2 session, from this session's written sta
   dimensions, config strings and token contrast only; neither reads a pixel from the PNGs, so a
   cream-on-cream splash or wrong icon background would pass.
 
-## 3. Implementation, tests, receipts
+## 3. Close-out record
 
-_To be completed in this session as code, tests, receipts and written state land._
+**PR:** #103 (`fix/layer1-launch-preferences` → `main`; branch commits `f0d9bf1` checkpoint,
+`56be172` implementation + tests + receipts + ADR-0040, this docs close-out commit). **Staging
+untouched; no backend, migration, contract, schema, or other package change.**
+
+### 3.1 Implementation
+
+| Defect | Fix | Files |
+|---|---|---|
+| 1 Launch wordmark truncation | `App` now waits for stored prefs + font settlement before mounting `AppRoot`, so the launch wordmark is measured with the bundled fonts; launch wordmark wrapper is full width and starts from the completed arch; wordmark animation only (`nameDelay` 120 ms, `name` 240 ms, settled 360 ms, reduced motion static). | `App.tsx`, `LaunchScreen.tsx`, `launch-motion.ts`, tests |
+| 2 Stored prefs before first frame | Boot gate loads `loadPrefs` before any branded React frame; `initialPrefs`/resolved `deviceLocale` initialise state (system + phone language only on first launch); `launchStarted` flips after native-splash hide; holding view uses system splash bg; legacy migration returns parsed v1 choice even when v2 write/remove fails and deletes v1 only after v2 success. | `App.tsx`, `prefs.ts`, tests |
+| 3 Native-splash handoff + status bar | Arch anchored on native geometry (`archVisualOffset: 1.75`, 112 dp box, visual centre = window centre) with matching 140 dp splash image geometry; native splash stays until first React frame + two rAF; launch content fades over opaque launch background and overlay unmounts before Welcome (no ghost); `expo-status-bar` drives icons from resolved mode; `with-window-background` plugin sets `android:windowBackground=@color/splashscreen_background`. | `LaunchScreen.tsx`, `launch-motion.ts`, `app.config.ts`, `plugins/with-window-background.js`, `App.tsx` |
+| 4 Device language + legacy persistence | `usableTag` treats empty/whitespace/`und*` as absent; `deviceLocaleFrom` falls through platform → Intl → Arabic-first; `loadPrefs` failure-safe migration with v1 preserved until v2 stored. | `device-locale.ts`, `prefs.ts`, tests |
+| 5 Pixel-sampled asset tests | Node `zlib` RGBA PNG decoder; tests assert actual icon/adaptive/monochrome/splash pixels, contrast against configured backgrounds, identical light/dark alpha masks, splash geometry vs launch arch; mutation check failed 4 tests then assets restored. | `src/test/png.ts`, `app-icon.test.ts`, `splash-config.test.ts` |
+
+### 3.2 Commands and gates (OBSERVED, 2026-12-20 UTC)
+
+```bash
+cd apps/mobile && ./node_modules/.bin/vitest run        # 42 files, 228 tests passed
+./node_modules/.bin/tsc -p tsconfig.json --noEmit       # pass
+./node_modules/.bin/expo prebuild --platform android --no-install   # regenerated android/
+cd android && NODE_PATH=.../node_modules/.pnpm/node_modules ./gradlew assembleDebug --no-daemon
+# BUILD SUCCESSFUL in 2m 23s; 308 tasks (280 executed)
+# debug APK 162,942,640 B sha256 9f4e395d560b96500f30be4af3bd2e1e19c60b2606424040b3512d0c427f342e
+TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check
+# exit 0, 20/20 tasks, cached 0 (737 tests / 99 files)
+bash scripts/naming-guard.sh && bash scripts/docs-check.sh   # PASS / PASS
+bash scripts/verify-state.sh                                  # PASS (staging untouched)
+```
+
+- **Count reconciliation:** baseline **725 tests / 99 files** → **737 tests / 99 files** (+12 tests,
+  +0 files; mobile 216/42 → 228/42; all other packages unchanged; file count checked with
+  `git ls-files '*.test.ts' '*.test.tsx' = 99`, mobile 42).
+- **One forced-run flake (recorded, not changed):** the first forced full run failed only
+  `services/api/src/admin/gate.test.ts > a tampered signature...` because its tamper helper
+  replaces the last two base64url characters with `xx`; a rare non-tampered suffix can equal
+  `xx`. Isolated rerun 6/6 passed and the next forced full run exited 0 with 737/99; no test or
+  threshold was changed (out of scope).
+- **Prebuild proof:** generated `android/app/src/main/res/values/styles.xml` contains
+  `<item name="android:windowBackground">@color/splashscreen_background</item>`; values
+  `#F7F4ED` and values-night `#0C1211` present.
+- **Mutation proof for pixel tests (OBSERVED):** temporary cream-on-cream `splash-icon-light.png`
+  and cream `icon.png` produced 4 failing tests (`expected '#F7F4ED' to be '#0F4A3D'`, splash
+  accent pixel count 0 > 10000, alpha-mask mismatch 23948, centre 256 vs 255.5); assets restored
+  from git, tests pass again.
+
+### 3.3 Receipts and evidence
+
+- `apps/mobile/receipts/screens/launch-{ar,en}-{light,dark}.png`: recaptured from stored manual
+  prefs. Full wordmark (en line 1 ink 202 px, ar 139 px); arch centre `(539.5, 1170.0)` in all
+  four; backgrounds `#F7F4ED` / `#0C1211`; status icon means ≈117 (dark on light) and ≈223
+  (light on dark). SHA-256/bytes in `manifest.json`.
+- `apps/mobile/receipts/launch-handoff/`: `native-splash-{light,dark}.png`, `launch-{light,dark}.png`,
+  `handoff.json` — native splash arch centre y=1169.0 vs launch y=1170.0 (1 px AA bbox), same
+  215×244 px visual mark, same background and status icon tone across the handoff.
+- `apps/mobile/receipts/launch-motion/`: `01-arch-handoff.png` (arch complete, name opacity 0),
+  `02-wordmark-reveal.png` (mid fade), `03-name-settled.png`, `04-launch-fading.png` (content
+  fading over opaque bg), `05-welcome-no-overlap.png` (Welcome only). Frame analysis of the
+  screenrecord: frames 191→197 show arch-only → partial wordmark → settled; frames 293–298 show
+  faded/blank background before Welcome at 299; no frame contains launch + Welcome together.
+- `apps/mobile/receipts/manifest.json` updated (generatedAt `2026-12-20T03:32:11Z`, 94 shots,
+  totals bytes 13,850,656, debug build 162,942,640 B / `9f4e395d…`, plus `launchMotion` 5 and
+  `launchHandoff` 4 entries) and `apps/mobile/receipts/README.md` updated.
+
+### 3.4 Not verified / limits
+
+- **Release APK not built or signed in Layer 1; physical POCO verification is owner action.**
+  The debug APK fetches JS from Metro and shows a pre-JS black window interval on cold start; the
+  release embedded-bundle cold start (no Metro interval) was not built in this layer and belongs
+  to Layer 3 release 3.
+- Android's OS-owned native splash follows the system DayNight mode. A stored manual theme
+  opposite the system mode crosses the native-splash boundary (system splash → stored-theme
+  launch); no synchronous JS read of the encrypted store exists before that window. The first
+  React frame and every later frame use the stored choice; unit/App tests prove no intermediate
+  React theme/language frame.
+- Native splash/launch alignment is verified on the 1080×2340 API-34 emulator and by shared
+  geometry tests; other densities/devices are unverified.
+- Graphify was not rebuilt in this close-out (not in Layer 1 close-out scope); no backend/staging
+  deploy was performed.
+- A pre-existing rare non-deterministic `gate.test.ts` tamper helper was observed once (see
+  §3.2); not modified.
+
+### 3.5 Written state for Layer 2 (fresh session starts here)
+
+- **Done (Layer 1):** launch wordmark full in ar/en × light/dark; stored manual theme/language
+  read before first branded React frame; system/device defaults on first launch; native splash
+  hands off to centred arch and wordmark reveal; content-only fade with no Welcome ghost; status
+  icons correct both themes; window background day/night; empty/`und` language falls through to
+  Intl; legacy preference failure-safe migration; pixel-sampled icon/splash tests; ADR-0040;
+  receipts/manifest/README; full gates 737/99.
+- **Remaining (this assignment):**
+  1. **Layer 2 (fresh session from merged Layer 1 state): auth-screen composition.** Redesign
+     sign-in, create-account, reset-password as one family with Welcome: back arrow integrated in
+     the top row (no lone-arrow row), form block centred as one unit with rhythmic spacing,
+     moderate heading, subtitle close under heading, switch link fixed quietly at bottom
+     (`new here` / `already have an account` / `remembered it`), forgot-password quiet under the
+     sign-in button, checkbox immediately beside agreement text, terms version human-readable
+     or removed from student face, consistent Arabic placeholder alignment, no visible scrollbar
+     when nothing scrolls, primary button state honest while fields empty; identical geometry
+     light/dark and ar/en; 320dp and font-scale 1.3 proven; receipts all three screens ar/en ×
+     light/dark. Start with a fresh partner checkpoint (preview in §1.5) and verify current
+     defects before changing.
+  2. **Layer 3 (fresh session from Layer 2 state):** trial-seed assertions, top-row brand
+     column shrink chain + manifest/receipts README/STATE reconciliation, and publish internal
+     release 3 (release build, size, Phase-0 signing, identical SHA-256 server/repo prerelease/
+     download site, version advance, truthful gate, install-over instructions; trial account
+     active/verified).
+- **Decisions that bind Layer 2/3:** ADR-0039 (D1 typography/tokens, Arabic tracking 0, brand
+  vector) and ADR-0040 (launch/prefs architecture, no ghost overlay, boot gate); scope fence
+  excludes player, playback, payment, downloads, push, small-update mechanism; synthetic data
+  only; no direct `main` commits; PR per layer; checks green; receipts committed; session stops at
+  clean checkpoint before 400K context.
+- **Evidence to start from:** `docs/STATE.md`, `docs/SESSION-HANDOFF.md`, `docs/adr/0040-*.md`,
+  this file, `apps/mobile/receipts/{screens,launch-handoff,launch-motion}/manifest.json`.
+  Baseline on `main` after PR #103: **737 tests / 99 files**, mobile 228/42; `main` has no release
+  3 yet; staging remains `staging-2026.12.20.2` → `fe6ebc4`.
+

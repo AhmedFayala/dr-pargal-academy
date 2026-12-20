@@ -4,6 +4,15 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Fixed — Layer 1 launch and preferences (2026-12-20, PR #103)
+
+- **Launch wordmark (defect 1):** `App` now waits for stored prefs and font settlement before mounting `AppRoot`, so the two-line wordmark is measured with bundled fonts; the launch wrapper is full width, starts from the completed arch, animates only the wordmark rise/fade (120 ms delay + 240 ms; settled 360 ms; reduced motion static), and holds the full brand name in ar/en × light/dark (no clip/ellipsis).
+- **Stored preferences before the first frame (defect 2):** boot gate reads `loadPrefs` before any branded React frame; system theme and phone language remain first-launch defaults; manual choices initialize `AppRoot` and are never overridden; legacy v1→v2 migration returns the parsed choice even when v2 write/remove fails and deletes v1 only after a successful write.
+- **Native-splash handoff and status bar (defect 3):** launch arch is anchored on native-splash geometry (112 dp SVG box, `archVisualOffset: 1.75`, visual centre at window centre; native 140 dp splash image content matches), native splash hides after the first React frame + two rAF, launch content fades out over the opaque launch background and unmounts before Welcome (no ghost overlap), `expo-status-bar` drives icon colour from resolved mode, and `with-window-background.js` sets Android `windowBackground` to the day/night `@color/splashscreen_background`.
+- **Language fallback and preference failure safety (defect 4):** empty/whitespace and `und*` device tags are treated as absent and fall through Intl before the documented Arabic-first default; preference migration preserves legacy choices on storage failures.
+- **Pixel-sampled asset tests (defect 5):** Node `zlib` PNG decoder + assertions on actual icon/adaptive/monochrome/splash pixels, accent-vs-background contrast, byte-identical light/dark splash alpha masks, and splash-versus-launch geometry; temporary cream-on-cream mutation failed 4 tests (assets restored).
+- **Tests / receipts / docs:** mobile 228 tests / 42 files; forced `TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check` exit 0, 20/20, cached 0 — **737 tests / 99 files** (+12/+0 vs 725/99); launch receipts recaptured (ar/en × light/dark), `launch-handoff/` with `handoff.json`, five `launch-motion/` frames, manifest/README updated; debug APK 162,942,640 B sha256 `9f4e395d…`; ADR-0040; `docs/verification/INCREMENT-LAUNCH-PREFERENCES.md` §1–§3; staging untouched; release APK/device verification deferred to Layer 3.
+
 ### Fixed — A1 final fix increment (2026-12-20, PR #90)
 
 - **Boot splash on font error (H1):** the native splash now hides when fonts settle — loaded or failed — in one `AppRoot` effect, so `BootErrorScreen` is reachable on a real device; tests spy `hideAsync` and assert it on font error, boot rejection and successful boot.
