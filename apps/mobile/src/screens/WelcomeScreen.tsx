@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { AppText } from "../ui/AppText";
-import { BrandLockup, BrandMark } from "../ui/Brand";
+import { BrandMark } from "../ui/Brand";
 import { Button } from "../ui/Button";
 import { Banner } from "../ui/Surfaces";
-import { TopControls } from "../ui/TopControls";
+import { BrandTopRow } from "../ui/TopControls";
 import { useInsets } from "../ui/insets";
 import { useUi } from "../ui/UiProvider";
 import { LegalFooter } from "./AuthLayout";
@@ -28,24 +28,15 @@ export function WelcomeScreen({
   return (
     <View style={{ flex: 1, backgroundColor: ui.theme.colors.bg }}>
       <View
-        testID="welcome-top-row"
         style={{
           position: "absolute",
           top: insets.top + WELCOME_HEADER_GAP,
           left: 16,
           right: 16,
           zIndex: 2,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-          flexWrap: "nowrap",
         }}
       >
-        <BrandLockup size="sm" />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          <TopControls />
-        </View>
+        <BrandTopRow />
       </View>
 
       <ScrollView
