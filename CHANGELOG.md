@@ -4,6 +4,15 @@ All notable changes to this repository are recorded here. The format follows Kee
 
 ## [Unreleased]
 
+### Added — internal release 1 (2026-12-20, PR #91; staging-2026.12.20.1)
+
+- **Staging API door for the app:** `staging-api.ahmedsaleh.pro` proxied to the project tunnel with **no Cloudflare Access app**; Caddy host route serves only `/v1/*` and `/health/*` (404 for `/v1/admin*`, dashboard paths and everything else); staging/dashboard Access apps and all auth/rate-limit controls unchanged; provision script refuses an Access app on the app host; staging-guard pins the route.
+- **Truthful consent-requirements contract:** `ConsentRequirementsResponseSchema` accepts the empty list (max 10 kept); API parses its own response through the contract schema; mobile removes the lenient schema and parses the published contract; regression tests cover empty state, malformed items and extra fields.
+- **Controlled-host release signing:** Expo config plugin (`with-release-signing`) rewrites the generated release signing config to external env-only Phase-0 keystore values with a fail-closed release guard (no debug fallback), and sets bundle compression/resource shrink/R8; `apps/mobile/scripts/build-release.sh` refuses CI.
+- **Staging helpers:** `seed-staging-consent.py` (clearly marked synthetic `2026-12-20-v1` terms+privacy policy) and `register-app-release.py` (validated `app_releases` upsert).
+- **Release 1 artifact:** `pro.ahmedsaleh.drpargal` 1.0.0/1 arm64-v8a APK **25,831,144 B**, sha256 `93dc3c4cd9e8c98d21b5d5e17ae524ebe31a7583d2cdd886f9c60eedbb3b377a`, Phase-0 certificate verified (`B0:42:FD:…:89:01`), permissions INTERNET + AndroidX self-defined only, embedded API base `https://staging-api.ahmedsaleh.pro`; identical copies at `/srv/drpargal/releases/dr-pargal-academy-1.0.0.apk`, GitHub prerelease `v1.0.0-internal.1`, and `https://pargal.ahmedsaleh.pro/downloads/dr-pargal-academy-1.0.0.apk`; `app_releases` v1/min1/essential false active; update gate and synthetic consent mirrored; emulator x86_64 release-signed proof registered/verified a synthetic account, then baseline restored to zero probe rows.
+- **Docs / gates:** ADR-0038, spec 0015, diagram note, `docs/verification/INCREMENT-INTERNAL-RELEASE-1.md`; brand-site PR #35 (`PACKAGE_ID` → new package, CI fixture); tests 693 / 91 (+7/+2 vs 686/89); OpenAPI `dfeff9e4…` / client `aa1cfcbd…`; graphify 4,611 / 10,950 / 246 at `10d0a22`.
+
 ### Fixed — A1 final fix increment (2026-12-20, PR #90)
 
 - **Boot splash on font error (H1):** the native splash now hides when fonts settle — loaded or failed — in one `AppRoot` effect, so `BootErrorScreen` is reachable on a real device; tests spy `hideAsync` and assert it on font error, boot rejection and successful boot.
