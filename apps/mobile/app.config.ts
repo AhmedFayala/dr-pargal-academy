@@ -111,9 +111,11 @@ export default function config({ config }: ConfigContext): ExpoConfig {
       ...appJson.expo.android,
       ...config.android,
       adaptiveIcon: {
-        backgroundColor: dashboardTokens.light.bg,
+        // Brand panel + cream arch: 9.61:1 arch contrast and the arch sits
+        // inside Android's 66dp safe circle (see tools/assets/generate-mobile-icons.py).
+        backgroundColor: dashboardTokens.light["brand-panel"],
         foregroundImage: "./assets/adaptive-icon.png",
-        monochromeImage: "./assets/adaptive-icon.png",
+        monochromeImage: "./assets/adaptive-icon-monochrome.png",
       },
     },
     plugins: [
