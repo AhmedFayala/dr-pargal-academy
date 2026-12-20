@@ -1,0 +1,35 @@
+{
+ "signin_393_ar": {
+  "heading": [
+   44,
+   389,
+   1036,
+   515
+  ],
+  "forgotButton": [
+   339,
+   1342,
+   741,
+   1474
+  ],
+  "imeTop": 1507,
+  "blockCentre": 931.5,
+  "visibleRegionCentre": 931.5
+ },
+ "register_320_ar_password": {
+  "before": [
+   263,
+   1642,
+   979,
+   1814
+  ],
+  "after": [
+   263,
+   1146,
+   979,
+   1318
+  ],
+  "imeTop": 1372,
+  "fullyAbove": true
+ }
+}

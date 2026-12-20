@@ -153,6 +153,7 @@ export function App(): ReactNode {
   const [fontsLoaded, setFontsLoaded] = useState(false);
   const [fontError, setFontError] = useState<Error | null>(null);
   const [fontRetrying, setFontRetrying] = useState(false);
+  const fontRetryingRef = useRef(false);
   const [bootState, setBootState] = useState<{
     prefs: { locale: Locale | null; theme: ThemeChoice };
     deviceLocale: Locale;
@@ -167,12 +168,14 @@ export function App(): ReactNode {
     loadFontsAsync(APP_FONTS).then(
       () => {
         if (cancelled) return;
+        fontRetryingRef.current = false;
         setFontError(null);
         setFontsLoaded(true);
         setFontRetrying(false);
       },
       (error: unknown) => {
         if (cancelled) return;
+        fontRetryingRef.current = false;
         setFontError(fontLoadError(error));
         setFontRetrying(false);
       },
@@ -201,6 +204,8 @@ export function App(): ReactNode {
   }, [fontError]);
 
   const retryFonts = useCallback((): void => {
+    if (fontRetryingRef.current) return;
+    fontRetryingRef.current = true;
     setFontRetrying(true);
     setFontAttempt((value) => value + 1);
   }, []);

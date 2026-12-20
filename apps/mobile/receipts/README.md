@@ -2,8 +2,30 @@
 
 Rendered receipts for the student Android app shell (A1), its hardening and final-fix increments,
 the 2026-12-20 first-impression polish increment, the 2026-12-20 Layer 1 launch/preferences fix,
-and the 2026-12-20 Layer 2 auth-screen composition. Captured on the debug APK against the local
-contract mock. No request was sent to staging and no backend was changed.
+the 2026-12-20 Layer 2 auth-screen composition, and the 2026-12-20 Layer 3 review repair + release 3
+preparation. Captured on the debug APK against the local contract mock. No request was sent to
+staging and no backend was changed.
+
+## Layer 3 — review repair + release 3 preparation (2026-12-20, app 1.0.2 debug)
+
+- `screens/` — **98 shots kept** (84 matrix + 14 extras). **56 files recaptured** in 1.0.2: 44
+  matrix files (the ten auth-family surfaces × ar/en × light/dark, plus `account-*`) and 12
+  extras (`account-credit-*` ×4 with Version 1.0.2, `welcome`/`signin`/`register`/`forgot-request`
+  × ar/en 320dp); the `home-*-320dp-fs13` pair and the other unchanged matrix screens are kept.
+- `auth-proof/` — `geometry.json` (settled block centres 1170 / 1170 / 1170.5 px in all four
+  cells; zero light/dark diffs), `keyboard-ime.json` (393dp ar sign-in keyboard-open block centre
+  931.5 = visible-region centre with the IME at y=1507; 320dp ar register Password 1146–1318
+  fully above IME top 1372 after scroll-to-focus), `signin-ar-keyboard-open.png`,
+  `register-ar-320dp-fs13-bottom.png`, `register-ar-320dp-fs13-keyboard-password.png`.
+- `top-row/` — `geometry.json` for 320 / 359 / 360 / 393 dp at font scale 1.3 in ar and en
+  (welcome and sign-in rows: no overlap, 48dp controls, brand shrink chain) plus four welcome
+  shots at 320/360 × en/ar.
+- `keyboard-lift/` — three frames (`01-before`, `02-mid-lift`, `03-settled`) and `timing.json`:
+  the Animated 180ms lift moves the block across ~6 frames after `keyboardDidShow` (before the
+  fix the lift was a one-frame jump).
+- `manifest.json` — regenerated: version 1.0.2/3, debug APK **162,942,636 B** sha256 `f3d880f9…`,
+  56 changed shot hashes, 98 shots / 84 matrix / 14 extras, plus `authProof`, `topRow` and
+  `keyboardLift` blocks.
 
 ## Layer 2 — auth-screen composition (2026-12-20, app 1.0.1 debug)
 
@@ -62,7 +84,7 @@ contract mock. No request was sent to staging and no backend was changed.
 | Item | Value |
 |---|---|
 | Device | Android 14 (API 34) x86_64 AVD `drpargal-api34`, 1080×2340 @ 440dpi |
-| App | debug APK (`pro.ahmedsaleh.drpargal` 1.0.1/2, **162,942,636 B**, sha256 `e381cc38…` after the Layer 2 prebuild; JS served by Metro from the working tree) |
+| App | debug APK (`pro.ahmedsaleh.drpargal` 1.0.2/3, **162,942,636 B**, sha256 `f3d880f9…` after the Layer 3 prebuild; JS served by Metro from the working tree) |
 | API | local mock at `http://10.0.2.2:18090` (`mock-api.mjs`); Expo env `EXPO_PUBLIC_API_BASE_URL` |
 | Navigation | driven via `adb` + `uiautomator` dumps; locale and theme toggled through the app's own controls (TopControls / Account preferences) |
 | Input | soft IME hidden for the matrix/320 captures; text injected with hardware key events; inputs avoid `rr` (RN dev double-tap-R reload). Native single-shot code entry auto-submits through the strict grammar when delivered as one change batch; otherwise Verify is tapped |
@@ -91,3 +113,8 @@ contract mock. No request was sent to staging and no backend was changed.
   (Arabic/English, light) plus the unchanged `home` pair; the full four-way matrix is at 393dp /
   font scale 1.0. The keyboard-open proof was captured at 393dp Arabic light; the 320dp scrolled
   proof is the Arabic register screen.
+- Keyboard lift timing: Android's JS keyboard API reports only `keyboardDidShow`/`keyboardDidHide`
+  (after the IME animation completes); the shell then animates the measured lift over 180 ms and
+  reveals the focused input. The `keyboard-ime.json` numbers and `keyboard-lift/` frames prove the
+  animated lift and focus reveal on this emulator; a lift parallel to the IME animation needs a
+  native insets module (out of scope).

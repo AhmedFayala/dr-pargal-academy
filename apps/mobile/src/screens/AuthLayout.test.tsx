@@ -13,7 +13,10 @@ import {
   AUTH_TOP_ROW_HEIGHT,
   AuthLayout,
   AuthSwitch,
-  authBottomReserve,
+  authBlockCentre,
+  authFrame,
+  authInnerHeight,
+  authKeyboardLift,
   authScrollable,
 } from "./AuthLayout";
 
@@ -88,26 +91,104 @@ describe("auth family shell", () => {
     expect(footer).toContain('data-testid="switch-create"');
   });
 
-  test("the centred block keeps the screen centre with the viewport ending above the pinned footer", () => {
+  test("the settled frame keeps the screen centre after the footer is measured", () => {
+    const screenH = 851;
+    const base = {
+      insets: { top: 48, bottom: 24 },
+      topRowHeight: AUTH_TOP_ROW_HEIGHT,
+      hasFooter: true,
+      keyboardHeight: 0,
+    };
+    const transient = authFrame({ ...base, footerHeight: 0 });
+    const settled = authFrame({ ...base, footerHeight: 48 });
+    expect(settled.topReserve).toBe(128);
+    expect(transient.footerArea).toBe(24 + AUTH_FOOTER_BOTTOM_GAP);
+    expect(transient.marginBottom).toBe(transient.footerArea);
+    expect(transient.paddingTop).toBe(128);
+    expect(transient.paddingBottom).toBe(128 - transient.footerArea);
+    expect(settled.footerArea).toBe(48 + 24 + AUTH_FOOTER_BOTTOM_GAP);
+    expect(settled.marginBottom).toBe(settled.footerArea);
+    expect(settled.paddingTop).toBe(128);
+    expect(settled.paddingBottom).toBe(128 - settled.footerArea);
+    // The transient SSR frame and the settled frame share the screen centre.
+    expect(authBlockCentre(screenH, transient)).toBe(screenH / 2);
+    expect(authBlockCentre(screenH, settled)).toBe(screenH / 2);
+
     const markup = renderAuth();
-    const reserve = 24 + AUTH_TOP_ROW_GAP + AUTH_TOP_ROW_HEIGHT + AUTH_TOP_ROW_GAP;
-    // SSR has no measured footer height: footerArea = bottom inset 16 + bottom gap 12.
-    const footerArea = 16 + AUTH_FOOTER_BOTTOM_GAP;
-    expect(markup).toContain(`padding-top:${reserve}px`);
-    expect(markup).toContain(`padding-bottom:${reserve - footerArea}px`);
-    expect(markup).toContain(`margin-bottom:${footerArea}px`);
+    // The rendered initial frame (footer unmeasured) has the same top/bottom
+    // spacer heights the frame function predicts and the same centre.
+    expect(markup).toContain("height:104px");
+    expect(markup).toContain("height:76px");
+    expect(markup).toContain("margin-bottom:28px");
     expect(markup).toContain("justify-content:center");
-    expect(reserve).toBe(104);
-    expect(authBottomReserve(reserve, 76)).toBe(reserve - 76);
-    expect(authBottomReserve(reserve, 200)).toBe(0);
+  });
+
+  test("a footer taller than the top reserve moves padding to the top instead of clamping off centre", () => {
+    const screenH = 851;
+    const frame = authFrame({
+      insets: { top: 24, bottom: 16 },
+      topRowHeight: AUTH_TOP_ROW_HEIGHT,
+      footerHeight: 80,
+      hasFooter: true,
+      keyboardHeight: 0,
+    });
+    // topReserve = 104, footerArea = 80 + 16 + 12 = 108 > topReserve.
+    expect(frame.footerArea).toBe(108);
+    expect(frame.paddingTop).toBe(108);
+    expect(frame.paddingBottom).toBe(0);
+    expect(frame.marginBottom).toBe(108);
+    expect(authBlockCentre(screenH, frame)).toBe(screenH / 2);
+  });
+
+  test("the measured top row height drives the reserve instead of the 48dp constant", () => {
+    const frame = authFrame({
+      insets: { top: 24, bottom: 16 },
+      topRowHeight: 56,
+      footerHeight: 0,
+      hasFooter: true,
+      keyboardHeight: 0,
+    });
+    expect(frame.topReserve).toBe(24 + AUTH_TOP_ROW_GAP + 56 + AUTH_TOP_ROW_GAP);
+  });
+
+  test("the keyboard lift adds the Android system-bar inset the RN event subtracts", () => {
+    expect(authKeyboardLift("android", 279, 24)).toBe(303);
+    expect(authKeyboardLift("ios", 279, 24)).toBe(279);
+    expect(authKeyboardLift("android", 0, 24)).toBe(24);
+  });
+
+  test("the keyboard-open frame has no phantom bottom reserve and centres above the IME", () => {
+    const screenH = 851;
+    const frame = authFrame({
+      insets: { top: 48, bottom: 24 },
+      topRowHeight: AUTH_TOP_ROW_HEIGHT,
+      footerHeight: 48,
+      hasFooter: true,
+      keyboardHeight: 303,
+    });
+    expect(frame.keyboardOpen).toBe(true);
+    expect(frame.footerVisible).toBe(false);
+    expect(frame.marginBottom).toBe(303);
+    expect(frame.paddingTop).toBe(128);
+    expect(frame.paddingBottom).toBe(0);
+    expect(authBlockCentre(screenH, frame)).toBe((screenH - 303 + 128) / 2);
+
+    const viewport = screenH - frame.marginBottom;
+    const inner = authInnerHeight(screenH, frame);
+    expect(inner).toBe(viewport - frame.paddingTop);
+    // A form that fits in the visible region is not scrollable; one that overflows is.
+    const fits = frame.paddingTop + inner + frame.paddingBottom;
+    expect(authScrollable(fits, viewport)).toBe(false);
+    const overflows = frame.paddingTop + inner + 40 + frame.paddingBottom;
+    expect(authScrollable(overflows, viewport)).toBe(true);
   });
 
   test("light/dark and ar/en keep the same frame and spacings", () => {
     for (const locale of ["ar", "en"] as const) {
       for (const mode of ["light", "dark"] as const) {
         const markup = renderAuth(locale, mode);
-        expect(markup, `${locale}/${mode}`).toContain("padding-top:104px");
-        expect(markup, `${locale}/${mode}`).toContain("padding-bottom:76px");
+        expect(markup, `${locale}/${mode}`).toContain("height:104px");
+        expect(markup, `${locale}/${mode}`).toContain("height:76px");
         expect(markup, `${locale}/${mode}`).toContain("gap:24px");
         expect(markup, `${locale}/${mode}`).toContain("gap:12px");
         expect(markup, `${locale}/${mode}`).toContain("gap:6px");
@@ -118,7 +199,14 @@ describe("auth family shell", () => {
     expect(renderAuth("en", "light")).not.toEqual(renderAuth("en", "dark"));
   });
 
-  test("Arabic auth text uses logical start alignment so it resolves to the physical right", () => {
+  test("the shell forces layout direction per locale so logical start resolves natively", () => {
+    const ar = renderAuth("ar");
+    const en = renderAuth("en");
+    // react-native-web normalises "start" at style time without an inherited
+    // direction; the native contract is the forced Yoga direction on the shell
+    // root plus the logical "start" returned by resolveTextAlign.
+    expect(ar).toMatch(/direction:\s*rtl/i);
+    expect(en).toMatch(/direction:\s*ltr/i);
     expect(resolveTextAlign(undefined, true, "rtl", "right")).toBe("start");
     expect(resolveTextAlign(undefined, true, "ltr", "left")).toBe("left");
     expect(resolveTextAlign(undefined, false, "rtl", "right")).toBe("right");

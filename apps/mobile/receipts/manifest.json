@@ -1,35 +1,35 @@
 {
- "increment": "layer-2 auth composition",
- "generatedAt": "2026-12-20T05:01:01Z",
+ "increment": "layer-3 review mediums, hardening, and internal release 3",
+ "generatedAt": "2026-12-20T07:06:27Z",
  "app": {
   "name": "Dr. Pargal Academy (student app)",
   "packageId": "pro.ahmedsaleh.drpargal",
-  "versionName": "1.0.1",
-  "versionCode": 2
+  "versionName": "1.0.2",
+  "versionCode": 3
  },
  "build": {
   "kind": "debug APK (JS served by Metro from the working tree)",
   "apk": "apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk",
   "apkBytes": 162942636,
-  "apkSha256": "e381cc3813e2b83cc13f83a3bc952e60895ab98caabe5b062d2f604273cf6205"
+  "apkSha256": "f3d880f976438022fc7f7de7fde2a91cab65004fb2cdb437d8f597f99224bdf2"
  },
  "device": {
   "avd": "drpargal-api34",
   "android": "14 (API 34)",
-  "display": "1080x2340 @ 440dpi (393dp); density override 540 (320dp) only for the 320dp-font13 shots",
+  "display": "1080x2340 @ 440dpi (393dp); density override 540 (320dp), 481 (359dp), 480 (360dp) only for the narrow/top-row proofs",
   "fontScale": "1.0 (1.3 for the 320dp-font13 shots)",
   "ime": "soft IME hidden for matrix/320 captures; the keyboard proof in auth-proof/ was captured with the IME open"
  },
- "driver": "apps/mobile/receipts/mock-api.mjs — deterministic local contract mock with synthetic data (never staging); launch-motion frames captured from an emulator screenrecord; icon proof captured from the launcher drawer and generated assets",
+ "driver": "apps/mobile/receipts/mock-api.mjs \u2014 deterministic local contract mock with synthetic data (never staging); launch-motion frames captured from an emulator screenrecord; icon proof captured from the launcher drawer and generated assets",
  "stagingTouched": false,
  "screens": {
   "essential-update": {
-   "title": "Config gate — essential update block",
+   "title": "Config gate \u2014 essential update block",
    "description": "Mock versionGate minVersionCode=2, essential=true; no navigation bar.",
    "count": 4
   },
   "maintenance": {
-   "title": "Config gate — maintenance block",
+   "title": "Config gate \u2014 maintenance block",
    "description": "Mock maintenance=true with localized server message; retry button.",
    "count": 4
   },
@@ -49,28 +49,28 @@
    "count": 4
   },
   "register-closed": {
-   "title": "Create account — registration closed",
-   "description": "Create account — registration closed; auth family shell with pinned switch footer.",
+   "title": "Create account \u2014 registration closed",
+   "description": "Create account \u2014 registration closed; auth family shell with pinned switch footer.",
    "count": 4
   },
   "register": {
-   "title": "Create account — form",
-   "description": "Create account — form; auth family shell, agreement beside checkbox, raw terms version removed, truthful disabled primary, pinned switch footer.",
+   "title": "Create account \u2014 form",
+   "description": "Create account \u2014 form; auth family shell, agreement beside checkbox, raw terms version removed, truthful disabled primary, pinned switch footer.",
    "count": 4
   },
   "verify": {
-   "title": "Verify email — six cells + paste pill",
+   "title": "Verify email \u2014 six cells + paste pill",
    "description": "OTP cells, paste pill, resend and change-email controls; no auto-submit except paste.",
    "count": 6
   },
   "forgot-request": {
-   "title": "Forgot password — request token",
-   "description": "Forgot password — request token; auth family shell, truthful disabled primary, pinned switch footer.",
+   "title": "Forgot password \u2014 request token",
+   "description": "Forgot password \u2014 request token; auth family shell, truthful disabled primary, pinned switch footer.",
    "count": 4
   },
   "forgot-token": {
-   "title": "Forgot password — token entry",
-   "description": "Forgot password — token entry; auth family shell, token + new password, pinned switch footer.",
+   "title": "Forgot password \u2014 token entry",
+   "description": "Forgot password \u2014 token entry; auth family shell, token + new password, pinned switch footer.",
    "count": 4
   },
   "consent-gate": {
@@ -79,7 +79,7 @@
    "count": 4
   },
   "consent-error": {
-   "title": "Consent check error — truthful retry",
+   "title": "Consent check error \u2014 truthful retry",
    "description": "Mock consent reads return 500 (non-offline failure); the shell fails closed to its retry/sign-out screen.",
    "count": 4
   },
@@ -120,7 +120,7 @@
   },
   "account": {
    "title": "Account destination",
-   "description": "Profile, preferences (System/Light/Dark language controls), devices, consents, version 1.0.1 and developer credit.",
+   "description": "Profile, preferences (System/Light/Dark language controls), devices, consents, version 1.0.2 and developer credit.",
    "count": 4
   },
   "launch": {
@@ -133,7 +133,7 @@
   "shots": 98,
   "matrixShots": 84,
   "extraShots": 14,
-  "bytes": 14414412
+  "bytes": 14441125
  },
  "shots": [
   {
@@ -575,8 +575,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "welcome-ar-light.png",
-   "bytes": 112487,
-   "sha256": "991b945ee7592edf135972d1aa10faa3b3241264ded22234105dd6194a25f526",
+   "bytes": 112986,
+   "sha256": "83acdcc7b192039977713164f8989d386b1926d3a434fa716f2c6432854e623e",
    "width": 1080,
    "height": 2340
   },
@@ -587,8 +587,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "welcome-ar-dark.png",
-   "bytes": 112182,
-   "sha256": "63317e3e2f9605492ae81dc8ae4f27af802542f8e522531f493e4cc449e8e881",
+   "bytes": 113428,
+   "sha256": "fa5cfa3eb276994abd0b063a216f84e4295ca152e400a7ea561a19b941ace1d5",
    "width": 1080,
    "height": 2340
   },
@@ -599,8 +599,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "welcome-en-light.png",
-   "bytes": 122733,
-   "sha256": "2293a9c722aebb74b657b1817e1e830465e1ed0f6c9ca247a8aa8877f430f954",
+   "bytes": 123247,
+   "sha256": "9798955b64bfa2d910df01acf164aa61cf94e50c3ea3625f45e69d0945f6a29e",
    "width": 1080,
    "height": 2340
   },
@@ -611,8 +611,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "welcome-en-dark.png",
-   "bytes": 122681,
-   "sha256": "5422c569396615d6dc4abd7626947969151ba1b7ad41f99a9882b5fd3ba8665a",
+   "bytes": 122393,
+   "sha256": "74a6293e154cce1eaf344963f2c618ecb4e983a41e2a8afb722e0db16f5c1db5",
    "width": 1080,
    "height": 2340
   },
@@ -623,8 +623,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "signin-ar-light.png",
-   "bytes": 118056,
-   "sha256": "b762893d25f2a1c4a1c8ba0bf704bda1d8c62d80ce8f19f5e08625589e64939a",
+   "bytes": 118175,
+   "sha256": "5ffaff95422101634ce43f46891d602b4d339d5f4f4fae0a83920670a9d619f4",
    "width": 1080,
    "height": 2340
   },
@@ -635,8 +635,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "signin-ar-dark.png",
-   "bytes": 117102,
-   "sha256": "7e938eb6e3788f43fe29853ad918520c13cb8b8239cd5668378fa6197ebdad0b",
+   "bytes": 117984,
+   "sha256": "e3fd565b30ce33ff2ffcaaa6e47c010aad9da7ae772b669f577c7ccc5ef27db6",
    "width": 1080,
    "height": 2340
   },
@@ -647,8 +647,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "signin-en-light.png",
-   "bytes": 110618,
-   "sha256": "10d18bdd78f0430baa92d4b9aa6f6ee85599c12342dea4e32e29c7d91736d912",
+   "bytes": 110512,
+   "sha256": "4c0048d2526cd5d97b9e1315fb74349c8c6b8ffbeaf43f5597fb41aea0ed7544",
    "width": 1080,
    "height": 2340
   },
@@ -659,8 +659,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "signin-en-dark.png",
-   "bytes": 110107,
-   "sha256": "00cf5a21ea6fefd16f66d17e82b4435968327f77838635625f7b8da5fa70900a",
+   "bytes": 110381,
+   "sha256": "94e21b1662a9aff20698bc18cc17e2845a639705b0be8a38d2fa43b282ca0183",
    "width": 1080,
    "height": 2340
   },
@@ -671,8 +671,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-closed-ar-light.png",
-   "bytes": 111409,
-   "sha256": "7cfeec6276925a502380558d7875ab1cdc4433c2a2440752edfe119c74bb6321",
+   "bytes": 112635,
+   "sha256": "ee1f670c105cae7cfdbe0d3659e1fb11d9a1287f7446ded7ee811334f8c70907",
    "width": 1080,
    "height": 2340
   },
@@ -683,8 +683,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-closed-ar-dark.png",
-   "bytes": 112321,
-   "sha256": "0de540bb58e441d6ecd7604afa4f99e661554aa6d0b9f4fb545b4ccee3e68659",
+   "bytes": 112761,
+   "sha256": "b8c6f0ba9489bed19d6483acb38f47f6b075d87e7c2e05ed924bc2429405da5d",
    "width": 1080,
    "height": 2340
   },
@@ -695,8 +695,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-closed-en-light.png",
-   "bytes": 122359,
-   "sha256": "1fdef71360702943009aaf88a1f17d1331ffea307587e2fce302436828cd150c",
+   "bytes": 121692,
+   "sha256": "3d899d069332b02626e1b6d1fec868de8d260267e8882df83a5651a2de40ff08",
    "width": 1080,
    "height": 2340
   },
@@ -707,8 +707,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-closed-en-dark.png",
-   "bytes": 121129,
-   "sha256": "52a16acd8ff884dedf78508a2bf4347da62c0bce5b2bcf9f12561b5d5bd90295",
+   "bytes": 122127,
+   "sha256": "3c47453d74ecf897b256d7ed9eeb19478563f02953894c1aade362ba7286398e",
    "width": 1080,
    "height": 2340
   },
@@ -719,8 +719,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-ar-light.png",
-   "bytes": 152648,
-   "sha256": "ba4d3989bb6e0a4878788eda2e725f471f4be5d6e1e66112db0561ac400a96ae",
+   "bytes": 152762,
+   "sha256": "92e964c6858c91f0447589a81fbd8d3ee895cc5372b22ebcd1b098bf4b879fd3",
    "width": 1080,
    "height": 2340
   },
@@ -731,8 +731,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-ar-dark.png",
-   "bytes": 151976,
-   "sha256": "eaf78f3b1fd883fc576b93e288de82f390e7aaed81adaf955632c3820047c16c",
+   "bytes": 152749,
+   "sha256": "48ff36ce70859211e9651023f7df7517cb270985be5d4685ddb99cb459046015",
    "width": 1080,
    "height": 2340
   },
@@ -743,8 +743,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-en-light.png",
-   "bytes": 161027,
-   "sha256": "9c3afc62adf4febfaa51c44c4f6535bf9c58c3f80c0c2358344c353e0155b366",
+   "bytes": 160924,
+   "sha256": "7a8e4c672453cbf3ccd1685fea00ee0a6bc30145048ccc2eb994d8da94f30311",
    "width": 1080,
    "height": 2340
   },
@@ -755,8 +755,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "register-en-dark.png",
-   "bytes": 160172,
-   "sha256": "bd5dafd12c796aeddd31ac2d9201ee02b6f717c5c84b11c4a0aa4637101a03ad",
+   "bytes": 160478,
+   "sha256": "7b591b2717d45e35f908a2fab3c29f87a268522ca581fd7e799da105dd4075a7",
    "width": 1080,
    "height": 2340
   },
@@ -815,8 +815,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-request-ar-light.png",
-   "bytes": 121316,
-   "sha256": "cc37d4137d83a64fbbf890d81739431652c52d7cede0260524f2be0fa819bbc8",
+   "bytes": 121481,
+   "sha256": "8840ea49ff29cf1a0f0943d489461dfe9672c96811c6419422347585b797572c",
    "width": 1080,
    "height": 2340
   },
@@ -827,8 +827,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-request-ar-dark.png",
-   "bytes": 119723,
-   "sha256": "06b6809167de8a42ed65369727aa1c8d143357120b5aa826d9aaa81529d7cf61",
+   "bytes": 120628,
+   "sha256": "f0f330a4bfce188fb0309537fcd084f6e756439d67de42480bd0b10c170ffa28",
    "width": 1080,
    "height": 2340
   },
@@ -839,8 +839,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-request-en-light.png",
-   "bytes": 116822,
-   "sha256": "9d524667f2a69ce43c1dec1cd6f1ee0114a424962b76463cf8ec388e8810e3f7",
+   "bytes": 116669,
+   "sha256": "4d14545eef4ccbf4e0913364dcef8527c30a556bc94bbaab8ade585d4ae56395",
    "width": 1080,
    "height": 2340
   },
@@ -851,8 +851,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-request-en-dark.png",
-   "bytes": 115725,
-   "sha256": "b37825f26aced523bc08c3053aaea9820b738878bc407ea2e809542af5e7fbab",
+   "bytes": 116023,
+   "sha256": "dba508832fadaad1e5903e2501ae6c5ec6571f97d6da219785f0cfca60d0087e",
    "width": 1080,
    "height": 2340
   },
@@ -863,8 +863,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-token-ar-light.png",
-   "bytes": 153352,
-   "sha256": "8976364e414b6642e0c977669409a5b524459ce0d1d21a199fd1260a32b348fc",
+   "bytes": 153477,
+   "sha256": "9efd35b530a4a7155c2f6a7f8336a43b8fe95e3ff60e7b56abc06c657a0e5dce",
    "width": 1080,
    "height": 2340
   },
@@ -875,8 +875,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-token-ar-dark.png",
-   "bytes": 151604,
-   "sha256": "4ba0a0b201de5600e28fa539d38d8cca0587b299da3d6450748da3572d096ced",
+   "bytes": 152482,
+   "sha256": "c7b6a9c728eacb45b40de720412140af343f793aa298f7a0d86b17280f9b6a97",
    "width": 1080,
    "height": 2340
   },
@@ -887,8 +887,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-token-en-light.png",
-   "bytes": 160179,
-   "sha256": "7d082f3ca0bcfa496791c94c90b15a4e8a4d430dcf15eea93e8afb0ed1d3c99f",
+   "bytes": 160023,
+   "sha256": "5024a28a950bb374692ce5f4e54004fba1a32861ff1a72c6ba41876667f9778f",
    "width": 1080,
    "height": 2340
   },
@@ -899,8 +899,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "forgot-token-en-dark.png",
-   "bytes": 159385,
-   "sha256": "ed9a4b879a735dc6cf2962e103f7ab751cced0d89a0b9e24729ec32e4bfac3b9",
+   "bytes": 159678,
+   "sha256": "bbd36b07264c66f1c49902d6caec19ee0969cedf63e3e753f751d917d74234e6",
    "width": 1080,
    "height": 2340
   },
@@ -911,8 +911,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "consent-gate-ar-light.png",
-   "bytes": 130907,
-   "sha256": "68fafd191bb5af80cb0e0b79b3a9dacb8b16eaccbabdbffbbc4ef138d6eca48c",
+   "bytes": 131495,
+   "sha256": "e1b237928f092c022e148894e0218d184c7c6dfeb498ef5fc771e4ac8fb12f95",
    "width": 1080,
    "height": 2340
   },
@@ -923,8 +923,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "consent-gate-ar-dark.png",
-   "bytes": 131390,
-   "sha256": "ce95a5b3a51a42a03f26ff458767ec98ccb8420289d5554fefc2ae562cb47fc4",
+   "bytes": 131254,
+   "sha256": "3b44adf9332a84316f3e27939c38100ddd30524142889015be5350924149b944",
    "width": 1080,
    "height": 2340
   },
@@ -935,8 +935,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "consent-gate-en-light.png",
-   "bytes": 131913,
-   "sha256": "7982e7a45d0e30bc84f825963ec308a584b035eecd02e30c9cd769aefa5e28d2",
+   "bytes": 131770,
+   "sha256": "ed6d8e57c0db77ec1eabddb65659753b27796a08de8bc3991aebb4bf55ba0265",
    "width": 1080,
    "height": 2340
   },
@@ -947,8 +947,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "consent-gate-en-dark.png",
-   "bytes": 130211,
-   "sha256": "0f08aa64871f422c9c5f1c683537cb1c753739c4e120ac246e21cb76d71d96f6",
+   "bytes": 131382,
+   "sha256": "b1d695b6fdb9afe16e330a88ff4621c2f09772cfb09cedf831c8b1105de3aff1",
    "width": 1080,
    "height": 2340
   },
@@ -959,8 +959,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-limit-ar-light.png",
-   "bytes": 183100,
-   "sha256": "2a70b840371488090dc1cee9836e883c0039ffa3e533e42d3f1f54e692304ab8",
+   "bytes": 183168,
+   "sha256": "b8ac0701e2d5155349f87fd17c19ea106fe7527dea314e164d0738e1844fa216",
    "width": 1080,
    "height": 2340
   },
@@ -971,8 +971,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-limit-ar-dark.png",
-   "bytes": 182367,
-   "sha256": "b86925cf9ef0aa4264add39b76664d3b2d89857c9ec8c7fc84820924c7211010",
+   "bytes": 182212,
+   "sha256": "8b9b62917b4a75fc23f3a05a3c150d867e914c635d3a3f0cd8b1c6881160ce90",
    "width": 1080,
    "height": 2340
   },
@@ -984,7 +984,7 @@
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-limit-en-light.png",
    "bytes": 187644,
-   "sha256": "b0e92f5aca50595a550301ad6e2c68e5a71fa76a2c3862d2ce59039d206fc814",
+   "sha256": "fda733fc435e457dcaa7621bd39125911533aea29ec00e73649afde6f9d94e72",
    "width": 1080,
    "height": 2340
   },
@@ -995,8 +995,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-limit-en-dark.png",
-   "bytes": 186348,
-   "sha256": "4a6bb85bd9477767ebb239149ef08109802af3e1a2777a5fad39acde9dc52c97",
+   "bytes": 187138,
+   "sha256": "2b6deff4aad1e8724204c37f43517d8850d54f4da9973e5a14d36d6c3736835f",
    "width": 1080,
    "height": 2340
   },
@@ -1007,8 +1007,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-manage-ar-light.png",
-   "bytes": 185988,
-   "sha256": "43e241e1250143231dc314ad91e506c30eda4015485f65bd562194c67045d7ab",
+   "bytes": 185945,
+   "sha256": "0a2f452262cada218f4356a89cc75e4d333d704802937406e7a141f622c9db57",
    "width": 1080,
    "height": 2340
   },
@@ -1019,8 +1019,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-manage-ar-dark.png",
-   "bytes": 185616,
-   "sha256": "1bd560108937874ae8cadcd126c2b10a31b3feeb7750a781832812b9df24cc51",
+   "bytes": 184902,
+   "sha256": "66d0baf9257e0c178f49756ac1523315c6f4858e7136bcbeaeafadfa05bf3543",
    "width": 1080,
    "height": 2340
   },
@@ -1031,8 +1031,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-manage-en-light.png",
-   "bytes": 209196,
-   "sha256": "44cce9c71f0fb2631ceacb06b167dbf0cfe3819a4193fa22b8eeb8e627b01980",
+   "bytes": 209437,
+   "sha256": "33b4e92c22fc2cbae4ce4a1f2df3c64da66e504742dbb0d294f664b6869f6c1c",
    "width": 1080,
    "height": 2340
   },
@@ -1043,8 +1043,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "device-manage-en-dark.png",
-   "bytes": 207037,
-   "sha256": "6cb59d98a9c2f508bd649410cc917ec922e332523f4846a71e788a474d8318e3",
+   "bytes": 207692,
+   "sha256": "a71b40f6612dd3959b5ef449a59fe521edb9fa1cb1237432e2cf5c15fa88de84",
    "width": 1080,
    "height": 2340
   },
@@ -1055,8 +1055,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "session-expired-ar-light.png",
-   "bytes": 72537,
-   "sha256": "afde4e3ad0b3f53ddfeb05f06460cc8410aaf44f3aafe391f86aace94512ceca",
+   "bytes": 73433,
+   "sha256": "3e2cfac27f3d0a5646cf61b6a5c209af7b06788fcea5ba3da4c35e54a8216e81",
    "width": 1080,
    "height": 2340
   },
@@ -1067,8 +1067,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "session-expired-ar-dark.png",
-   "bytes": 73522,
-   "sha256": "095c6fab0f783382e7bd4a6e56787b4c7467fe3c77fb6fbbd35b95783371ea0c",
+   "bytes": 73328,
+   "sha256": "2f0632e570d66c075b0b36f309c69d396a54bc43f3f4a6da7cd85a300c717f3f",
    "width": 1080,
    "height": 2340
   },
@@ -1079,8 +1079,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "session-expired-en-light.png",
-   "bytes": 72708,
-   "sha256": "4e9377cb17020f475e0fb83d110dcc9043d87341afcba497e14f2fef8ccf395c",
+   "bytes": 71861,
+   "sha256": "7eee53834300098179621fd50cae78ca99efc8fdf6cd590ae5a57a69c7f11c54",
    "width": 1080,
    "height": 2340
   },
@@ -1091,8 +1091,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "session-expired-en-dark.png",
-   "bytes": 72301,
-   "sha256": "16b922f608e83eb4464367eedd9fb814825891d8a0f2d5107c9acaa45950ab4d",
+   "bytes": 72949,
+   "sha256": "dff750e4351e7f02840d6edadb15e01a18dffa0c8e65b620d95b2e8a60947e38",
    "width": 1080,
    "height": 2340
   },
@@ -1103,8 +1103,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "account-ar-light.png",
-   "bytes": 180401,
-   "sha256": "ff69842fdc2deeabc7b63d1ab2c8c0fc6a842e7921e1ddb0bf2705fbe60ee822",
+   "bytes": 182983,
+   "sha256": "7e9b6408403293974089fcc564989a323f2c101180ce5dd9f60a459486eced12",
    "width": 1080,
    "height": 2340
   },
@@ -1115,8 +1115,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "account-ar-dark.png",
-   "bytes": 178492,
-   "sha256": "79717b4165190bb6050dba99bb705e1f9c42b6644be9c4b0626713324bfcf9fc",
+   "bytes": 178662,
+   "sha256": "b7bd61566f9a89b5089fa43f95226392ae26543413a45af065bb103ef2241e97",
    "width": 1080,
    "height": 2340
   },
@@ -1127,8 +1127,8 @@
    "theme": "light",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "account-en-light.png",
-   "bytes": 181317,
-   "sha256": "b2064cd6c4208722ad1df4ad2e64bd40563ebcc0e9143ecd9bde29165a470820",
+   "bytes": 184023,
+   "sha256": "beee05a45eb9574b87912e54051f3a04af9483aacb7a9373590a07389663e9af",
    "width": 1080,
    "height": 2340
   },
@@ -1139,8 +1139,8 @@
    "theme": "dark",
    "condition": "393dp @ density 440, font scale 1.0",
    "file": "account-en-dark.png",
-   "bytes": 178093,
-   "sha256": "d280c032c2d677dcfac23c099675de3e14edae514c2a5d37809a7598fd50099e",
+   "bytes": 177878,
+   "sha256": "5c20fc54dde54cbd2d7be8be24bee70b0677bb907d451fad9b8878468a300056",
    "width": 1080,
    "height": 2340
   },
@@ -1149,10 +1149,10 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-ar-light.png",
-   "bytes": 231520,
-   "sha256": "c232fbc642d973e5b8bb9277c184a650dcb58a5cc323dc35b087e2dcaa007ce9",
+   "bytes": 235598,
+   "sha256": "ce7e35da69c42560421af2b1d8c5db61876466fc8e8c0fc3c162492319ac89bd",
    "width": 1080,
    "height": 2340
   },
@@ -1161,10 +1161,10 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "dark",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-ar-dark.png",
-   "bytes": 227366,
-   "sha256": "624c69b796dda12fd3dfde166e9580c56c2957b977bbcee067dad34f80f452e3",
+   "bytes": 227871,
+   "sha256": "e79708f171b9fc2c488ddcece611ae155ac01bb9f29b34c9979022aa827d5f4a",
    "width": 1080,
    "height": 2340
   },
@@ -1173,10 +1173,10 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-en-light.png",
-   "bytes": 252640,
-   "sha256": "1ef6b7402496613021598ea73af799c2a626ea16335974da15ea5dc1d2ef9c82",
+   "bytes": 260190,
+   "sha256": "4598a9af96091d34ea284d699e70a8ee11b708a9df468e3a5120db612c29d5c1",
    "width": 1080,
    "height": 2340
   },
@@ -1185,10 +1185,10 @@
    "variant": "extra",
    "locale": "en",
    "theme": "dark",
-   "condition": "393dp @ density 440, font scale 1.0 — bottom of Account showing version 1.0.1 and developer credit",
+   "condition": "393dp @ density 440, font scale 1.0 \u2014 bottom of Account showing version 1.0.1 and developer credit",
    "file": "account-credit-en-dark.png",
-   "bytes": 251521,
-   "sha256": "008e1c0ef2cbc38b5e3a59f3a0dbbb15c35686c1219261f790d792ab89d1b57d",
+   "bytes": 251979,
+   "sha256": "aafd4740de0f6eab3e2afa20e8fa555c6215af94a6ef6fe8e6307d02a28818e6",
    "width": 1080,
    "height": 2340
   },
@@ -1197,10 +1197,10 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "welcome-ar-320dp-fs13.png",
-   "bytes": 149924,
-   "sha256": "1a14c949e7dc946abeeedc24887e7aa28184c0e8b8acd234160324ba7fcf71b8",
+   "bytes": 149943,
+   "sha256": "b840040a68554d39fc5c8118506760c646bf1c17c93b8a964a421425d8218e43",
    "width": 1080,
    "height": 2340
   },
@@ -1209,10 +1209,10 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "welcome-en-320dp-fs13.png",
-   "bytes": 167576,
-   "sha256": "d4983c8acf02ca4cbcacbfab1c61b92a5a4e8c81e090d2253b2445521c10addd",
+   "bytes": 167623,
+   "sha256": "8b3f52b1311a4f88d7debeda3bd6e8668383160152e587262d775bbe6b632cb1",
    "width": 1080,
    "height": 2340
   },
@@ -1221,10 +1221,10 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "signin-ar-320dp-fs13.png",
-   "bytes": 153023,
-   "sha256": "e773053e32a1cc1391ede677d09a351d69fa94728e7142015d40817bba2a560c",
+   "bytes": 151803,
+   "sha256": "5c8a349756d2ac9be4bb91af8bd10ad701298930e46a280561d095dcd361d035",
    "width": 1080,
    "height": 2340
   },
@@ -1233,10 +1233,10 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "signin-en-320dp-fs13.png",
-   "bytes": 148106,
-   "sha256": "c54f4ff2d3e87dffa128308410055001d9feea387318ea72abc4c8fc6371cb6d",
+   "bytes": 148385,
+   "sha256": "5d8451c4efbfd38e76c6ea4d40424c49f1e5bef4dc7aeb92664597d3db717fd9",
    "width": 1080,
    "height": 2340
   },
@@ -1269,10 +1269,10 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "register-ar-320dp-fs13.png",
-   "bytes": 169424,
-   "sha256": "22605e513240fca69d064b13278948865432172f3741dd5818a42f8183860307",
+   "bytes": 168305,
+   "sha256": "88252de0ac69df60139adee00aba6051329955beb905c7a2e72f426807424428",
    "width": 1080,
    "height": 2340
   },
@@ -1281,10 +1281,10 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "register-en-320dp-fs13.png",
-   "bytes": 208018,
-   "sha256": "2c21070360890f591b658650e3702c7bb05f5271a4124fcea4c4a03657096610",
+   "bytes": 208358,
+   "sha256": "7475d66348fe6e82928e553ecec3a724d6a60b48d09d3b88aa78d7bb4cfdcfdf",
    "width": 1080,
    "height": 2340
   },
@@ -1293,10 +1293,10 @@
    "variant": "extra",
    "locale": "ar",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "forgot-request-ar-320dp-fs13.png",
-   "bytes": 159747,
-   "sha256": "c4dc7fd6390887146004e3f8566970ee742f8afec0ff01c46e0e21d563180d3c",
+   "bytes": 158539,
+   "sha256": "8369b8963ebee27781fc76369c36a48d3bb50d93ee1b01df8637249bab170e64",
    "width": 1080,
    "height": 2340
   },
@@ -1305,10 +1305,10 @@
    "variant": "extra",
    "locale": "en",
    "theme": "light",
-   "condition": "320dp @ density 540, font scale 1.3 — narrowest width with longest top-row text",
+   "condition": "320dp @ density 540, font scale 1.3 \u2014 narrowest width with longest top-row text",
    "file": "forgot-request-en-320dp-fs13.png",
-   "bytes": 154906,
-   "sha256": "c253ed1418f3ba7e5b13e8b19ca4252fb1cc4d6048130da63630ac591a446704",
+   "bytes": 155240,
+   "sha256": "929175a43b3d0bc3dec743e9ab642049c1cdb3aeb8fc4de5c0d1f83e8c158b99",
    "width": 1080,
    "height": 2340
   }
@@ -1382,23 +1382,98 @@
  ],
  "authProof": [
   {
-   "file": "auth-proof/signin-ar-keyboard-open.png",
-   "bytes": 179191,
-   "sha256": "9edca0db4e32efb7aaf679bac05e461a1d478094d87b6bfee4564bf23b2f7cbf",
-   "width": 1080,
-   "height": 2340
-  },
-  {
-   "file": "auth-proof/register-ar-320dp-fs13-bottom.png",
-   "bytes": 172630,
-   "sha256": "79f7f78615dfc844e87c85dc49a0d6895e6a47a3fde982acbefafef30736d978",
-   "width": 1080,
-   "height": 2340
-  },
-  {
    "file": "auth-proof/geometry.json",
    "bytes": 5768,
    "sha256": "922ebce156c588297204225cd914898029c8f1a6cdf75c032e82fc3a62950986"
+  },
+  {
+   "file": "auth-proof/keyboard-ime.json",
+   "bytes": 385,
+   "sha256": "4d0ded901597a8e9f8c2647ce8ce71ddb0e27a4d6fd433ccf2f16b1f0524e911"
+  },
+  {
+   "file": "auth-proof/register-ar-320dp-fs13-bottom.png",
+   "bytes": 171374,
+   "sha256": "624f95331b2a4d95bb9a2bd72b2aee3a178f9f9e37bb0f7f7c3fe75cff11248a",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "auth-proof/register-ar-320dp-fs13-keyboard-password.png",
+   "bytes": 169911,
+   "sha256": "a41ee7d94055a73bdcab94d72a34fdfb1ab9c8332d811f665e3c5d341e1020c4",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "auth-proof/signin-ar-keyboard-open.png",
+   "bytes": 179390,
+   "sha256": "e4be8d4b15cf9b5c2c0b1fe96ecc25a8659ca0357e92cb625cd09bed0321d160",
+   "width": 1080,
+   "height": 2340
+  }
+ ],
+ "topRow": [
+  {
+   "file": "top-row/geometry.json",
+   "bytes": 3490,
+   "sha256": "a628e746d2d203468a149f3cdadc26f371e47c844df44544aa47c539b1e7dfff"
+  },
+  {
+   "file": "top-row/welcome-ar-320dp-fs13.png",
+   "bytes": 150235,
+   "sha256": "92effe2e3c341f02c602c88e3f4eaa0ff543ac37dd2341f3ed13adb13e2f5116",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "top-row/welcome-ar-360dp-fs13.png",
+   "bytes": 138826,
+   "sha256": "4538a7a6ed2023f405e42d91aec9ab99164933623f394bf9c21db39045e79df1",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "top-row/welcome-en-320dp-fs13.png",
+   "bytes": 167183,
+   "sha256": "eb7387d6dbfb57df186b8b660166b265e2771abfc268cf3b45f4ec5289bccd97",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "top-row/welcome-en-360dp-fs13.png",
+   "bytes": 154605,
+   "sha256": "e5916aa4ee13f7c00e4152382bdd5126bd6dfa3811e17ed6281c304fbda8d816",
+   "width": 1080,
+   "height": 2340
+  }
+ ],
+ "keyboardLift": [
+  {
+   "file": "keyboard-lift/01-before.png",
+   "bytes": 194314,
+   "sha256": "553117ce1452b89260d0f1d8bc51a74cb1f39fbc3b876df3ac845c927ded3bd3",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "keyboard-lift/02-mid-lift.png",
+   "bytes": 283816,
+   "sha256": "527df3167ea6e77d44123d11c29bcd35c67954917e955cd71cf74fb1bd17fc9e",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "keyboard-lift/03-settled.png",
+   "bytes": 298222,
+   "sha256": "def356b10e43e93b1546cac3bce662d99f9e3be5569ec55a948ce258d89d6e30",
+   "width": 1080,
+   "height": 2340
+  },
+  {
+   "file": "keyboard-lift/timing.json",
+   "bytes": 900,
+   "sha256": "fa29210ae300e0ce26f7797cf841a4c8d0ba264f7bce0819813b3f3e237b0d13"
   }
  ]
 }

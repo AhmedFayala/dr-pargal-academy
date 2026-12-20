@@ -212,3 +212,94 @@ release row and trial seed in staging); no player, playback, payment, downloads,
 small-update flow; synthetic data only; no new dependencies; the largest risk is that
 `LayoutAnimation` does not animate the ScrollView margin on Fabric Android — the emulator frame
 timing decides and the fallback is an `Animated.Value` lift, not a silent claim.
+
+## 2. Implementation, verification, and close-out (2026-12-20)
+
+**Partner checkpoint outcome:** agreed with the substance of all eight findings; dropped the
+~24dp runtime jump with evidence (transient and settled frames both centre the block at 1170 px);
+confirmed the test/layout/formula gaps; refuted the checkpoint's `adjustResize` premise on the
+emulator (the checkpoint itself was honest; the Layer 2 HANDOFF retrofit is corrected in §2.6);
+measured 360dp/font-1.3 to fit both locales, so the fix is the missing shrink chain plus proof.
+ADR-0042 records the decisions and rejected alternatives.
+
+### 2.1 The eight medium findings
+
+| # | Reproduction | Fix and regression evidence |
+|---|---|---|
+| 1 | Runtime jump NOT reproduced (30fps Welcome→Sign in heading ink constant y=674; forced transient footer frame identical bounds `[44,654,1036,760]`, centre 1170). Test gap confirmed: the old test asserted `padding-bottom:76px` / `margin-bottom:28px` at `footerHeight=0`. | AuthLayout now renders from a pure `authFrame`; tests prove transient vs settled (`footerHeight=0` vs 48) share `authBlockCentre`, the clamp case (`footerArea=108 > topReserve=104`) moves padding to the top and keeps centre `H/2`, and the rendered initial frame matches the frame prediction. Emulator `auth-proof/geometry.json` centres 1170/1170/1170.5 px in all four cells. |
+| 2 | Confirmed: AuthLayout root had no `direction`; App root supplied `direction: ui.dir`; no test asserted it. | `direction: ui.dir` added to the AuthLayout root; `AuthLayout.test` asserts `direction:rtl`/`direction:ltr` by locale plus `resolveTextAlign`; `App.test` asserts the App root carries `direction:rtl` for Arabic and `direction:ltr` for English. |
+| 3 | Confirmed: IME frames 28–31 then heading jumped in one frame at 32; `adjustResize` refuted with the lift disabled (bundle rebuilt and read back); 320dp/font-1.3 register Password 1299–1453 vs IME top 1372 (81 px covered, offset 0). | Lift kept (only JS signal: RN Android emits DidShow/DidHide, duration 0) and animated with `Animated.timing` 180ms over obstruction/padding (transitions measured across frames 62–67 ≈ 6 frames in `keyboard-lift/timing.json`; the previous LayoutAnimation attempt was still a one-frame jump). `authKeyboardLift` adds the Android system-bar inset RN's event subtracts (`ReactRootView.java`); sign-in 393 ar keyboard-open block centre 931.5 = visible-region centre (356..1507). Focus reveal via `scrollResponderScrollNativeHandleToKeyboard` + `TextInput.State.currentlyFocusedInput`: 320 ar register Password after 1146–1318 vs IME top 1372 (fully above; was 1642–1814 covered). Unit tests: frame/keyboard predicates and TextField context wiring. |
+| 4 | Phantom reserve confirmed: 393 ar sign-in keyboard open visible region 1155 px fits block 1054 px but `paddingBottom=topReserve` made content 1758 > 1507 (scrollable, block at header). Clamp formula real (`centre = H/2 − (footerArea−topReserve)/2`); not triggered on this emulator's 320dp cell (115 < 120) but triggered on 24dp-status-bar geometry (115 > 104). 48dp top row assumed unmeasured. | `authFrame` uses `paddingTop=max(topReserve,footerArea)`, `paddingBottom=max(0,topReserve−footerArea)` (centre exact for every footer height; tested at footerArea 108 > topReserve 104); keyboard-open `paddingBottom=0` (fitting forms non-scrollable; block centre = visible-region centre measured 931.5 px); top row measured with `onLayout` (48 dp fallback, test with measured 56 dp); `authInnerHeight`/`authScrollable` tests. |
+| 5 | Confirmed test gap; measured 360dp/font-1.3 row fits (en brand 306–533, lang 567–864, theme 888–1032 px; ar 618–774 / 216–535 / 48–192 with back 888–1032) and 320dp compact fits. | Shrink chain completed (`BrandLockup` row and `BrandWordmark` column `minWidth:0` + `flexShrink:1`; wordmark lines `maxWidth:100%`; controls `flexShrink:0`); Brand test asserts the chain; committed `top-row/geometry.json` at 320/359/360/393 dp, font 1.3, ar+en with 4 welcome shots; threshold unchanged at 360dp. |
+| 6 | Confirmed test gap; `retryFonts` had no own guard; Button busy not observable on web. | `fontRetryingRef` single-flight guard in `retryFonts` (reset on resolve/reject); `Button` exposes `aria-busy={loading}`; deferred-loadAsync test asserts busy/disabled state and that a second press leaves the call count at 2; repeated failure test unchanged. |
+| 7 | Confirmed from git/GitHub: `784356d` at 05:07:36Z claimed PR #104 merged and checks green; checks ran 05:07:49–05:10:05Z; merge `65ed02d` at 05:10:28Z; independent review received 05:29:42Z. | Record corrected in `INCREMENT-AUTH-COMPOSITION.md` §3 and the HANDOFF Layer 2 row; this layer's docs state only observed facts and defer merge identity/check times to a docs close-out PR after the merge. |
+| 8 | Confirmed: Layer 2 checkpoint §1.4.9 proposed `adjustResize` reliance; implementation switched to `keyboardDidShow` lift; HANDOFF wrote the implementation back into the checkpoint. | HANDOFF Layer 2 row and verification §2 corrected: checkpoint quoted as written (`adjustResize`, no KeyboardAvoidingView), deviation recorded with finding 3's emulator evidence that `adjustResize` is ineffective on this build. |
+
+### 2.2 Trial seed
+
+`infra/scripts/seed-staging-trial.py` rewritten as one transaction per action (ADR-0042 §6).
+Evidence (OBSERVED, staging, pre-seed dump
+`/root/.hermes/backups/drpargal-l3-preseed-20261220T070738Z.dump` sha256 `a4129a91aa943296…`):
+
+- **Marker guard negative test:** with `synthetic-trial-course-a.title_en` temporarily de-marked,
+  `seed` exited 1 with `refusing to modify non-synthetic course synthetic-trial-course-a` and made no
+  writes (`entitlement_events` stayed 27); the original title was restored.
+- **Seed ×2:** exit 0 both runs, counts `{courses:2, lessons:5, plans:2, activeTrialEntitlements:2,
+  consentRecords:2}`, user active + email verified; `entitlement_events` stayed 27 → grant reuse
+  idempotent; each run returned a fresh 20-char password (printed only in the chat report).
+- **Live verification:** `POST /v1/auth/login` 200 (browser UA required by the edge), `GET
+  /v1/courses` 3 items (the 2 synthetic trial courses + the synthetic test course), `GET
+  /v1/entitlements` 2 items; probe sessions/tokens deleted afterwards (0/0).
+
+### 2.3 Commands, counts, artifacts (OBSERVED)
+
+```bash
+cd apps/mobile && ./node_modules/.bin/vitest run        # 45 files, 257 tests
+cd apps/mobile && ./node_modules/.bin/tsc -p tsconfig.json --noEmit
+TURBO_FORCE=true DPA_TEST_ADMIN_URL=postgres://dpa@127.0.0.1:55432/postgres pnpm check
+bash scripts/docs-check.sh && bash scripts/naming-guard.sh && bash scripts/verify-state.sh
+```
+
+- Forced workspace check: **exit 0, 20/20 tasks, cached 0 — 766 tests / 102 files**. Reconciliation:
+  baseline 758/102 → 766/102 = **+8 tests / +0 files** (all additions mobile: 249/45 → 257/45;
+  api 236/23, contracts 48/1, db 43/3, email 34/4, core 32/5, config 12/1, design-tokens 15/3,
+  admin 29/6, i18n 14/1, contracts-gen 22/2, guards 11/4, worker 13/4 unchanged). Test files
+  verified 102 by the per-package Vitest totals.
+- Debug APK rebuilt after version advance `1.0.2` / versionCode 3: **162,942,636 B**, sha256
+  `f3d880f976438022fc7f7de7fde2a91cab65004fb2cdb437d8f597f99224bdf2`.
+- Receipts: **98 screen shots kept** (84 matrix + 14 extras); **56 files recaptured** (44 matrix —
+  10 auth-family surfaces + account — and 12 extras: 8 320dp + 4 account-credit; home 320 pair
+  unchanged); proofs: `auth-proof/` 5 files (`geometry.json`, `keyboard-ime.json`,
+  `signin-ar-keyboard-open.png`, `register-ar-320dp-fs13-bottom.png`,
+  `register-ar-320dp-fs13-keyboard-password.png`), `top-row/` 5 files (`geometry.json` + 4 shots),
+  `keyboard-lift/` 4 files (3 frames + `timing.json`). Manifest regenerated with the new hashes,
+  version 1.0.2/3, debug APK hash and proof blocks; README rewritten for Layer 3.
+- Emulator settings changed for proofs (density 540/481/480, font scale 1.3, IME enabled) were
+  restored afterwards: 1080×2340, density 440, font scale 1.0, IME hidden, night mode off.
+- Staging: trial account active and verified (login 200, 3 courses, 2 entitlements); no staging
+  deploy; only the synthetic release row is added in release 3 publication.
+
+### 2.4 Release 3 (pending merge and publication)
+
+Version `1.0.2` / versionCode 3 is committed in `apps/mobile/app.json`. The release build, Phase-0
+signature verification, three identical copies, site/staging release rows, gate proof v1/v2/v3 and
+x86_64 install-over proof run after this PR merges; their observed identities and the merge/check
+timeline are recorded in the docs close-out PR (not claimed here).
+
+### 2.5 Not verified
+
+- Physical POCO phone verification remains owner action (reverse bridge down); emulator API 34 only.
+- Android JS keyboard events are DidShow/DidHide only; the lift starts after the IME animation
+  completes and then animates 180ms. A truly parallel lift needs a native insets module (out of
+  scope). Release-signed x86_64 boot/cold-start on the emulator is verified in release 3.
+- Intermediate top-row widths between the measured 320/359/360/393 cells are not individually
+  captured; other densities/devices unverified.
+- Graphify not rebuilt in this layer; dual language/platform matrices remain emulator-only.
+
+### 2.6 Written state for the next step (large in-app update flow)
+
+After this PR merges and release 3 is published and recorded in the docs close-out PR: the next
+layer is the **large in-app update flow** (the in-app update sheet, update/later semantics,
+essential update gate, download/install handoff or store handoff, and its verification), starting
+from the merged `main` SHA and the release 3 row in `app_releases`; scope fence still excludes
+player/playback/payment/push/small-update mechanisms unless the owner opens them.
